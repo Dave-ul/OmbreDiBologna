@@ -3,10 +3,11 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using static OmbreDiBologna.Editor.BlocchiPalestra;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso e muri.</summary>
+    /// <summary>Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso, muri e muri d'arrampicata.</summary>
     public static class CostruttorePalestra
     {
         public const string PercorsoScena = AssetGenerati.CartellaScene + "/Palestra.unity";
@@ -82,6 +83,7 @@ namespace OmbreDiBologna.Editor
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaScene);
             var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
             var telecamera = AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera");
+            var arrampicata = AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata");
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreaAmbiente();
@@ -94,7 +96,8 @@ namespace OmbreDiBologna.Editor
             CreaPassaggioBasso(radice, materiali.Scuro);
             CreaMuriECorridoio(radice, materiali);
             CreaColonne(radice, materiali.Scuro);
-            CostruttoreNerina.Crea(Partenza, movimento, telecamera);
+            MuriDArrampicata.Crea(radice, materiali.Medio, materiali.Legno);
+            CostruttoreNerina.Crea(Partenza, movimento, arrampicata, telecamera);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
@@ -108,6 +111,7 @@ namespace OmbreDiBologna.Editor
             public readonly Material Chiaro = MaterialiPalestra.TintaUnita("Palestra_Chiaro", MaterialiPalestra.BloccoChiaro);
             public readonly Material Medio = MaterialiPalestra.TintaUnita("Palestra_Medio", MaterialiPalestra.BloccoMedio);
             public readonly Material Scuro = MaterialiPalestra.TintaUnita("Palestra_Scuro", MaterialiPalestra.BloccoScuro);
+            public readonly Material Legno = MaterialiPalestra.TintaUnita("Palestra_Legno", MaterialiPalestra.Legno);
         }
 
         static void CreaAmbiente()
@@ -205,29 +209,6 @@ namespace OmbreDiBologna.Editor
                 var centro = InizioColonne + new Vector3(x * PassoColonne, 0f, z * PassoColonne);
                 Appoggiato($"Colonna {x}-{z}", colonne, centro, new Vector3(LatoColonna, AltezzaColonna, LatoColonna), materiale);
             }
-        }
-
-        static Transform Gruppo(string nome, Transform genitore)
-        {
-            var gruppo = new GameObject(nome).transform;
-            gruppo.SetParent(genitore, false);
-            return gruppo;
-        }
-
-        /// <summary>Blocco con la base sul pavimento in <paramref name="piede"/>.</summary>
-        static Transform Appoggiato(string nome, Transform genitore, Vector3 piede, Vector3 dimensioni, Material materiale) =>
-            Blocco(nome, genitore, piede + Vector3.up * (dimensioni.y * 0.5f), dimensioni, materiale);
-
-        static Transform Blocco(string nome, Transform genitore, Vector3 centro, Vector3 dimensioni, Material materiale)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = nome;
-            go.isStatic = true;
-            go.GetComponent<MeshRenderer>().sharedMaterial = materiale;
-            go.transform.SetParent(genitore, false);
-            go.transform.position = centro;
-            go.transform.localScale = dimensioni;
-            return go.transform;
         }
 
         static void AggiungiAllaBuild(string percorso)

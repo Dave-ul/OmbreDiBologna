@@ -7,6 +7,10 @@ sessione, nell'ordine).
 
 Unity 6000.3.29f1, URP, Input System, Cinemachine 3, AI Navigation.
 
+Arrampicata: componente `Appiglio` (posizione = punto delle mani sul bordo, asse Z locale fuori dal muro,
+larghezza lungo X, `sommita` se sopra si può salire); la logica è in `Runtime/Arrampicata`.
+Tra due appigli contigui lascia uno spazio: due bordi che si toccano non sono raggiungibili di lato.
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.
@@ -46,3 +50,16 @@ Unity 6000.3.29f1, URP, Input System, Cinemachine 3, AI Navigation.
   tenuti. Per questo, e perché fuori fuoco gli eventi arrivano tra due fotogrammi, le pressioni singole
   (salto, accovacciata) si leggono con `performed` e restano in attesa finché il controller le consuma:
   `WasPressedThisFrame` le perde.
+- Con l'Editor aperto i file nuovi entrano solo dopo `unity command editor invoke_menu --path "Assets/Refresh"`
+  (`script recompile` da solo non li vede); poi attendi `script recompile_status` = completed.
+  Test: `unity command test run --mode editor --result-only` (elenco JSON; se qualcosa fallisce torna solo
+  l'errore, i dettagli con `--filter <nome>` senza `--result-only`).
+- `test run` con la scena modificata e non salvata si blocca sulla finestra "Scene(s) Have Been Modified";
+  dopo i test l'Editor resta su una scena "Untitled": riapri con `unity command scene open --path OmbreDiBologna/Scene/Palestra`.
+- Per provare in un punto preciso: `gameobject set_transform` su Nerina in Edit mode (in Play è vietato), Play,
+  e alla fine "Ombre/Ricostruisci Palestra" per ripulire la scena. Il `--timeout` di `job wait` vuole un intero.
+- Una finestra modale si chiude con `ydotool` (socket `/run/user/1000/.ydotool_socket`): gli spostamenti assoluti
+  non funzionano, usa quelli relativi e leggi la posizione con uno script KWin (`print(workspace.cursorPos)`
+  nel journal); il clic va come `click 0x40` e poi `click 0x80`.
+- `MaterialiPalestra.Salva` riserializza i materiali esistenti a ogni ricostruzione (perdono `RenderType`):
+  se l'unica modifica è quella, ripristinali con `git checkout` prima del commit.

@@ -58,6 +58,18 @@ namespace OmbreDiBologna
             return Velocita;
         }
 
+        /// <summary>Riprende il corpo da un altro sistema (l'arrampicata) con questa velocità e orientamento.</summary>
+        public void Riprendi(Vector3 velocita, float imbardata)
+        {
+            orizzontale = new Vector3(velocita.x, 0f, velocita.z);
+            verticale = velocita.y;
+            staSaltando = verticale > 0f;
+            tempoDaTerra = float.MaxValue;
+            memoriaSalto = 0f;
+            Accovacciata = false;
+            Imbardata = imbardata;
+        }
+
         void AggiornaTempi(in IngressoMovimento ingresso, in Contatti contatti, float dt)
         {
             if (contatti.ATerra && verticale <= 0f) staSaltando = false;

@@ -19,6 +19,7 @@ namespace OmbreDiBologna.Editor
         public static readonly Color BloccoScuro = new(0.38f, 0.38f, 0.38f);
         public static readonly Color Robbia = new(0.62f, 0.16f, 0.12f);
         public static readonly Color Ocra = new(0.82f, 0.6f, 0.22f);
+        public static readonly Color Legno = new(0.42f, 0.28f, 0.16f);
 
         public static Material TintaUnita(string nome, Color colore)
         {

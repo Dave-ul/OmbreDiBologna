@@ -16,7 +16,8 @@ namespace OmbreDiBologna.Editor
         const float QuotaFasciaSullAltezza = 0.85f;
         const int TentativiControOstacoli = 4;
 
-        public static ControlloreNerina Crea(Vector3 partenza, ConfigMovimento movimento, ConfigTelecamera telecamera)
+        public static ControlloreNerina Crea(Vector3 partenza, ConfigMovimento movimento, ConfigArrampicata arrampicata,
+            ConfigTelecamera telecamera)
         {
             var livello = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var nerina = new GameObject("Nerina") { tag = TagGiocatore };
@@ -31,7 +32,7 @@ namespace OmbreDiBologna.Editor
             var orbita = CreaTelecamera(mira, telecamera, livello, partenza);
             var guida = orbita.gameObject.AddComponent<TelecameraNerina>();
             guida.Imposta(telecamera, comandi, orbita, controllore, mira);
-            controllore.Imposta(movimento, comandi, guida, figura);
+            controllore.Imposta(movimento, arrampicata, comandi, guida, figura);
             ControlloreNerina.AdattaCorpo(nerina.GetComponent<CharacterController>(), movimento);
             LivelliFisici.ImpostaRicorsivo(nerina, livello);
             return controllore;

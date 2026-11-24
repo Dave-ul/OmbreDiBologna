@@ -228,5 +228,31 @@ namespace OmbreDiBologna.Tests
             Ripeti(default, ATerra, SecondiDiRegime);
             Assert.AreEqual(90f, motore.Imbardata, Tolleranza);
         }
+
+        [Test]
+        public void Riprendi_UsaVelocitaEOrientamentoDati()
+        {
+            var lancio = new Vector3(0f, 4f, -3f);
+            motore.Riprendi(lancio, 180f);
+            Assert.AreEqual(0f, Vector3.Distance(lancio, motore.Velocita), Tolleranza);
+            Assert.AreEqual(180f, Mathf.Abs(motore.Imbardata), Tolleranza);
+        }
+
+        [Test]
+        public void Riprendi_VersoLAlto_ResteInAriaAncheSeToccaTerra()
+        {
+            motore.Riprendi(Vector3.up * 4f, 0f);
+            motore.Aggiorna(default, ATerra, Passo);
+            Assert.AreEqual(StatoMovimento.InAria, motore.Stato);
+            Assert.Greater(motore.Velocita.y, 0f);
+        }
+
+        [Test]
+        public void Riprendi_NonConcedeUnSaltoDalBordo()
+        {
+            motore.Riprendi(Vector3.zero, 0f);
+            motore.Aggiorna(new IngressoMovimento { SaltoPremuto = true }, InAria, Passo);
+            Assert.LessOrEqual(motore.Velocita.y, 0f);
+        }
     }
 }

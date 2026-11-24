@@ -1,30 +1,40 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmbreDiBologna
 {
-    /// <summary>Collega comandi, telecamera e CharacterController al MotoreMovimento.</summary>
+    /// <summary>
+    /// Collega comandi, telecamera e CharacterController al MotoreMovimento e alla MacchinaArrampicata.
+    /// Mentre Nerina è appesa il CharacterController è spento e il corpo segue la macchina.
+    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class ControlloreNerina : MonoBehaviour
     {
         const float MargineRaggio = 0.95f;
 
         [SerializeField] ConfigMovimento config;
+        [SerializeField] ConfigArrampicata configArrampicata;
         [SerializeField] ComandiGiocatore comandi;
         [SerializeField] TelecameraNerina telecamera;
         [Tooltip("Figura visibile, schiacciata in altezza quando Nerina si accovaccia.")]
         [SerializeField] Transform figura;
 
+        readonly List<PresaAppiglio> vicini = new();
         CharacterController corpo;
         MotoreMovimento motore;
+        MacchinaArrampicata arrampicata;
         Vector3 partenza;
         float altezzaApplicata;
 
         public StatoMovimento Stato => motore.Stato;
+        public StatoArrampicata StatoArrampicata => arrampicata.Stato;
         public float AltezzaCorpo => motore.AltezzaCorpo;
 
-        public void Imposta(ConfigMovimento config, ComandiGiocatore comandi, TelecameraNerina telecamera, Transform figura)
+        public void Imposta(ConfigMovimento config, ConfigArrampicata configArrampicata, ComandiGiocatore comandi,
+            TelecameraNerina telecamera, Transform figura)
         {
             this.config = config;
+            this.configArrampicata = configArrampicata;
             this.comandi = comandi;
             this.telecamera = telecamera;
             this.figura = figura;
@@ -34,6 +44,7 @@ namespace OmbreDiBologna
         {
             corpo = GetComponent<CharacterController>();
             motore = new MotoreMovimento(config);
+            arrampicata = new MacchinaArrampicata(configArrampicata);
             partenza = transform.position;
             AdattaCorpo(corpo, config);
             altezzaApplicata = config.AltezzaInPiedi;
@@ -53,19 +64,74 @@ namespace OmbreDiBologna
         void Update()
         {
             var dt = Time.deltaTime;
-            var velocita = motore.Aggiorna(LeggiIngresso(), LeggiContatti(), dt);
+            var salto = comandi.ConsumaSalto();
+            var accovacciata = comandi.ConsumaAccovacciata();
+            if (arrampicata.Appesa)
+                AggiornaAppesa(salto, accovacciata, dt);
+            else
+                AggiornaLibera(salto, accovacciata, dt);
+        }
+
+        void AggiornaLibera(bool salto, bool accovacciata, float dt)
+        {
+            var velocita = motore.Aggiorna(LeggiIngresso(salto, accovacciata), LeggiContatti(), dt);
             ApplicaAltezza(motore.AltezzaCorpo);
             corpo.Move(velocita * dt);
             transform.rotation = Quaternion.Euler(0f, motore.Imbardata, 0f);
-            if (transform.position.y < config.QuotaRitorno) TornaAllaPartenza();
+            if (transform.position.y < config.QuotaRitorno)
+            {
+                TornaAllaPartenza();
+                return;
+            }
+            ProvaAdAggrapparti(dt);
         }
 
-        IngressoMovimento LeggiIngresso() => new()
+        void ProvaAdAggrapparti(float dt)
+        {
+            var aTerra = corpo.isGrounded;
+            if (aTerra) vicini.Clear();
+            else CercaVicini();
+            arrampicata.Aggiorna(new IngressoArrampicata
+            {
+                ATerra = aTerra,
+                Piedi = transform.position,
+                Avanti = transform.forward,
+                Vicini = vicini,
+            }, dt);
+            if (!arrampicata.Appesa) return;
+            ApplicaAltezza(config.AltezzaInPiedi);
+            corpo.enabled = false;
+        }
+
+        void AggiornaAppesa(bool salto, bool lascia, float dt)
+        {
+            CercaVicini();
+            arrampicata.Aggiorna(new IngressoArrampicata
+            {
+                Direzione = comandi.Movimento,
+                SaltoPremuto = salto,
+                LasciaPremuto = lascia,
+                Vicini = vicini,
+            }, dt);
+            transform.SetPositionAndRotation(arrampicata.PosizioneCorpo, Quaternion.Euler(0f, arrampicata.Imbardata, 0f));
+            if (!arrampicata.AppenaLiberata) return;
+            corpo.enabled = true;
+            motore.Riprendi(arrampicata.VelocitaRilascio, arrampicata.Imbardata);
+        }
+
+        void CercaVicini()
+        {
+            var mani = transform.position + Vector3.up * configArrampicata.AltezzaMani;
+            var raggio = Mathf.Max(configArrampicata.RaggioSalto, configArrampicata.RaggioPresa);
+            Appiglio.Vicini(mani, raggio, vicini);
+        }
+
+        IngressoMovimento LeggiIngresso(bool salto, bool accovacciata) => new()
         {
             Direzione = DirezioneRelativa.DaTelecamera(comandi.Movimento, telecamera.Imbardata),
             Corsa = comandi.Corsa,
-            AccovacciataPremuta = comandi.ConsumaAccovacciata(),
-            SaltoPremuto = comandi.ConsumaSalto(),
+            AccovacciataPremuta = accovacciata,
+            SaltoPremuto = salto,
         };
 
         Contatti LeggiContatti() => new()

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c935685ce377c717197841d6377bbf2d, type: 3}
+  m_Name: ConfigArrampicata
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigArrampicata
+  AltezzaMani: 1.55
+  DistanzaDalMuro: 0.35
+  RaggioPresa: 0.6
+  AngoloPresa: 70
+  DurataAggancio: 0.12
+  PausaDopoRilascio: 0.35
+  PassoMassimo: 1.4
+  RaggioSalto: 3
+  ConoDirezione: 50
+  AngoloTraMuri: 45
+  SogliaComando: 0.5
+  VelocitaArrampicata: 2.5
+  DurataMinimaPasso: 0.15
+  VelocitaLaterale: 1.5
+  DurataSalto: 0.45
+  AltezzaArcoSalto: 0.4
+  DurataScavalco: 0.6
+  ProfonditaScavalco: 0.45
+  SollevamentoScavalco: 0.4
+  SpintaIndietro: 4
+  SpintaSu: 4
