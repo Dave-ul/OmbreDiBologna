@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4156dd155bee072598ce1b3492265f6, type: 3}
+  m_Name: ConfigPianta
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigPianta
+  OrigineLatitudine: 44.49375
+  OrigineLongitudine: 11.3427
+  Scala: 0.5
+  TolleranzaAggancio: 0.5
+  AreaMinimaIsolato: 150
+  QuotaBordoPiazza: 0.75
+  PrefissiPiazza:
+  - Piazza
+  - Piazzetta
+  - Piazzale
+  - Largo
+  SettoriConfine: 720
+  PassoCampioniConfine: 5
+  Larghezze:
+  - Classe: primary
+    Larghezza: 12
+  - Classe: secondary
+    Larghezza: 10
+  - Classe: tertiary
+    Larghezza: 9
+  - Classe: unclassified
+    Larghezza: 7
+  - Classe: residential
+    Larghezza: 7
+  - Classe: pedestrian
+    Larghezza: 6
+  - Classe: living_street
+    Larghezza: 5
+  LarghezzaPredefinita: 6

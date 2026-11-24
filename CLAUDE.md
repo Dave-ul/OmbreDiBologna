@@ -43,6 +43,19 @@ ripristinala con `git checkout`. `Appiglio.Attivi` è vuoto in Edit mode (si rie
 usa `GetComponentsInChildren<Appiglio>()`. Per catturare dall'alto crea con `script eval` una `Camera` disattivata e
 usa `capture game_view --camera <nome>`: la vista Scena non si aggiorna con l'Editor fuori fuoco.
 
+Pianta storica (prompt 2.3): `Strumenti/scarica_pianta_osm.py` (`python3 -I`) scarica una volta da Overpass strade con
+nome, piazze, canali e porte nel rettangolo dei viali in `Dati/pianta-osm.geojson` (ODbL, vedi `Docs/crediti.md`); se
+Overpass è saturo riprova da solo su tre server. Le relazioni (Piazza Maggiore) arrivano solo con `out geom;`: con
+`out tags` i membri spariscono. Le correzioni per il 1506 sono righe di `Dati/correzioni-1506.tsv` (`mura`, `togli`,
+`stringi`, `scopri`, `aggiungi_canale`, più nomi separati da `|`) con le sigle di `Docs/storia-1506.md`; `DatiPiantaTest`
+controlla che ogni sigla esista e che ogni correzione trovi qualcosa. Logica in `Runtime/Pianta`: `ProiezioneLocale`
+(x est, y nord, origine in Piazza Maggiore, `Scala` 0,5 in `ConfigPianta`), `ConfineCitta` (lato interno dei viali
+segnati `mura`), `GrafoStrade` (aggancio, incroci, ritaglio sul confine, vicoli ciechi, facce antiorarie) e
+`PiantaStorica.Costruisci`. Anche i contorni delle piazze entrano nel grafo: una piazza staccata dalle strade resta un
+buco dell'isolato (`IsolatoPianta.Buchi`). "Ombre/Pianta storica/Controlla e disegna" scrive `Docs/pianta-1506.svg`
+(isolati marroni, piazze chiare): guardalo dopo ogni cambio ai dati. Nella scena la y della pianta diventa la z.
+Il GeoJSON si legge con Newtonsoft (`com.unity.nuget.newtonsoft-json`, dipendenza esplicita nel manifest).
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.

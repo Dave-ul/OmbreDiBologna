@@ -1,0 +1,33 @@
+azione	nome	valore	fonte	nota
+# Correzioni alla pianta OSM per tornare al 1506. Una riga per correzione, campi separati da tabulazioni.
+# Le sigle delle fonti sono quelle di Docs/storia-1506.md. Più nomi nella stessa riga si separano con "|".
+# Azioni: mura (la via segna il tracciato delle mura), togli (non c'era), stringi (larghezza in metri reali),
+# scopri (canale a cielo aperto), aggiungi_canale (punti "lat lon" separati da ";").
+
+# Le mura della terza cerchia correvano dove oggi corrono i viali, porte comprese.
+mura	Viale Quirico Filopanti|Viale Carlo Berti Pichat|Viale Angelo Masini|Viale Pietro Pietramellara|Viale Antonio Silvani|Viale Giovanni Vicini|Viale Carlo Pepoli|Viale Antonio Aldini|Viale Enrico Panzacchi|Viale Giovanni Gozzadini|Viale Giosuè Carducci|Viale Giambattista Ercolani		WP-Mura	circa 7,6 km sul tracciato degli attuali viali
+mura	Piazza di Porta Castiglione|Piazza di Porta Maggiore|Piazza di Porta Mascarella|Piazza di Porta San Donato|Piazza di Porta San Felice|Piazza di Porta San Mamolo|Piazza di Porta San Vitale|Piazza di Porta Sant'Isaia|Piazza di Porta Santo Stefano|Piazza di Porta Saragozza		WP-Mura	le piazze davanti alle porte chiudono l'anello dei viali
+
+# Strade aperte dopo il 1506.
+togli	Via dell'Indipendenza		SM-Indipendenza; OB-Indipendenza	lavori 1884-1888 su Canton de' Fiori, piazza San Pietro e via Malcontenti
+togli	Via Giuseppe Garibaldi		SM-Interventi	aperta accanto a piazza Cavour negli anni Sessanta dell'Ottocento
+togli	Via Guglielmo Marconi		SM-FaccettaNera	via Roma dal 1927, demolizioni del Borgo delle Casse a metà degli anni Trenta; le vie di prima non sono in OSM
+
+# Piazze aperte dopo il 1506: al loro posto c'erano case.
+togli	Piazza Luigi Galvani|Piazza Galvani		SM-Galvani	aperta nel 1563 davanti all'Archiginnasio abbattendo un isolato
+togli	Piazza del Nettuno		OB-Nettuno; SB-Nettuno	l'"Isola" di case tra Palazzo Re Enzo e Palazzo comunale fu abbattuta nel 1564-1565
+togli	Piazza Re Enzo		WP-Mercato	aperta con le demolizioni del Mercato di Mezzo del 1910
+togli	Piazza Cavour		SM-Interventi	aperta nel 1867 abbattendo due isolati
+togli	Piazza Minghetti		SM-Minghetti	aperta nel 1893 abbattendo l'isolato a nord di via Farini
+togli	Piazza del Francia		SM-Minghetti	nata dalle demolizioni per la Cassa di Risparmio, 1868-1876
+
+# Il Mercato di Mezzo prima dell'allargamento di via Rizzoli (piano regolatore del 1889, demolizioni dal 1910).
+stringi	Via Francesco Rizzoli	6	BB-PRG; WP-Mercato	nel punto più largo non arrivava a 7 metri
+
+# Canali a cielo aperto nel 1506: la copertura generale comincia negli anni Cinquanta del Novecento.
+scopri	Canale di Reno|Canale delle Moline|Canale di Savena|Canale Navile|Navile		WP-Canali	coperti dagli anni Cinquanta
+scopri	Canale Cavaticcio		SM-FaccettaNera; WP-Canali	scoperto fino agli anni Trenta, coperto con via Roma e poi tra il 1954 e il 1966
+scopri	Torrente Aposa		SB-Aposa; SB-AposaSanMartino	nel 1865 oltre 800 m erano ancora scoperti; il tratto tra San Martino e Santa Maria dei Piantavigne era già coperto dal 1462 e qui resta scoperto: da sistemare quando un canale si potrà dividere
+
+# Il porto del Navile dentro le mura non va aggiunto: è del 1548-1550 (OB-PortoNaviglio); nel 1506 si
+# imbarcava al porto del Macagnano, un miglio fuori città.

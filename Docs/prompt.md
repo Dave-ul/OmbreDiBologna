@@ -122,7 +122,7 @@ con un epilogo nel giugno 1512. Rinomina nel codice, nelle scene e nei test il p
 dopo. Aggiorna la tabella dei luoghi con lo stato di ciascuno negli anni delle missioni.
 ```
 
-### 2.3 Pianta storica
+### 2.3 Pianta storica (fatto)
 ```
 Con uno script in Strumenti/, scarica una volta da OpenStreetMap (Overpass) strade, piazze e canali dentro i
 viali di Bologna e salvali in Assets/OmbreDiBologna/Dati come GeoJSON; attribuzione ODbL in Docs/crediti.md.
@@ -132,6 +132,8 @@ Mercato di Mezzo, rimetti i canali scoperti (Reno dalla Grada, Cavaticcio, Molin
 Navile). Ogni correzione è una riga di un file dati con la sua fonte. Logica pura e testata: proiezione in
 metri, scala della città in configurazione (<0,5>), poligoni degli isolati ricavati dal grafo delle strade.
 ```
+Nota dopo l'esecuzione: il porto del Navile dentro le mura è del 1548-1550 (OB-PortoNaviglio) e non è stato
+aggiunto; nel 1506 si imbarcava al porto del Macagnano, un miglio fuori città.
 
 ### 2.4 Città leggera a quartieri
 ```
@@ -155,7 +157,7 @@ prova, generata dal builder con le scene dei quartieri.
 Aggiungi la terza cerchia: mura merlate con fossato e le 12 porte medievali con ponte levatoio (Porta Galliera
 nella forma di prima del 1659), che fanno da confine della città giocabile. Aggiungi i torresotti della
 cerchia del Mille ancora in piedi nel 1506, il canale di Reno dalla Grada, il Cavaticcio, le Moline con mulini
-e tintorie e il porto del Navile. I canali usano i componenti Acqua e PuntoTuffo del prompt 1.4.
+e tintorie e il Navile che esce verso il porto del Macagnano (il porto dentro le mura è del 1548). I canali usano i componenti Acqua e PuntoTuffo del prompt 1.4.
 ```
 
 ### 2.7 Luoghi principali

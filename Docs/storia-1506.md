@@ -96,6 +96,12 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 - **San Giacomo Maggiore**: cappella dei Bentivoglio (1463-1468) e lungo portico su Strada San Donato (1477-1481).
   (WP-Palazzo)
 - **Due Torri**: nel 1506 l'Asinelli ha la cupoletta in cima rifatta dopo il crollo del 1505. (INGV)
+- **Mercato di Mezzo**: la strada (oggi via Rizzoli) nel punto più largo non arrivava a 7 metri; l'allargamento è
+  del piano regolatore del 1889, con demolizioni dal 1910. (BB-PRG; WP-Mercato)
+- **Canali scoperti**: la copertura generale dei canali comincia negli anni Cinquanta del Novecento (WP-Canali). Il
+  Cavaticcio era tutto scoperto fino agli anni Trenta (SM-FaccettaNera). L'Aposa nel 1865 scorreva ancora scoperto
+  per oltre 800 m dentro le mura (SB-Aposa), ma il tratto tra San Martino e Santa Maria dei Piantavigne, lungo via
+  dell'Inferno, era coperto dal 1462 (SB-AposaSanMartino).
 - **Quartieri**: dal Duecento la città è divisa in quattro quartieri amministrativi e militari, Porta Stiera,
   Porta Procola, Porta Ravennate e Porta Piera, dal nome di porte della prima cerchia. All'interno le case si
   raggruppano per parrocchie. (SM-Porte; OB-Numerazione)
@@ -114,9 +120,21 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 | Sant'Ambrogio nella lunetta di San Petronio | 1510 | WP-Petronio |
 | Porta Galliera attuale | 1659-1661 | WP-Mura |
 | Portico di San Luca | dal 1674 | design |
+| Piazza del Nettuno come spazio aperto: l'"Isola" di 32 botteghe tra via della Zecca, via delle Scudelle, la piazza e il Mercato di Mezzo è demolita dall'8 gennaio 1565 (senato consulto del 29 novembre 1564) | 1564-1565 | OB-Nettuno; SB-Nettuno |
+| Piazza Galvani, aperta abbattendo un isolato davanti all'Archiginnasio | 1563 | SM-Galvani |
+| Piazza Cavour (abbattendo due isolati) e la vicina via Garibaldi | 1867; anni Sessanta dell'Ottocento | SM-Interventi |
+| Piazza del Francia, dalle demolizioni per la Cassa di Risparmio | 1868-1876 | SM-Minghetti |
+| Piazza Minghetti, abbattendo l'isolato a nord di via Farini | 1893 | SM-Minghetti |
+| Piazza Re Enzo, con le prime demolizioni del Mercato di Mezzo | 1910 | WP-Mercato |
+| Via Marconi (prima via Roma), sul Borgo delle Casse e via Fontanina; copre Reno e Cavaticcio | 1927-1936, finita dopo la guerra | SM-FaccettaNera |
+| Porto del Navile dentro le mura (contratto col Vignola del 5 maggio 1548, prime barche il 23 ottobre 1550). Prima si imbarcava al porto del Macagnano, un miglio fuori città, abbandonato verso il 1515 | 1548-1550 | OB-PortoNaviglio |
+
+Da verificare: via Irnerio, via dei Mille e via Don Minzoni compaiono nel piano Faccioli approvato nel 1889 (WP-Mercato),
+ma la data di apertura non è stata trovata; restano nella pianta finché una fonte non la conferma.
 
 ## Fonti
 
+- **BB-PRG**: [Bologna Blog, Piano regolatore del 1889](https://bolognablog.info/2020/09/25/__trashed-2/)
 - **CB-Rizzoli**: [Cineteca di Bologna, Allargamento via Rizzoli](https://cinetecadibologna.it/luogo/cinema-modernissimo/allargamento-via-rizzoli/)
 - **CDV-Ermes**: [Condottieri di ventura, Ermes Bentivoglio](https://condottieridiventura.it/ermes-bentivoglio/)
 - **CUP-Ginevra**: [C. James, *Genevra Sforza and the Bentivoglio*, cap. 5, Cambridge University Press](https://www.cambridge.org/core/books/abs/genevra-sforza-and-the-bentivoglio/wheel-of-fortune/66FF229E2CB5F82C62CF2920FF7FA3BE)
@@ -125,9 +143,19 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 - **INGV**: [Catalogo CFTI, terremoto del 3 gennaio 1505](https://storing.ingv.it/cfti/cfti4/quakes/00516.html)
 - **NC-Giulio**, **NC-Palazzo**: [Nono centenario del Comune, Giulio II e Bologna](https://nonocentenario.comune.bologna.it/giulio-ii-e-bologna/) e [Palazzo Bentivoglio](https://nonocentenario.comune.bologna.it/palazzo-bentivoglio/)
 - **OB-Bolognini**: [Origine di Bologna, Bolognini](https://www.originebologna.com/luoghi-famiglie-persone-avvenimenti/famiglie/bolognini/), dalle *Cose notabili* di G. Guidicini
+- **OB-Nettuno**, **OB-PortoNaviglio**: Origine di Bologna, [Piazza del Nettuno o del Podestà](https://www.originebologna.com/strade/piazza-nettuno/)
+  e [Porto Naviglio](https://www.originebologna.com/strade/porto-via-del/porto-naviglio/)
 - **OB-StradaMaggiore**: [Origine di Bologna, Strada Maggiore](https://www.originebologna.com/strade/strada-maggiore/)
 - **OB-Guasto**: [Origine di Bologna, Teatro Nuovo e Guasto del palazzo Bentivoglio](https://www.originebologna.com/strade/strada-san-donato/n-2595-teatro-nuovo-e-guasto-del-palazzo-bentivoglio/)
 - **OB-Indipendenza**, **OB-Numerazione**: [Origine di Bologna, via dell'Indipendenza](https://www.originebologna.com/odonomastica/indipendenza-via-dell/) e [La numerazione](https://www.originebologna.com/odonomastica-storica/la-numerazione/)
+- **SB-Aposa**, **SB-AposaSanMartino**: Salaborsa, [Copertura del torrente Aposa, 1865](https://www.bibliotecasalaborsa.it/cronologia/bologna/1865/copertura_del_torrente_aposa)
+  e [Torrente Aposa - San Martino](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/torrente-aposa-san-martino-0b5c2f)
+- **SB-Nettuno**: [Salaborsa, Fontana del Nettuno](https://bibliotecasalaborsa.it/bolognaonline/objects/fontana_del_nettuno)
+- **SM-FaccettaNera**, **SM-Galvani**, **SM-Interventi**, **SM-Minghetti**: Storia e Memoria di Bologna,
+  [Palazzo Faccetta Nera](https://www.storiaememoriadibologna.it/archivio/luoghi/palazzo-faccetta-nera),
+  [Galvani, Luigi](https://www.storiaememoriadibologna.it/archivio/luoghi/galvani-luigi),
+  [Interventi urbanistici dopo l'Unità d'Italia](https://www.storiaememoriadibologna.it/archivio/eventi/interventi-urbanistici-dopo-lunita-ditalia),
+  [Minghetti, Marco](https://www.storiaememoriadibologna.it/archivio/luoghi/minghetti-marco)
 - **SB-Cronologia**: [Salaborsa, Cronologia di Bologna dal 1502 al 1552](https://www.bibliotecasalaborsa.it/bolognaonline/documents/cronologia_bologna_dal_1502_al_1552)
 - **SB-Galliera**: [Salaborsa, Castello di Galliera](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/castello-di-galliera-b9114d)
 - **SB-Podesta**: [Salaborsa, Palazzo del Podestà](https://www.bibliotecasalaborsa.it/bolognaonline/mappa-degli-scrittori-e-scrittrici-a-bologna/palazzo_del_podesta)
