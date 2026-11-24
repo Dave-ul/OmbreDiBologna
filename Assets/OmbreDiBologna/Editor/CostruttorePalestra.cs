@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -59,10 +58,6 @@ namespace OmbreDiBologna.Editor
         const float PassoColonne = 3f;
         static readonly Vector3 InizioColonne = new(-20f, 0f, 10f);
 
-        static readonly Vector3 DirezioneSole = new(50f, -35f, 0f);
-        const float IntensitaSole = 1.3f;
-        static readonly Color ColoreSole = new(1f, 0.96f, 0.88f);
-
         [MenuItem(Menu)]
         public static void DaMenu() => Debug.Log(Costruisci());
 
@@ -92,7 +87,7 @@ namespace OmbreDiBologna.Editor
             var salute = AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute");
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreaAmbiente();
+            AmbienteScena.CreaCieloESole();
             var materiali = new Tavolozza();
             var radice = new GameObject("Palestra").transform;
             CreaPavimento(radice);
@@ -110,7 +105,7 @@ namespace OmbreDiBologna.Editor
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
-            AggiungiAllaBuild(PercorsoScena);
+            AmbienteScena.AggiungiAllaBuild(PercorsoScena, true);
             AssetDatabase.SaveAssets();
             return $"Scena salvata in {PercorsoScena}";
         }
@@ -121,19 +116,6 @@ namespace OmbreDiBologna.Editor
             public readonly Material Medio = MaterialiPalestra.TintaUnita("Palestra_Medio", MaterialiPalestra.BloccoMedio);
             public readonly Material Scuro = MaterialiPalestra.TintaUnita("Palestra_Scuro", MaterialiPalestra.BloccoScuro);
             public readonly Material Legno = MaterialiPalestra.TintaUnita("Palestra_Legno", MaterialiPalestra.Legno);
-        }
-
-        static void CreaAmbiente()
-        {
-            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-            var sole = new GameObject("Sole").AddComponent<Light>();
-            sole.type = LightType.Directional;
-            sole.intensity = IntensitaSole;
-            sole.color = ColoreSole;
-            sole.shadows = LightShadows.Soft;
-            sole.transform.rotation = Quaternion.Euler(DirezioneSole);
-            RenderSettings.sun = sole;
         }
 
         static void CreaPavimento(Transform radice)
@@ -218,12 +200,6 @@ namespace OmbreDiBologna.Editor
                 var centro = InizioColonne + new Vector3(x * PassoColonne, 0f, z * PassoColonne);
                 Appoggiato($"Colonna {x}-{z}", colonne, centro, new Vector3(LatoColonna, AltezzaColonna, LatoColonna), materiale);
             }
-        }
-
-        static void AggiungiAllaBuild(string percorso)
-        {
-            var altre = EditorBuildSettings.scenes.Where(s => s.path != percorso);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(percorso, true) }.Concat(altre).ToArray();
         }
     }
 }

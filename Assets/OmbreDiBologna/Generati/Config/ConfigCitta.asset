@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cf4c0bc499804df6894c0df7bf32de7, type: 3}
+  m_Name: ConfigCitta
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigCitta
+  Seme: 1506
+  LatoIsolato: 44
+  LatoPiazza: 36
+  LarghezzaStrada: 6
+  Modulo: 0.5
+  LarghezzaLottoMinima: 5
+  LarghezzaLottoMassima: 9
+  ProfonditaCase: 10
+  PianiMinimi: 2
+  PianiMassimi: 4
+  SaltoPianiMassimo: 1
+  AltezzaPortico: 4.2
+  AltezzaPiano: 3.2
+  ProfonditaPortico: 3.5
+  PassoArchi: 3.6
+  LatoPilastro: 0.6
+  FasciaSopraArchi: 0.4
+  SegmentiArco: 12
+  PassoFinestre: 3
+  LarghezzaFinestra: 1
+  AltezzaDavanzale: 1
+  AltezzaFinestra: 1.4
+  LarghezzaPorta: 1.4
+  AltezzaPorta: 2.6
+  SporgenzaCornice: 0.15
+  SpessoreCornice: 0.12
+  SpazioTraCornici: 0.2
+  PendenzaFalde: 28
+  Gronda: 0.6
+  PassoCoppi: 0.3
+  LunghezzaCoppo: 0.45
+  ProbabilitaComignolo: 0.6
+  LatoComignolo: 0.6
+  AltezzaComignolo: 1.2
+  ProbabilitaAltana: 0.15
+  LatoAltana: 3
+  AltezzaAltana: 2.2
+  AltezzaPavimentoAltana: 0.3
+  LatoPalo: 0.15
+  SpessoreTavolato: 0.12
+  MargineAltana: 0.5
+  Tinte:
+  - {r: 0.62, g: 0.27, b: 0.19, a: 1}
+  - {r: 0.52, g: 0.2, b: 0.15, a: 1}
+  - {r: 0.78, g: 0.42, b: 0.24, a: 1}
+  - {r: 0.82, g: 0.6, b: 0.3, a: 1}
+  - {r: 0.86, g: 0.68, b: 0.4, a: 1}
+  - {r: 0.72, g: 0.42, b: 0.35, a: 1}
+  Pietra: {r: 0.8, g: 0.74, b: 0.62, a: 1}
+  Coppi: {r: 0.68, g: 0.34, b: 0.2, a: 1}
+  Legno: {r: 0.42, g: 0.28, b: 0.16, a: 1}
+  Finestre: {r: 0.12, g: 0.1, b: 0.09, a: 1}
+  Selciato: {r: 0.45, g: 0.42, b: 0.38, a: 1}
+  Lastricato: {r: 0.64, g: 0.57, b: 0.49, a: 1}

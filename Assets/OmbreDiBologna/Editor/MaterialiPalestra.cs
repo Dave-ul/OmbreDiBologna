@@ -66,13 +66,21 @@ namespace OmbreDiBologna.Editor
         /// <summary>Pavimento a scacchi: una casella ogni <paramref name="lato"/> metri su una superficie di <paramref name="estensione"/> metri.</summary>
         public static Material Scacchiera(string nome, float estensione, float lato)
         {
-            var texture = AssetGenerati.Salva(CreaTextureScacchi(nome), $"{AssetGenerati.CartellaMateriali}/{nome}_Texture.asset");
+            var ripetizioni = estensione / (lato * LatoScacchiera);
+            return Testurizzato(nome, CreaTextureScacchi(nome), Vector2.one * ripetizioni);
+        }
+
+        /// <summary>Lit opaco con una texture generata, salvata accanto al materiale, ripetuta come indicato.</summary>
+        public static Material Testurizzato(string nome, Texture2D texture, Vector2 ripetizioni)
+        {
+            AssetGenerati.AssicuraCartella(AssetGenerati.CartellaMateriali);
+            texture.name = $"{nome}_Texture";
+            var salvata = AssetGenerati.Salva(texture, $"{AssetGenerati.CartellaMateriali}/{texture.name}.asset");
             var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
             materiale.SetColor(ColoreBase, Color.white);
             materiale.SetFloat(Levigatezza, LevigatezzaOpaca);
-            materiale.SetTexture(TextureBase, texture);
-            var ripetizioni = estensione / (lato * LatoScacchiera);
-            materiale.SetTextureScale(TextureBase, Vector2.one * ripetizioni);
+            materiale.SetTexture(TextureBase, salvata);
+            materiale.SetTextureScale(TextureBase, ripetizioni);
             return AssetGenerati.Salva(materiale, Percorso(nome));
         }
 
