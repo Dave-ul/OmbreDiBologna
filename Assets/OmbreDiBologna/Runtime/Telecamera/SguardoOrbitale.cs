@@ -1,0 +1,35 @@
+using UnityEngine;
+
+namespace OmbreDiBologna
+{
+    /// <summary>Angoli della telecamera orbitale: imbardata avvolta in ±180°, beccheggio nei limiti.</summary>
+    public sealed class SguardoOrbitale
+    {
+        const float GiroCompleto = 360f;
+        const float MezzoGiro = 180f;
+
+        readonly ConfigTelecamera config;
+
+        public SguardoOrbitale(ConfigTelecamera config)
+        {
+            this.config = config;
+            Beccheggio = config.BeccheggioIniziale;
+        }
+
+        public float Imbardata { get; private set; }
+        /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Nerina.</summary>
+        public float Beccheggio { get; private set; }
+
+        /// <param name="mouse">Pixel percorsi dal mouse in questo fotogramma.</param>
+        /// <param name="stick">Inclinazione dello stick destro, da -1 a 1.</param>
+        public void Ruota(Vector2 mouse, Vector2 stick, float dt)
+        {
+            var delta = mouse * config.SensibilitaMouse + Vector2.Scale(stick, config.VelocitaStick) * dt;
+            var verso = config.InvertiVerticale ? 1f : -1f;
+            Imbardata = Avvolgi(Imbardata + delta.x);
+            Beccheggio = Mathf.Clamp(Beccheggio + delta.y * verso, config.BeccheggioMinimo, config.BeccheggioMassimo);
+        }
+
+        static float Avvolgi(float gradi) => Mathf.Repeat(gradi + MezzoGiro, GiroCompleto) - MezzoGiro;
+    }
+}

@@ -35,3 +35,14 @@ Unity 6000.3.29f1, URP, Input System, Cinemachine 3, AI Navigation.
 - Con l'Editor aperto: `unity status`, poi `unity command ...`. Dopo una ricompilazione il
   dominio si ricarica: usa `--until-ready` e verifica l'esito, rilancia se manca.
 - `script eval` esegue C# con i permessi dell'Editor: prima un `git status` pulito.
+- Builder in batchmode (Editor chiuso):
+  `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.CostruttorePalestra.DaRigaDiComando`;
+  l'esito è la riga "Scena salvata" nel log. Le configurazioni in `Generati/Config` si creano solo se
+  mancano, così le regolazioni fatte a mano restano.
+- Prova in Play mode con l'Editor non a fuoco: prima `unity command editor set_auto_tick`, alla fine
+  `-- --enabled false`. Le posizioni si leggono senza `script eval` con `unity command job wait`
+  e `find-type` (es. `transform.position.z` di `OmbreDiBologna.ControlloreNerina`).
+- `runtime simulate_key` sostituisce lo stato di tutta la tastiera: premere un tasto rilascia quelli
+  tenuti. Per questo, e perché fuori fuoco gli eventi arrivano tra due fotogrammi, le pressioni singole
+  (salto, accovacciata) si leggono con `performed` e restano in attesa finché il controller le consuma:
+  `WasPressedThisFrame` le perde.
