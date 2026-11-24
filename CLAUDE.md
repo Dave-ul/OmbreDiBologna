@@ -19,6 +19,15 @@ bordo per aggrapparsi. I bordi dei tetti si prendono anche senza `Appiglio`, sol
 scivola tra `PendenzaScivolata` e `PendenzaMassimaScivolata`: sopra è la faccia di testa di un blocco toccata
 dal raggio su uno spigolo (un ritardo non va: correndo giù da una falda Nerina rimbalza e i contatti sono brevi).
 
+Acqua e cadute (prompt 1.4): componenti `Acqua` (cubo senza collider: centro, scala e imbardata fanno lo
+`SpecchioAcqua`; `nasconde` per le vasche dei tintori) e `PuntoTuffo` (piedi sul bordo, asse Z verso il salto,
+`bersaglio` sulla superficie). Logica in `Runtime/Acqua` e `Runtime/Salute`, collegamento in
+`ControlloreNerina.Acqua.cs`. Si nuota da `ProfonditaNuoto` (piedi sotto la superficie) e si esce sopra
+`ProfonditaUscita`; l'acqua alta almeno `ProfonditaSicura` annulla la caduta. Dall'acqua si esce aggrappandosi
+alla sponda: il bordo deve stare tra le mani a galla (superficie + 0,2 m) e mezzo metro sopra. La caduta si misura
+dall'apice all'atterraggio; un appiglio, uno scavalco o l'acqua la interrompono. Tuffi da 12-13 m arrivano in acqua
+a circa 24 m/s: il canale della Palestra è profondo 5,5 m perché l'acqua li fermi prima del fondo.
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.
@@ -74,5 +83,9 @@ dal raggio su uno spigolo (un ritardo non va: correndo giù da una falda Nerina 
 - Una finestra modale si chiude con `ydotool` (socket `/run/user/1000/.ydotool_socket`): gli spostamenti assoluti
   non funzionano, usa quelli relativi e leggi la posizione con uno script KWin (`print(workspace.cursorPos)`
   nel journal); il clic va come `click 0x40` e poi `click 0x80`.
+- Per le prove in Play mode con un programma di tasti e un registro su file: `script eval --file` con una callback
+  in `EditorApplication.update` (vedi sopra). `gameobject set_transform` resta salvato nella scena: alla fine
+  ricostruisci la Palestra. La rotazione data a Nerina nella scena vale come imbardata iniziale.
 - `MaterialiPalestra.Salva` riserializza i materiali esistenti a ogni ricostruzione (perdono `RenderType`):
-  se l'unica modifica è quella, ripristinali con `git checkout` prima del commit.
+  se l'unica modifica è quella, ripristinali con `git checkout` prima del commit
+  (anche quelli trasparenti delle vasche, che perdono le parole chiave aggiunte da Unity).

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace OmbreDiBologna.Editor
 {
@@ -11,6 +12,17 @@ namespace OmbreDiBologna.Editor
         const string Levigatezza = "_Smoothness";
         const float LevigatezzaOpaca = 0.15f;
         const int LatoScacchiera = 2;
+        const string ParolaTrasparente = "_SURFACE_TYPE_TRANSPARENT";
+        const string TipoSuperficie = "_Surface";
+        const string ModoFusione = "_Blend";
+        const string FusioneSorgente = "_SrcBlend";
+        const string FusioneDestinazione = "_DstBlend";
+        const string FusioneSorgenteAlfa = "_SrcBlendAlpha";
+        const string FusioneDestinazioneAlfa = "_DstBlendAlpha";
+        const string ScritturaProfondita = "_ZWrite";
+        const float LevigatezzaAcqua = 0.85f;
+        const float SuperficieTrasparente = 1f;
+        const float FusioneAlfa = 0f;
 
         public static readonly Color PavimentoChiaro = new(0.62f, 0.62f, 0.6f);
         public static readonly Color PavimentoScuro = new(0.5f, 0.5f, 0.49f);
@@ -20,12 +32,34 @@ namespace OmbreDiBologna.Editor
         public static readonly Color Robbia = new(0.62f, 0.16f, 0.12f);
         public static readonly Color Ocra = new(0.82f, 0.6f, 0.22f);
         public static readonly Color Legno = new(0.42f, 0.28f, 0.16f);
+        public static readonly Color AcquaCanale = new(0.16f, 0.34f, 0.36f, 0.6f);
+        public static readonly Color VascaRobbia = new(0.55f, 0.08f, 0.07f, 0.93f);
+        public static readonly Color VascaGuado = new(0.1f, 0.18f, 0.45f, 0.93f);
 
         public static Material TintaUnita(string nome, Color colore)
         {
             var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
             materiale.SetColor(ColoreBase, colore);
             materiale.SetFloat(Levigatezza, LevigatezzaOpaca);
+            return AssetGenerati.Salva(materiale, Percorso(nome));
+        }
+
+        /// <summary>Acqua: Lit trasparente con fusione alfa, lucida e senza scrittura nel buffer di profondità.</summary>
+        public static Material Trasparente(string nome, Color colore)
+        {
+            var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
+            materiale.SetColor(ColoreBase, colore);
+            materiale.SetFloat(Levigatezza, LevigatezzaAcqua);
+            materiale.SetFloat(TipoSuperficie, SuperficieTrasparente);
+            materiale.SetFloat(ModoFusione, FusioneAlfa);
+            materiale.SetFloat(FusioneSorgente, (float)BlendMode.SrcAlpha);
+            materiale.SetFloat(FusioneDestinazione, (float)BlendMode.OneMinusSrcAlpha);
+            materiale.SetFloat(FusioneSorgenteAlfa, (float)BlendMode.One);
+            materiale.SetFloat(FusioneDestinazioneAlfa, (float)BlendMode.OneMinusSrcAlpha);
+            materiale.SetFloat(ScritturaProfondita, 0f);
+            materiale.SetOverrideTag("RenderType", "Transparent");
+            materiale.EnableKeyword(ParolaTrasparente);
+            materiale.renderQueue = (int)RenderQueue.Transparent;
             return AssetGenerati.Salva(materiale, Percorso(nome));
         }
 

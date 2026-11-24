@@ -55,6 +55,9 @@ namespace OmbreDiBologna
         /// <summary>Velocità del corpo quando torna alla fisica.</summary>
         public Vector3 VelocitaRilascio { get; private set; }
 
+        /// <summary>Dopo aver lasciato la presa ci si può riaggrappare senza toccare terra (es. a nuoto).</summary>
+        public void PermettiPresa() => attendeTerra = false;
+
         public void Aggiorna(in IngressoArrampicata ingresso, float dt)
         {
             AppenaLiberata = false;

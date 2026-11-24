@@ -7,7 +7,10 @@ using static OmbreDiBologna.Editor.BlocchiPalestra;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso, muri, muri d'arrampicata, tetti e ostacoli bassi.</summary>
+    /// <summary>
+    /// Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso, muri,
+    /// muri d'arrampicata, tetti, ostacoli bassi e, oltre il bordo nord, il canale dei tintori con vasche e tuffi.
+    /// </summary>
     public static class CostruttorePalestra
     {
         public const string PercorsoScena = AssetGenerati.CartellaScene + "/Palestra.unity";
@@ -85,6 +88,8 @@ namespace OmbreDiBologna.Editor
             var telecamera = AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera");
             var arrampicata = AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata");
             var parkour = AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour");
+            var acqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
+            var salute = AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute");
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreaAmbiente();
@@ -100,7 +105,8 @@ namespace OmbreDiBologna.Editor
             MuriDArrampicata.Crea(radice, materiali.Medio, materiali.Legno);
             PercorsoTetti.Crea(radice, materiali.Chiaro, materiali.Medio, materiali.Legno);
             PercorsoOstacoli.Crea(radice, materiali.Scuro, materiali.Legno);
-            CostruttoreNerina.Crea(Partenza, movimento, arrampicata, parkour, telecamera);
+            CanaleDeiTintori.Crea(radice, new CanaleDeiTintori.Materiali(materiali.Chiaro, materiali.Medio, materiali.Scuro, materiali.Legno));
+            CostruttoreNerina.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

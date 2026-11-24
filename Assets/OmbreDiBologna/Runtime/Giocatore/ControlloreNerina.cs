@@ -7,10 +7,11 @@ namespace OmbreDiBologna
     /// Collega comandi, telecamera e CharacterController al MotoreMovimento, alla MacchinaArrampicata e
     /// alla MacchinaParkour. Mentre Nerina è appesa o scavalca il CharacterController è spento e il corpo
     /// segue la macchina. Con la corsa libera tenuta scavalca gli ostacoli bassi, salta da sola tra i tetti
-    /// correggendo la traiettoria e si aggrappa anche ai bordi senza Appiglio.
+    /// correggendo la traiettoria e si aggrappa anche ai bordi senza Appiglio. L'acqua, i tuffi e i danni da
+    /// caduta sono in ControlloreNerina.Acqua.cs.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class ControlloreNerina : MonoBehaviour
+    public sealed partial class ControlloreNerina : MonoBehaviour
     {
         const float MargineRaggio = 0.95f;
 
@@ -51,12 +52,14 @@ namespace OmbreDiBologna
         {
             corpo = GetComponent<CharacterController>();
             motore = new MotoreMovimento(config);
+            motore.Riprendi(Vector3.zero, transform.eulerAngles.y);
             arrampicata = new MacchinaArrampicata(configArrampicata);
             parkour = new MacchinaParkour(configParkour);
             sensori = new SensoriParkour(configParkour, config, gameObject.layer);
             partenza = transform.position;
             AdattaCorpo(corpo, config);
             altezzaApplicata = config.AltezzaInPiedi;
+            PreparaAcquaESalute();
         }
 
         /// <summary>Porta raggio, gradino, pendenza e altezza in piedi del CharacterController ai valori della configurazione.</summary>
@@ -75,10 +78,13 @@ namespace OmbreDiBologna
             var dt = Time.deltaTime;
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
+            if (parkour.Attiva || arrampicata.Appesa) caduta.Interrompi();
             if (parkour.Attiva)
                 AggiornaParkour(dt);
             else if (arrampicata.Appesa)
                 AggiornaAppesa(salto, accovacciata, dt);
+            else if (nuoto.Attivo)
+                AggiornaInAcqua(accovacciata, dt);
             else
                 AggiornaLibera(salto, accovacciata, dt);
         }
@@ -87,11 +93,14 @@ namespace OmbreDiBologna
         {
             var corsaLibera = comandi.CorsaLibera && corpo.isGrounded;
             if (corsaLibera && ProvaOstacolo()) return;
-            if (corsaLibera && ProvaSaltoTraTetti(salto)) salto = false;
+            if (corpo.isGrounded && ProvaTuffo(salto)) salto = false;
+            else if (corsaLibera && ProvaSaltoTraTetti(salto)) salto = false;
             var velocita = motore.Aggiorna(LeggiIngresso(salto, accovacciata), LeggiContatti(), dt);
             ApplicaAltezza(motore.AltezzaCorpo);
             corpo.Move(velocita * dt);
             transform.rotation = Quaternion.Euler(0f, motore.Imbardata, 0f);
+            if (EntraInAcqua()) return;
+            if (RegistraCaduta()) return;
             if (transform.position.y < config.QuotaRitorno)
             {
                 TornaAllaPartenza();
@@ -229,6 +238,8 @@ namespace OmbreDiBologna
 
         void TornaAllaPartenza()
         {
+            nuoto.Esci();
+            caduta.Interrompi();
             corpo.enabled = false;
             transform.position = partenza;
             corpo.enabled = true;

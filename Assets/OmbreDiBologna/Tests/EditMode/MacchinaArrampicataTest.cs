@@ -245,6 +245,19 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Lascia_InAcqua_PermettiPresa_SiRiaggrappa()
+        {
+            var presa = Presa(1, 0f, QuotaPrimo);
+            AggrappaA(presa);
+            macchina.Aggiorna(Appesa(lascia: true), Passo);
+            Ripeti(Libero(Vector3.down * 3f), config.PausaDopoRilascio * 2f);
+
+            macchina.PermettiPresa();
+            macchina.Aggiorna(Libero(PiediConLeManiSu(presa.Centro)), Passo);
+            Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
+        }
+
+        [Test]
         public void SaltoAllIndietro_DopoLaPausaSiPuoRiaggrappare()
         {
             var presa = Presa(1, 0f, QuotaPrimo);
