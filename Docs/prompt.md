@@ -146,7 +146,7 @@ Nota dopo l'esecuzione: sulla città di prova le scene passano da 15,1 MB (una) 
 renderer da 4210 a 12; le mesh unite pesano 7,1 MB in testo. Sulla pianta intera il peso si sposta nelle mesh: nel 2.5
 misura `Generati/MeshUnite` e valuta se tenerla fuori da git e rigenerarla dal builder.
 
-### 2.5 Isolati sulla pianta vera
+### 2.5 Isolati sulla pianta vera (fatto)
 ```
 Generalizza il generatore di isolati ai poligoni della pianta storica: fronti lungo i lati, angoli concavi e
 convessi, lotti stretti al centro e più larghi verso le mura, orti e conventi dove la veduta del 1575 li
@@ -154,6 +154,11 @@ mostra. Portici solo lungo le strade che li avevano, da un elenco in configurazi
 gentilizie note nel 1506 come torri alte e strette, scalabili. Scena "Bologna 1506" al posto della Città di
 prova, generata dal builder con le scene dei quartieri.
 ```
+Nota dopo l'esecuzione: 225 isolati su 231 (123 di case, 43 orti, 5 conventi, 54 blocchi unici con terrazza), 2736 case,
+1145 corpi d'angolo, 1745 muri di cinta, 12 torri. Scene dei quartieri tra 3,5 e 7,4 MB; mesh unite 82 MB, tenute fuori da
+git e rigenerate dal builder. Le Due Torri, l'Arengo e la torre dell'Orologio restano al 2.7. A San Giovanni in Monte non
+c'è il chiostro (quelli attuali sono del 1543-1549); a San Domenico e ai Servi il chiostro non entra nello spazio libero
+dell'isolato.
 
 ### 2.6 Mura, porte e canali
 ```

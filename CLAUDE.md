@@ -31,8 +31,9 @@ a circa 24 m/s: il canale della Palestra è profondo 5,5 m perché l'acqua li fe
 
 Città (prompt 2.1): logica pura in `Runtime/Citta` (`PianoCitta` griglia 3x3 con la piazza al centro,
 `DisposizioneCitta` lotti in moduli interi, piani, tinte, comignoli e altane; `MeshTetto` e `MeshArco` danno
-`DatiMesh` senza toccare `UnityEngine.Mesh`), builder in `Editor/Citta` ("Ombre/Ricostruisci Città", parametri in
-`Generati/Config/ConfigCitta`). Lo spazio locale di una casa ha Z verso la strada e la facciata in Z = 0. I fronti
+`DatiMesh` senza toccare `UnityEngine.Mesh`); case, tetti e unione in `Editor/Citta` (parametri in
+`Generati/Config/ConfigCitta`). La città di prova a griglia (`PianoCitta`, `DisposizioneCitta.Case`) non ha più una scena:
+resta come logica testata, la scena vera è Bologna 1506. Lo spazio locale di una casa ha Z verso la strada e la facciata in Z = 0. I fronti
 nord e sud coprono il lato dell'isolato, est e ovest stanno tra le case d'angolo: lati e lotti devono dividersi in
 moduli (`DisposizioneCitta.Valida`). Le mesh di tetti e archi sono asset in `Generati/Mesh`, una per misura; quelle
 non più usate si cancellano a fine costruzione. Appigli: capitelli (~2,5 m, da terra), marcapiani, davanzali,
@@ -51,7 +52,7 @@ strade del centro. Dopo la costruzione `UnioneIsolato` fonde tutti i renderer di
 una sotto-mesh per materiale, vertici `VerticeCompatto` da 20 byte) sul figlio "Aspetto" e lascia solo collider e appigli.
 "Aspetto" è statico ma senza `BatchingStatic`: lo static batching di Unity rovina le normali SNorm8 e in Play mode interi
 isolati diventavano neri, con raggiere chiare sotto gli archi. Le scene additive nuove si creano solo con le altre salvate.
-Città di prova: scene da 15,1 MB a 5,1 MB (la più grande 1,9 MB), oggetti da 7049 a 3900, renderer da 4210 a 12, mesh
+Città di prova (prima del 2.5): scene da 15,1 MB a 5,1 MB (la più grande 1,9 MB), oggetti da 7049 a 3900, renderer da 4210 a 12, mesh
 unite 7,1 MB. La telecamera legge il mouse vero anche con l'Editor fuori fuoco: nelle prove registra `TelecameraLucio.Imbardata`.
 
 Pianta storica (prompt 2.3): `Strumenti/scarica_pianta_osm.py` (`python3 -I`) scarica una volta da Overpass strade con
@@ -66,6 +67,22 @@ segnati `mura`), `GrafoStrade` (aggancio, incroci, ritaglio sul confine, vicoli 
 buco dell'isolato (`IsolatoPianta.Buchi`). "Ombre/Pianta storica/Controlla e disegna" scrive `Docs/pianta-1506.svg`
 (isolati marroni, piazze chiare): guardalo dopo ogni cambio ai dati. Nella scena la y della pianta diventa la z.
 Il GeoJSON si legge con Newtonsoft (`com.unity.nuget.newtonsoft-json`, dipendenza esplicita nel manifest).
+
+Bologna 1506 (prompt 2.5): "Ombre/Ricostruisci Bologna 1506" (`Editor/Bologna/CostruttoreBologna`, in batchmode
+`-executeMethod OmbreDiBologna.Editor.CostruttoreBologna.DaRigaDiComando`, circa 35 s) fa `Scene/Bologna1506.unity` (cielo,
+sole, selciato, piazze, orti, Lucio in Piazza Maggiore) e `Scene/Bologna1506/Quartiere_<Quartiere>.unity`. Scene e
+`Generati/MeshUnite` (circa 80 MB) sono fuori da git: dopo un clone si rigenerano col builder. Logica pura in `Runtime/Isolati`:
+`Facciate` (semplifica i contorni, toglie i vicoli ciechi, `Regola` chiude i lati che rientrando si capovolgono o sono più corti
+delle ugnature, smussa gli spigoli acuti e riempie le tacche), `AnelloIsolato` (file di lotti lungo i lati con le case a
+sinistra del contorno, pezzi d'angolo convessi, rombi dietro gli angoli rientranti; in senso orario fa un chiostro),
+`DisposizioneBologna` + `RecintiETorri` (facciata a mezza strada, profondità che scende fino a `ProfonditaMinima`, se no un
+blocco unico con terrazza; lotti e piani che cambiano dal centro alle mura; orti, conventi con il chiostro, torri che tolgono le
+case che prendono; case tolte su canali scoperti e piazze chiuse). Costanti in `Generati/Config/ConfigIsolati` (anche le
+strade porticate, con la fonte); torri e conventi in `Dati/torri-1506.tsv` e `Dati/conventi-1506.tsv` (`LettoreLuoghi`).
+Dopo l'unione `CompattaIsolato` porta gli appigli in un `GruppoAppigli` per isolato (registro a griglia `RegistroAppigli`,
+interrogato da `Appiglio.Vicini`) e i box collider dritti sul loro pezzo: 52.000 appigli e scene sotto gli 8 MB.
+Prima di toccare i dati prova `DisposizioneBologna` sulla pianta vera con `script eval` (isolati scartati, torri fuori,
+sovrapposizioni): i test con piante finte non vedono i contorni OSM storti.
 
 ## Struttura
 

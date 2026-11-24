@@ -12,20 +12,20 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/OmbreDiBologna/Scene/Citta.unity
-    guid: f267c53c1f826cfc8b24d63a96f29d84
+    path: Assets/OmbreDiBologna/Scene/Bologna1506.unity
+    guid: ad540f0a0a3f3e17a8a37ca472ec7307
   - enabled: 1
-    path: Assets/OmbreDiBologna/Scene/Citta/Quartiere_PortaStiera.unity
-    guid: ac8051e0a86a3afc4b309e0f3fc6eed5
+    path: Assets/OmbreDiBologna/Scene/Bologna1506/Quartiere_PortaStiera.unity
+    guid: 5516b0852078fc825a1b42f9fdf2833a
   - enabled: 1
-    path: Assets/OmbreDiBologna/Scene/Citta/Quartiere_PortaPiera.unity
-    guid: 8dcb3495b37d4c365851a3db6c6a519c
+    path: Assets/OmbreDiBologna/Scene/Bologna1506/Quartiere_PortaPiera.unity
+    guid: ff9ff5ce5e0c43a689292fa29d7918e4
   - enabled: 1
-    path: Assets/OmbreDiBologna/Scene/Citta/Quartiere_PortaRavennate.unity
-    guid: 0b077094e47e5f78aabc2cf60bd7548b
+    path: Assets/OmbreDiBologna/Scene/Bologna1506/Quartiere_PortaRavennate.unity
+    guid: dfc444859169d72b6ba5c91233b4846c
   - enabled: 1
-    path: Assets/OmbreDiBologna/Scene/Citta/Quartiere_PortaProcola.unity
-    guid: de6432a1137047fddb8895b9be5cf06a
+    path: Assets/OmbreDiBologna/Scene/Bologna1506/Quartiere_PortaProcola.unity
+    guid: d07c2956f46d5f13f8d791de2e74fb12
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -1,0 +1,8 @@
+nome	lat	lon	chiostro	fonte	nota
+# Conventi in piedi nel 1506: l'isolato che contiene il punto (o il più vicino) diventa recinto con orto e, se chiostro=si, un chiostro.
+# Coordinate della chiesa da OpenStreetMap (Nominatim). Campi separati da tabulazioni.
+San Domenico	44.4894663	11.3446045	si	WP-SanDomenico	domenicani dal 1219, chiesa consacrata nel 1251, chiostri dei secoli XIV e XV
+San Francesco	44.4947643	11.3356465	si	WP-SanFrancesco	francescani dal 1236, chiesa completa nel 1263, chiostro dei Morti (XIV) e chiostro grande (XV)
+Corpus Domini	44.4892187	11.3395271	si	WP-CorpusDomini	monastero fondato da Caterina de' Vigri nel 1456, chiesa del 1477-1480
+Santa Maria dei Servi	44.4916127	11.3526339	si	TCI-Levante	serviti dal 1265, chiesa del 1346-1354; il quadriportico è progettato a fine Trecento (SDB-1288)
+San Giovanni in Monte	44.4905313	11.3487369	no	WP-SanGiovanniMonte	monastero grande già nel 1428, chiesa rifatta nel 1440; i chiostri attuali sono del 1543-1549

@@ -25,9 +25,9 @@ namespace OmbreDiBologna.Editor
             AssetGenerati.AssicuraCartella(Cartella);
         }
 
-        public Mesh Tetto(float larghezza) =>
-            Prendi($"Tetto_{Misura(larghezza)}x{Misura(config.ProfonditaCase)}_g{Misura(config.Gronda)}_p{Misura(config.PendenzaFalde)}",
-                () => MeshTetto.Capanna(larghezza, config.ProfonditaCase, config.Gronda, config.PendenzaFalde));
+        public Mesh Tetto(float larghezza, float profondita) =>
+            Prendi($"Tetto_{Misura(larghezza)}x{Misura(profondita)}_g{Misura(config.Gronda)}_p{Misura(config.PendenzaFalde)}",
+                () => MeshTetto.Capanna(larghezza, profondita, config.Gronda, config.PendenzaFalde));
 
         public Mesh Arco(float luce, float altezza) =>
             Prendi($"Arco_{Misura(luce)}x{Misura(altezza)}_s{Misura(config.LatoPilastro)}_n{config.SegmentiArco}",

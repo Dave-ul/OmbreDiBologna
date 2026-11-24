@@ -63,7 +63,7 @@ namespace OmbreDiBologna
         }
 
         /// <summary>Tinta a caso tra tutte tranne quella della casa precedente.</summary>
-        static int TintaDiversa(int precedente, int tinte, Random caso)
+        public static int TintaDiversa(int precedente, int tinte, Random caso)
         {
             if (precedente < 0) return caso.Next(tinte);
             var tinta = caso.Next(tinte - 1);
@@ -71,7 +71,7 @@ namespace OmbreDiBologna
         }
 
         /// <summary>Un'altana sulle case abbastanza larghe, altrimenti forse un comignolo a metà di una falda.</summary>
-        static void DecoraTetto(Casa casa, ConfigCitta config, Random caso)
+        public static void DecoraTetto(Casa casa, ConfigCitta config, Random caso)
         {
             var c = config.LatoComignolo;
             var altanaPossibile = casa.Larghezza >= config.LatoAltana + config.MargineAltana * 2f;
@@ -125,9 +125,14 @@ namespace OmbreDiBologna
         }
 
         /// <summary>L'arco più largo possibile, in qualunque lotto, deve stare sotto la fascia del portico.</summary>
-        static void ValidaArchi(ConfigCitta config)
+        static void ValidaArchi(ConfigCitta config) => ValidaArchi(config, config.LarghezzaLottoMinima, config.LarghezzaLottoMassima);
+
+        /// <summary>Come sopra per lotti tra le larghezze date: ArgumentException se un arco non sta nel portico.</summary>
+        public static void ValidaArchi(ConfigCitta config, float larghezzaMinima, float larghezzaMassima)
         {
-            for (var moduli = ModuliMinimi(config); moduli <= ModuliMassimi(config); moduli++)
+            var minimi = Mathf.Max(1, Mathf.CeilToInt(larghezzaMinima / config.Modulo - TolleranzaModulo));
+            var massimi = Mathf.FloorToInt(larghezzaMassima / config.Modulo + TolleranzaModulo);
+            for (var moduli = minimi; moduli <= massimi; moduli++)
             {
                 var larghezza = moduli * config.Modulo;
                 var luce = larghezza / Ripartizione.Numero(larghezza, config.PassoArchi) - config.LatoPilastro;

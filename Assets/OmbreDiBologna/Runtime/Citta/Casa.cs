@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmbreDiBologna
@@ -10,7 +11,7 @@ namespace OmbreDiBologna
     public sealed class Casa
     {
         public int Isolato;
-        /// <summary>Lato dell'isolato: 0 nord, 1 est, 2 sud, 3 ovest.</summary>
+        /// <summary>Fronte dell'isolato su cui sta la casa (nella città di prova 0 nord, 1 est, 2 sud, 3 ovest).</summary>
         public int Fronte;
         /// <summary>Posizione lungo il fronte, a partire da 0.</summary>
         public int Indice;
@@ -24,6 +25,8 @@ namespace OmbreDiBologna
         public int Piani;
         public float AltezzaFacciata;
         public int Tinta;
+        /// <summary>Piano terra arretrato dietro gli archi; senza portico la facciata scende fino a terra.</summary>
+        public bool Portico = true;
 
         public bool HaComignolo;
         /// <summary>Centro del comignolo nello spazio locale: x lungo la facciata, y verso la strada (Z locale).</summary>
@@ -43,6 +46,18 @@ namespace OmbreDiBologna
                 var b = Origine + mezzo - Avanti * Profondita;
                 return new Rettangolo(a.x, a.z, b.x, b.z);
             }
+        }
+
+        /// <summary>Impronta a terra sul piano della pianta (x, z), in senso antiorario, gronde escluse.</summary>
+        public List<Vector2> ImprontaSullaPianta()
+        {
+            var mezzo = Destra * (Larghezza * 0.5f);
+            var dietro = Avanti * Profondita;
+            var punti = new[] { Origine - mezzo, Origine + mezzo, Origine + mezzo - dietro, Origine - mezzo - dietro };
+            var impronta = new List<Vector2>(punti.Length);
+            foreach (var p in punti) impronta.Add(new Vector2(p.x, p.z));
+            if (Geometria2D.AreaConSegno(impronta) < 0f) impronta.Reverse();
+            return impronta;
         }
 
         public override string ToString() =>

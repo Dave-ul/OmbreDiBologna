@@ -102,6 +102,23 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   Cavaticcio era tutto scoperto fino agli anni Trenta (SM-FaccettaNera). L'Aposa nel 1865 scorreva ancora scoperto
   per oltre 800 m dentro le mura (SB-Aposa), ma il tratto tra San Martino e Santa Maria dei Piantavigne, lungo via
   dell'Inferno, era coperto dal 1462 (SB-AposaSanMartino).
+- **Portici**: lo statuto del 1288 impone il portico a ogni casa nuova "in civitate vel burgis", alto almeno sette
+  piedi (circa 2,66 m), anche nelle strade che ne avevano solo una parte. Portici documentati prima del 1506: Casa
+  Isolani in Strada Maggiore (circa 1250, in legno), Palazzo Grassi in via Marsala (XIII secolo), case Seracchioli in
+  piazza della Mercanzia, case Azzoguidi e Ramponesi tra via San Nicolò e via del Carro (XIV secolo), via Santa
+  Caterina e Saragozza, Strada San Donato (via Zamboni), piazza Santo Stefano, il portico dell'Arcivescovado in via
+  Altabella (1293). (SDB-1288) Portico in legno dell'ex orfanotrofio di San Leonardo in via Begatto. (UNIBO-Portico)
+- **Torri gentilizie**: delle torri superstiti, costruite soprattutto tra XII e XIII secolo, nel gioco ci sono Azzoguidi
+  (61 m), Prendiparte (59,5), Scappi (39), Galluzzi (31), Conoscenti (30), Alberici (27), Toschi (26), Lambertini,
+  Ramponi (25), Guidozagni (20), Bertolotti e Catalani (16). Le altezze sono quelle di oggi: nel 1506 alcune potevano
+  essere più alte. (WP-Torri; coordinate OSM-Torri)
+- **Conventi**: San Domenico (domenicani dal 1219, chiesa consacrata nel 1251, chiostri del XIV e XV secolo,
+  WP-SanDomenico); San Francesco (dal 1236, chiesa completa nel 1263, chiostro dei Morti del XIV e chiostro grande del
+  XV, WP-SanFrancesco); Corpus Domini (fondato da Caterina de' Vigri nel 1456, chiesa del 1477-1480, WP-CorpusDomini);
+  Santa Maria dei Servi (serviti dal 1265, chiesa del 1346-1354, TCI-Levante); San Giovanni in Monte (monastero già
+  grande nel 1428, chiesa rifatta nel 1440; i chiostri attuali sono del 1543-1549, WP-SanGiovanniMonte).
+- **Orti**: verso levante l'area dentro la terza cerchia era "ortiva e imperfettamente urbanizzata" e si è costruita fitta
+  solo dopo (TCI-Levante); la veduta vaticana del 1575 mostra orti e broli nella fascia vicino alle mura.
 - **Quartieri**: dal Duecento la città è divisa in quattro quartieri amministrativi e militari, Porta Stiera,
   Porta Procola, Porta Ravennate e Porta Piera, dal nome di porte della prima cerchia. All'interno le case si
   raggruppano per parrocchie. (SM-Porte; OB-Numerazione) Confini secondo Guidicini: Porta Piera tra via Galliera e
@@ -172,6 +189,9 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
   [Guasto, del](https://www.storiaememoriadibologna.it/archivio/luoghi/guasto-del),
   [Indipendenza, dell'](https://www.storiaememoriadibologna.it/archivio/luoghi/indipendenza-dell),
   [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna)
+- **OSM-Torri**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: coordinate delle torri e delle chiese
+- **SDB-1288**: [Storia di Bologna, 1288: dai portici privati all'obbligo pubblico](https://www.storiadibologna.it/storia/medioevo/1288-dai-portici-privati-allobbligo-pubblico)
+- **TCI-Levante**: [Touring Club Italiano, Bologna entro la terza cerchia: le aree di levante](https://emiliaromagnaturismo.it/it/tci-itinerari/bologna-entro-la-terza-cerchia-le-aree-di-levante)
 - **TR-Alidosi**: [Treccani DBI, Alidosi Francesco](https://www.treccani.it/enciclopedia/alidosi-francesco-detto-il-cardinal-di-pavia_(Dizionario-Biografico)/)
 - **TR-Annibale**: [Treccani DBI, Bentivoglio Annibale](https://www.treccani.it/enciclopedia/annibale-bentivoglio_(Dizionario-Biografico)/)
 - **TR-Ermes**: [Treccani DBI, Bentivoglio Ermes](https://www.treccani.it/enciclopedia/ermes-bentivoglio_(Dizionario-Biografico)/)
@@ -189,7 +209,13 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-Mura**: [Wikipedia, Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna)
 - **WP-Palazzo**: [Wikipedia, Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio)
 - **WP-Petronio**: [Wikipedia, San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna))
+- **UNIBO-Portico**: [Università di Bologna, Il portico bolognese](https://cris.unibo.it/retrieve/e1dcb338-ebab-7715-e053-1705fe0a6cc9/IlPorticoBolognese_completo.pdf)
+- **WP-CorpusDomini**: [Wikipedia, Chiesa del Corpus Domini](https://it.wikipedia.org/wiki/Chiesa_del_Corpus_Domini_(Bologna))
+- **WP-SanDomenico**: [Wikipedia, Basilica di San Domenico](https://it.wikipedia.org/wiki/Basilica_di_San_Domenico_(Bologna))
+- **WP-SanFrancesco**: [Wikipedia, Basilica di San Francesco](https://it.wikipedia.org/wiki/Basilica_di_San_Francesco_(Bologna))
+- **WP-SanGiovanniMonte**: [Wikipedia, Chiesa di San Giovanni in Monte](https://it.wikipedia.org/wiki/Chiesa_di_San_Giovanni_in_Monte)
 - **WP-Statua**: [Wikipedia, Giulio II benedicente](https://it.wikipedia.org/wiki/Giulio_II_benedicente)
+- **WP-Torri**: [Wikipedia, Torri di Bologna](https://it.wikipedia.org/wiki/Torri_di_Bologna)
 - **design**: date già raccolte in `Docs/design.md` (fase 0), da ricontrollare quando servono.
 - Per la pianta: [veduta vaticana del 1575](http://www.centrofasoli.unibo.it/cd_bo/fonti_iconografiche/generale/vaticana.html)
   (Centro Gina Fasoli; il nord è in basso; 69 anni dopo, ma prima delle grandi demolizioni),

@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ef8982a9a9dd3d499aa1812a49af4e7, type: 3}
+  m_Name: ConfigIsolati
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigIsolati
+  TolleranzaSemplifica: 0.4
+  LatoMinimo: 2.5
+  MarginePiazza: 0.5
+  DistanzaDalleMura: 4
+  MezzaStradaPredefinita: 2
+  SvoltaMassima: 135
+  RiduzioneProfondita: 0.85
+  ProfonditaMinima: 6
+  AreaMassimaMassa: 2500
+  LottiCentro: {x: 5, y: 7}
+  LottiMura: {x: 7, y: 10}
+  PianiCentro: {x: 3, y: 4}
+  PianiMura: {x: 2, y: 3}
+  SogliaOrti: 0.6
+  ProbabilitaOrto: 0.6
+  QuotaCaseOrto: 0.35
+  AltezzaMuro: 2.8
+  SpessoreMuro: 0.6
+  LatoChiostro: 22
+  ProfonditaChiostro: 7
+  PianiChiostro: 2
+  LatoTorre: 7.5
+  ScalaAltezzaTorri: 1
+  PassoAppigliTorre: 2.4
+  PrimoAppiglioTorre: 2.4
+  MargineAppigliTorre: 0.6
+  SpazioAttornoTorre: 0.3
+  MargineCanale: 3
+  Orto: {r: 0.36, g: 0.45, b: 0.24, a: 1}
+  Muro: {r: 0.66, g: 0.38, b: 0.26, a: 1}
+  StradePorticate:
+  - Nome: Strada Maggiore
+    Fonte: SDB-1288
+  - Nome: Via Marsala
+    Fonte: SDB-1288
+  - Nome: Piazza della Mercanzia
+    Fonte: SDB-1288
+  - Nome: "Via San Nicol\xF2"
+    Fonte: SDB-1288
+  - Nome: Via del Carro
+    Fonte: SDB-1288
+  - Nome: Via Santa Caterina
+    Fonte: SDB-1288
+  - Nome: Via Saragozza
+    Fonte: SDB-1288
+  - Nome: Via Zamboni
+    Fonte: SDB-1288
+  - Nome: Piazza Santo Stefano
+    Fonte: SDB-1288
+  - Nome: Via Altabella
+    Fonte: SDB-1288
+  - Nome: Via Begatto
+    Fonte: UNIBO-Portico
+  - Nome: Piazza Maggiore
+    Fonte: SB-Podesta

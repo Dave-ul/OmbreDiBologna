@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using static OmbreDiBologna.Editor.BlocchiPalestra;
+
+namespace OmbreDiBologna.Editor
+{
+    /// <summary>
+    /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, selciato,
+    /// piazze, orti e Lucio in Piazza Maggiore; gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di
+    /// appigli, stanno nella scena del loro quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
+    /// </summary>
+    public static class CostruttoreBologna
+    {
+        public const string PercorsoScena = AssetGenerati.CartellaScene + "/Bologna1506.unity";
+        public const string CartellaQuartieri = AssetGenerati.CartellaScene + "/Bologna1506";
+        const string Menu = "Ombre/Ricostruisci Bologna 1506";
+        const string CartellaDati = "Assets/OmbreDiBologna/Dati";
+        const string PrefissoMesh = "Bologna_";
+        const float SpessoreSelciato = 1f;
+        const float MargineSelciato = 20f;
+        const float QuotaPiazze = 0.02f;
+        const float QuotaOrti = 0.03f;
+        const float ByteInMegabyte = 1024f * 1024f;
+
+        [MenuItem(Menu)]
+        public static void DaMenu() => Debug.Log(Costruisci());
+
+        /// <summary>Punto d'ingresso per -executeMethod in batchmode: esce con 0 se le scene sono salvate.</summary>
+        public static void DaRigaDiComando()
+        {
+            try
+            {
+                Debug.Log(Costruisci());
+                EditorApplication.Exit(0);
+            }
+            catch (Exception errore)
+            {
+                Debug.LogException(errore);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        public static string PercorsoQuartiere(Quartiere quartiere) => $"{CartellaQuartieri}/{Quartieri.NomeScena(quartiere)}.unity";
+
+        public static string Costruisci()
+        {
+            var orologio = System.Diagnostics.Stopwatch.StartNew();
+            AssetGenerati.AssicuraCartella(CartellaQuartieri);
+            var configPianta = StrumentiPianta.Config();
+            var citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            var isolati = AssetGenerati.Configurazione<ConfigIsolati>("ConfigIsolati");
+            var confini = AssetGenerati.Configurazione<ConfigQuartieri>("ConfigQuartieri");
+            var errori = confini.Errori();
+            if (errori.Count > 0) throw new InvalidOperationException("ConfigQuartieri: " + string.Join(" ", errori));
+            var pianta = StrumentiPianta.Costruisci(configPianta);
+            var (torri, conventi) = Luoghi(configPianta);
+            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi);
+
+            var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            AmbienteScena.CreaCieloESole();
+            var materiali = new MaterialiCitta(citta);
+            var orto = MaterialiPalestra.TintaUnita("Citta_Orto", isolati.Orto);
+            var muro = MaterialiPalestra.TintaUnita("Citta_Muro", isolati.Muro);
+            var archivio = new ArchivioMeshUnite();
+            CreaSuolo(Gruppo("Bologna 1506", null), pianta, disposta, materiali, orto, archivio);
+            CreaCaricatore();
+            CreaLucio(Vector3.zero);
+
+            var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
+            var conteggio = new Conteggio();
+            var catalogo = new CatalogoMesh(citta);
+            var costruttore = new CostruttoreCasa(citta, materiali, catalogo);
+            var corpi = new CostruttoreCorpi(citta, isolati, materiali, muro);
+            foreach (var isolato in disposta.Isolati)
+            {
+                var quartiere = Quartieri.Di(new Vector3(isolato.Centro.x, 0f, isolato.Centro.y), Vector3.zero, confini);
+                CreaIsolato(isolato, Gruppo($"Isolato {isolato.Indice}", radici[quartiere]), costruttore, corpi, archivio, conteggio);
+            }
+            var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
+
+            // Una scena additiva nuova si crea solo con le altre già salvate su disco.
+            Salva(comune, PercorsoScena);
+            var pesi = SalvaQuartieri(radici);
+            SceneManager.SetActiveScene(comune);
+            Salva(comune, PercorsoScena);
+            AggiornaBuild();
+            AssetDatabase.SaveAssets();
+            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds);
+        }
+
+        sealed class Conteggio
+        {
+            public int Case, Corpi, Muri, Torri, Vertici, Appigli, Collider, OggettiTolti;
+        }
+
+        static (List<TorreSullaPianta>, List<ConventoSullaPianta>) Luoghi(ConfigPianta config)
+        {
+            var proiezione = new ProiezioneLocale(config.Origine, config.Scala);
+            var torri = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "torri-1506.tsv")))
+                .Select(t => new TorreSullaPianta { Nome = t.Nome, Punto = proiezione.InMetri(t.Punto), Altezza = t.Altezza, Lato = t.Lato ?? 0f })
+                .ToList();
+            var conventi = LettoreLuoghi.Conventi(File.ReadAllText(Path.Combine(CartellaDati, "conventi-1506.tsv")))
+                .Select(c => new ConventoSullaPianta { Nome = c.Nome, Punto = proiezione.InMetri(c.Punto), Chiostro = c.Chiostro })
+                .ToList();
+            return (torri, conventi);
+        }
+
+        /// <summary>Case, corpi, muri e torri dell'isolato; poi mesh unita, collider sui pezzi e un gruppo di appigli.</summary>
+        static void CreaIsolato(IsolatoCostruito isolato, Transform radice, CostruttoreCasa costruttore, CostruttoreCorpi corpi,
+            ArchivioMeshUnite archivio, Conteggio conteggio)
+        {
+            radice.gameObject.isStatic = true;
+            foreach (var casa in isolato.Case) costruttore.Crea(casa, radice);
+            var terrazza = isolato.Tipo == TipoIsolato.Massa;
+            for (var i = 0; i < isolato.Angoli.Count; i++) corpi.Corpo(isolato.Angoli[i], radice, terrazza, $"{(terrazza ? "Blocco" : "Angolo")} {i}");
+            for (var i = 0; i < isolato.Muri.Count; i++) corpi.Muro(isolato.Muri[i], radice, $"Muro {i}");
+            foreach (var torre in isolato.Torri) corpi.Torre(torre, radice);
+            var nome = $"{PrefissoMesh}{isolato.Indice}";
+            var unita = UnioneIsolato.Unisci(radice, nome, archivio);
+            corpi.TogliProvvisorie();
+            archivio.SalvaCollisioni(corpi.Collisioni, nome + "_Collisioni");
+            corpi.Collisioni.Clear();
+            var compatto = CompattaIsolato.Compatta(radice);
+            conteggio.Case += isolato.Case.Count;
+            conteggio.Corpi += isolato.Angoli.Count;
+            conteggio.Muri += isolato.Muri.Count;
+            conteggio.Torri += isolato.Torri.Count;
+            conteggio.Vertici += unita.Vertici;
+            conteggio.Appigli += compatto.Appigli;
+            conteggio.Collider += compatto.Collider;
+            conteggio.OggettiTolti += unita.OggettiTolti + compatto.OggettiTolti;
+        }
+
+        /// <summary>Selciato su tutta la città; piazze e orti come mesh piatte appena sopra.</summary>
+        static void CreaSuolo(Transform radice, PiantaStorica pianta, CittaStorica disposta, MaterialiCitta materiali, Material orto,
+            ArchivioMeshUnite archivio)
+        {
+            var min = pianta.Confine.Aggregate(Vector2.positiveInfinity, Vector2.Min) - Vector2.one * MargineSelciato;
+            var max = pianta.Confine.Aggregate(Vector2.negativeInfinity, Vector2.Max) + Vector2.one * MargineSelciato;
+            var centro = (min + max) * 0.5f;
+            Blocco("Selciato", radice, new Vector3(centro.x, -SpessoreSelciato * 0.5f, centro.y),
+                new Vector3(max.x - min.x, SpessoreSelciato, max.y - min.y), materiali.Selciato);
+            var piazze = pianta.FaccePiazza.Concat(pianta.Isolati.SelectMany(i => i.Buchi));
+            Piano("Piazze", radice, piazze, QuotaPiazze, materiali.Lastricato, archivio);
+            var orti = disposta.Isolati.Where(i => i.Tipo is TipoIsolato.Orto or TipoIsolato.Convento).Select(i => i.Cortile);
+            Piano("Orti", radice, orti, QuotaOrti, orto, archivio);
+        }
+
+        static void Piano(string nome, Transform radice, IEnumerable<List<Vector2>> poligoni, float quota, Material materiale, ArchivioMeshUnite archivio)
+        {
+            var unione = new UnioneMesh();
+            foreach (var poligono in poligoni.Where(p => p.Count >= 3))
+            {
+                var piano = MeshCorpo.Terrazza(poligono, quota);
+                unione.Aggiungi(0, piano.Vertici, piano.Normali, piano.Uv, piano.Triangoli, Matrix4x4.identity);
+            }
+            if (unione.Vertici.Count == 0) return;
+            var go = new GameObject(nome) { isStatic = true };
+            go.transform.SetParent(radice, false);
+            go.AddComponent<MeshFilter>().sharedMesh = archivio.Salva(unione, PrefissoMesh + nome);
+            go.AddComponent<MeshRenderer>().sharedMaterial = materiale;
+        }
+
+        static void CreaCaricatore()
+        {
+            var nomi = Quartieri.Tutti.Select(Quartieri.NomeScena).ToArray();
+            new GameObject("Quartieri").AddComponent<CaricatoreQuartieri>().Imposta(nomi);
+        }
+
+        /// <summary>Sposta ogni radice in una scena nuova del suo quartiere e la salva; torna i byte di ciascuna.</summary>
+        static Dictionary<Quartiere, long> SalvaQuartieri(Dictionary<Quartiere, Transform> radici)
+        {
+            var pesi = new Dictionary<Quartiere, long>();
+            foreach (var (quartiere, radice) in radici)
+            {
+                var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                SceneManager.MoveGameObjectToScene(radice.gameObject, scena);
+                var percorso = PercorsoQuartiere(quartiere);
+                Salva(scena, percorso);
+                pesi[quartiere] = new FileInfo(percorso).Length;
+            }
+            return pesi;
+        }
+
+        /// <summary>Bologna 1506 al posto della città di prova, che non c'è più: nella build restano le scene che esistono.</summary>
+        static void AggiornaBuild()
+        {
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes.Where(s => File.Exists(s.path)).ToArray();
+            AmbienteScena.AggiungiAllaBuild(PercorsoScena, false);
+            foreach (var quartiere in Quartieri.Tutti) AmbienteScena.AggiungiAllaBuild(PercorsoQuartiere(quartiere), false);
+        }
+
+        static void Salva(Scene scena, string percorso)
+        {
+            if (!EditorSceneManager.SaveScene(scena, percorso))
+                throw new InvalidOperationException($"Salvataggio di {percorso} non riuscito.");
+        }
+
+        static string Resoconto(CittaStorica disposta, Conteggio c, Dictionary<Quartiere, long> pesi, int tolte, long byteMesh, double secondi)
+        {
+            var scene = string.Join(", ", pesi.Select(p => $"{Quartieri.Nome(p.Key)} {Mega(p.Value)}"));
+            var tipi = string.Join(", ", disposta.Isolati.GroupBy(i => i.Tipo).Select(g => $"{g.Key} {g.Count()}"));
+            var fuori = disposta.TorriFuori.Count == 0 ? "" : $" Torri fuori dagli isolati: {string.Join(", ", disposta.TorriFuori)}.";
+            return $"Scene salvate in {PercorsoScena} ({Mega(new FileInfo(PercorsoScena).Length)}) e {CartellaQuartieri}: {scene}. " +
+                   $"{disposta.Isolati.Count} isolati ({tipi}), {disposta.Scartati.Count} scartati; {c.Case} case, {c.Corpi} corpi, " +
+                   $"{c.Muri} muri, {c.Torri} torri; {c.Vertici} vertici uniti ({Mega(byteMesh)} di mesh unite), {c.Appigli} appigli in gruppi, " +
+                   $"{c.Collider} collider spostati, {c.OggettiTolti} oggetti tolti, {tolte} mesh vecchie tolte; {secondi:0} s.{fuori}";
+        }
+
+        static string Mega(long byteSuDisco) => $"{byteSuDisco / ByteInMegabyte:0.00} MB";
+
+        static void CreaLucio(Vector3 partenza)
+        {
+            CostruttoreLucio.Crea(partenza,
+                AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
+                AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
+                AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),
+                AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera"),
+                AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua"),
+                AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"));
+        }
+    }
+}

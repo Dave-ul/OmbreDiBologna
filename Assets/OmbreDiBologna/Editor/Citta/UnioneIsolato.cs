@@ -85,7 +85,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Toglie dal basso gli oggetti senza figli e con il solo Transform; l'isolato resta.</summary>
-        static int TogliVuoti(Transform isolato)
+        public static int TogliVuoti(Transform isolato)
         {
             var vuoti = isolato.GetComponentsInChildren<Transform>(true)
                 .Where(t => t != isolato)

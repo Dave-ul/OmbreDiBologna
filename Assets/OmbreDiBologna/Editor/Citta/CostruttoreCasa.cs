@@ -4,7 +4,8 @@ using static OmbreDiBologna.Editor.PezziCasa;
 namespace OmbreDiBologna.Editor
 {
     /// <summary>
-    /// Una casa a schiera nello spazio locale della facciata: piano terra arretrato dietro il portico ad archi,
+    /// Una casa a schiera nello spazio locale della facciata: piano terra arretrato dietro il portico ad archi (o, senza
+    /// portico, sul filo della strada con il portone),
     /// piani sopra con marcapiani e finestre, tetto in coppi con le gronde come appigli, comignolo o altana.
     /// </summary>
     public sealed class CostruttoreCasa
@@ -30,7 +31,8 @@ namespace OmbreDiBologna.Editor
             radice.SetPositionAndRotation(casa.Origine, casa.Rotazione);
             var tinta = materiali.Tinte[casa.Tinta];
             CreaCorpo(casa, radice, tinta);
-            CreaPortico(casa, radice, tinta);
+            if (casa.Portico) CreaPortico(casa, radice, tinta);
+            else CreaPortone(casa, radice);
             CreaFacciata(casa, radice);
             CreaTetto(casa, radice);
             var sopra = new SopraIlTetto(config, materiali);
@@ -44,7 +46,7 @@ namespace OmbreDiBologna.Editor
             var w = casa.Larghezza;
             var d = casa.Profondita;
             var portico = config.AltezzaPortico;
-            var arretramento = config.ProfonditaPortico;
+            var arretramento = casa.Portico ? config.ProfonditaPortico : 0f;
             Blocco("Piano terra", radice, new Vector3(0f, portico * 0.5f, -(d + arretramento) * 0.5f),
                 new Vector3(w, portico, d - arretramento), tinta, true);
             Blocco("Porta", radice, new Vector3(0f, config.AltezzaPorta * 0.5f, -arretramento + RilievoFinestre * 0.25f),
@@ -80,6 +82,14 @@ namespace OmbreDiBologna.Editor
             }
         }
 
+        /// <summary>Senza portico: l'architrave del portone, sopra la porta, è il primo appiglio da terra.</summary>
+        void CreaPortone(Casa casa, Transform radice)
+        {
+            var quota = config.AltezzaPorta + config.SpessoreCornice;
+            var larghezza = Mathf.Min(config.LarghezzaPorta + config.SpazioTraCornici * 2f, casa.Larghezza - config.SpazioTraCornici);
+            Appiglio("Architrave del portone", radice, new Vector3(0f, quota, config.SporgenzaCornice), 0f, larghezza, false, config, materiali.Pietra);
+        }
+
         /// <summary>Per ogni piano sopra il portico: marcapiano, finestre con davanzale e architrave.</summary>
         void CreaFacciata(Casa casa, Transform radice)
         {
@@ -112,7 +122,7 @@ namespace OmbreDiBologna.Editor
         {
             var cima = casa.AltezzaFacciata;
             var larghezza = casa.Larghezza - config.SpazioTraCornici;
-            ConMesh("Tetto", radice, new Vector3(0f, cima, 0f), mesh.Tetto(casa.Larghezza), materiali.Coppi, true);
+            ConMesh("Tetto", radice, new Vector3(0f, cima, 0f), mesh.Tetto(casa.Larghezza, casa.Profondita), materiali.Coppi, true);
             Appiglio("Gronda sulla strada", radice, new Vector3(0f, cima, config.Gronda), 0f, larghezza, true, config);
             Appiglio("Gronda sul cortile", radice, new Vector3(0f, cima, -casa.Profondita - config.Gronda), ImbardataCortile,
                 larghezza, true, config);

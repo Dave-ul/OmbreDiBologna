@@ -12,6 +12,8 @@ La pianta della città parte dai dati di **OpenStreetMap**: © contributori di O
 - Le correzioni per il 1506 stanno in `Assets/OmbreDiBologna/Dati/correzioni-1506.tsv`, ognuna con la sua fonte
   (sigle in `Docs/storia-1506.md`). La pianta di gioco che ne risulta è un'opera derivata dal database OSM: se il
   database derivato viene distribuito, va offerto con la stessa licenza ODbL.
+- Anche le coordinate delle torri gentilizie (`Dati/torri-1506.tsv`) e delle chiese dei conventi
+  (`Dati/conventi-1506.tsv`) vengono da OpenStreetMap, con Overpass e Nominatim, e sono sotto ODbL.
 - Nei titoli di coda e nella pagina del gioco va scritto: "Pianta della città basata su dati © contributori di
   OpenStreetMap (ODbL)".
 

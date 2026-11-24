@@ -26,6 +26,21 @@ namespace OmbreDiBologna.Editor
             return AssetGenerati.Salva(Converti(unione, nome), percorso);
         }
 
+        /// <summary>
+        /// Le mesh dei collider di un isolato in un asset solo: la prima è l'asset principale, le altre sue sotto-asset.
+        /// L'asset vecchio si cancella prima: i collider della scena puntano alle mesh nuove.
+        /// </summary>
+        public void SalvaCollisioni(IReadOnlyList<Mesh> mesh, string nome)
+        {
+            if (mesh.Count == 0) return;
+            var percorso = $"{Cartella}/{nome}.asset";
+            if (!scritte.Add(percorso)) throw new InvalidOperationException($"Collisioni {nome} già scritte in questa costruzione.");
+            if (AssetDatabase.LoadMainAssetAtPath(percorso) != null && !AssetDatabase.DeleteAsset(percorso))
+                throw new InvalidOperationException($"Non riesco a cancellare {percorso}.");
+            AssetDatabase.CreateAsset(mesh[0], percorso);
+            for (var i = 1; i < mesh.Count; i++) AssetDatabase.AddObjectToAsset(mesh[i], mesh[0]);
+        }
+
         /// <summary>Byte su disco delle mesh unite scritte in questa costruzione.</summary>
         public long Byte() => scritte.Sum(p => new System.IO.FileInfo(p).Length);
 

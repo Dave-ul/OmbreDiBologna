@@ -22,6 +22,9 @@ namespace OmbreDiBologna
 
         public static IReadOnlyList<Appiglio> Attivi => attivi;
 
+        public float Larghezza => larghezza;
+        public bool Sommita => sommita;
+
         public PresaAppiglio Presa => new(GetInstanceID(), transform.position, transform.forward, larghezza, sommita);
 
         public void Imposta(float larghezza, bool sommita)
@@ -30,7 +33,10 @@ namespace OmbreDiBologna
             this.sommita = sommita;
         }
 
-        /// <summary>Riempie <paramref name="risultato"/> con le prese il cui bordo passa entro <paramref name="raggio"/> dal punto.</summary>
+        /// <summary>
+        /// Riempie <paramref name="risultato"/> con le prese il cui bordo passa entro <paramref name="raggio"/> dal punto:
+        /// gli appigli singoli e quelli dei gruppi della città.
+        /// </summary>
         public static void Vicini(Vector3 punto, float raggio, List<PresaAppiglio> risultato)
         {
             risultato.Clear();
@@ -41,6 +47,7 @@ namespace OmbreDiBologna
                 var piuVicino = presa.Punto(presa.ScostamentoPiuVicino(punto));
                 if ((piuVicino - punto).sqrMagnitude <= raggioQuadro) risultato.Add(presa);
             }
+            GruppoAppigli.Registro.Vicini(punto, raggio, risultato);
         }
 
         void OnEnable() => attivi.Add(this);
