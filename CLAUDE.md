@@ -28,6 +28,20 @@ alla sponda: il bordo deve stare tra le mani a galla (superficie + 0,2 m) e mezz
 dall'apice all'atterraggio; un appiglio, uno scavalco o l'acqua la interrompono. Tuffi da 12-13 m arrivano in acqua
 a circa 24 m/s: il canale della Palestra è profondo 5,5 m perché l'acqua li fermi prima del fondo.
 
+Città (prompt 2.1): logica pura in `Runtime/Citta` (`PianoCitta` griglia 3x3 con la piazza al centro,
+`DisposizioneCitta` lotti in moduli interi, piani, tinte, comignoli e altane; `MeshTetto` e `MeshArco` danno
+`DatiMesh` senza toccare `UnityEngine.Mesh`), builder in `Editor/Citta` ("Ombre/Ricostruisci Città", parametri in
+`Generati/Config/ConfigCitta`). Lo spazio locale di una casa ha Z verso la strada e la facciata in Z = 0. I fronti
+nord e sud coprono il lato dell'isolato, est e ovest stanno tra le case d'angolo: lati e lotti devono dividersi in
+moduli (`DisposizioneCitta.Valida`). Le mesh di tetti e archi sono asset in `Generati/Mesh`, una per misura; quelle
+non più usate si cancellano a fine costruzione. Appigli: capitelli (~2,5 m, da terra), marcapiani, davanzali,
+architravi, gronde e altane con sommità, cima dei comignoli. I fianchi delle case non hanno appigli: tra due tetti a
+gradoni si passa lungo il colmo. La scena pesa circa 15 MB (7000 oggetti): l'instancing è del prompt 6.2.
+Ricostruire la Palestra cambia tutti gli identificativi della scena ma non il contenuto: se non l'hai toccata,
+ripristinala con `git checkout`. `Appiglio.Attivi` è vuoto in Edit mode (si riempie in `OnEnable`): per contarli
+usa `GetComponentsInChildren<Appiglio>()`. Per catturare dall'alto crea con `script eval` una `Camera` disattivata e
+usa `capture game_view --camera <nome>`: la vista Scena non si aggiorna con l'Editor fuori fuoco.
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.
