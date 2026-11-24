@@ -1,8 +1,10 @@
 # Ombre di Bologna: prompt per costruirlo pezzo per pezzo
 
 Gioco originale d'azione e furtività in terza persona, con parkour e città aperta.
-Ambientazione: Bologna nel 1506, quando papa Giulio II entra in città e i Bentivoglio fuggono.
-Nomi, fazioni, personaggi e grafica sono inventati: non si usano nomi, simboli o storie di altri giochi.
+Ambientazione: Bologna dal 1506 al 1512, dalla caduta dei Bentivoglio al loro breve ritorno. Il protagonista
+è un Bentivoglio inventato che si vendica nell'ombra. Fatti e personaggi storici seguono le fonti di
+`Docs/storia-1506.md`; protagonista, fazioni e grafica sono inventati: non si usano nomi, simboli o storie di
+altri giochi.
 
 Come usarli: un prompt per sessione di Claude Code, nell'ordine. Lancia il successivo solo
 quando i test del precedente passano e il commit è fatto. Il testo tra `<...>` puoi cambiarlo.
@@ -76,7 +78,10 @@ in configurazione e testati.
 
 ## Fase 2: la città
 
-### 2.1 Generatore di isolati
+La città ricalca la Bologna vera del 1506: pianta da OpenStreetMap corretta con le fonti storiche raccolte in
+`Docs/storia-1506.md`. La storia segue la caduta dei Bentivoglio vista da uno di loro.
+
+### 2.1 Generatore di isolati (fatto)
 ```
 Crea un generatore Editor di isolati bolognesi stilizzati a primitive e mesh semplici:
 case a schiera in mattone rosso e ocra di 2-4 piani, portici continui ad archi lungo le strade,
@@ -85,24 +90,96 @@ ScriptableObject. La logica di disposizione (lotti, altezze, archi) è pura e te
 Scena "Città" con 3x3 isolati attorno a una piazza.
 ```
 
-### 2.2 Luoghi principali
+### 2.2 La caduta dei Bentivoglio
 ```
-Aggiungi alla Città i luoghi riconoscibili, stilizzati e in scala ridotta: Due Torri
-(la Garisenda pendente e mozza, l'Asinelli scalabile fino in cima), Piazza Maggiore con
-San Petronio dalla facciata a metà marmo e metà mattone, il Palazzo comunale merlato e un
-tratto del Canale delle Moline con mulini. Ogni luogo è un prefab generato dal builder.
+Leggi Docs/storia-1506.md e cerca su Internet per controllare i punti "da verificare" e completarlo
+(Treccani, Storia e Memoria di Bologna, Centro Gina Fasoli, Salaborsa, INGV), con la fonte accanto a ogni fatto.
+Riscrivi Docs/design.md: il protagonista è <Lucio Bentivoglio, 22 anni, figlio naturale di Giovanni II,
+inventato>, cresciuto a palazzo ma tenuto in disparte. Nella notte della fuga la famiglia parte e lui resta:
+i seguaci dei Bentivoglio sono banditi, così vive nascosto da popolano e combatte nell'ombra per vendicare
+la sua casa contro chi l'ha venduta al papa. L'arco va dalla bolla dell'ottobre 1506 al ritorno dei Bentivoglio
+del maggio 1511, alla statua di Giulio II abbattuta e alla nuova cacciata del giugno 1512: una vendetta che
+riesce e una signoria che cade di nuovo. La mentore è <Nerina, 40 anni, tintora del Canale delle Moline e
+voce della Compagnia del Portico>: conosce tetti, canali e vasche, lo nasconde tra i tintori e gli insegna a
+muoversi senza farsi vedere. Non ama i Bentivoglio, ma ama la città; il suo dubbio ("vendetta o difesa di
+Bologna?") pesa sulle scelte di Lucio fino all'epilogo. Le sue lezioni sono il tutorial delle prime missioni e
+ogni nuova abilità (arrampicata, corsa sui tetti, tuffo, furtività, attrezzi) arriva da lei.
+La Compagnia del Portico e l'Ordine del Torrione restano inventati. I personaggi storici
+(Giovanni II, Ginevra Sforza, Annibale, Ermes, Giulio II, Ercole Marescotti, Michelangelo) fanno solo ciò che
+dicono le fonti e muoiono solo quando e come dicono le fonti: i bersagli della vendetta sono inventati.
+Gioco originale: niente confraternite di assassini, lame nascoste nel polso, reliquie o cornici fantascientifiche
+né trame prese da altre saghe; il genere (vendetta, furtività, parkour) è libero, le idee no.
+Sette missioni in ordine di data:
+<1. Il bando (ottobre 1506: la bolla e la taglia affisse in piazza; prime lezioni di Nerina sui tetti);
+2. La notte della fuga (1-2 novembre 1506, palazzo di Strada San Donato);
+3. L'ingresso del papa (11 novembre 1506, da Porta Maggiore a Piazza Maggiore: chi lo accoglie è un traditore);
+4. Il lume dell'Asinelli (inverno 1506-1507);
+5. Il Guasto (primavera 1507: il ritorno fallito dei fratelli e la distruzione del palazzo, fuga sui tetti);
+6. Il banco di Torrani (1510, Mercato di Mezzo);
+7. Il ritorno (maggio-dicembre 1511: la famiglia rientra, la statua cade, resa dei conti)>,
+con un epilogo nel giugno 1512. Rinomina nel codice, nelle scene e nei test il personaggio giocabile
+(ControlloreNerina, CostruttoreNerina, materiali "Nerina_*") con il nome del protagonista, test verdi prima e
+dopo. Aggiorna la tabella dei luoghi con lo stato di ciascuno negli anni delle missioni.
 ```
 
-### 2.3 Torri di osservazione
+### 2.3 Pianta storica
 ```
-Aggiungi le torri di osservazione: in cima a torri e campanili marcati, Nerina si ferma, la
+Con uno script in Strumenti/, scarica una volta da OpenStreetMap (Overpass) strade, piazze e canali dentro i
+viali di Bologna e salvali in Assets/OmbreDiBologna/Dati come GeoJSON; attribuzione ODbL in Docs/crediti.md.
+Correggi la pianta per il 1506 con Docs/storia-1506.md e la veduta vaticana del 1575: togli le strade e le
+piazze aperte dopo (via dell'Indipendenza, piazza del Nettuno, piazza Galvani...), stringi via Rizzoli nel
+Mercato di Mezzo, rimetti i canali scoperti (Reno dalla Grada, Cavaticcio, Moline, Aposa, Savena, porto del
+Navile). Ogni correzione è una riga di un file dati con la sua fonte. Logica pura e testata: proiezione in
+metri, scala della città in configurazione (<0,5>), poligoni degli isolati ricavati dal grafo delle strade.
+```
+
+### 2.4 Città leggera a quartieri
+```
+Prima di estendere la città alleggerisci le scene: oggi 160 case pesano 15 MB. Unisci le parti decorative di
+ogni isolato in mesh combinate salvate come asset, tieni come oggetti solo collider e appigli, e dividi la
+città in quattro scene additive, una per quartiere storico (verifica i nomi in Docs/storia-1506.md), più una
+scena comune con il protagonista e la luce. Ogni scena sotto i 50 MB: misura e riporta le dimensioni prima e dopo.
+```
+
+### 2.5 Isolati sulla pianta vera
+```
+Generalizza il generatore di isolati ai poligoni della pianta storica: fronti lungo i lati, angoli concavi e
+convessi, lotti stretti al centro e più larghi verso le mura, orti e conventi dove la veduta del 1575 li
+mostra. Portici solo lungo le strade che li avevano, da un elenco in configurazione con le fonti. Le torri
+gentilizie note nel 1506 come torri alte e strette, scalabili. Scena "Bologna 1506" al posto della Città di
+prova, generata dal builder con le scene dei quartieri.
+```
+
+### 2.6 Mura, porte e canali
+```
+Aggiungi la terza cerchia: mura merlate con fossato e le 12 porte medievali con ponte levatoio (Porta Galliera
+nella forma di prima del 1659), che fanno da confine della città giocabile. Aggiungi i torresotti della
+cerchia del Mille ancora in piedi nel 1506, il canale di Reno dalla Grada, il Cavaticcio, le Moline con mulini
+e tintorie e il porto del Navile. I canali usano i componenti Acqua e PuntoTuffo del prompt 1.4.
+```
+
+### 2.7 Luoghi principali
+```
+Aggiungi i luoghi riconoscibili com'erano nel 1506, ognuno come prefab generato dal builder e posato sulla
+pianta storica, con le varianti degli anni delle missioni (macerie del Guasto dal 1507, statua di Giulio II
+sopra la Porta Magna dal 1508 al 1511): Piazza Maggiore con San Petronio (facciata in mattone grezzo, Porta Magna incompiuta di Jacopo
+della Quercia, senza il Sant'Ambrogio del 1510), il Palazzo comunale merlato, il Palazzo del Podestà e il
+Palazzo Re Enzo; il Mercato di Mezzo; le Due Torri (Garisenda pendente e mozza, Asinelli scalabile fino in
+cima, con la cupoletta danneggiata dal terremoto del 1505); il palazzo dei Bentivoglio in Strada San Donato
+con cortili, giardino, scuderie e la torre abbassata; San Giacomo Maggiore con il portico dei Bentivoglio;
+Santo Stefano; i mulini delle Moline. Controlla ogni dettaglio in Docs/storia-1506.md.
+```
+
+### 2.8 Torri di osservazione
+```
+Aggiungi le torri di osservazione: in cima a torri e campanili marcati, il protagonista si ferma, la
 telecamera fa un giro della città e si scoprono sulla mappa i punti d'interesse vicini.
 Stato delle torri scoperte nel salvataggio (prepara un'interfaccia di salvataggio vuota).
 ```
 
-### 2.4 Luce e atmosfera
+### 2.9 Luce e atmosfera
 ```
-Ciclo giorno-notte con luce calda del mattone di giorno, lanterne e fiaccole di notte,
+Ciclo giorno-notte con le stagioni delle missioni (autunno 1506, primavera 1507, 1511), con luce calda del mattone di giorno, lanterne e fiaccole di notte,
 nebbia leggera della pianura all'alba. Volume URP con post-processing (aggiungi gli override
 con AssetDatabase.AddObjectToAsset). Il ciclo è logica pura con orario testato.
 ```
@@ -122,9 +199,9 @@ e testati. Una piazza di prova con 4 guardie.
 ### 3.2 Folla e nascondigli
 ```
 Aggiungi la folla: popolani che camminano sotto i portici con NavMesh e animazioni semplici.
-Nerina si confonde in un gruppo di almeno 3 persone camminando piano; si nasconde anche
-nelle tende dei banchi del mercato, nei pozzi di luce e nell'acqua. Le guardie non la
-vedono mentre è nascosta. Regole di occultamento testate.
+Il protagonista si confonde in un gruppo di almeno 3 persone camminando piano; si nasconde anche
+nelle tende dei banchi del mercato, nei pozzi di luce e nell'acqua. Le guardie non lo
+vedono mentre è nascosto. Regole di occultamento testate.
 ```
 
 ### 3.3 Distrazioni
@@ -136,8 +213,8 @@ con lo stato Sospettosa e vanno a controllare.
 
 ### 3.4 Fuga e notorietà
 ```
-Aggiungi la notorietà: cresce se Nerina viene vista fare cose illegali, sale il numero di
-guardie che la cercano. Si abbassa strappando bandi dai muri o pagando un cantastorie.
+Aggiungi la notorietà: cresce se il protagonista viene visto fare cose illegali, sale il numero di
+guardie che lo cercano. Si abbassa strappando bandi dai muri o pagando un cantastorie.
 Una fuga riuscita (fuori vista per N secondi) chiude la caccia. Valori in configurazione,
 logica testata.
 ```
@@ -180,7 +257,7 @@ Cinquecento: carta, inchiostro, capilettera.
 
 ### 5.2 Mappa e menu
 ```
-Mappa della città disegnata come una pianta antica, con nebbia sulle zone non scoperte
+Mappa della città disegnata come una pianta antica, nello stile della veduta vaticana del 1575, con nebbia sulle zone non scoperte
 dalle torri. Menu principale, pausa e opzioni (sensibilità, volume, sottotitoli,
 dimensione dei testi). Salvataggio su file JSON con versione, validato al caricamento.
 ```
@@ -199,10 +276,10 @@ Dialoghi a scelte semplici da file JSON, con sottotitoli e nomi dei personaggi. 
 testi della prima missione in italiano, con qualche parola in bolognese per i popolani.
 ```
 
-### 5.5 Le cinque missioni
+### 5.5 Le altre missioni
 ```
-Leggi Docs/design.md e costruisci le missioni 2-5 con il sistema esistente. Una per
-prompt se diventa lungo. Per ognuna: scena o zona della Città, obiettivi, dialoghi,
+Leggi Docs/design.md e Docs/storia-1506.md e costruisci le missioni 2-7 e l'epilogo con il sistema esistente. Una per
+prompt se diventa lungo. Per ognuna: quartiere e luoghi di Bologna nell'anno della missione, data e ora, obiettivi, dialoghi,
 una via furtiva e una via rumorosa.
 ```
 
@@ -219,13 +296,13 @@ guardie. Suoni sintetizzati da codice dove possibile, come in ProvaClaude.
 
 ### 6.2 Prestazioni
 ```
-Profila la scena Città: misura frame time e draw call, usa LOD, occlusion culling,
+Profila le scene di Bologna 1506: misura frame time e draw call, usa LOD, occlusion culling,
 GPU instancing per coppi e comignoli e Graphics.RenderMeshInstanced per la folla lontana.
 Riporta i numeri prima e dopo.
 ```
 
 ### 6.3 Build
 ```
-Build Linux in batchmode della scena di avvio e della Città, script di build in
+Build Linux in batchmode della scena di avvio e di Bologna 1506, script di build in
 Editor/Build. Elenca i bug trovati giocando la prima missione da capo a fine.
 ```
