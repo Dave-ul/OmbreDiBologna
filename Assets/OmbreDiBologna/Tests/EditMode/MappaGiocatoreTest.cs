@@ -20,7 +20,7 @@ namespace OmbreDiBologna.Tests
         [TestCase(MappaGiocatore.Movimento, InputActionType.Value)]
         [TestCase(MappaGiocatore.SguardoMouse, InputActionType.Value)]
         [TestCase(MappaGiocatore.SguardoStick, InputActionType.Value)]
-        [TestCase(MappaGiocatore.Corsa, InputActionType.Button)]
+        [TestCase(MappaGiocatore.CorsaLibera, InputActionType.Button)]
         [TestCase(MappaGiocatore.Accovacciata, InputActionType.Button)]
         [TestCase(MappaGiocatore.Salto, InputActionType.Button)]
         public void HaLAzione(string nome, InputActionType tipo)
@@ -29,8 +29,17 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(tipo, azione.type);
         }
 
+        [Test]
+        public void CorsaLibera_SuShiftEGrillettoDestro()
+        {
+            Assert.AreEqual("CorsaLibera", MappaGiocatore.CorsaLibera);
+            var percorsi = mappa.FindAction(MappaGiocatore.CorsaLibera).bindings.Select(b => b.path).ToList();
+            CollectionAssert.Contains(percorsi, "<Keyboard>/leftShift");
+            CollectionAssert.Contains(percorsi, "<Gamepad>/rightTrigger");
+        }
+
         [TestCase(MappaGiocatore.Movimento)]
-        [TestCase(MappaGiocatore.Corsa)]
+        [TestCase(MappaGiocatore.CorsaLibera)]
         [TestCase(MappaGiocatore.Accovacciata)]
         [TestCase(MappaGiocatore.Salto)]
         public void OgniAzioneHaTastieraEGamepad(string nome)

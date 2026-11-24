@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna
 {
-    public enum StatoMovimento { Fermo, Camminata, Corsa, Accovacciata, InAria }
+    public enum StatoMovimento { Fermo, Camminata, Corsa, Accovacciata, InAria, Scivolata }
 
     /// <summary>Comandi di un fotogramma, già convertiti nel piano del mondo.</summary>
     public struct IngressoMovimento
@@ -22,6 +22,8 @@ namespace OmbreDiBologna
         public bool SpazioSopra;
         /// <summary>Vero se la testa ha urtato qualcosa salendo.</summary>
         public bool ToccaSoffitto;
+        /// <summary>Normale del terreno sotto i piedi; zero vale come terreno piano.</summary>
+        public Vector3 NormaleTerreno;
     }
 
     /// <summary>Velocità, stato e orientamento di Nerina, senza dipendere da Unity a runtime.</summary>
@@ -33,6 +35,7 @@ namespace OmbreDiBologna
         float tempoDaTerra;
         float memoriaSalto;
         bool staSaltando;
+        bool voloGuidato;
 
         public MotoreMovimento(ConfigMovimento config)
         {
@@ -50,6 +53,7 @@ namespace OmbreDiBologna
         public Vector3 Aggiorna(in IngressoMovimento ingresso, in Contatti contatti, float dt)
         {
             AggiornaTempi(ingresso, contatti, dt);
+            if (StaScivolando(contatti)) return Scivola(ingresso, contatti, dt);
             AggiornaAccovacciata(ingresso, contatti);
             AggiornaOrizzontale(ingresso, contatti, dt);
             AggiornaVerticale(contatti, dt);
@@ -61,6 +65,7 @@ namespace OmbreDiBologna
         /// <summary>Riprende il corpo da un altro sistema (l'arrampicata) con questa velocità e orientamento.</summary>
         public void Riprendi(Vector3 velocita, float imbardata)
         {
+            voloGuidato = false;
             orizzontale = new Vector3(velocita.x, 0f, velocita.z);
             verticale = velocita.y;
             staSaltando = verticale > 0f;
@@ -70,9 +75,23 @@ namespace OmbreDiBologna
             Imbardata = imbardata;
         }
 
+        /// <summary>
+        /// Salto con una velocità già calcolata (il salto tra tetti): fino all'atterraggio
+        /// i comandi non cambiano la rotta.
+        /// </summary>
+        public void Lancia(Vector3 velocita, float imbardata)
+        {
+            Riprendi(velocita, imbardata);
+            voloGuidato = true;
+        }
+
         void AggiornaTempi(in IngressoMovimento ingresso, in Contatti contatti, float dt)
         {
-            if (contatti.ATerra && verticale <= 0f) staSaltando = false;
+            if (contatti.ATerra && verticale <= 0f)
+            {
+                staSaltando = false;
+                voloGuidato = false;
+            }
             tempoDaTerra = contatti.ATerra && !staSaltando ? 0f : tempoDaTerra + dt;
             memoriaSalto = ingresso.SaltoPremuto ? config.MemoriaSalto : memoriaSalto - dt;
         }
@@ -85,8 +104,27 @@ namespace OmbreDiBologna
                 Accovacciata = !Accovacciata || !contatti.SpazioSopra;
         }
 
+        bool StaScivolando(in Contatti contatti)
+        {
+            if (!contatti.ATerra || staSaltando || memoriaSalto > 0f) return false;
+            var pendenza = Scivolata.Pendenza(contatti.NormaleTerreno);
+            return pendenza >= config.PendenzaScivolata && pendenza <= config.PendenzaMassimaScivolata;
+        }
+
+        Vector3 Scivola(in IngressoMovimento ingresso, in Contatti contatti, float dt)
+        {
+            Accovacciata = false;
+            var v = Scivolata.Aggiorna(Velocita, contatti.NormaleTerreno, ingresso.Direzione, config, dt);
+            orizzontale = new Vector3(v.x, 0f, v.z);
+            verticale = v.y;
+            AggiornaImbardata(orizzontale, dt);
+            Stato = StatoMovimento.Scivolata;
+            return Velocita - contatti.NormaleTerreno.normalized * config.Aderenza;
+        }
+
         void AggiornaOrizzontale(in IngressoMovimento ingresso, in Contatti contatti, float dt)
         {
+            if (voloGuidato) return;
             var voluta = Vector3.ClampMagnitude(new Vector3(ingresso.Direzione.x, 0f, ingresso.Direzione.z), 1f);
             var bersaglio = voluta * VelocitaMassima(ingresso);
             var frena = bersaglio.sqrMagnitude < orizzontale.sqrMagnitude;
@@ -129,7 +167,7 @@ namespace OmbreDiBologna
 
         void AggiornaImbardata(Vector3 direzione, float dt)
         {
-            if (!SiMuove(direzione)) return;
+            if (voloGuidato || !SiMuove(direzione)) return;
             var voluta = Mathf.Atan2(direzione.x, direzione.z) * Mathf.Rad2Deg;
             Imbardata = Mathf.MoveTowardsAngle(Imbardata, voluta, config.VelocitaRotazione * dt);
         }

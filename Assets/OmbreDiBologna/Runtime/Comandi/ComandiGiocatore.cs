@@ -14,7 +14,7 @@ namespace OmbreDiBologna
         InputAction movimento;
         InputAction sguardoMouse;
         InputAction sguardoStick;
-        InputAction corsa;
+        InputAction corsaLibera;
         InputAction accovacciata;
         InputAction salto;
         InputAction liberaCursore;
@@ -26,7 +26,8 @@ namespace OmbreDiBologna
         /// <summary>Pixel del mouse in questo fotogramma, zero se il cursore è libero.</summary>
         public Vector2 SguardoMouse => CursoreCatturato ? sguardoMouse.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 SguardoStick => sguardoStick.ReadValue<Vector2>();
-        public bool Corsa => corsa.IsPressed();
+        /// <summary>Tasto tenuto della corsa libera: corre, scavalca, salta tra i tetti e si aggrappa ai bordi.</summary>
+        public bool CorsaLibera => corsaLibera.IsPressed();
         public bool CursoreCatturato => Cursor.lockState == CursorLockMode.Locked;
 
         void Awake()
@@ -35,7 +36,7 @@ namespace OmbreDiBologna
             movimento = mappa.FindAction(MappaGiocatore.Movimento, true);
             sguardoMouse = mappa.FindAction(MappaGiocatore.SguardoMouse, true);
             sguardoStick = mappa.FindAction(MappaGiocatore.SguardoStick, true);
-            corsa = mappa.FindAction(MappaGiocatore.Corsa, true);
+            corsaLibera = mappa.FindAction(MappaGiocatore.CorsaLibera, true);
             accovacciata = mappa.FindAction(MappaGiocatore.Accovacciata, true);
             salto = mappa.FindAction(MappaGiocatore.Salto, true);
             liberaCursore = mappa.FindAction(MappaGiocatore.LiberaCursore, true);

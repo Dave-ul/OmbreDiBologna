@@ -40,6 +40,17 @@ namespace OmbreDiBologna
         [Tooltip("Sotto questa quota Nerina torna al punto di partenza (m).")]
         public float QuotaRitorno = -30f;
 
+        [Header("Scivolata sulle falde")]
+        [Tooltip("Da questa pendenza in su Nerina scivola invece di camminare (gradi).")]
+        [Range(0f, 90f)] public float PendenzaScivolata = 35f;
+        [Tooltip("Oltre questa pendenza la superficie è una parete o lo spigolo di un blocco, non una falda (gradi).")]
+        [Range(0f, 90f)] public float PendenzaMassimaScivolata = 60f;
+        [Tooltip("Coefficiente d'attrito della scivolata.")]
+        [Min(0f)] public float AttritoScivolata = 0.2f;
+        [Min(0f)] public float VelocitaScivolataMassima = 10f;
+        [Tooltip("Accelerazione laterale che il comando dà durante la scivolata (m/s²).")]
+        [Min(0f)] public float SterzataScivolata = 6f;
+
         [Header("Orientamento")]
         [Tooltip("Gradi al secondo con cui Nerina si gira verso la direzione di marcia.")]
         [Min(0f)] public float VelocitaRotazione = 720f;

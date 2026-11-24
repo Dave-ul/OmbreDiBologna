@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0f1c85749b90d1c4a76b666330421ef, type: 3}
+  m_Name: ConfigParkour
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigParkour
+  AltezzaSalto: 1.2
+  VelocitaSaltoMassima: 8.5
+  DistanzaMinimaSalto: 1
+  DistanzaMassimaSalto: 6.5
+  PassoCampioniSalto: 0.5
+  SalitaMassima: 0.8
+  DiscesaMassima: 2.5
+  MargineAtterraggio: 0.6
+  PendenzaAtterraggioMassima: 50
+  VelocitaSaltoAutomatico: 4
+  AnticipoBordo: 0.4
+  CadutaMinimaSaltoAutomatico: 1.2
+  AltezzaMinimaOstacolo: 0.4
+  AltezzaMassimaOstacolo: 1.3
+  PortataOstacolo: 0.5
+  AngoloOstacolo: 45
+  VelocitaMinimaOstacolo: 1.5
+  ProfonditaMassimaVolteggio: 1
+  PassoCampioniOstacolo: 0.2
+  MargineVolteggio: 0.5
+  SollevamentoVolteggio: 0.25
+  DurataVolteggio: 0.4
+  AltezzaMinimaSalita: 0.7
+  ProfonditaSalita: 0.5
+  SollevamentoSalita: 0.3
+  DurataSalita: 0.45
+  FattoreUscitaSalita: 0.6
+  PortataBordo: 0.7
+  SopraMani: 0.5
+  RientroCima: 0.15
+  InclinazioneMassimaMuro: 20
+  PendenzaMassimaCima: 30
+  SondaTerreno: 0.4

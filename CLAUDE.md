@@ -11,6 +11,14 @@ Arrampicata: componente `Appiglio` (posizione = punto delle mani sul bordo, asse
 larghezza lungo X, `sommita` se sopra si può salire); la logica è in `Runtime/Arrampicata`.
 Tra due appigli contigui lascia uno spazio: due bordi che si toccano non sono raggiungibili di lato.
 
+Corsa libera (prompt 1.3): l'azione `CorsaLibera` (Shift, grilletto destro) tenuta fa correre e attiva il
+parkour; la logica è in `Runtime/Parkour`, i raggi in `SensoriParkour`. Gli ostacoli si misurano dal terreno
+davanti alla faccia, non dai piedi (sulle scale due alzate non sono un muretto). Il salto tra tetti mira al
+primo appoggio dopo un vuoto (`SaltoTraTetti.Vuoto`); se nessuno è raggiungibile salta al massimo verso il
+bordo per aggrapparsi. I bordi dei tetti si prendono anche senza `Appiglio`, solo in corsa libera. Si
+scivola tra `PendenzaScivolata` e `PendenzaMassimaScivolata`: sopra è la faccia di testa di un blocco toccata
+dal raggio su uno spigolo (un ritardo non va: correndo giù da una falda Nerina rimbalza e i contatti sono brevi).
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.
@@ -56,6 +64,11 @@ Tra due appigli contigui lascia uno spazio: due bordi che si toccano non sono ra
   l'errore, i dettagli con `--filter <nome>` senza `--result-only`).
 - `test run` con la scena modificata e non salvata si blocca sulla finestra "Scene(s) Have Been Modified";
   dopo i test l'Editor resta su una scena "Untitled": riapri con `unity command scene open --path OmbreDiBologna/Scene/Palestra`.
+- Per tenere premuti più tasti insieme (es. Shift+D) `simulate_key` non basta: con `script eval` registra in
+  `EditorApplication.update` una callback che chiama `InputSystem.QueueStateEvent(Keyboard.current,
+  new KeyboardState(Key.LeftShift, Key.D))` secondo un programma a tempi e scrive posizione e stati su file
+  ogni fotogramma; la callback muore all'uscita dal Play mode. Prima del `script eval` salva un backup con
+  `git stash store $(git stash create)` se il repo non è pulito.
 - Per provare in un punto preciso: `gameobject set_transform` su Nerina in Edit mode (in Play è vietato), Play,
   e alla fine "Ombre/Ricostruisci Palestra" per ripulire la scena. Il `--timeout` di `job wait` vuole un intero.
 - Una finestra modale si chiude con `ydotool` (socket `/run/user/1000/.ydotool_socket`): gli spostamenti assoluti

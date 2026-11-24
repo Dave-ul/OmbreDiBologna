@@ -7,7 +7,7 @@ using static OmbreDiBologna.Editor.BlocchiPalestra;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso, muri e muri d'arrampicata.</summary>
+    /// <summary>Ricostruisce da zero la scena di prova del movimento: blocchi grigi, scale, rampe, un passaggio basso, muri, muri d'arrampicata, tetti e ostacoli bassi.</summary>
     public static class CostruttorePalestra
     {
         public const string PercorsoScena = AssetGenerati.CartellaScene + "/Palestra.unity";
@@ -84,6 +84,7 @@ namespace OmbreDiBologna.Editor
             var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
             var telecamera = AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera");
             var arrampicata = AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata");
+            var parkour = AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour");
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreaAmbiente();
@@ -97,7 +98,9 @@ namespace OmbreDiBologna.Editor
             CreaMuriECorridoio(radice, materiali);
             CreaColonne(radice, materiali.Scuro);
             MuriDArrampicata.Crea(radice, materiali.Medio, materiali.Legno);
-            CostruttoreNerina.Crea(Partenza, movimento, arrampicata, telecamera);
+            PercorsoTetti.Crea(radice, materiali.Chiaro, materiali.Medio, materiali.Legno);
+            PercorsoOstacoli.Crea(radice, materiali.Scuro, materiali.Legno);
+            CostruttoreNerina.Crea(Partenza, movimento, arrampicata, parkour, telecamera);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
