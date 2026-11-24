@@ -104,7 +104,12 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   dell'Inferno, era coperto dal 1462 (SB-AposaSanMartino).
 - **Quartieri**: dal Duecento la città è divisa in quattro quartieri amministrativi e militari, Porta Stiera,
   Porta Procola, Porta Ravennate e Porta Piera, dal nome di porte della prima cerchia. All'interno le case si
-  raggruppano per parrocchie. (SM-Porte; OB-Numerazione)
+  raggruppano per parrocchie. (SM-Porte; OB-Numerazione) Confini secondo Guidicini: Porta Piera tra via Galliera e
+  strada San Vitale; Porta Ravennate (o Salara) tra strada San Vitale e strada Castiglione; Porta Procola (o Montanara)
+  tra strada Castiglione e via Sant'Isaia; Porta Stiera (o Porta Nuova) tra via Sant'Isaia e via Galliera. Al centro i
+  confini girano attorno ai palazzi del Comune e del Podestà, per il Cantone dei Fiori, gli Orefici, le Spaderie e il
+  Mercato di Mezzo. Guidicini avverte che non sono i confini del 1186 ma quelli, più larghi, della città cresciuta.
+  (BSA-Quartieri)
 
 ## Cose che nel 1506 non c'erano
 
@@ -134,6 +139,7 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 
 ## Fonti
 
+- **BSA-Quartieri**: [Comitato per Bologna Storica e Artistica, Gli antichi quartieri di Bologna](https://www.comitatobsa.it/gli-antichi-quartieri-bologna/), da G. Guidicini, *Cose notabili*, vol. I, p. 24
 - **BB-PRG**: [Bologna Blog, Piano regolatore del 1889](https://bolognablog.info/2020/09/25/__trashed-2/)
 - **CB-Rizzoli**: [Cineteca di Bologna, Allargamento via Rizzoli](https://cinetecadibologna.it/luogo/cinema-modernissimo/allargamento-via-rizzoli/)
 - **CDV-Ermes**: [Condottieri di ventura, Ermes Bentivoglio](https://condottieridiventura.it/ermes-bentivoglio/)

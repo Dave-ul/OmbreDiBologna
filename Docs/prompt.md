@@ -135,13 +135,16 @@ metri, scala della città in configurazione (<0,5>), poligoni degli isolati rica
 Nota dopo l'esecuzione: il porto del Navile dentro le mura è del 1548-1550 (OB-PortoNaviglio) e non è stato
 aggiunto; nel 1506 si imbarcava al porto del Macagnano, un miglio fuori città.
 
-### 2.4 Città leggera a quartieri
+### 2.4 Città leggera a quartieri (fatto)
 ```
 Prima di estendere la città alleggerisci le scene: oggi 160 case pesano 15 MB. Unisci le parti decorative di
 ogni isolato in mesh combinate salvate come asset, tieni come oggetti solo collider e appigli, e dividi la
 città in quattro scene additive, una per quartiere storico (verifica i nomi in Docs/storia-1506.md), più una
 scena comune con il protagonista e la luce. Ogni scena sotto i 50 MB: misura e riporta le dimensioni prima e dopo.
 ```
+Nota dopo l'esecuzione: sulla città di prova le scene passano da 15,1 MB (una) a 5,1 MB (cinque, la più grande 1,9 MB) e i
+renderer da 4210 a 12; le mesh unite pesano 7,1 MB in testo. Sulla pianta intera il peso si sposta nelle mesh: nel 2.5
+misura `Generati/MeshUnite` e valuta se tenerla fuori da git e rigenerarla dal builder.
 
 ### 2.5 Isolati sulla pianta vera
 ```

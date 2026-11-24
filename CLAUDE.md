@@ -37,11 +37,22 @@ nord e sud coprono il lato dell'isolato, est e ovest stanno tra le case d'angolo
 moduli (`DisposizioneCitta.Valida`). Le mesh di tetti e archi sono asset in `Generati/Mesh`, una per misura; quelle
 non più usate si cancellano a fine costruzione. Appigli: capitelli (~2,5 m, da terra), marcapiani, davanzali,
 architravi, gronde e altane con sommità, cima dei comignoli. I fianchi delle case non hanno appigli: tra due tetti a
-gradoni si passa lungo il colmo. La scena pesa circa 15 MB (7000 oggetti): l'instancing è del prompt 6.2.
+gradoni si passa lungo il colmo.
 Ricostruire la Palestra cambia tutti gli identificativi della scena ma non il contenuto: se non l'hai toccata,
 ripristinala con `git checkout`. `Appiglio.Attivi` è vuoto in Edit mode (si riempie in `OnEnable`): per contarli
 usa `GetComponentsInChildren<Appiglio>()`. Per catturare dall'alto crea con `script eval` una `Camera` disattivata e
 usa `capture game_view --camera <nome>`: la vista Scena non si aggiorna con l'Editor fuori fuoco.
+
+Quartieri e mesh unite (prompt 2.4): `Scene/Citta.unity` è la scena comune (cielo, sole, selciato, Lucio e
+`CaricatoreQuartieri`, che apre in modo additivo le scene mancanti); gli isolati stanno in
+`Scene/Citta/Quartiere_<Quartiere>.unity`, tutte nella build. `Quartieri.Di` assegna un punto allo spicchio visto da Piazza
+Maggiore tra le strade delle porte di confine (azimut in `ConfigQuartieri`, fonte BSA-Quartieri); i confini veri seguono le
+strade del centro. Dopo la costruzione `UnioneIsolato` fonde tutti i renderer di un isolato in una mesh (`Generati/MeshUnite`,
+una sotto-mesh per materiale, vertici `VerticeCompatto` da 20 byte) sul figlio "Aspetto" e lascia solo collider e appigli.
+"Aspetto" è statico ma senza `BatchingStatic`: lo static batching di Unity rovina le normali SNorm8 e in Play mode interi
+isolati diventavano neri, con raggiere chiare sotto gli archi. Le scene additive nuove si creano solo con le altre salvate.
+Città di prova: scene da 15,1 MB a 5,1 MB (la più grande 1,9 MB), oggetti da 7049 a 3900, renderer da 4210 a 12, mesh
+unite 7,1 MB. La telecamera legge il mouse vero anche con l'Editor fuori fuoco: nelle prove registra `TelecameraLucio.Imbardata`.
 
 Pianta storica (prompt 2.3): `Strumenti/scarica_pianta_osm.py` (`python3 -I`) scarica una volta da Overpass strade con
 nome, piazze, canali e porte nel rettangolo dei viali in `Dati/pianta-osm.geojson` (ODbL, vedi `Docs/crediti.md`); se
