@@ -5,7 +5,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Punto alto marcato "Tuffo": la posizione è dove stanno i piedi, l'asse Z locale la direzione del salto e
-    /// il bersaglio il punto della superficie dell'acqua dove Nerina entra.
+    /// il bersaglio il punto della superficie dell'acqua dove Lucio entra.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PuntoTuffo : MonoBehaviour

@@ -21,7 +21,7 @@ namespace OmbreDiBologna
         [Min(0f)] public float SalitaMassima = 0.8f;
         [Tooltip("Quanto può stare più in basso della partenza un atterraggio: oltre è la strada (m).")]
         [Min(0f)] public float DiscesaMassima = 2.5f;
-        [Tooltip("Di quanto Nerina atterra oltre il primo punto del tetto (m).")]
+        [Tooltip("Di quanto Lucio atterra oltre il primo punto del tetto (m).")]
         [Min(0f)] public float MargineAtterraggio = 0.6f;
         [Tooltip("Pendenza massima di un atterraggio (gradi).")]
         [Range(0f, 90f)] public float PendenzaAtterraggioMassima = 50f;
@@ -51,7 +51,7 @@ namespace OmbreDiBologna
         [Min(0.05f)] public float PassoCampioniOstacolo = 0.2f;
 
         [Header("Volteggio")]
-        [Tooltip("Di quanto Nerina atterra oltre il retro dell'ostacolo (m).")]
+        [Tooltip("Di quanto Lucio atterra oltre il retro dell'ostacolo (m).")]
         [Min(0f)] public float MargineVolteggio = 0.5f;
         [Tooltip("Quanto i piedi passano sopra la cima (m).")]
         [Min(0f)] public float SollevamentoVolteggio = 0.25f;
@@ -60,7 +60,7 @@ namespace OmbreDiBologna
         [Header("Salita su un ostacolo")]
         [Tooltip("Gli ostacoli spessi più bassi di così non si salgono, così le scale restano scale (m).")]
         [Min(0f)] public float AltezzaMinimaSalita = 0.7f;
-        [Tooltip("Quanto Nerina avanza sopra l'ostacolo oltre la faccia (m).")]
+        [Tooltip("Quanto Lucio avanza sopra l'ostacolo oltre la faccia (m).")]
         [Min(0f)] public float ProfonditaSalita = 0.5f;
         [Tooltip("Quanto i piedi passano sopra la cima prima di posarsi (m).")]
         [Min(0f)] public float SollevamentoSalita = 0.3f;

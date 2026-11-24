@@ -14,7 +14,7 @@ namespace OmbreDiBologna
     }
 
     /// <summary>
-    /// Misura quanto è caduta Nerina: dall'apice del volo alla quota dove tocca terra. Un appiglio, uno scavalco
+    /// Misura quanto è caduto Lucio: dall'apice del volo alla quota dove tocca terra. Un appiglio, uno scavalco
     /// o l'acqua interrompono il volo e la misura riparte dal volo dopo.
     /// </summary>
     public sealed class MisuraCaduta
@@ -22,7 +22,7 @@ namespace OmbreDiBologna
         bool inVolo;
         float apice;
 
-        /// <summary>Altezza della caduta nel fotogramma in cui Nerina tocca terra, zero negli altri.</summary>
+        /// <summary>Altezza della caduta nel fotogramma in cui Lucio tocca terra, zero negli altri.</summary>
         public float Aggiorna(bool aTerra, float quota)
         {
             if (!aTerra)

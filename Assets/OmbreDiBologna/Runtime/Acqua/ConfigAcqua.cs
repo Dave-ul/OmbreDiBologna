@@ -7,7 +7,7 @@ namespace OmbreDiBologna
     public sealed class ConfigAcqua : ScriptableObject
     {
         [Header("Profondità dei piedi sotto la superficie (m)")]
-        [Tooltip("Da qui in giù Nerina smette di camminare e nuota.")]
+        [Tooltip("Da qui in giù Lucio smette di camminare e nuota.")]
         [Min(0f)] public float ProfonditaNuoto = 1.2f;
         [Tooltip("A nuoto, sopra questa profondità tocca il fondo e torna a camminare.")]
         [Min(0f)] public float ProfonditaUscita = 1f;
@@ -33,7 +33,7 @@ namespace OmbreDiBologna
         [Min(0f)] public float RitornoProfondita = 3f;
         [Tooltip("Gradi al secondo con cui si gira nuotando.")]
         [Min(0f)] public float VelocitaRotazione = 360f;
-        [Tooltip("Sotto questa intensità del comando Nerina non si gira.")]
+        [Tooltip("Sotto questa intensità del comando Lucio non si gira.")]
         [Range(0f, 1f)] public float SogliaMovimento = 0.1f;
 
         [Header("Respiro (s)")]
@@ -48,7 +48,7 @@ namespace OmbreDiBologna
         [Min(0f)] public float RaggioTuffo = 1.5f;
         [Tooltip("Scarto di quota massimo dal punto di tuffo (m).")]
         [Min(0f)] public float DislivelloTuffo = 0.5f;
-        [Tooltip("Scarto massimo tra dove guarda Nerina e la direzione del tuffo (gradi).")]
+        [Tooltip("Scarto massimo tra dove guarda Lucio e la direzione del tuffo (gradi).")]
         [Range(0f, 180f)] public float AngoloTuffo = 60f;
         [Tooltip("Quanto sale sopra la partenza prima di scendere (m).")]
         [Min(0f)] public float AltezzaTuffo = 1f;

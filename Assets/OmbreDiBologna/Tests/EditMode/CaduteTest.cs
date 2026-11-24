@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna.Tests
 {
-    /// <summary>Danni da caduta, misura dell'altezza della caduta e salute di Nerina.</summary>
+    /// <summary>Danni da caduta, misura dell'altezza della caduta e salute di Lucio.</summary>
     public class CaduteTest
     {
         const float Tolleranza = 1e-3f;

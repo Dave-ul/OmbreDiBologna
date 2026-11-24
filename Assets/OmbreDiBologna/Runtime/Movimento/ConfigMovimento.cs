@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna
 {
-    /// <summary>Costanti del movimento a terra e in aria di Nerina.</summary>
+    /// <summary>Costanti del movimento a terra e in aria di Lucio.</summary>
     [CreateAssetMenu(menuName = "Ombre/Config movimento", fileName = "ConfigMovimento")]
     public sealed class ConfigMovimento : ScriptableObject
     {
@@ -37,11 +37,11 @@ namespace OmbreDiBologna
         [Min(0.001f)] public float Pelle = 0.03f;
         [Tooltip("Pendenza massima percorribile a piedi (gradi).")]
         [Range(0f, 90f)] public float PendenzaMassima = 45f;
-        [Tooltip("Sotto questa quota Nerina torna al punto di partenza (m).")]
+        [Tooltip("Sotto questa quota Lucio torna al punto di partenza (m).")]
         public float QuotaRitorno = -30f;
 
         [Header("Scivolata sulle falde")]
-        [Tooltip("Da questa pendenza in su Nerina scivola invece di camminare (gradi).")]
+        [Tooltip("Da questa pendenza in su Lucio scivola invece di camminare (gradi).")]
         [Range(0f, 90f)] public float PendenzaScivolata = 35f;
         [Tooltip("Oltre questa pendenza la superficie è una parete o lo spigolo di un blocco, non una falda (gradi).")]
         [Range(0f, 90f)] public float PendenzaMassimaScivolata = 60f;
@@ -52,9 +52,9 @@ namespace OmbreDiBologna
         [Min(0f)] public float SterzataScivolata = 6f;
 
         [Header("Orientamento")]
-        [Tooltip("Gradi al secondo con cui Nerina si gira verso la direzione di marcia.")]
+        [Tooltip("Gradi al secondo con cui Lucio si gira verso la direzione di marcia.")]
         [Min(0f)] public float VelocitaRotazione = 720f;
-        [Tooltip("Sotto questa intensità del comando Nerina non si gira e risulta ferma.")]
+        [Tooltip("Sotto questa intensità del comando Lucio non si gira e risulta fermo.")]
         [Range(0f, 1f)] public float SogliaMovimento = 0.1f;
     }
 }

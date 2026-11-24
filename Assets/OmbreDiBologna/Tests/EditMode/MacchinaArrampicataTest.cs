@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna.Tests
 {
-    /// <summary>Muro sul piano z = 0 che guarda verso -Z: Nerina sta a z negativo e guarda +Z.</summary>
+    /// <summary>Muro sul piano z = 0 che guarda verso -Z: Lucio sta a z negativo e guarda +Z.</summary>
     public class MacchinaArrampicataTest
     {
         const float Tolleranza = 1e-3f;
@@ -40,7 +40,7 @@ namespace OmbreDiBologna.Tests
             Vicini = appigli,
         };
 
-        IngressoArrampicata Appesa(Vector2 direzione = default, bool salto = false, bool lascia = false) => new()
+        IngressoArrampicata Appeso(Vector2 direzione = default, bool salto = false, bool lascia = false) => new()
         {
             Direzione = direzione,
             SaltoPremuto = salto,
@@ -57,8 +57,8 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(presa);
             macchina.Aggiorna(Libero(PiediConLeManiSu(presa.Centro)), Passo);
-            Ripeti(Appesa(), config.DurataAggancio + Passo);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato, "Nerina doveva essere aggrappata");
+            Ripeti(Appeso(), config.DurataAggancio + Passo);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato, "Lucio doveva essere aggrappato");
         }
 
         [Test]
@@ -82,8 +82,8 @@ namespace OmbreDiBologna.Tests
             appigli.Add(Presa(1, 0f, QuotaPrimo));
             macchina.Aggiorna(Libero(PiediConLeManiSu(appigli[0].Centro) + Vector3.down * 0.3f), Passo);
             Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
-            Ripeti(Appesa(), config.DurataAggancio + Passo);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(), config.DurataAggancio + Passo);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(1, macchina.Presa.Id);
             Assert.AreEqual(0f, Vector3.Distance(PiediConLeManiSu(appigli[0].Centro), macchina.PosizioneCorpo), Tolleranza);
         }
@@ -105,19 +105,19 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void Aggrappata_GuardaIlMuro()
+        public void Aggrappato_GuardaIlMuro()
         {
             AggrappaA(Presa(1, 0f, QuotaPrimo));
             Assert.AreEqual(0f, Mathf.DeltaAngle(0f, macchina.Imbardata), Tolleranza);
         }
 
         [Test]
-        public void Aggrappata_SenzaComandi_RestaFerma()
+        public void Aggrappato_SenzaComandi_RestaFerma()
         {
             AggrappaA(Presa(1, 0f, QuotaPrimo));
             var prima = macchina.PosizioneCorpo;
-            Ripeti(Appesa(), 1f);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(), 1f);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(0f, Vector3.Distance(prima, macchina.PosizioneCorpo), Tolleranza);
         }
 
@@ -126,10 +126,10 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + 1.2f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(Vector2.up), Passo);
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
             Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
-            Ripeti(Appesa(), 1f);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(), 1f);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(2, macchina.Presa.Id);
         }
 
@@ -138,8 +138,8 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo));
             AggrappaA(Presa(1, 0f, QuotaPrimo + 1.2f));
-            Ripeti(Appesa(Vector2.down), Passo);
-            Ripeti(Appesa(), 1f);
+            Ripeti(Appeso(Vector2.down), Passo);
+            Ripeti(Appeso(), 1f);
             Assert.AreEqual(2, macchina.Presa.Id);
         }
 
@@ -147,8 +147,8 @@ namespace OmbreDiBologna.Tests
         public void Su_SenzaAppigliSopra_RestaFerma()
         {
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            Ripeti(Appesa(Vector2.up), 1f);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(Vector2.up), 1f);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(1, macchina.Presa.Id);
         }
 
@@ -158,8 +158,8 @@ namespace OmbreDiBologna.Tests
             AggrappaA(Presa(1, 0f, QuotaPrimo, larghezza: 4f));
             const float secondi = 0.5f;
             var prima = macchina.PosizioneCorpo.x;
-            Ripeti(Appesa(Vector2.right), secondi);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(Vector2.right), secondi);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(prima + config.VelocitaLaterale * secondi, macchina.PosizioneCorpo.x, config.VelocitaLaterale * Passo);
         }
 
@@ -168,8 +168,8 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 1f, QuotaPrimo));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            Ripeti(Appesa(Vector2.right), Passo);
-            Ripeti(Appesa(), 1f);
+            Ripeti(Appeso(Vector2.right), Passo);
+            Ripeti(Appeso(), 1f);
             Assert.AreEqual(2, macchina.Presa.Id);
         }
 
@@ -178,7 +178,7 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + config.PassoMassimo + 0.5f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            Ripeti(Appesa(Vector2.up), 1f);
+            Ripeti(Appeso(Vector2.up), 1f);
             Assert.AreEqual(1, macchina.Presa.Id);
         }
 
@@ -187,10 +187,10 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + config.PassoMassimo + 0.5f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(Vector2.up, salto: true), Passo);
+            macchina.Aggiorna(Appeso(Vector2.up, salto: true), Passo);
             Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
-            Ripeti(Appesa(), config.DurataSalto + Passo);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(), config.DurataSalto + Passo);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(2, macchina.Presa.Id);
         }
 
@@ -199,18 +199,18 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + 2f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(salto: true), Passo);
-            Ripeti(Appesa(), config.DurataSalto + Passo);
+            macchina.Aggiorna(Appeso(salto: true), Passo);
+            Ripeti(Appeso(), config.DurataSalto + Passo);
             Assert.AreEqual(2, macchina.Presa.Id);
         }
 
         [Test]
-        public void Salto_OltreLaPortata_ResteAggrappata()
+        public void Salto_OltreLaPortata_ResteAggrappato()
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + config.RaggioSalto + 0.5f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(Vector2.up, salto: true), Passo);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            macchina.Aggiorna(Appeso(Vector2.up, salto: true), Passo);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
             Assert.AreEqual(1, macchina.Presa.Id);
         }
 
@@ -218,7 +218,7 @@ namespace OmbreDiBologna.Tests
         public void SaltoAllIndietro_SiStaccaDalMuro()
         {
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(Vector2.down, salto: true), Passo);
+            macchina.Aggiorna(Appeso(Vector2.down, salto: true), Passo);
             Assert.AreEqual(StatoArrampicata.InCaduta, macchina.Stato);
             Assert.IsTrue(macchina.AppenaLiberata);
             Assert.AreEqual(-config.SpintaIndietro, macchina.VelocitaRilascio.z, Tolleranza);
@@ -231,7 +231,7 @@ namespace OmbreDiBologna.Tests
         {
             var presa = Presa(1, 0f, QuotaPrimo);
             AggrappaA(presa);
-            macchina.Aggiorna(Appesa(lascia: true), Passo);
+            macchina.Aggiorna(Appeso(lascia: true), Passo);
             Assert.AreEqual(StatoArrampicata.InCaduta, macchina.Stato);
             Assert.IsTrue(macchina.AppenaLiberata);
 
@@ -249,7 +249,7 @@ namespace OmbreDiBologna.Tests
         {
             var presa = Presa(1, 0f, QuotaPrimo);
             AggrappaA(presa);
-            macchina.Aggiorna(Appesa(lascia: true), Passo);
+            macchina.Aggiorna(Appeso(lascia: true), Passo);
             Ripeti(Libero(Vector3.down * 3f), config.PausaDopoRilascio * 2f);
 
             macchina.PermettiPresa();
@@ -262,7 +262,7 @@ namespace OmbreDiBologna.Tests
         {
             var presa = Presa(1, 0f, QuotaPrimo);
             AggrappaA(presa);
-            macchina.Aggiorna(Appesa(Vector2.down, salto: true), Passo);
+            macchina.Aggiorna(Appeso(Vector2.down, salto: true), Passo);
 
             macchina.Aggiorna(Libero(PiediConLeManiSu(presa.Centro)), Passo);
             Assert.AreEqual(StatoArrampicata.InCaduta, macchina.Stato);
@@ -276,13 +276,13 @@ namespace OmbreDiBologna.Tests
         {
             var bordo = Presa(1, 0f, QuotaPrimo, larghezza: 4f, sommita: true);
             AggrappaA(bordo);
-            macchina.Aggiorna(Appesa(Vector2.up), Passo);
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
             Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
 
             var liberata = false;
             for (var t = 0f; !liberata && t < config.DurataScavalco + Passo; t += Passo)
             {
-                macchina.Aggiorna(Appesa(), Passo);
+                macchina.Aggiorna(Appeso(), Passo);
                 liberata |= macchina.AppenaLiberata;
             }
             Assert.AreEqual(StatoArrampicata.ATerra, macchina.Stato);
@@ -296,8 +296,8 @@ namespace OmbreDiBologna.Tests
         public void SenzaSommita_Su_NonScavalca()
         {
             AggrappaA(Presa(1, 0f, QuotaPrimo, larghezza: 4f));
-            Ripeti(Appesa(Vector2.up), 1f);
-            Assert.AreEqual(StatoArrampicata.Aggrappata, macchina.Stato);
+            Ripeti(Appeso(Vector2.up), 1f);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
         }
 
         [Test]
@@ -305,17 +305,17 @@ namespace OmbreDiBologna.Tests
         {
             appigli.Add(Presa(2, 0f, QuotaPrimo + 1.2f));
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            macchina.Aggiorna(Appesa(Vector2.up), Passo);
-            macchina.Aggiorna(Appesa(lascia: true), Passo);
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
+            macchina.Aggiorna(Appeso(lascia: true), Passo);
             Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
         }
 
         [Test]
-        public void Appesa_EVeraSoloAggrappataOInSalita()
+        public void Appeso_EVeroSoloAggrappatoOInSalita()
         {
-            Assert.IsFalse(macchina.Appesa);
+            Assert.IsFalse(macchina.Appeso);
             AggrappaA(Presa(1, 0f, QuotaPrimo));
-            Assert.IsTrue(macchina.Appesa);
+            Assert.IsTrue(macchina.Appeso);
         }
     }
 }

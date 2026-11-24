@@ -5,8 +5,8 @@ using UnityEngine.Rendering.Universal;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Nerina (CharacterController e figura segnaposto) con telecamera Cinemachine orbitale.</summary>
-    public static class CostruttoreNerina
+    /// <summary>Lucio (CharacterController e figura segnaposto) con telecamera Cinemachine orbitale.</summary>
+    public static class CostruttoreLucio
     {
         const string TagGiocatore = "Player";
         const string TagTelecamera = "MainCamera";
@@ -16,38 +16,38 @@ namespace OmbreDiBologna.Editor
         const float QuotaFasciaSullAltezza = 0.85f;
         const int TentativiControOstacoli = 4;
 
-        public static ControlloreNerina Crea(Vector3 partenza, ConfigMovimento movimento, ConfigArrampicata arrampicata,
+        public static ControlloreLucio Crea(Vector3 partenza, ConfigMovimento movimento, ConfigArrampicata arrampicata,
             ConfigParkour parkour, ConfigTelecamera telecamera, ConfigAcqua acqua, ConfigSalute salute)
         {
             var livello = LivelliFisici.Assicura(LivelliFisici.Giocatore);
-            var nerina = new GameObject("Nerina") { tag = TagGiocatore };
-            nerina.transform.position = partenza;
-            var figura = CreaFigura(nerina.transform, movimento);
+            var lucio = new GameObject("Lucio") { tag = TagGiocatore };
+            lucio.transform.position = partenza;
+            var figura = CreaFigura(lucio.transform, movimento);
             var mira = new GameObject("Mira").transform;
-            mira.SetParent(nerina.transform, false);
+            mira.SetParent(lucio.transform, false);
             mira.localPosition = Vector3.up * (movimento.AltezzaInPiedi - telecamera.AbbassamentoMira);
 
-            var comandi = nerina.AddComponent<ComandiGiocatore>();
-            var controllore = nerina.AddComponent<ControlloreNerina>();
+            var comandi = lucio.AddComponent<ComandiGiocatore>();
+            var controllore = lucio.AddComponent<ControlloreLucio>();
             var orbita = CreaTelecamera(mira, telecamera, livello, partenza);
-            var guida = orbita.gameObject.AddComponent<TelecameraNerina>();
+            var guida = orbita.gameObject.AddComponent<TelecameraLucio>();
             guida.Imposta(telecamera, comandi, orbita, controllore, mira);
             controllore.Imposta(movimento, arrampicata, parkour, comandi, guida, figura);
             controllore.ImpostaAcquaESalute(acqua, salute);
-            ControlloreNerina.AdattaCorpo(nerina.GetComponent<CharacterController>(), movimento);
-            LivelliFisici.ImpostaRicorsivo(nerina, livello);
+            ControlloreLucio.AdattaCorpo(lucio.GetComponent<CharacterController>(), movimento);
+            LivelliFisici.ImpostaRicorsivo(lucio, livello);
             return controllore;
         }
 
-        static Transform CreaFigura(Transform nerina, ConfigMovimento config)
+        static Transform CreaFigura(Transform lucio, ConfigMovimento config)
         {
             var figura = new GameObject("Figura").transform;
-            figura.SetParent(nerina, false);
+            figura.SetParent(lucio, false);
             var diametro = config.Raggio * 2f / DiametroCapsulaUnity;
-            var corpo = Primitiva(PrimitiveType.Capsule, "Corpo", figura, MaterialiPalestra.TintaUnita("Nerina_Veste", MaterialiPalestra.Robbia));
+            var corpo = Primitiva(PrimitiveType.Capsule, "Corpo", figura, MaterialiPalestra.TintaUnita("Lucio_Veste", MaterialiPalestra.Robbia));
             corpo.localScale = new Vector3(diametro, config.AltezzaInPiedi / AltezzaCapsulaUnity, diametro);
             corpo.localPosition = Vector3.up * (config.AltezzaInPiedi * 0.5f);
-            var fascia = Primitiva(PrimitiveType.Cube, "Fascia", figura, MaterialiPalestra.TintaUnita("Nerina_Fascia", MaterialiPalestra.Ocra));
+            var fascia = Primitiva(PrimitiveType.Cube, "Fascia", figura, MaterialiPalestra.TintaUnita("Lucio_Fascia", MaterialiPalestra.Ocra));
             fascia.localScale = DimensioniFascia;
             fascia.localPosition = new Vector3(0f, config.AltezzaInPiedi * QuotaFasciaSullAltezza, config.Raggio);
             return figura;
@@ -66,7 +66,7 @@ namespace OmbreDiBologna.Editor
         static CinemachineOrbitalFollow CreaTelecamera(Transform mira, ConfigTelecamera config, int livelloGiocatore, Vector3 partenza)
         {
             CreaTelecameraPrincipale(config, partenza);
-            var go = new GameObject("TelecameraNerina");
+            var go = new GameObject("TelecameraLucio");
             var cm = go.AddComponent<CinemachineCamera>();
             cm.Target.TrackingTarget = mira;
             var lente = LensSettings.Default;

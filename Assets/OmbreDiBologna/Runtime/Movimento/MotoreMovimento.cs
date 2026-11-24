@@ -26,7 +26,7 @@ namespace OmbreDiBologna
         public Vector3 NormaleTerreno;
     }
 
-    /// <summary>Velocità, stato e orientamento di Nerina, senza dipendere da Unity a runtime.</summary>
+    /// <summary>Velocità, stato e orientamento di Lucio, senza dipendere da Unity a runtime.</summary>
     public sealed class MotoreMovimento
     {
         readonly ConfigMovimento config;

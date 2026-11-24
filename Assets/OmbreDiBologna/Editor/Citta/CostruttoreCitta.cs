@@ -9,7 +9,7 @@ namespace OmbreDiBologna.Editor
 {
     /// <summary>
     /// Ricostruisce da zero la scena "Città": otto isolati di case a schiera con portici e tetti in coppi
-    /// attorno a una piazza, su un selciato che copre strade e cortili. Nerina parte al centro della piazza.
+    /// attorno a una piazza, su un selciato che copre strade e cortili. Lucio parte al centro della piazza.
     /// </summary>
     public static class CostruttoreCitta
     {
@@ -50,7 +50,7 @@ namespace OmbreDiBologna.Editor
             var radice = new GameObject("Città").transform;
             CreaSuolo(radice, pianta, materiali);
             CreaIsolati(radice, pianta, case_, new CostruttoreCasa(citta, materiali, catalogo));
-            CreaNerina(pianta.Piazza.Centro);
+            CreaLucio(pianta.Piazza.Centro);
             var tolte = catalogo.RimuoviNonUsate();
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
@@ -82,9 +82,9 @@ namespace OmbreDiBologna.Editor
             foreach (var casa in case_) costruttore.Crea(casa, isolati[casa.Isolato]);
         }
 
-        static void CreaNerina(Vector3 partenza)
+        static void CreaLucio(Vector3 partenza)
         {
-            CostruttoreNerina.Crea(partenza,
+            CostruttoreLucio.Crea(partenza,
                 AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
                 AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),

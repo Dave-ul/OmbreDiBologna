@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Materiali URP a tinta unita della Palestra e di Nerina.</summary>
+    /// <summary>Materiali URP a tinta unita della Palestra e di Lucio.</summary>
     public static class MaterialiPalestra
     {
         const string ShaderLit = "Universal Render Pipeline/Lit";

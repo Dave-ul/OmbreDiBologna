@@ -13,7 +13,7 @@ namespace OmbreDiBologna
         static readonly Color ColoreGizmo = new(0.2f, 0.55f, 0.9f, 0.6f);
         static readonly List<Acqua> attive = new();
 
-        [Tooltip("Il colore copre Nerina anche a galla (vasche dei tintori).")]
+        [Tooltip("Il colore copre Lucio anche a galla (vasche dei tintori).")]
         [SerializeField] bool nasconde;
 
         public SpecchioAcqua Specchio =>

@@ -12,8 +12,8 @@ namespace OmbreDiBologna
     }
 
     /// <summary>
-    /// Nuoto di Nerina senza dipendere da Unity a runtime: l'acqua frena l'ingresso e la porta a galla o, immersa,
-    /// sotto la superficie finché ha fiato. Immersa o nel colore delle vasche è nascosta.
+    /// Nuoto di Lucio senza dipendere da Unity a runtime: l'acqua frena l'ingresso e lo porta a galla o, immerso,
+    /// sotto la superficie finché ha fiato. Immerso o nel colore delle vasche è nascosto.
     /// </summary>
     public sealed class MotoreNuoto
     {
@@ -55,7 +55,7 @@ namespace OmbreDiBologna
         }
 
         /// <param name="profondita">Piedi sotto la superficie (m).</param>
-        /// <param name="nasconde">Vero se l'acqua copre Nerina anche a galla.</param>
+        /// <param name="nasconde">Vero se l'acqua copre Lucio anche a galla.</param>
         public Vector3 Aggiorna(in IngressoNuoto ingresso, float profondita, bool nasconde, float dt)
         {
             acquaNasconde = nasconde;

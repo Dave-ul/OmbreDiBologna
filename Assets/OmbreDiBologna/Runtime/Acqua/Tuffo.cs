@@ -21,7 +21,7 @@ namespace OmbreDiBologna
     /// <summary>Sceglie il punto di tuffo e calcola il lancio che porta nell'acqua.</summary>
     public static class Tuffo
     {
-        /// <summary>Vero se Nerina sta sul punto, alla sua quota, e guarda dalla parte del tuffo.</summary>
+        /// <summary>Vero se Lucio sta sul punto, alla sua quota, e guarda dalla parte del tuffo.</summary>
         public static bool Valido(Vector3 piedi, Vector3 avanti, in DatiTuffo punto, ConfigAcqua config)
         {
             var scarto = piedi - punto.Partenza;

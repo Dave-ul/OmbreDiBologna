@@ -4,7 +4,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Volume d'acqua a scatola, ruotato solo attorno all'asse verticale: la faccia di sopra è la superficie.
-    /// Nelle vasche dei tintori il colore copre Nerina anche a galla (<see cref="Nasconde"/>).
+    /// Nelle vasche dei tintori il colore copre Lucio anche a galla (<see cref="Nasconde"/>).
     /// </summary>
     public readonly struct SpecchioAcqua
     {
@@ -34,13 +34,13 @@ namespace OmbreDiBologna
         }
     }
 
-    /// <summary>Quando l'acqua salva da una caduta e quando Nerina nuota invece di camminare.</summary>
+    /// <summary>Quando l'acqua salva da una caduta e quando Lucio nuota invece di camminare.</summary>
     public static class RegoleAcqua
     {
         public static bool Attutisce(in SpecchioAcqua specchio, ConfigAcqua config) =>
             specchio.Profondita >= config.ProfonditaSicura;
 
-        /// <summary>Vero se a <paramref name="profondita"/> (piedi sotto la superficie) Nerina comincia a nuotare.</summary>
+        /// <summary>Vero se a <paramref name="profondita"/> (piedi sotto la superficie) Lucio comincia a nuotare.</summary>
         public static bool Galleggia(float profondita, ConfigAcqua config) => profondita >= config.ProfonditaNuoto;
 
         /// <summary>A nuoto si resta in acqua finché i piedi non risalgono sopra la soglia d'uscita.</summary>

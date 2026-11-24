@@ -38,7 +38,7 @@ namespace OmbreDiBologna
 
         /// <summary>
         /// Quando nessun tetto è raggiungibile: salto alla velocità massima verso il tetto più vicino oltre il
-        /// vuoto, se arrivando al suo bordo le mani sono almeno alla quota della cima e Nerina può aggrapparsi.
+        /// vuoto, se arrivando al suo bordo le mani sono almeno alla quota della cima e Lucio può aggrapparsi.
         /// </summary>
         public static bool VersoUnBordo(Vector3 partenza, Vector3 avanti, IReadOnlyList<Vector3> campioni,
             ConfigParkour config, float gravita, float altezzaMani, out Vector3 velocita)

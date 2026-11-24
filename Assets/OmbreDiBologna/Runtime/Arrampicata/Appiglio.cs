@@ -4,7 +4,7 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Bordo a cui Nerina si aggrappa (cornice, davanzale, trave). La posizione è il punto delle mani
+    /// Bordo a cui Lucio si aggrappa (cornice, davanzale, trave). La posizione è il punto delle mani
     /// al centro del bordo, l'asse Z locale esce dal muro e la larghezza corre lungo l'asse X locale.
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,7 +17,7 @@ namespace OmbreDiBologna
 
         [Tooltip("Lunghezza del bordo (m); zero per un appiglio puntiforme.")]
         [Min(0f)] [SerializeField] float larghezza;
-        [Tooltip("Sopra il bordo c'è un piano su cui Nerina può salire.")]
+        [Tooltip("Sopra il bordo c'è un piano su cui Lucio può salire.")]
         [SerializeField] bool sommita;
 
         public static IReadOnlyList<Appiglio> Attivi => attivi;

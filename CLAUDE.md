@@ -1,9 +1,10 @@
 # Ombre di Bologna
 
 Gioco originale d'azione e furtività in terza persona, con parkour e città aperta, nella Bologna
-del 1506. Nomi, fazioni, personaggi e grafica sono inventati: niente nomi, simboli o storie di
-altri giochi. Design in `Docs/design.md`, prompt di costruzione in `Docs/prompt.md` (uno per
-sessione, nell'ordine).
+dal 1506 al 1512. Il personaggio giocabile è Lucio Bentivoglio (classi `ControlloreLucio`, `CostruttoreLucio`,
+`TelecameraLucio`, materiali `Lucio_*`); Nerina è la sua mentore. Protagonista, fazioni e grafica sono
+inventati: niente nomi, simboli o storie di altri giochi. Fatti storici con fonte in `Docs/storia-1506.md`,
+design in `Docs/design.md`, prompt di costruzione in `Docs/prompt.md` (uno per sessione, nell'ordine).
 
 Unity 6000.3.29f1, URP, Input System, Cinemachine 3, AI Navigation.
 
@@ -17,12 +18,12 @@ davanti alla faccia, non dai piedi (sulle scale due alzate non sono un muretto).
 primo appoggio dopo un vuoto (`SaltoTraTetti.Vuoto`); se nessuno è raggiungibile salta al massimo verso il
 bordo per aggrapparsi. I bordi dei tetti si prendono anche senza `Appiglio`, solo in corsa libera. Si
 scivola tra `PendenzaScivolata` e `PendenzaMassimaScivolata`: sopra è la faccia di testa di un blocco toccata
-dal raggio su uno spigolo (un ritardo non va: correndo giù da una falda Nerina rimbalza e i contatti sono brevi).
+dal raggio su uno spigolo (un ritardo non va: correndo giù da una falda Lucio rimbalza e i contatti sono brevi).
 
 Acqua e cadute (prompt 1.4): componenti `Acqua` (cubo senza collider: centro, scala e imbardata fanno lo
 `SpecchioAcqua`; `nasconde` per le vasche dei tintori) e `PuntoTuffo` (piedi sul bordo, asse Z verso il salto,
 `bersaglio` sulla superficie). Logica in `Runtime/Acqua` e `Runtime/Salute`, collegamento in
-`ControlloreNerina.Acqua.cs`. Si nuota da `ProfonditaNuoto` (piedi sotto la superficie) e si esce sopra
+`ControlloreLucio.Acqua.cs`. Si nuota da `ProfonditaNuoto` (piedi sotto la superficie) e si esce sopra
 `ProfonditaUscita`; l'acqua alta almeno `ProfonditaSicura` annulla la caduta. Dall'acqua si esce aggrappandosi
 alla sponda: il bordo deve stare tra le mani a galla (superficie + 0,2 m) e mezzo metro sopra. La caduta si misura
 dall'apice all'atterraggio; un appiglio, uno scavalco o l'acqua la interrompono. Tuffi da 12-13 m arrivano in acqua
@@ -76,7 +77,7 @@ usa `capture game_view --camera <nome>`: la vista Scena non si aggiorna con l'Ed
   mancano, così le regolazioni fatte a mano restano.
 - Prova in Play mode con l'Editor non a fuoco: prima `unity command editor set_auto_tick`, alla fine
   `-- --enabled false`. Le posizioni si leggono senza `script eval` con `unity command job wait`
-  e `find-type` (es. `transform.position.z` di `OmbreDiBologna.ControlloreNerina`).
+  e `find-type` (es. `transform.position.z` di `OmbreDiBologna.ControlloreLucio`).
 - `runtime simulate_key` sostituisce lo stato di tutta la tastiera: premere un tasto rilascia quelli
   tenuti. Per questo, e perché fuori fuoco gli eventi arrivano tra due fotogrammi, le pressioni singole
   (salto, accovacciata) si leggono con `performed` e restano in attesa finché il controller le consuma:
@@ -92,14 +93,14 @@ usa `capture game_view --camera <nome>`: la vista Scena non si aggiorna con l'Ed
   new KeyboardState(Key.LeftShift, Key.D))` secondo un programma a tempi e scrive posizione e stati su file
   ogni fotogramma; la callback muore all'uscita dal Play mode. Prima del `script eval` salva un backup con
   `git stash store $(git stash create)` se il repo non è pulito.
-- Per provare in un punto preciso: `gameobject set_transform` su Nerina in Edit mode (in Play è vietato), Play,
+- Per provare in un punto preciso: `gameobject set_transform` su Lucio in Edit mode (in Play è vietato), Play,
   e alla fine "Ombre/Ricostruisci Palestra" per ripulire la scena. Il `--timeout` di `job wait` vuole un intero.
 - Una finestra modale si chiude con `ydotool` (socket `/run/user/1000/.ydotool_socket`): gli spostamenti assoluti
   non funzionano, usa quelli relativi e leggi la posizione con uno script KWin (`print(workspace.cursorPos)`
   nel journal); il clic va come `click 0x40` e poi `click 0x80`.
 - Per le prove in Play mode con un programma di tasti e un registro su file: `script eval --file` con una callback
   in `EditorApplication.update` (vedi sopra). `gameobject set_transform` resta salvato nella scena: alla fine
-  ricostruisci la Palestra. La rotazione data a Nerina nella scena vale come imbardata iniziale.
+  ricostruisci la Palestra. La rotazione data a Lucio nella scena vale come imbardata iniziale.
 - `MaterialiPalestra.Salva` riserializza i materiali esistenti a ogni ricostruzione (perdono `RenderType`):
   se l'unica modifica è quella, ripristinali con `git checkout` prima del commit
   (anche quelli trasparenti delle vasche, che perdono le parole chiave aggiunte da Unity).

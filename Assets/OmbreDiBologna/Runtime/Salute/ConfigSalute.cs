@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna
 {
-    /// <summary>Salute di Nerina e soglie dei danni da caduta.</summary>
+    /// <summary>Salute di Lucio e soglie dei danni da caduta.</summary>
     [CreateAssetMenu(menuName = "Ombre/Config salute", fileName = "ConfigSalute")]
     public sealed class ConfigSalute : ScriptableObject
     {

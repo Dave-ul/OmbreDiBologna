@@ -27,12 +27,12 @@ namespace OmbreDiBologna
         [Header("Mira")]
         [Tooltip("Distanza del punto seguito sotto la cima della testa (m).")]
         [Min(0f)] public float AbbassamentoMira = 0.25f;
-        [Tooltip("Posizione di Nerina sullo schermo: 0 al centro, ±0.5 ai bordi.")]
+        [Tooltip("Posizione di Lucio sullo schermo: 0 al centro, ±0.5 ai bordi.")]
         public Vector2 PosizioneSulloSchermo = new(0f, 0.05f);
 
         [Header("Smorzamenti (s)")]
         [Min(0f)] public float SmorzamentoInseguimento = 0.1f;
-        [Tooltip("Quanto in fretta la telecamera si avvicina quando un muro copre Nerina.")]
+        [Tooltip("Quanto in fretta la telecamera si avvicina quando un muro copre Lucio.")]
         [Min(0f)] public float SmorzamentoVersoOstacolo = 0f;
         [Tooltip("Quanto in fretta torna alla distanza normale quando il muro non c'è più.")]
         [Min(0f)] public float SmorzamentoRitorno = 0.35f;

@@ -18,7 +18,7 @@ namespace OmbreDiBologna
 
         public StatoParkour Stato { get; private set; }
         public bool Attiva => Stato != StatoParkour.Libera;
-        /// <summary>Piedi di Nerina mentre la macchina è attiva.</summary>
+        /// <summary>Piedi di Lucio mentre la macchina è attiva.</summary>
         public Vector3 PosizioneCorpo { get; private set; }
         /// <summary>Gradi attorno all'asse verticale: 0 guarda verso +Z.</summary>
         public float Imbardata { get; private set; }

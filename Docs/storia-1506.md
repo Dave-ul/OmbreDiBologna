@@ -1,102 +1,164 @@
-# Bologna nel 1506: fatti e fonti
+# Bologna dal 1506 al 1512: fatti e fonti
 
-Raccolta dalle ricerche del 24 novembre 2026 per la pianta storica e la storia del gioco (1506-1512). Ogni fatto ha la sua
-fonte; quelli segnati **(da verificare)** vengono dalla memoria o da una sola fonte debole e vanno controllati
-prima di usarli in un dialogo o in una scheda.
+Raccolta per la pianta storica e la storia del gioco, verificata il 24 novembre 2026. Ogni fatto ha accanto la sua
+fonte (sigle in fondo, con i link). Dove le fonti non concordano sono riportate tutte le versioni; quelle segnate
+**(non confermato)** non hanno trovato riscontro e non vanno usate in dialoghi o schede.
 
-## La caduta dei Bentivoglio
+## La caduta dei Bentivoglio (1501-1508)
 
 | Data | Fatto | Fonte |
 |---|---|---|
-| 1501, maggio | Ermes Bentivoglio, spinto dalla madre Ginevra Sforza, fa uccidere Agamennone Marescotti e altri della famiglia, sospettati di intese con il papa. Nasce la vendetta dei Marescotti. | Treccani, *Marescotti de' Calvi, Agamennone*; Wikipedia, *Ermes Bentivoglio* |
-| 1505, 3 gennaio | Terremoto: crolla la facciata del palazzo Bentivoglio, si danneggia la cupoletta in cima all'Asinelli. Dal 7 gennaio si abbassa la torre dei Bentivoglio (circa 60 m), pericolante sul palazzo. Altre scosse il 20 gennaio. | INGV, catalogo CFTI, evento 00516; Genus Bononiae |
-| 1506, 11 o 17 agosto | In concistoro Giulio II annuncia di voler liberare Bologna "dal giogo dei Bentivoglio". | Treccani; Nono centenario del Comune |
-| 1506, 26 agosto | Il papa parte da Roma con l'assenso di Luigi XII di Francia. | Nono centenario del Comune |
-| 1506, 2 ottobre | Ingresso trionfale a Cesena. | Nono centenario del Comune |
-| 1506, 7-11 ottobre | Bolla contro i Bentivoglio: scomunica e interdetto sulla città. Una fonte (Forlì, 10 ottobre) parla di una taglia di 12.000 ducati su Giovanni vivo e 6.000 morto. **(date discordanti tra le fonti)** | Wikipedia, *Giovanni II Bentivoglio*; Treccani; genealogia Wandruszka |
-| 1506, 19 ottobre | Il papa entra a Imola. | Nono centenario del Comune |
-| 1506, 1 novembre | Il cancelliere Cristoforo Poggi offre un trattato di pace; il papa lo respinge. | Nono centenario del Comune |
-| 1506, notte tra 1 e 2 novembre | I Bentivoglio lasciano Bologna e riparano a Milano, sotto la protezione francese. | Nono centenario del Comune; Treccani |
-| 1506, 10 novembre | Il papa pranza dai Crociferi fuori Porta Strada Maggiore e dorme alla magione dei Gerosolimitani, vicino alla porta. | Nono centenario del Comune |
-| 1506, 11 novembre | Ingresso trionfale di Giulio II; le cronache parlano di settantamila persone. | Nono centenario del Comune |
-| 1506-1507, inverno | Il papa resta in città, abolisce i Sedici Riformatori e crea i Quaranta Consiglieri; i seguaci dei Bentivoglio sono banditi a 50 miglia. | Nono centenario del Comune |
-| 1506, fine anno | Michelangelo raggiunge il papa a Bologna e riceve l'incarico di una statua in bronzo per San Petronio **(data esatta da verificare)**. | Wikipedia, *Giulio II benedicente* |
-| 1507, primavera | Annibale II ed Ermes tentano di tornare e falliscono; il popolo, aizzato da Ercole Marescotti, rade al suolo il palazzo di Strada San Donato. Il luogo prende il nome di "Guasto". | Wikipedia, *Palazzo Bentivoglio*; Origine di Bologna |
-| 1508, 15 febbraio | Giovanni II muore prigioniero di Luigi XII a Milano. | Nono centenario del Comune |
-| 1508, 21 febbraio | La statua di Giulio II di Michelangelo è issata sopra la Porta Magna. | Wikipedia, *Giulio II benedicente* |
-| 1511, 14 maggio | Giulio II lascia Bologna per Ravenna; gli ottimati rifiutano di difendere la città. | Salaborsa, *Cronologia di Bologna dal 1502 al 1552* |
-| 1511, 23 maggio | L'esercito francese occupa Bologna e rimette al potere i Bentivoglio, con Annibale II signore; ne approfittano della debolezza del legato Francesco Alidosi. | Salaborsa; Nono centenario del Comune |
-| 1511, dicembre | I seguaci dei Bentivoglio abbattono la statua di Giulio II; Alfonso d'Este ne fonde il bronzo in una bombarda, "la Giulia". **(il giorno varia tra 11 e 30 dicembre)** | Wikipedia, *Giulio II benedicente* |
-| 1512, 10-13 giugno | Dopo la battaglia di Ravenna i Bentivoglio lasciano di nuovo la città; il 13 il duca di Urbino la riprende per la Chiesa. Bologna resta allo Stato pontificio per tre secoli. **(10 o 13 giugno: forse partenza e ingresso)** | Wikipedia, *Annibale II Bentivoglio*; Nono centenario del Comune |
+| 1501, maggio | Ermes Bentivoglio organizza l'uccisione di Agamennone Marescotti e dei suoi, sospettati di intese con Cesare Borgia. Nasce l'odio dei Marescotti per i Bentivoglio. | TR-Ermes; TR-Marescotti |
+| 1505, 3 gennaio | Terremoto. Crollano la facciata e la sala grande del palazzo Bentivoglio, cinque volte del portico e il "torresino" della torre di famiglia. Sull'Asinelli crolla la cupoletta in cima: è rifatta direttamente sulla sommità, senza le colonne di prima (data della ricostruzione non nota). | INGV |
+| 1505, dal 7 gennaio | La torre dei Bentivoglio (160 piedi, circa 60 m), inclinata sui tetti del palazzo, viene abbassata di circa due terzi. Scosse forti continuano fino al 19 maggio. | INGV |
+| 1506, 17 agosto | In concistoro Giulio II annuncia di voler liberare Bologna "a iugo Bentivolorum". Il Guidicini dà l'11 agosto. | TR-Giovanni; TR-Giulio; OB-Bolognini |
+| 1506, fine agosto | Il papa parte da Roma (la legazione di Machiavelli presso di lui comincia il 25 agosto). Il giorno 26 agosto, dato dalle cronologie, **(non confermato)**. | TR-Machiavelli |
+| 1506, 13 settembre | Giulio II entra a Perugia quasi disarmato, con circa 150 svizzeri. | TR-Giulio |
+| 1506, 2 ottobre | Ingresso trionfale a Cesena con ventidue cardinali. | TR-Giulio |
+| 1506, 10-11 ottobre | A Forlì il papa emana la bolla che dichiara ribelli i Bentivoglio (10 ottobre per TR-Giovanni, 11 per TR-Giulio, 7 per WP-Giovanni). Taglia: 12.000 ducati per Giovanni vivo, 6.000 morto, metà per ciascun figlio. Nove giorni dopo entrano in vigore l'interdetto su Bologna e la scomunica per chi aiuta la famiglia. | TR-Giovanni; TR-Giulio |
+| 1506, 19 ottobre | Il papa entra a Imola. | TR-Giulio |
+| 1506, ottobre | Le trattative falliscono perché Giovanni rifiuta di andare a Roma a giustificarsi. L'offerta di pace del cancelliere Cristoforo Poggi il 1° novembre **(non confermato)**: Poggi è documentato come cancelliere di Giovanni II e notaio degli Anziani nel 1506. | TR-Giovanni; GSLI |
+| 1506, notte tra 1 e 2 novembre | Giovanni lascia Bologna verso la Lombardia, con l'accordo di portare con sé i propri beni e di stabilirsi fuori dallo Stato della Chiesa. Ermes e Annibale seguono il padre presso l'esercito francese di Carlo d'Amboise. | TR-Giovanni; TR-Ermes |
+| 1506, novembre | Ginevra Sforza va in esilio contro le consuetudini: cinque mesi a Mantova, malata, protetta dai Gonzaga nonostante gli interdetti; poi a Busseto dai Pallavicino. È scomunicata perché non si è allontanata abbastanza da Bologna; il papa non la riceve mai. | CUP-Ginevra; WP-Ginevra |
+| 1506, 10 novembre | Il papa pranza dai Crociferi fuori Porta Strada Maggiore e dorme alla magione dei Gerosolimitani, vicino alla porta. Agli astrologi che prevedono male risponde "In nomine Domini provedamus et ingrediamur". | OB-Bolognini (Guidicini) |
+| 1506, 11 novembre | Ingresso trionfale di Giulio II da Strada Maggiore; le cronache contano settantamila persone. Ogni 11 novembre si correrà un palio lungo Strada Maggiore in ricordo. | NC-Giulio; OB-Bolognini; OB-StradaMaggiore |
+| 1506, novembre | Il papa abolisce il Consiglio dei Sedici, crea il Collegio dei Quaranta, nomina nuovi Anziani; il legato papale diventa la carica più alta. I seguaci dei Bentivoglio sono banditi ad almeno 50 miglia, pena la perdita dei beni. | NC-Giulio; OB-Bolognini |
+| 1506, fine novembre - inizio dicembre | Michelangelo arriva a Bologna a chiedere perdono al papa e riceve l'incarico di una statua in bronzo da mettere sopra la Porta Magna di San Petronio. | TR-Michelangelo; ER-Michelangelo |
+| 1507, inizio maggio | Annibale, Ermes e Anton Galeazzo, con 2.000 uomini e l'appoggio dell'Amboise, prendono Bazzano, Crespellano e Monteveglio, ma sono sconfitti dai pontifici a Casalecchio. | TR-Annibale; TR-Ermes |
+| 1507, maggio | Dopo il fallimento la plebe, guidata da Ercole Marescotti, capo della fazione "ecclesiastica", rade al suolo il palazzo di Strada San Donato con l'approvazione del papa; il Senato fa cancellare stemmi e insegne dei Bentivoglio. Inizio della demolizione: 3 maggio per una fonte, 6 maggio (facciata) e 21 maggio (volte) per un'altra, con decine di morti tra i demolitori. Il luogo prende il nome di "Guasto"; la torre sopravvive. | TR-Giovanni; TR-Ermes; WP-Palazzo; NC-Palazzo; SM-Guasto |
+| 1507, maggio | Ginevra Sforza muore a Busseto (16, 17 o 26 maggio secondo le fonti). Suicidio e sepoltura tra le ortiche sono leggende ostili nate dopo. | CUP-Ginevra; WP-Ginevra |
+| 1507 | Giulio II fa ricostruire la rocca di Galliera, con fossato e otto torri. | SB-Galliera |
+| 1507-1508 | Su richiesta del papa il governatore francese imprigiona Giovanni a Milano; viene poi rilasciato. | TR-Giovanni |
+| 1508, febbraio | Giovanni II muore a Milano (Treccani dà solo il mese; il 15 febbraio viene da WP-Giovanni). | TR-Giovanni; WP-Giovanni |
+| 1508, 21 febbraio | La statua di Giulio II è portata dalla bottega di Michelangelo, dietro San Petronio, e issata in una nicchia sopra la Porta Magna. | WP-Statua |
 
-## Personaggi storici
+## Il ritorno e la nuova cacciata (1511-1512)
 
-- **Giovanni II Bentivoglio** (1443-1508), signore di fatto della città.
-- **Ginevra Sforza**, sua moglie, molto influente; dietro la strage dei Marescotti del 1501.
-- **I figli**: Annibale II (1469), il primogenito; Ermes (1475-76), "il più feroce"; Alessandro; Anton Galeazzo.
-- **Giulio II** (Giuliano della Rovere), papa dal 1503.
-- **Ercole Marescotti**, che nel 1507 aizza il popolo contro il palazzo.
-- **Cristoforo Poggi**, cancelliere di Giovanni II.
+| Data | Fatto | Fonte |
+|---|---|---|
+| 1511, 14 maggio | Giulio II lascia Bologna per Ravenna. | WP-Alidosi |
+| 1511, 21 maggio | Il legato, cardinale Francesco Alidosi, non difende la città: si chiude nella rocca di Galliera, poi fugge a Castel del Rio. | TR-Alidosi |
+| 1511, 23 maggio | I Bolognesi aprono le porte ai Bentivoglio, sostenuti dai Francesi di Gian Giacomo Trivulzio; Annibale II torna signore. | TR-Annibale; NC-Giulio |
+| 1511, 24 maggio | A Ravenna il duca di Urbino, Francesco Maria della Rovere, uccide in strada l'Alidosi. | TR-Alidosi; SM-Alidosi |
+| 1511, 27 maggio | La folla distrugge la rocca di Galliera, che non sarà più ricostruita. | SB-Galliera; SDB-Chiesa |
+| 1511, 30 dicembre | I seguaci dei Bentivoglio tirano giù dalla facciata di San Petronio la statua di Giulio II, tra la folla in piazza. La voce sulla colubrina dà l'11 dicembre. I pezzi vanno ad Alfonso d'Este, che ne fonde la colubrina "la Giulia". | WP-Statua; WP-Giulia; SB-Cronologia |
+| 1512, 11 aprile | Battaglia di Ravenna; i Francesi poi ripiegano in Lombardia. | TR-Annibale; TR-Ermes |
+| 1512, aprile-giugno | I Bentivoglio lasciano di nuovo Bologna: Annibale ed Ermes riparano a Ferrara passando per Finale Emilia (CDV) o in territorio veneto (TR-Ermes). Treccani lega la partenza all'avanzata pontificia di aprile, le altre fonti la mettono a giugno. | TR-Annibale; TR-Ermes; CDV-Ermes |
+| 1512, 13 giugno | Il duca di Urbino riprende Bologna per la Chiesa. La città perde i Quaranta e subisce pesanti punizioni fiscali; resta allo Stato pontificio per tre secoli. | NC-Giulio; SM-Giulio |
 
-Nel gioco i personaggi storici fanno ciò che le fonti dicono. Le scene inventate (dialoghi, incontri con Nerina)
-non contraddicono i fatti in tabella.
+## Personaggi storici: cosa fanno e quando muoiono
+
+Nel gioco fanno solo ciò che è in tabella e muoiono solo quando e come dicono le fonti.
+
+| Personaggio | Nel gioco può | Morte | Fonte |
+|---|---|---|---|
+| Giovanni II Bentivoglio (1443-1508) | Fuggire il 1-2 novembre 1506; da lontano, lettere e notizie | Milano, febbraio 1508 | TR-Giovanni |
+| Ginevra Sforza (1440-1507) | Partire con la famiglia; dall'esilio, notizie | Busseto, maggio 1507, di malattia | CUP-Ginevra |
+| Annibale II (1469-1540) | Fuggire, tentare il ritorno nel 1507, tornare signore nel 1511, ripartire nel 1512 | Ferrara, 24 giugno 1540 | TR-Annibale |
+| Ermes (circa 1475-1513) | Come Annibale; è lui ad aver ordinato la strage dei Marescotti | Battaglia dell'Olmo presso Vicenza, 7 ottobre 1513 | TR-Ermes |
+| Alessandro e Anton Galeazzo | Seguire la famiglia; Anton Galeazzo nel tentativo del 1507 | fuori dal periodo del gioco | TR-Giovanni |
+| Giulio II | Bolla, ingresso, governo della città, partenza per Ravenna | fuori dal periodo del gioco | TR-Giulio |
+| Ercole Marescotti | Guidare la folla che distrugge il palazzo nel 1507 | non nota: non muore nel gioco | TR-Ermes; WP-Palazzo |
+| Michelangelo | A Bologna da fine 1506 al 1508, nella bottega dietro San Petronio | fuori dal periodo del gioco | TR-Michelangelo; WP-Statua |
+| Francesco Alidosi | Legato, fugge il 21 maggio 1511 | Ravenna, 24 maggio 1511, ucciso dal duca di Urbino | TR-Alidosi |
+
+Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i fatti in tabella.
 
 ## La città
 
 - **Mura**: la terza cerchia (la "Circla"), circa 7,6 km sul tracciato degli attuali viali, con fossato e 12 porte:
   Maggiore, Santo Stefano, Castiglione, San Mamolo, Saragozza, Sant'Isaia, San Felice, delle Lame, Galliera,
   Mascarella, San Donato, San Vitale. Le porte del 1506 erano medievali: Porta Galliera fu rifatta nel 1659-1661.
-  (Wikipedia, *Mura di Bologna*)
+  (WP-Mura)
 - **Seconda cerchia** (cerchia del Mille): circa 3,5 km con 18 porte, i "serragli" o torresotti; nel 1506 era
   già dentro la città. Oggi ne restano quattro: Castiglione, San Vitale, Porta Nova (in parte) e Porta Govese.
+  (WP-Mura)
+- **Rocca di Galliera**: rifatta da Giulio II nel 1507 vicino a Porta Galliera, distrutta dalla folla il 27 maggio
+  1511. (SB-Galliera; SDB-Chiesa)
 - **Canali**: il canale di Reno entra alla Grada e si divide nel Cavaticcio e nelle Moline, che si riuniscono al
   Porto del Navile; il Navile porta a Ferrara e Venezia. Il canale di Savena e il torrente Aposa attraversano la
-  città. (Wikipedia, *Canali di Bologna*)
-- **Piazza Maggiore**: Palazzo comunale (d'Accursio), Palazzo del Podestà rinnovato dai Bentivoglio a fine
-  Quattrocento **(da verificare: lavori finiti intorno al 1484)**, Palazzo Re Enzo, San Petronio in costruzione dal
-  1390.
+  città. (WP-Canali)
+- **Piazza Maggiore**: Palazzo comunale (d'Accursio), Palazzo del Podestà, Palazzo Re Enzo, San Petronio in
+  costruzione dal 1390. (WP-Petronio)
+- **Palazzo del Podestà**: Giovanni II fa rifare in forme rinascimentali la facciata sulla piazza, su un progetto
+  di Aristotele Fioravanti del 1472; portico del 1484, lavori dal 1484-1485 al 1494. La facciata resta incompiuta:
+  mancano i trafori delle finestre e il cornicione. (SB-Podesta)
 - **San Petronio**: la Porta Magna con i rilievi di Jacopo della Quercia (1425-1438) è incompiuta; il Sant'Ambrogio
   della lunetta è del 1510, quindi nel 1506 non c'è. Il rivestimento in marmo della facciata si progetta dal 1507
   (Arduino Arriguzzi), le porte minori sono del 1518-1530. Nel 1506 la facciata è in gran parte mattone grezzo.
+  La bottega di Michelangelo è subito dietro la chiesa. (WP-Petronio; WP-Statua)
 - **Palazzo Bentivoglio**: in Strada San Donato (oggi via Zamboni), iniziato da Sante nel 1460 e finito da
   Giovanni II; facciata di circa 30 m, fianchi oltre 140 m, cinque cortili, due giardini con fontane, stalle;
   affreschi di Francia e Costa. Di fronte, le scuderie. Dietro, il giardino con una fontana alimentata dalla
-  collina di San Michele in Bosco. La torre, abbassata dopo il terremoto, sopravvive alla distruzione del 1507.
+  collina di San Michele in Bosco. Dopo il terremoto del 1505 ha la facciata da rifare e la torre abbassata, che
+  sopravvive alla distruzione del 1507. L'area distrutta si chiama "Guasto" fino al Seicento; oggi c'è il Teatro
+  Comunale. (WP-Palazzo; OB-Guasto; INGV; SM-Guasto)
 - **San Giacomo Maggiore**: cappella dei Bentivoglio (1463-1468) e lungo portico su Strada San Donato (1477-1481).
-- **Due Torri**: nel 1506 l'Asinelli ha la cupoletta in cima danneggiata dal terremoto del 1505.
-- **Quartieri**: la città medievale era divisa in quattro quartieri, Porta Stiera, Porta Procola, Porta Ravennate
-  e Porta Piera **(da verificare)**.
+  (WP-Palazzo)
+- **Due Torri**: nel 1506 l'Asinelli ha la cupoletta in cima rifatta dopo il crollo del 1505. (INGV)
+- **Quartieri**: dal Duecento la città è divisa in quattro quartieri amministrativi e militari, Porta Stiera,
+  Porta Procola, Porta Ravennate e Porta Piera, dal nome di porte della prima cerchia. All'interno le case si
+  raggruppano per parrocchie. (SM-Porte; OB-Numerazione)
 
 ## Cose che nel 1506 non c'erano
 
-Fontana del Nettuno e piazza del Nettuno come oggi (1563-1566), Archiginnasio e piazza Galvani (1562-1563),
-facciata dei Banchi (1565-1568), Teatro Comunale (1756-1763, sull'area del Guasto), via dell'Indipendenza
-(Ottocento), l'allargamento di via Rizzoli e via Ugo Bassi (primo Novecento; nel 1506 al posto di via Rizzoli c'è
-il Mercato di Mezzo, stretto e pieno di botteghe), statua di Giulio II di Michelangelo (1508-1511), Sant'Ambrogio
-nella lunetta di San Petronio (1510), Porta Galliera attuale (1659-1661), portico di San Luca (dal 1674).
-**(Da verificare le date delle strade ottocentesche e novecentesche prima di toglierle dalla pianta.)**
+| Cosa | Quando | Fonte |
+|---|---|---|
+| Fontana del Nettuno e piazza del Nettuno come oggi | 1563-1566 | design |
+| Archiginnasio e piazza Galvani | 1562-1563 | design |
+| Facciata dei Banchi del Vignola | 1565-1568 | design |
+| Teatro Comunale, sull'area del Guasto | 1756-1763 | OB-Guasto; SM-Guasto |
+| Via dell'Indipendenza | lavori 1884-1888 (una fonte arriva al 1896), unendo Canton de' Fiori, piazza San Pietro e via Malcontenti | SM-Indipendenza; OB-Indipendenza |
+| Via Rizzoli larga | piano regolatore del 1889, delibera del dicembre 1910, demolizioni del Mercato di Mezzo dal 1909-1911 al 1916 | WP-Mercato; CB-Rizzoli |
+| Statua di Giulio II di Michelangelo | 1508-1511 | WP-Statua |
+| Sant'Ambrogio nella lunetta di San Petronio | 1510 | WP-Petronio |
+| Porta Galliera attuale | 1659-1661 | WP-Mura |
+| Portico di San Luca | dal 1674 | design |
 
-## Fonti per la ricostruzione
+## Fonti
 
-- [Veduta vaticana del 1575](http://www.centrofasoli.unibo.it/cd_bo/fonti_iconografiche/generale/vaticana.html):
-  la prima veduta di Bologna a volo d'uccello (Sala Bologna), con schede per zona del Centro Gina Fasoli. Il nord è
-  in basso. È di 69 anni dopo, ma prima delle grandi demolizioni.
-- [Piante e vedute di Bologna, Biblioteca dell'Archiginnasio](http://badigit.comune.bologna.it/mappe/13/library.html).
-- [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna) e
-  [Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna).
-- [Canali di Bologna](https://it.wikipedia.org/wiki/Canali_di_Bologna).
-- [Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio) e
-  [Origine di Bologna, via Zamboni 30](https://www.originebologna.com/strade/strada-san-donato/n-2595-teatro-nuovo-e-guasto-del-palazzo-bentivoglio/).
-- [Giulio II e Bologna, Nono centenario del Comune](https://nonocentenario.comune.bologna.it/giulio-ii-e-bologna/).
-- [Treccani, Bologna (Enciclopedia machiavelliana)](https://www.treccani.it/enciclopedia/bologna_(Enciclopedia-machiavelliana)/)
-  e [Giulio II](https://www.treccani.it/enciclopedia/giulio-ii_(Enciclopedia-machiavelliana)/).
-- [Giovanni II Bentivoglio](https://en.wikipedia.org/wiki/Giovanni_II_Bentivoglio),
-  [Ermes Bentivoglio](https://en.wikipedia.org/wiki/Ermes_Bentivoglio),
-  [Treccani, Marescotti de' Calvi, Agamennone](https://www.treccani.it/enciclopedia/marescotti-de-calvi-agamennone_(Dizionario-Biografico)/).
-- [Cronologia di Bologna dal 1502 al 1552, Biblioteca Salaborsa](https://www.bibliotecasalaborsa.it/bolognaonline/documents/cronologia_bologna_dal_1502_al_1552)
-  e [Annibale II Bentivoglio](https://en.wikipedia.org/wiki/Annibale_II_Bentivoglio).
-- [INGV, terremoto del 1505](https://storing.ingv.it/cfti/cfti4/quakes/00516.html).
-- [San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna)) e
-  [Giulio II benedicente](https://it.wikipedia.org/wiki/Giulio_II_benedicente).
-- Il tracciato delle strade del centro storico è in gran parte medievale: la pianta di partenza viene da
-  OpenStreetMap (licenza ODbL, da citare nei crediti), corretta con le fonti qui sopra.
+- **CB-Rizzoli**: [Cineteca di Bologna, Allargamento via Rizzoli](https://cinetecadibologna.it/luogo/cinema-modernissimo/allargamento-via-rizzoli/)
+- **CDV-Ermes**: [Condottieri di ventura, Ermes Bentivoglio](https://condottieridiventura.it/ermes-bentivoglio/)
+- **CUP-Ginevra**: [C. James, *Genevra Sforza and the Bentivoglio*, cap. 5, Cambridge University Press](https://www.cambridge.org/core/books/abs/genevra-sforza-and-the-bentivoglio/wheel-of-fortune/66FF229E2CB5F82C62CF2920FF7FA3BE)
+- **ER-Michelangelo**: [Patrimonio culturale Emilia-Romagna, Michelangelo e Bologna](https://patrimonioculturale.regione.emilia-romagna.it/novita/arte-mostre/michelangelo-e-bologna)
+- **GSLI**: [L. Frati, *I Bentivoglio nella poesia contemporanea*, Giornale storico della letteratura italiana](https://archive.org/stream/giornalestoricod45toriuoft/giornalestoricod45toriuoft_djvu.txt)
+- **INGV**: [Catalogo CFTI, terremoto del 3 gennaio 1505](https://storing.ingv.it/cfti/cfti4/quakes/00516.html)
+- **NC-Giulio**, **NC-Palazzo**: [Nono centenario del Comune, Giulio II e Bologna](https://nonocentenario.comune.bologna.it/giulio-ii-e-bologna/) e [Palazzo Bentivoglio](https://nonocentenario.comune.bologna.it/palazzo-bentivoglio/)
+- **OB-Bolognini**: [Origine di Bologna, Bolognini](https://www.originebologna.com/luoghi-famiglie-persone-avvenimenti/famiglie/bolognini/), dalle *Cose notabili* di G. Guidicini
+- **OB-StradaMaggiore**: [Origine di Bologna, Strada Maggiore](https://www.originebologna.com/strade/strada-maggiore/)
+- **OB-Guasto**: [Origine di Bologna, Teatro Nuovo e Guasto del palazzo Bentivoglio](https://www.originebologna.com/strade/strada-san-donato/n-2595-teatro-nuovo-e-guasto-del-palazzo-bentivoglio/)
+- **OB-Indipendenza**, **OB-Numerazione**: [Origine di Bologna, via dell'Indipendenza](https://www.originebologna.com/odonomastica/indipendenza-via-dell/) e [La numerazione](https://www.originebologna.com/odonomastica-storica/la-numerazione/)
+- **SB-Cronologia**: [Salaborsa, Cronologia di Bologna dal 1502 al 1552](https://www.bibliotecasalaborsa.it/bolognaonline/documents/cronologia_bologna_dal_1502_al_1552)
+- **SB-Galliera**: [Salaborsa, Castello di Galliera](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/castello-di-galliera-b9114d)
+- **SB-Podesta**: [Salaborsa, Palazzo del Podestà](https://www.bibliotecasalaborsa.it/bolognaonline/mappa-degli-scrittori-e-scrittrici-a-bologna/palazzo_del_podesta)
+- **SDB-Chiesa**: [Storia di Bologna, Chiesa e potere](https://www.storiadibologna.it/articoli-curiosita-citta-turrita/chiesa-e-potere-nella-storia-di-bologna)
+- **SM-Alidosi**, **SM-Giulio**, **SM-Guasto**, **SM-Indipendenza**, **SM-Porte**: Storia e Memoria di Bologna,
+  [Alidosi Francesco](https://www.storiaememoriadibologna.it/archivio/persone/alidosi-francesco),
+  [Giulio II](https://www.storiaememoriadibologna.it/archivio/persone/giulio-ii),
+  [Guasto, del](https://www.storiaememoriadibologna.it/archivio/luoghi/guasto-del),
+  [Indipendenza, dell'](https://www.storiaememoriadibologna.it/archivio/luoghi/indipendenza-dell),
+  [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna)
+- **TR-Alidosi**: [Treccani DBI, Alidosi Francesco](https://www.treccani.it/enciclopedia/alidosi-francesco-detto-il-cardinal-di-pavia_(Dizionario-Biografico)/)
+- **TR-Annibale**: [Treccani DBI, Bentivoglio Annibale](https://www.treccani.it/enciclopedia/annibale-bentivoglio_(Dizionario-Biografico)/)
+- **TR-Ermes**: [Treccani DBI, Bentivoglio Ermes](https://www.treccani.it/enciclopedia/ermes-bentivoglio_(Dizionario-Biografico)/)
+- **TR-Giovanni**: [Treccani DBI, Bentivoglio Giovanni](https://www.treccani.it/enciclopedia/giovanni-bentivoglio_(Dizionario-Biografico)/)
+- **TR-Giulio**: [Treccani DBI, Giulio II](https://www.treccani.it/enciclopedia/papa-giulio-ii_(Dizionario-Biografico)/)
+- **TR-Machiavelli**: [Treccani, Giulio II (Enciclopedia machiavelliana)](https://www.treccani.it/enciclopedia/giulio-ii_(Enciclopedia-machiavelliana)/)
+- **TR-Marescotti**: [Treccani DBI, Marescotti de' Calvi Agamennone](https://www.treccani.it/enciclopedia/marescotti-de-calvi-agamennone_(Dizionario-Biografico)/)
+- **TR-Michelangelo**: [Treccani, Michelangelo Buonarroti](https://www.treccani.it/enciclopedia/michelangelo-buonarroti/)
+- **WP-Alidosi**: [Wikipedia, Francesco Alidosi](https://en.wikipedia.org/wiki/Francesco_Alidosi)
+- **WP-Canali**: [Wikipedia, Canali di Bologna](https://it.wikipedia.org/wiki/Canali_di_Bologna)
+- **WP-Ginevra**: [Wikipedia, Ginevra Sforza](https://en.wikipedia.org/wiki/Ginevra_Sforza)
+- **WP-Giovanni**: [Wikipedia, Giovanni II Bentivoglio](https://en.wikipedia.org/wiki/Giovanni_II_Bentivoglio)
+- **WP-Giulia**: [Wikipedia, Giulia (colubrina)](https://it.wikipedia.org/wiki/Giulia_(Ferrara))
+- **WP-Mercato**: [Wikipedia, Mercato di Mezzo](https://it.wikipedia.org/wiki/Mercato_di_Mezzo)
+- **WP-Mura**: [Wikipedia, Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna)
+- **WP-Palazzo**: [Wikipedia, Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio)
+- **WP-Petronio**: [Wikipedia, San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna))
+- **WP-Statua**: [Wikipedia, Giulio II benedicente](https://it.wikipedia.org/wiki/Giulio_II_benedicente)
+- **design**: date già raccolte in `Docs/design.md` (fase 0), da ricontrollare quando servono.
+- Per la pianta: [veduta vaticana del 1575](http://www.centrofasoli.unibo.it/cd_bo/fonti_iconografiche/generale/vaticana.html)
+  (Centro Gina Fasoli; il nord è in basso; 69 anni dopo, ma prima delle grandi demolizioni),
+  [Piante e vedute di Bologna, Archiginnasio](http://badigit.comune.bologna.it/mappe/13/library.html). Il
+  tracciato del centro è in gran parte medievale: la pianta di partenza viene da OpenStreetMap (ODbL, da citare nei
+  crediti), corretta con le fonti qui sopra.

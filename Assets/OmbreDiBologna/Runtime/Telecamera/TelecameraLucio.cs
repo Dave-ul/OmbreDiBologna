@@ -4,27 +4,27 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>Porta lo SguardoOrbitale sugli assi della CinemachineOrbitalFollow e alza o abbassa la mira.</summary>
-    public sealed class TelecameraNerina : MonoBehaviour
+    public sealed class TelecameraLucio : MonoBehaviour
     {
         [SerializeField] ConfigTelecamera config;
         [SerializeField] ComandiGiocatore comandi;
         [SerializeField] CinemachineOrbitalFollow orbita;
-        [SerializeField] ControlloreNerina nerina;
-        [Tooltip("Punto seguito e inquadrato dalla telecamera, figlio di Nerina.")]
+        [SerializeField] ControlloreLucio lucio;
+        [Tooltip("Punto seguito e inquadrato dalla telecamera, figlio di Lucio.")]
         [SerializeField] Transform mira;
 
         SguardoOrbitale sguardo;
 
-        /// <summary>Gradi attorno all'asse verticale da cui la telecamera guarda Nerina.</summary>
+        /// <summary>Gradi attorno all'asse verticale da cui la telecamera guarda Lucio.</summary>
         public float Imbardata => sguardo.Imbardata;
 
         public void Imposta(ConfigTelecamera config, ComandiGiocatore comandi, CinemachineOrbitalFollow orbita,
-            ControlloreNerina nerina, Transform mira)
+            ControlloreLucio lucio, Transform mira)
         {
             this.config = config;
             this.comandi = comandi;
             this.orbita = orbita;
-            this.nerina = nerina;
+            this.lucio = lucio;
             this.mira = mira;
         }
 
@@ -35,7 +35,7 @@ namespace OmbreDiBologna
             sguardo.Ruota(comandi.SguardoMouse, comandi.SguardoStick, Time.deltaTime);
             orbita.HorizontalAxis.Value = sguardo.Imbardata;
             orbita.VerticalAxis.Value = sguardo.Beccheggio;
-            mira.localPosition = Vector3.up * (nerina.AltezzaCorpo - config.AbbassamentoMira);
+            mira.localPosition = Vector3.up * (lucio.AltezzaCorpo - config.AbbassamentoMira);
         }
     }
 }

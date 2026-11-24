@@ -45,7 +45,7 @@ namespace OmbreDiBologna
             return migliore < float.MaxValue;
         }
 
-        /// <summary>Appiglio più vicino alle mani entro il raggio, su un muro che Nerina ha davanti.</summary>
+        /// <summary>Appiglio più vicino alle mani entro il raggio, su un muro che Lucio ha davanti.</summary>
         public static bool PiuVicino(Vector3 mani, Vector3 avanti, IReadOnlyList<PresaAppiglio> candidati,
             float raggio, float angoloMassimoGradi, out PresaAppiglio scelto, out float scostamento)
         {

@@ -4,7 +4,7 @@ namespace OmbreDiBologna
 {
     public enum TipoOstacolo { Nessuno, Volteggio, Salita }
 
-    /// <summary>Misura e classifica un ostacolo davanti a Nerina in corsa libera.</summary>
+    /// <summary>Misura e classifica un ostacolo davanti a Lucio in corsa libera.</summary>
     public static class Ostacolo
     {
         /// <summary>

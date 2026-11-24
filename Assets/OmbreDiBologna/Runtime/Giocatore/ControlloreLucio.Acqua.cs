@@ -3,12 +3,12 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Acqua, tuffi e danni da caduta di Nerina. Dai PuntoTuffo salta con il tasto (o da sola sul bordo in corsa
+    /// Acqua, tuffi e danni da caduta di Lucio. Dai PuntoTuffo salta con il tasto (o da solo sul bordo in corsa
     /// libera) verso il bersaglio in acqua. Nell'acqua alta nuota con il MotoreNuoto, si immerge con
     /// l'accovacciata ed esce aggrappandosi alla sponda. L'acqua profonda attutisce qualsiasi caduta; altrove
-    /// la caduta toglie salute e, se la finisce, Nerina torna alla partenza.
+    /// la caduta toglie salute e, se la finisce, Lucio torna alla partenza.
     /// </summary>
-    public sealed partial class ControlloreNerina
+    public sealed partial class ControlloreLucio
     {
         [SerializeField] ConfigAcqua configAcqua;
         [SerializeField] ConfigSalute configSalute;
@@ -39,7 +39,7 @@ namespace OmbreDiBologna
             salute = new Salute(configSalute.SaluteMassima);
         }
 
-        /// <summary>Tuffo da un PuntoTuffo davanti: con il tasto o, in corsa libera, da sola sul bordo.</summary>
+        /// <summary>Tuffo da un PuntoTuffo davanti: con il tasto o, in corsa libera, da solo sul bordo.</summary>
         bool ProvaTuffo(bool salto)
         {
             var piedi = transform.position;
@@ -68,7 +68,7 @@ namespace OmbreDiBologna
             return true;
         }
 
-        /// <summary>All'atterraggio toglie la salute della caduta; vero se Nerina è tornata alla partenza.</summary>
+        /// <summary>All'atterraggio toglie la salute della caduta; vero se Lucio è tornato alla partenza.</summary>
         bool RegistraCaduta()
         {
             var aTerra = corpo.isGrounded;
@@ -122,7 +122,7 @@ namespace OmbreDiBologna
                 Avanti = transform.forward,
                 Vicini = vicini,
             }, dt);
-            if (!arrampicata.Appesa) return;
+            if (!arrampicata.Appeso) return;
             nuoto.Esci();
             corpo.enabled = false;
         }

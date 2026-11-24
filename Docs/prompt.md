@@ -90,7 +90,7 @@ ScriptableObject. La logica di disposizione (lotti, altezze, archi) è pura e te
 Scena "Città" con 3x3 isolati attorno a una piazza.
 ```
 
-### 2.2 La caduta dei Bentivoglio
+### 2.2 La caduta dei Bentivoglio (fatto)
 ```
 Leggi Docs/storia-1506.md e cerca su Internet per controllare i punti "da verificare" e completarlo
 (Treccani, Storia e Memoria di Bologna, Centro Gina Fasoli, Salaborsa, INGV), con la fonte accanto a ogni fatto.

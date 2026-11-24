@@ -5,13 +5,13 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Collega comandi, telecamera e CharacterController al MotoreMovimento, alla MacchinaArrampicata e
-    /// alla MacchinaParkour. Mentre Nerina è appesa o scavalca il CharacterController è spento e il corpo
-    /// segue la macchina. Con la corsa libera tenuta scavalca gli ostacoli bassi, salta da sola tra i tetti
+    /// alla MacchinaParkour. Mentre Lucio è appeso o scavalca il CharacterController è spento e il corpo
+    /// segue la macchina. Con la corsa libera tenuta scavalca gli ostacoli bassi, salta da solo tra i tetti
     /// correggendo la traiettoria e si aggrappa anche ai bordi senza Appiglio. L'acqua, i tuffi e i danni da
-    /// caduta sono in ControlloreNerina.Acqua.cs.
+    /// caduta sono in ControlloreLucio.Acqua.cs.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed partial class ControlloreNerina : MonoBehaviour
+    public sealed partial class ControlloreLucio : MonoBehaviour
     {
         const float MargineRaggio = 0.95f;
 
@@ -19,8 +19,8 @@ namespace OmbreDiBologna
         [SerializeField] ConfigArrampicata configArrampicata;
         [SerializeField] ConfigParkour configParkour;
         [SerializeField] ComandiGiocatore comandi;
-        [SerializeField] TelecameraNerina telecamera;
-        [Tooltip("Figura visibile, schiacciata in altezza quando Nerina si accovaccia.")]
+        [SerializeField] TelecameraLucio telecamera;
+        [Tooltip("Figura visibile, schiacciata in altezza quando Lucio si accovaccia.")]
         [SerializeField] Transform figura;
 
         readonly List<PresaAppiglio> vicini = new();
@@ -38,7 +38,7 @@ namespace OmbreDiBologna
         public float AltezzaCorpo => motore.AltezzaCorpo;
 
         public void Imposta(ConfigMovimento config, ConfigArrampicata configArrampicata, ConfigParkour configParkour,
-            ComandiGiocatore comandi, TelecameraNerina telecamera, Transform figura)
+            ComandiGiocatore comandi, TelecameraLucio telecamera, Transform figura)
         {
             this.config = config;
             this.configArrampicata = configArrampicata;
@@ -78,11 +78,11 @@ namespace OmbreDiBologna
             var dt = Time.deltaTime;
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
-            if (parkour.Attiva || arrampicata.Appesa) caduta.Interrompi();
+            if (parkour.Attiva || arrampicata.Appeso) caduta.Interrompi();
             if (parkour.Attiva)
                 AggiornaParkour(dt);
-            else if (arrampicata.Appesa)
-                AggiornaAppesa(salto, accovacciata, dt);
+            else if (arrampicata.Appeso)
+                AggiornaAppeso(salto, accovacciata, dt);
             else if (nuoto.Attivo)
                 AggiornaInAcqua(accovacciata, dt);
             else
@@ -121,12 +121,12 @@ namespace OmbreDiBologna
                 Avanti = transform.forward,
                 Vicini = vicini,
             }, dt);
-            if (!arrampicata.Appesa) return;
+            if (!arrampicata.Appeso) return;
             ApplicaAltezza(config.AltezzaInPiedi);
             corpo.enabled = false;
         }
 
-        void AggiornaAppesa(bool salto, bool lascia, float dt)
+        void AggiornaAppeso(bool salto, bool lascia, float dt)
         {
             CercaVicini();
             arrampicata.Aggiorna(new IngressoArrampicata

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace OmbreDiBologna.Tests
 {
-    /// <summary>Nerina parte dall'origine guardando verso +Z.</summary>
+    /// <summary>Lucio parte dall'origine guardando verso +Z.</summary>
     public class SaltoTraTettiTest
     {
         const float Tolleranza = 1e-2f;
@@ -18,7 +18,7 @@ namespace OmbreDiBologna.Tests
         [TearDown]
         public void Pulisci() => Object.DestroyImmediate(config);
 
-        /// <summary>Campioni dopo un vuoto, come quando Nerina è sul bordo.</summary>
+        /// <summary>Campioni dopo un vuoto, come quando Lucio è sul bordo.</summary>
         bool Scegli(out Vector3 velocita, params Vector3[] atterraggi)
         {
             var campioni = new List<Vector3> { SaltoTraTetti.Vuoto };

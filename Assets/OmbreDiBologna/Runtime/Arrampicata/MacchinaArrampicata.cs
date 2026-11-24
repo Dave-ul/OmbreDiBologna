@@ -4,12 +4,12 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// A terra e In caduta lasciano il corpo alla fisica; Aggrappata tiene le mani su un appiglio;
+    /// A terra e In caduta lasciano il corpo alla fisica; Aggrappato tiene le mani su un appiglio;
     /// In salita è un tragitto a durata fissa (aggancio, passo, salto tra appigli o scavalco del bordo)
-    /// durante il quale i comandi non contano. Dopo aver lasciato la presa Nerina non si riaggrappa
+    /// durante il quale i comandi non contano. Dopo aver lasciato la presa Lucio non si riaggrappa
     /// finché non tocca terra; dopo un salto all'indietro solo per una breve pausa.
     /// </summary>
-    public enum StatoArrampicata { ATerra, Aggrappata, InSalita, InCaduta }
+    public enum StatoArrampicata { ATerra, Aggrappato, InSalita, InCaduta }
 
     /// <summary>Comandi e dintorni di un fotogramma.</summary>
     public struct IngressoArrampicata
@@ -17,7 +17,7 @@ namespace OmbreDiBologna
         public bool ATerra;
         /// <summary>Posizione dei piedi quando il corpo è libero.</summary>
         public Vector3 Piedi;
-        /// <summary>Dove guarda Nerina quando il corpo è libero.</summary>
+        /// <summary>Dove guarda Lucio quando il corpo è libero.</summary>
         public Vector3 Avanti;
         /// <summary>Comando sul piano del muro: x verso destra, y verso l'alto.</summary>
         public Vector2 Direzione;
@@ -44,9 +44,9 @@ namespace OmbreDiBologna
 
         public StatoArrampicata Stato { get; private set; }
         /// <summary>Vero quando il corpo segue la macchina e non la fisica.</summary>
-        public bool Appesa => Stato is StatoArrampicata.Aggrappata or StatoArrampicata.InSalita;
+        public bool Appeso => Stato is StatoArrampicata.Aggrappato or StatoArrampicata.InSalita;
         public PresaAppiglio Presa => presa;
-        /// <summary>Piedi di Nerina mentre è appesa.</summary>
+        /// <summary>Piedi di Lucio mentre è appeso.</summary>
         public Vector3 PosizioneCorpo { get; private set; }
         /// <summary>Gradi attorno all'asse verticale: 0 guarda verso +Z.</summary>
         public float Imbardata { get; private set; }
@@ -63,8 +63,8 @@ namespace OmbreDiBologna
             AppenaLiberata = false;
             switch (Stato)
             {
-                case StatoArrampicata.Aggrappata:
-                    AggiornaAggrappata(ingresso, dt);
+                case StatoArrampicata.Aggrappato:
+                    AggiornaAggrappato(ingresso, dt);
                     break;
                 case StatoArrampicata.InSalita:
                     AvanzaTragitto(dt);
@@ -88,7 +88,7 @@ namespace OmbreDiBologna
             VersoPresa(Tragitto.Dritto(ingresso.Piedi, CorpoAppeso(scelta, s), config.DurataAggancio), scelta, s);
         }
 
-        void AggiornaAggrappata(in IngressoArrampicata ingresso, float dt)
+        void AggiornaAggrappato(in IngressoArrampicata ingresso, float dt)
         {
             if (ingresso.LasciaPremuto)
             {
@@ -190,7 +190,7 @@ namespace OmbreDiBologna
             }
             presa = presaInArrivo;
             scostamento = scostamentoInArrivo;
-            Stato = StatoArrampicata.Aggrappata;
+            Stato = StatoArrampicata.Aggrappato;
         }
 
         void Libera(Vector3 velocita, float imbardata)

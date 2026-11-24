@@ -7,7 +7,7 @@ namespace OmbreDiBologna
     public sealed class ConfigArrampicata : ScriptableObject
     {
         [Header("Corpo appeso (m)")]
-        [Tooltip("Dai piedi alle mani quando Nerina è appesa.")]
+        [Tooltip("Dai piedi alle mani quando Lucio è appeso.")]
         [Min(0f)] public float AltezzaMani = 1.55f;
         [Tooltip("Dal bordo dell'appiglio all'asse del corpo, verso fuori.")]
         [Min(0f)] public float DistanzaDalMuro = 0.35f;
@@ -31,7 +31,7 @@ namespace OmbreDiBologna
         [Range(0f, 90f)] public float ConoDirezione = 50f;
         [Tooltip("Angolo massimo tra il muro attuale e quello dell'appiglio (gradi).")]
         [Range(0f, 90f)] public float AngoloTraMuri = 45f;
-        [Tooltip("Sotto questa intensità il comando non sposta Nerina.")]
+        [Tooltip("Sotto questa intensità il comando non sposta Lucio.")]
         [Range(0f, 1f)] public float SogliaComando = 0.5f;
 
         [Header("Spostamenti")]
@@ -47,7 +47,7 @@ namespace OmbreDiBologna
 
         [Header("Scavalco della sommità")]
         [Min(0f)] public float DurataScavalco = 0.6f;
-        [Tooltip("Quanto Nerina avanza oltre il bordo, sopra il muro (m).")]
+        [Tooltip("Quanto Lucio avanza oltre il bordo, sopra il muro (m).")]
         [Min(0f)] public float ProfonditaScavalco = 0.45f;
         [Tooltip("Quanto i piedi passano sopra il bordo durante lo scavalco (m).")]
         [Min(0f)] public float SollevamentoScavalco = 0.4f;

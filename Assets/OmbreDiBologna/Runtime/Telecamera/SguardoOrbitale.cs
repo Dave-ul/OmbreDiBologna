@@ -17,7 +17,7 @@ namespace OmbreDiBologna
         }
 
         public float Imbardata { get; private set; }
-        /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Nerina.</summary>
+        /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Lucio.</summary>
         public float Beccheggio { get; private set; }
 
         /// <param name="mouse">Pixel percorsi dal mouse in questo fotogramma.</param>

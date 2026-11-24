@@ -5,7 +5,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Raggi della corsa libera: leggono la scena e passano i risultati alla logica pura
-    /// (Ostacolo, SaltoTraTetti, RilevaBordo). Ignorano il livello di Nerina e i trigger.
+    /// (Ostacolo, SaltoTraTetti, RilevaBordo). Ignorano il livello di Lucio e i trigger.
     /// </summary>
     public sealed class SensoriParkour
     {
