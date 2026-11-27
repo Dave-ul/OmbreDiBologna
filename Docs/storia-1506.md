@@ -66,18 +66,42 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 
 ## La città
 
-- **Mura**: la terza cerchia (la "Circla"), circa 7,6 km sul tracciato degli attuali viali, con fossato e 12 porte:
-  Maggiore, Santo Stefano, Castiglione, San Mamolo, Saragozza, Sant'Isaia, San Felice, delle Lame, Galliera,
-  Mascarella, San Donato, San Vitale. Le porte del 1506 erano medievali: Porta Galliera fu rifatta nel 1659-1661.
-  (WP-Mura)
+- **Mura**: la terza cerchia (la "Circla"), circa 7,6 km sul tracciato degli attuali viali, in mattoni dal 1327 al
+  1390, con fossato, terrapieno interno e porte con ponte levatoio. Le porte di oggi sono: Maggiore, Santo Stefano,
+  Castiglione, San Mamolo, Saragozza, Sant'Isaia, San Felice, delle Lame, Galliera, Mascarella, San Donato e San Vitale.
+  Porta Sant'Isaia però è del 1568. Prima, in fondo a via del Pratello, c'era Porta Peradelli, serrata nel 1445 dopo
+  l'uccisione di Annibale I Bentivoglio. Nel 1506 le porte aperte sono quindi undici, più Peradelli murata. Porta San
+  Felice è rimaneggiata nel 1508. (WP-Mura) Porta Galliera nasce come cassero a base quadrangolare all'inizio del
+  Duecento ed è riedificata con la rocca del 1330-1333. La forma di oggi è del 1661-1663 secondo WP-PortaGalliera e del
+  1659-1661 secondo WP-Mura. (WP-PortaGalliera) La torre di Porta Santo Stefano è distrutta dalle artiglierie
+  nell'assedio del 1512. (SM-Porte)
+- **Misure delle mura** (rilievo dell'Università di Bologna): in una sezione le mura sono alte 8 m (in genere fra 6 e
+  9 m) e spesse 99 cm. A ridosso, verso la città, ci sono le "cancella", archi spessi 1,40 m che reggono il
+  camminamento di ronda; vicino a Porta San Donato il camminamento è a circa 7,70 m da terra. In cima c'erano i merli:
+  su Porta Mascarella sono alti 10 corsi di mattoni. Il fossato non toccava le mura: cominciava a 7,30 m, aveva una
+  sezione triangolare larga al massimo 11,6 m e profonda 3,77 m, e muri trasversali ne rallentavano l'acqua. Davanti
+  al cassero di alcune porte c'era il rivellino, un corridoio murato quasi trapezoidale verso il fossato, lungo 11,3 m a
+  Porta Mascarella e circa 16,8 m a Porta San Donato. Ai piani alti delle torri si saliva con una scala a pioli.
+  (UNIBO-Mura) Dal 1777 i ponti levatoi sono sostituiti da ponti in pietra. (WP-Mura)
 - **Seconda cerchia** (cerchia del Mille): circa 3,5 km con 18 porte, i "serragli" o torresotti; nel 1506 era
   già dentro la città. Oggi ne restano quattro: Castiglione, San Vitale, Porta Nova (in parte) e Porta Govese.
-  (WP-Mura)
+  Le date di demolizione: Strada Maggiore, Santo Stefano, Barberia, Galliera e San Donato nel 1256-1257; Sant'Agnese
+  nel 1488; il Borgo delle Casse (pusterla dei Maggi) nel 1547; San Procolo nel 1555; Val d'Aposa nel 1570; San Martino
+  dell'Aposa nel 1841. Il Poggiale, tra via Nazario Sauro e via San Carlo, fu distrutto dalle bombe nel 1943. Per
+  Saragozza, Porta Stiera e il Borgo di San Petronio le date sono incerte. (WP-Mura) La lapide del Poggiale è al
+  civico 36 di via Nazario Sauro e la porta stava dove oggi c'è il 38. (MIC-Poggiale)
+  Nel 1506 erano quindi in piedi almeno nove torresotti. Nel gioco ci sono i quattro rimasti e il Poggiale. Degli
+  altri le fonti trovate non danno il punto esatto.
 - **Rocca di Galliera**: rifatta da Giulio II nel 1507 vicino a Porta Galliera, distrutta dalla folla il 27 maggio
   1511. (SB-Galliera; SDB-Chiesa)
 - **Canali**: il canale di Reno entra alla Grada e si divide nel Cavaticcio e nelle Moline, che si riuniscono al
   Porto del Navile; il Navile porta a Ferrara e Venezia. Il canale di Savena e il torrente Aposa attraversano la
-  città. (WP-Canali)
+  città. (WP-Canali) Le Moline prendono il nome dai mulini da grano mossi dalla forte pendenza. Nel Trecento i mulini
+  in città erano "svariate decine", e nel Seicento dentro le mura giravano 119 mulini da seta con 353 ruote. (WP-Canali)
+  Nel gennaio 1494 un convoglio di barche arrivò dal porto di Corticella a Porta Galliera (SM-Porte), e per
+  WP-PortaGalliera il bucintoro di Giovanni II inaugurò quell'anno "il canale e il nuovo porto all'interno della porta".
+  OB-PortoNaviglio invece fa partire il porto dentro le mura nel 1548-1550. Nel gioco il porto non c'è e il Navile
+  esce dalle mura verso il Macagnano.
 - **Piazza Maggiore**: Palazzo comunale (d'Accursio), Palazzo del Podestà, Palazzo Re Enzo, San Petronio in
   costruzione dal 1390. (WP-Petronio)
 - **Palazzo del Podestà**: Giovanni II fa rifare in forme rinascimentali la facciata sulla piazza, su un progetto
@@ -141,6 +165,8 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 | Statua di Giulio II di Michelangelo | 1508-1511 | WP-Statua |
 | Sant'Ambrogio nella lunetta di San Petronio | 1510 | WP-Petronio |
 | Porta Galliera attuale | 1659-1661 | WP-Mura |
+| Porta Sant'Isaia (al posto di Porta Peradelli, murata nel 1445) | 1568 | WP-Mura |
+| Ponti in pietra al posto dei ponti levatoi | 1777 | WP-Mura |
 | Portico di San Luca | dal 1674 | design |
 | Piazza del Nettuno come spazio aperto: l'"Isola" di 32 botteghe tra via della Zecca, via delle Scudelle, la piazza e il Mercato di Mezzo è demolita dall'8 gennaio 1565 (senato consulto del 29 novembre 1564) | 1564-1565 | OB-Nettuno; SB-Nettuno |
 | Piazza Galvani, aperta abbattendo un isolato davanti all'Archiginnasio | 1563 | SM-Galvani |
@@ -165,6 +191,8 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **GSLI**: [L. Frati, *I Bentivoglio nella poesia contemporanea*, Giornale storico della letteratura italiana](https://archive.org/stream/giornalestoricod45toriuoft/giornalestoricod45toriuoft_djvu.txt)
 - **INGV**: [Catalogo CFTI, terremoto del 3 gennaio 1505](https://storing.ingv.it/cfti/cfti4/quakes/00516.html)
 - **NC-Giulio**, **NC-Palazzo**: [Nono centenario del Comune, Giulio II e Bologna](https://nonocentenario.comune.bologna.it/giulio-ii-e-bologna/) e [Palazzo Bentivoglio](https://nonocentenario.comune.bologna.it/palazzo-bentivoglio/)
+- **MIC-Poggiale**: [Catalogo generale dei beni culturali, Via Nazario Sauro, Porta Sauro rovinata dall'incursione](https://catalogo.beniculturali.it/detail/PhotographicHeritage/0800641217)
+  e [Storia e Memoria di Bologna, Serraglio del Poggiale](https://www.storiaememoriadibologna.it/archivio/opere/serraglio-del-poggiale)
 - **OB-Bolognini**: [Origine di Bologna, Bolognini](https://www.originebologna.com/luoghi-famiglie-persone-avvenimenti/famiglie/bolognini/), dalle *Cose notabili* di G. Guidicini
 - **OB-Nettuno**, **OB-PortoNaviglio**: Origine di Bologna, [Piazza del Nettuno o del Podestà](https://www.originebologna.com/strade/piazza-nettuno/)
   e [Porto Naviglio](https://www.originebologna.com/strade/porto-via-del/porto-naviglio/)
@@ -189,7 +217,7 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
   [Guasto, del](https://www.storiaememoriadibologna.it/archivio/luoghi/guasto-del),
   [Indipendenza, dell'](https://www.storiaememoriadibologna.it/archivio/luoghi/indipendenza-dell),
   [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna)
-- **OSM-Torri**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: coordinate delle torri e delle chiese
+- **OSM-Torri**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: coordinate delle torri e delle chiese, sagome dei torresotti
 - **SDB-1288**: [Storia di Bologna, 1288: dai portici privati all'obbligo pubblico](https://www.storiadibologna.it/storia/medioevo/1288-dai-portici-privati-allobbligo-pubblico)
 - **TCI-Levante**: [Touring Club Italiano, Bologna entro la terza cerchia: le aree di levante](https://emiliaromagnaturismo.it/it/tci-itinerari/bologna-entro-la-terza-cerchia-le-aree-di-levante)
 - **TR-Alidosi**: [Treccani DBI, Alidosi Francesco](https://www.treccani.it/enciclopedia/alidosi-francesco-detto-il-cardinal-di-pavia_(Dizionario-Biografico)/)
@@ -207,8 +235,10 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-Giulia**: [Wikipedia, Giulia (colubrina)](https://it.wikipedia.org/wiki/Giulia_(Ferrara))
 - **WP-Mercato**: [Wikipedia, Mercato di Mezzo](https://it.wikipedia.org/wiki/Mercato_di_Mezzo)
 - **WP-Mura**: [Wikipedia, Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna)
+- **WP-PortaGalliera**: [Wikipedia, Porta Galliera](https://it.wikipedia.org/wiki/Porta_Galliera)
 - **WP-Palazzo**: [Wikipedia, Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio)
 - **WP-Petronio**: [Wikipedia, San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna))
+- **UNIBO-Mura**: [C. Galli, M. Grilli, F. Lugli, *Contributo per una conoscenza analitica delle mura bolognesi: il rilievo critico*, Università di Bologna](http://amsacta.unibo.it/id/eprint/3533/1/CONTRIBUTO_PER_UNA_CONOSCENZA_ANALITICA_DELLE_MURA_BOLOGNESI._IL_RILIEVO_CRITICO_Claudio_Galli_Matteo_Grilli_Fabio_Lugli.pdf)
 - **UNIBO-Portico**: [Università di Bologna, Il portico bolognese](https://cris.unibo.it/retrieve/e1dcb338-ebab-7715-e053-1705fe0a6cc9/IlPorticoBolognese_completo.pdf)
 - **WP-CorpusDomini**: [Wikipedia, Chiesa del Corpus Domini](https://it.wikipedia.org/wiki/Chiesa_del_Corpus_Domini_(Bologna))
 - **WP-SanDomenico**: [Wikipedia, Basilica di San Domenico](https://it.wikipedia.org/wiki/Basilica_di_San_Domenico_(Bologna))

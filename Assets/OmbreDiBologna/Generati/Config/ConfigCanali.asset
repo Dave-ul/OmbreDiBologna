@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d3782c82396a7e06950cb76e87f0afb, type: 3}
+  m_Name: ConfigCanali
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigCanali
+  Larghezze:
+  - Nome: Canale di Reno
+    Larghezza: 7
+  - Nome: Canale delle Moline
+    Larghezza: 5
+  - Nome: Canale Cavaticcio
+    Larghezza: 4
+  - Nome: Canale Navile
+    Larghezza: 7
+  - Nome: Navile
+    Larghezza: 7
+  - Nome: Canale di Savena
+    Larghezza: 3
+  - Nome: Torrente Aposa
+    Larghezza: 4
+  LarghezzaPredefinita: 3
+  OltreLeMura:
+  - Canale Navile
+  - Navile
+  Superficie: -0.45
+  Fondo: -5.5
+  SpessoreSponda: 1
+  AltezzaCordolo: 0.15
+  Cella: 0.5
+  MargineScavo: 0.5
+  TolleranzaGiunzione: 1
+  SenoMinimoVolta: 0.5
+  MargineVolta: 0.5
+  VoltaMassima: 20
+  CanaleOpifici: Canale delle Moline
+  PassoOpifici: 45
+  DistanzaLibera: 6
+  LunghezzaMulino: 7
+  SbalzoMulino: 1
+  AltezzaMulino: 7
+  RaggioRuota: 1.6
+  LarghezzaRuota: 0.6
+  LunghezzaTintoria: 8
+  ProfonditaTintoria: 6
+  Vasca: {x: 2.4, y: 2}
+  BordoVasche: 0.6
+  FondoVasca: -2.2
+  SuperficieVasca: -0.4
+  AltezzaCasotto: 4.5
+  Acqua: {r: 0.16, g: 0.34, b: 0.36, a: 0.6}
+  Sponda: {r: 0.55, g: 0.5, b: 0.44, a: 1}
+  Robbia: {r: 0.55, g: 0.08, b: 0.07, a: 0.93}
+  Guado: {r: 0.1, g: 0.18, b: 0.45, a: 0.93}

@@ -11,9 +11,10 @@ using static OmbreDiBologna.Editor.BlocchiPalestra;
 namespace OmbreDiBologna.Editor
 {
     /// <summary>
-    /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, selciato,
-    /// piazze, orti e Lucio in Piazza Maggiore; gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di
-    /// appigli, stanno nella scena del loro quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
+    /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, il suolo
+    /// scavato dove passa l'acqua, piazze, orti, mura, porte, torresotti, canali, mulini, tintorie e Lucio in Piazza Maggiore;
+    /// gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di appigli, stanno nella scena del loro
+    /// quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
     /// </summary>
     public static class CostruttoreBologna
     {
@@ -22,8 +23,6 @@ namespace OmbreDiBologna.Editor
         const string Menu = "Ombre/Ricostruisci Bologna 1506";
         const string CartellaDati = "Assets/OmbreDiBologna/Dati";
         const string PrefissoMesh = "Bologna_";
-        const float SpessoreSelciato = 1f;
-        const float MargineSelciato = 20f;
         const float QuotaPiazze = 0.02f;
         const float QuotaOrti = 0.03f;
         const float ByteInMegabyte = 1024f * 1024f;
@@ -60,7 +59,9 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("ConfigQuartieri: " + string.Join(" ", errori));
             var pianta = StrumentiPianta.Costruisci(configPianta);
             var (torri, conventi) = Luoghi(configPianta);
-            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi);
+            var opere = OpereBologna.Calcola(pianta, configPianta, AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
+                AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
+            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri());
 
             var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
@@ -68,7 +69,9 @@ namespace OmbreDiBologna.Editor
             var orto = MaterialiPalestra.TintaUnita("Citta_Orto", isolati.Orto);
             var muro = MaterialiPalestra.TintaUnita("Citta_Muro", isolati.Muro);
             var archivio = new ArchivioMeshUnite();
-            CreaSuolo(Gruppo("Bologna 1506", null), pianta, disposta, materiali, orto, archivio);
+            var radiceComune = Gruppo("Bologna 1506", null);
+            CreaSuolo(radiceComune, pianta, disposta, materiali, orto, archivio);
+            var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio);
             CreaCaricatore();
             CreaLucio(Vector3.zero);
 
@@ -91,7 +94,7 @@ namespace OmbreDiBologna.Editor
             Salva(comune, PercorsoScena);
             AggiornaBuild();
             AssetDatabase.SaveAssets();
-            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds);
+            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ".";
         }
 
         sealed class Conteggio
@@ -137,15 +140,10 @@ namespace OmbreDiBologna.Editor
             conteggio.OggettiTolti += unita.OggettiTolti + compatto.OggettiTolti;
         }
 
-        /// <summary>Selciato su tutta la città; piazze e orti come mesh piatte appena sopra.</summary>
+        /// <summary>Piazze e orti come mesh piatte appena sopra il suolo, che fanno le opere.</summary>
         static void CreaSuolo(Transform radice, PiantaStorica pianta, CittaStorica disposta, MaterialiCitta materiali, Material orto,
             ArchivioMeshUnite archivio)
         {
-            var min = pianta.Confine.Aggregate(Vector2.positiveInfinity, Vector2.Min) - Vector2.one * MargineSelciato;
-            var max = pianta.Confine.Aggregate(Vector2.negativeInfinity, Vector2.Max) + Vector2.one * MargineSelciato;
-            var centro = (min + max) * 0.5f;
-            Blocco("Selciato", radice, new Vector3(centro.x, -SpessoreSelciato * 0.5f, centro.y),
-                new Vector3(max.x - min.x, SpessoreSelciato, max.y - min.y), materiali.Selciato);
             var piazze = pianta.FaccePiazza.Concat(pianta.Isolati.SelectMany(i => i.Buchi));
             Piano("Piazze", radice, piazze, QuotaPiazze, materiali.Lastricato, archivio);
             var orti = disposta.Isolati.Where(i => i.Tipo is TipoIsolato.Orto or TipoIsolato.Convento).Select(i => i.Cortile);

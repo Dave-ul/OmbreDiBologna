@@ -1,0 +1,80 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace OmbreDiBologna.Editor
+{
+    /// <summary>
+    /// Il suolo della città: selciato dentro le mura e campagna fuori, con i buchi dove passano canali, fossato e vasche.
+    /// Le celle uguali diventano rettangoli di una sola mesh con il suo collider.
+    /// </summary>
+    public static class SuoloBologna
+    {
+        /// <summary>Il suolo va oltre la barriera di tanto, così dalle mura non se ne vede il bordo.</summary>
+        const float OltreLaBarriera = 40f;
+        /// <summary>Le vasche si scavano fino a metà del loro bordo, che copre il gradino delle celle.</summary>
+        const float MezzoBordo = 0.5f;
+        const int SottoMeshCitta = 0;
+        const int SottoMeshCampagna = 1;
+        /// <summary>Una ripetizione della texture ogni tanti metri (i materiali del suolo sono tinte unite).</summary>
+        const float PassoUv = 4f;
+
+        public readonly struct Esito
+        {
+            public readonly Mesh Mesh;
+            public readonly int Rettangoli;
+            public readonly int CelleScavate;
+
+            public Esito(Mesh mesh, int rettangoli, int celleScavate)
+            {
+                Mesh = mesh;
+                Rettangoli = rettangoli;
+                CelleScavate = celleScavate;
+            }
+        }
+
+        public static RasterSuolo Scava(AnelloMura anello, ReteCanali rete, IReadOnlyList<TrattoCanale> fossato, Opifici opifici, ConfigCanali config)
+        {
+            var minimo = anello.Barriera.Aggregate(Vector2.positiveInfinity, Vector2.Min) - Vector2.one * OltreLaBarriera;
+            var massimo = anello.Barriera.Aggregate(Vector2.negativeInfinity, Vector2.Max) + Vector2.one * OltreLaBarriera;
+            var raster = new RasterSuolo(minimo, massimo, config.Cella);
+            raster.Riempi(anello.Interno, RasterSuolo.Citta);
+            foreach (var tratto in rete.Tratti.Concat(fossato))
+                raster.Capsula(tratto.A, tratto.B, tratto.Larghezza * 0.5f + config.MargineScavo, RasterSuolo.Scavo);
+            foreach (var volta in rete.Volte) raster.Riempi(volta.Impronta, RasterSuolo.Citta);
+            foreach (var vasca in opifici.Tintorie.SelectMany(t => t.Vasche))
+            {
+                var r = CostruttoreCanali.Rettangolo.Di(vasca);
+                var bordo = config.BordoVasche * MezzoBordo * 2f;
+                raster.Riempi(PostiPorte.Rettangolo(r.Centro, r.Lungo, r.Lunghezza + bordo, r.Larghezza + bordo), RasterSuolo.Scavo);
+            }
+            return raster;
+        }
+
+        /// <summary>Una sotto-mesh per il selciato e una per la campagna, tutte a quota zero con la faccia in su.</summary>
+        public static Esito Mesh(RasterSuolo raster, ArchivioMeshUnite archivio, string nome)
+        {
+            var unione = new UnioneMesh();
+            var rettangoli = 0;
+            foreach (var (codice, sottoMesh) in new[] { (RasterSuolo.Citta, SottoMeshCitta), (RasterSuolo.Campagna, SottoMeshCampagna) })
+                foreach (var r in raster.Rettangoli(codice))
+                {
+                    Quadrato(unione, sottoMesh, r);
+                    rettangoli++;
+                }
+            return new Esito(archivio.Salva(unione, nome), rettangoli, raster.Conta(RasterSuolo.Scavo));
+        }
+
+        static void Quadrato(UnioneMesh unione, int sottoMesh, RettangoloSuolo r)
+        {
+            var vertici = new[]
+            {
+                new Vector3(r.Minimo.x, 0f, r.Minimo.y), new Vector3(r.Minimo.x, 0f, r.Massimo.y),
+                new Vector3(r.Massimo.x, 0f, r.Massimo.y), new Vector3(r.Massimo.x, 0f, r.Minimo.y),
+            };
+            var normali = Enumerable.Repeat(Vector3.up, vertici.Length).ToArray();
+            var uv = vertici.Select(v => new Vector2(v.x, v.z) / PassoUv).ToArray();
+            unione.Aggiungi(sottoMesh, vertici, normali, uv, new[] { 0, 1, 2, 0, 2, 3 }, Matrix4x4.identity);
+        }
+    }
+}

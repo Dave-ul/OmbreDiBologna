@@ -68,6 +68,29 @@ namespace OmbreDiBologna.Tests
             "scopri\tCanale di Reno\t\tF\t\n";
 
         [Test]
+        public void CanaliFuori_IPezziScopertiOltreLeMura()
+        {
+            var pianta = Costruisci(Correzioni);
+            Assert.AreEqual(2, pianta.CanaliFuori.Count);
+            Assert.IsTrue(pianta.CanaliFuori.All(c => !c.Coperto && c.Nome == "Canale di Reno"));
+            Assert.That(pianta.CanaliFuori.Select(c => Vector2.Distance(c.Punti[0], c.Punti[^1])), Is.All.EqualTo(50f).Within(0.5f));
+            Assert.That(pianta.Canali.Select(c => Vector2.Distance(c.Punti[0], c.Punti[^1])).Sum(), Is.EqualTo(Lato).Within(0.5f));
+        }
+
+        [Test]
+        public void Porte_TengonoLaSagomaEIlBaricentro()
+        {
+            var elementi = Citta();
+            elementi.Add(Elemento(TipoElemento.Porta, "Torresotto", "city_gate", new(10, 10), new(16, 10), new(16, 18), new(10, 18), new(10, 10)));
+            elementi[^1].Poligono = true;
+            var pianta = PiantaStorica.Costruisci(elementi, LettoreCorrezioni.Leggi(Intestazione + Correzioni), config);
+            var porta = pianta.Porte.Single();
+            Assert.AreEqual(4, porta.Sagoma.Count);
+            Assert.That(Vector2.Distance(new Vector2(13, 14), porta.Punti[0]), Is.LessThan(0.05f));
+            Assert.AreEqual(48f, Geometria2D.Area(porta.Sagoma), 0.5f);
+        }
+
+        [Test]
         public void Confine_SulTracciatoDeiViali()
         {
             var pianta = Costruisci(Correzioni);

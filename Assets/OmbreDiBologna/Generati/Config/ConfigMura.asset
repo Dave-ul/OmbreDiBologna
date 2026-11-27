@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81de9d078c9273dad89102a200784829, type: 3}
+  m_Name: ConfigMura
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigMura
+  TolleranzaTracciato: 3
+  DistanzaMassimaPorta: 50
+  SpessoreMuro: 0.99
+  SpessoreCancella: 1.4
+  AltezzaCammino: 7.7
+  AltezzaMerli: 0.75
+  LarghezzaMerlo: 0.9
+  PassoMerli: 1.7
+  SpessoreMerli: 0.5
+  DistanzaFossato: 7.3
+  LarghezzaFossato: 11.6
+  ProfonditaFossato: 3.77
+  StrisciaFuori: 6
+  AltezzaBarriera: 60
+  SpessoreBarriera: 1
+  LarghezzaCassero: 9
+  SporgenzaDentro: 2
+  SporgenzaFuori: 2
+  AltezzaCassero: 15
+  LarghezzaVarco: 3.6
+  AltezzaVarco: 5
+  SpessoreRivellino: 0.9
+  AltezzaRivellino: 4.5
+  SpessorePonte: 0.25
+  AppoggioPonte: 0.8
+  SpessoreCatene: 0.08
+  ProfonditaTorresotto: 7
+  LarghezzaTorresotto: 8
+  AltezzaTorresotto: 20
+  LarghezzaVarcoTorresotto: 3.4
+  AltezzaVarcoTorresotto: 5
+  PassoScale: 120
+  PassoPioli: 1.2
+  PrimoPiolo: 2.4
+  PassoTuffi: 90
+  DistanzaDallePorte: 15
+  Mattone: {r: 0.62, g: 0.33, b: 0.22, a: 1}
+  Campagna: {r: 0.42, g: 0.47, b: 0.27, a: 1}
+  Ferro: {r: 0.18, g: 0.18, b: 0.2, a: 1}

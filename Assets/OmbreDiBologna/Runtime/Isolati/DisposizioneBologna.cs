@@ -10,7 +10,7 @@ namespace OmbreDiBologna
     /// Gli isolati della pianta storica diventano case: la facciata sta a mezza strada dal contorno, l'anello delle case è
     /// profondo quanto ci sta, i lotti si allargano e le case si abbassano verso le mura. Gli isolati dei conventi diventano
     /// recinti con il chiostro, quelli più vicini alle mura in parte orti; dove passano canali scoperti, piazze chiuse o
-    /// torri le case si tolgono.
+    /// torri, e dove stanno gli ingombri (porte, torresotti, mulini, tintorie), le case si tolgono.
     /// </summary>
     public static class DisposizioneBologna
     {
@@ -19,7 +19,8 @@ namespace OmbreDiBologna
         const string NomeChiostro = "Chiostro";
 
         public static CittaStorica Disponi(PiantaStorica pianta, ConfigCitta citta, ConfigIsolati config,
-            IReadOnlyList<TorreSullaPianta> torri, IReadOnlyList<ConventoSullaPianta> conventi)
+            IReadOnlyList<TorreSullaPianta> torri, IReadOnlyList<ConventoSullaPianta> conventi,
+            IReadOnlyList<List<Vector2>> ingombri = null)
         {
             Valida(citta, config);
             var contesto = new ContestoBologna(pianta, citta, config);
@@ -32,6 +33,9 @@ namespace OmbreDiBologna
                 if (isolato == null) esito.Scartati.Add(i);
                 else esito.Isolati.Add(isolato);
             }
+            if (ingombri is { Count: > 0 })
+                foreach (var isolato in esito.Isolati)
+                    TogliDove(isolato, poligono => ingombri.Any(ingombro => Facciate.SiSovrappongono(poligono, ingombro)));
             foreach (var torre in torri) RecintiETorri.PosaTorre(esito, pianta, torre, config);
             foreach (var isolato in esito.Isolati) RicalcolaCode(isolato);
             return esito;

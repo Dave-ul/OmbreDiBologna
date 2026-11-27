@@ -94,6 +94,17 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void GliIngombri_TolgonoLeCaseCheToccano()
+        {
+            var ingombro = Rettangolo(40, 5, 60, 25);
+            Assert.IsTrue(Pezzi(Di(Disponi(), Centro)).Any(p => Facciate.SiSovrappongono(p, ingombro)), "senza ingombro lì ci sono case");
+            var esito = DisposizioneBologna.Disponi(pianta, citta, config, torri, conventi, new List<List<Vector2>> { ingombro });
+            var isolato = Di(esito, Centro);
+            Assert.IsFalse(Pezzi(isolato).Any(p => Facciate.SiSovrappongono(p, ingombro)));
+            Assert.IsNotEmpty(isolato.Case, "le altre case restano");
+        }
+
+        [Test]
         public void LaFacciataStaAMezzaStradaDalContorno()
         {
             var isolato = Di(Disponi(), Centro);

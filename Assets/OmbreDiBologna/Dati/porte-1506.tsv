@@ -1,0 +1,33 @@
+tipo	nome	posizione	fonte	nota
+# Porte della terza cerchia, torresotti della cerchia del Mille e varchi d'acqua come erano nel 1506. Campi separati da tabulazioni.
+# tipo: porta (cassero con varco, rivellino e ponte levatoio), murata (cassero senza varco), torresotto, grada (varco del canale).
+# posizione: via:<strada> (dove la strada arriva alle mura), canale:<canale> (dove il canale passa sotto le mura),
+#            osm:<nome> (sagoma in OpenStreetMap: per un torresotto la sagoma stessa, per una porta il punto delle mura
+#            davanti; via Galliera si ferma prima delle mura), incrocio:<strada>|<strada>.
+# Le sigle delle fonti sono in Docs/storia-1506.md.
+
+# Le dodici porte della Circla nel 1506. Porta Sant'Isaia è del 1568: prima c'era Porta Peradelli, murata nel 1445.
+porta	Porta Maggiore	via:Strada Maggiore	WP-Mura	detta poi Porta Mazzini; sotto la porta del Settecento c'è quella del Duecento
+porta	Porta Santo Stefano	via:Via Santo Stefano	WP-Mura	la torre fu distrutta dalle artiglierie nell'assedio del 1512 (SM-Porte); rifatta nel 1843
+porta	Porta Castiglione	via:Via Castiglione	WP-Mura	rimaneggiata nel Quattrocento
+porta	Porta San Mamolo	via:Via Massimo D'Azeglio	WP-Mura	demolita nel 1903
+porta	Porta Saragozza	via:Via Saragozza	WP-Mura	quella di oggi è del 1845-1847
+murata	Porta Peradelli	via:Via del Pratello	WP-Mura	serrata nel 1445 dopo l'uccisione di Annibale I Bentivoglio; sostituita da Porta Sant'Isaia nel 1568
+porta	Porta San Felice	via:Via San Felice	WP-Mura	rimaneggiata nel 1508
+porta	Porta delle Lame	via:Via delle Lame	WP-Mura	rifatta nel 1677
+porta	Porta Galliera	osm:Porta Galliera	WP-PortaGalliera	cassero quadrangolare del Duecento, riedificato con la rocca del 1330-1333; rifatta nel 1661-1663. Il viale qui gira a nord di piazza XX Settembre: la porta di oggi sta circa 80 m reali dentro il confine
+porta	Porta Mascarella	via:Via Mascarella	UNIBO-Mura	rivellino lungo 11,3 m; rimaneggiata nel Cinquecento
+porta	Porta San Donato	via:Via Zamboni	UNIBO-Mura	rivellino lungo 16,8 m; rimaneggiata nel Quattrocento
+porta	Porta San Vitale	via:Via San Vitale	WP-Mura	l'avancorpo esterno è stato tolto nel 1952
+
+# Il canale di Reno entra in città alla Grada (WP-Canali).
+grada	La Grada	canale:Canale di Reno	WP-Canali
+
+# Torresotti della cerchia del Mille in piedi nel 1506: i quattro rimasti e il Poggiale, distrutto dalle bombe nel 1943.
+# Anche San Procolo (demolito nel 1555), Val d'Aposa (1570), il Borgo delle Casse (1547) e San Martino dell'Aposa (1841)
+# c'erano ancora, ma le fonti non dicono dove si aprivano con la precisione che serve: non sono posati.
+torresotto	Torresotto di Strada Castiglione	osm:Torresotto di Via Castiglione	WP-Mura
+torresotto	Torresotto di San Vitale	osm:Torresotto di San Vitale	WP-Mura
+torresotto	Torresotto di Porta Govese	osm:Torresotto di Porta Govese	WP-Mura
+torresotto	Serraglio di Porta Nova	osm:Torresotto di Porta Nuova	WP-Mura	in parte visibile oggi
+torresotto	Serraglio del Poggiale	incrocio:Via Nazario Sauro|Via San Carlo	MIC-Poggiale	dove oggi c'è il civico 38 di via Nazario Sauro

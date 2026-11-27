@@ -84,6 +84,35 @@ interrogato da `Appiglio.Vicini`) e i box collider dritti sul loro pezzo: 52.000
 Prima di toccare i dati prova `DisposizioneBologna` sulla pianta vera con `script eval` (isolati scartati, torri fuori,
 sovrapposizioni): i test con piante finte non vedono i contorni OSM storti.
 
+Mura, porte e canali (prompt 2.6): logica pura in `Runtime/Mura`, costruzione in `Editor/Mura` (`OpereBologna` calcola
+tutto prima delle case, che non devono coprire le opere: `Ingombri()` passa a `DisposizioneBologna.Disponi`, poi posa le opere
+nella scena comune). `CerchiaMura.Traccia` semplifica il confine e riempie le rientranze sotto `RientranzaMassima`: il confine
+dai viali ha spuntoni dove mancano i viali, come davanti a Porta Saragozza. Poi toglie i vertici rientranti che si
+capovolgerebbero allargando fino alla barriera; gli anelli (faccia interna ed esterna, bordi del fossato, barriera) hanno
+tutti gli stessi vertici. Porte e torresotti stanno in `Dati/porte-1506.tsv` (`via:`, `canale:`, `osm:`, `incrocio:`,
+`PostiPorte`). Il cassero sta sulla corda tra i capi delle due cortine (ascissa più o meno mezzo cassero): così combacia anche
+dove le mura piegano. Misure da UNIBO-Mura in `Generati/Config/ConfigMura`: altezze e spessori a grandezza vera, distanze sulla
+pianta per la scala. `CostruzioneCanali` fa i tratti d'acqua dei canali scoperti (fuori dalle mura solo quelli di
+`ConfigCanali.OltreLeMura`), le volte dove una strada li taglia di traverso, le testate e i varchi sotto le mura (grate).
+`DisposizioneOpifici` posa mulini e tintorie a regola lungo le Moline. Il suolo non è più un blocco: `RasterSuolo` (celle da
+0,5 m) scava canali, fossato e vasche, e `SuoloBologna` unisce le celle in rettangoli di una mesh con MeshCollider. Le sponde,
+alte 0,15 m sopra il selciato e spesse 1 m, coprono il gradino delle celle; l'acqua sta 0,45 m sotto, così si esce
+aggrappandosi. Le sponde si aprono dove l'acqua di un altro tratto le attraversa (`CostruzioneCanali.Sponde`). I gruppi si
+uniscono come gli isolati (`UnioneIsolato` + `CompattaIsolato`); i tuffi stanno nel gruppo "Tuffi", che non si unisce perché il
+bersaglio è un oggetto vuoto.
+
+Fotografie e prove senza finestre (Editor chiuso):
+- `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
+  [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto]` scrive un PNG per opera (cercata per nome) più la veduta.
+- Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
+  `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta -uscita <file>`. Servono tre accorgimenti,
+  tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),
+  `Time.captureDeltaTime` a 1/60 (altrimenti migliaia di fotogrammi con dt quasi nullo) e i tasti accodati in
+  `InputSystem.onBeforeUpdate` solo per l'aggiornamento `Dynamic`. Accodati dall'aggiornamento dell'Editor, o con
+  `InputState.Change`, finiscono nei buffer dell'Editor e il gioco non li vede. La telecamera parte con imbardata zero: W
+  spinge sempre verso nord.
+
 ## Struttura
 
 - `Assets/OmbreDiBologna/Runtime`: asmdef `OmbreDiBologna`, namespace `OmbreDiBologna`.

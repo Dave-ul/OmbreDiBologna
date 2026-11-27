@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -106,7 +107,14 @@ namespace OmbreDiBologna
         }
 
         /// <summary>Le parti della linea che stanno dentro il poligono, tagliate esattamente sul bordo.</summary>
-        public static List<List<Vector2>> Ritaglia(IReadOnlyList<Vector2> linea, IReadOnlyList<Vector2> poligono)
+        public static List<List<Vector2>> Ritaglia(IReadOnlyList<Vector2> linea, IReadOnlyList<Vector2> poligono) =>
+            Pezzi(linea, poligono, true);
+
+        /// <summary>Le parti della linea che stanno fuori dal poligono, tagliate esattamente sul bordo.</summary>
+        public static List<List<Vector2>> RitagliaFuori(IReadOnlyList<Vector2> linea, IReadOnlyList<Vector2> poligono) =>
+            Pezzi(linea, poligono, false);
+
+        static List<List<Vector2>> Pezzi(IReadOnlyList<Vector2> linea, IReadOnlyList<Vector2> poligono, bool dentro)
         {
             var pezzi = new List<List<Vector2>>();
             List<Vector2> corrente = null;
@@ -117,7 +125,7 @@ namespace OmbreDiBologna
                 {
                     var da = Vector2.Lerp(linea[i], linea[i + 1], tagli[k]);
                     var a = Vector2.Lerp(linea[i], linea[i + 1], tagli[k + 1]);
-                    if (!Contiene(poligono, (da + a) * 0.5f))
+                    if (Contiene(poligono, (da + a) * 0.5f) != dentro)
                     {
                         corrente = null;
                         continue;

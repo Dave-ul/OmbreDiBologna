@@ -29,6 +29,7 @@ namespace OmbreDiBologna
     {
         public const string IntestazioneTorri = "nome\tlat\tlon\taltezza\tlato\tfonte\tnota";
         public const string IntestazioneConventi = "nome\tlat\tlon\tchiostro\tfonte\tnota";
+        public const string IntestazionePorte = "tipo\tnome\tposizione\tfonte\tnota";
 
         const char Commento = '#';
 
@@ -52,6 +53,21 @@ namespace OmbreDiBologna
                 _ => throw new FormatException($"riga {riga}: chiostro dev'essere \"si\" o \"no\", non \"{campi[3]}\""),
             },
             Fonte = Testo(campi, 4, riga),
+        });
+
+        static readonly Dictionary<string, TipoPorta> TipiPorta = new()
+        {
+            ["porta"] = TipoPorta.Porta, ["murata"] = TipoPorta.Murata, ["torresotto"] = TipoPorta.Torresotto, ["grada"] = TipoPorta.Grada,
+        };
+
+        public static List<PortaDati> Porte(string testo) => Righe(testo, IntestazionePorte, "porte", (campi, riga) => new PortaDati
+        {
+            Tipo = TipiPorta.TryGetValue(campi[0], out var tipo)
+                ? tipo
+                : throw new FormatException($"riga {riga}: tipo \"{campi[0]}\" sconosciuto ({string.Join(", ", TipiPorta.Keys)})"),
+            Nome = Testo(campi, 1, riga),
+            Posizione = Testo(campi, 2, riga),
+            Fonte = Testo(campi, 3, riga),
         });
 
         static List<T> Righe<T>(string testo, string intestazione, string file, Func<string[], int, T> leggi)

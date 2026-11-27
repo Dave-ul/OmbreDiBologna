@@ -160,13 +160,22 @@ git e rigenerate dal builder. Le Due Torri, l'Arengo e la torre dell'Orologio re
 c'è il chiostro (quelli attuali sono del 1543-1549); a San Domenico e ai Servi il chiostro non entra nello spazio libero
 dell'isolato.
 
-### 2.6 Mura, porte e canali
+### 2.6 Mura, porte e canali (fatto)
 ```
 Aggiungi la terza cerchia: mura merlate con fossato e le 12 porte medievali con ponte levatoio (Porta Galliera
 nella forma di prima del 1659), che fanno da confine della città giocabile. Aggiungi i torresotti della
 cerchia del Mille ancora in piedi nel 1506, il canale di Reno dalla Grada, il Cavaticcio, le Moline con mulini
 e tintorie e il Navile che esce verso il porto del Macagnano (il porto dentro le mura è del 1548). I canali usano i componenti Acqua e PuntoTuffo del prompt 1.4.
 ```
+
+Nota dopo l'esecuzione: nel 1506 Porta Sant'Isaia non c'era (è del 1568). Al suo posto c'è Porta Peradelli, murata nel
+1445, quindi le porte sono undici aperte più una murata. I torresotti posati sono cinque: i quattro rimasti e il Poggiale.
+Degli altri in piedi nel 1506 (San Procolo, Val d'Aposa, Borgo delle Casse, San Martino dell'Aposa) manca la posizione.
+Le misure di mura e fossato vengono dal rilievo UNIBO-Mura; quelle di casseri e torresotti sono stime. Il Navile esce sotto le
+mura e continua fino alla barriera; il porto del Macagnano resta fuori dalla città giocabile. Ci sono 4 mulini e 3 tintorie,
+posati a regola lungo le Moline. Le prove in Play mode sono fatte in batchmode con `ProvaBologna`: tuffi dalle mura, dal
+mulino e dal casotto, nuoto, uscita sulla riva, passaggio da Porta Galliera e arresto alla barriera. La rocca di Galliera
+(1507-1511) resta alle varianti del 2.7.
 
 ### 2.7 Luoghi principali
 ```

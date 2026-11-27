@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Object = UnityEngine.Object;
+
+namespace OmbreDiBologna.Editor
+{
+    /// <summary>
+    /// Prove in Play mode su Bologna 1506 senza finestre: mette Lucio davanti a un'opera, entra in Play, preme i tasti secondo un
+    /// programma e scrive posizione, acqua e salute su file. Il ricaricamento del dominio all'ingresso in Play cancella tutto,
+    /// quindi la prova riparte da <see cref="SessionState"/>. Si lancia con l'Editor in batchmode SENZA -quit:
+    /// Unity -batchmode -projectPath . -executeMethod OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova &lt;nome&gt; -uscita &lt;file&gt;.
+    /// Prove: fossato (tuffo dalle mura e nuoto verso la riva esterna), mulino, vasca, porta (dalla città, per il varco e il ponte
+    /// della porta che guarda più a nord, fino alla barriera).
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ProvaBologna
+    {
+        const string ChiaveProva = "OmbreDiBologna.Prova";
+        const string ChiaveUscita = "OmbreDiBologna.Prova.Uscita";
+        const string ChiaveFine = "OmbreDiBologna.Prova.Fine";
+        const float Passo = 0.1f;
+        /// <summary>Lucio parte così dietro il punto di tuffo, girato verso il salto.</summary>
+        const float DietroIlTuffo = 0.4f;
+        const float DentroLaPorta = 12f;
+        /// <summary>In batchmode i fotogrammi corrono a migliaia al secondo: il tempo di gioco avanza a passo fisso.</summary>
+        const float PassoFotogramma = 1f / 60f;
+
+        sealed class Tasti
+        {
+            public float Da;
+            public float A;
+            public Key[] Premuti;
+        }
+
+        static readonly Dictionary<string, (float Durata, Tasti[] Programma)> Programmi = new()
+        {
+            ["fossato"] = (14f, new[] { Premi(0.5f, 0.7f, Key.Space), Premi(4f, 14f, Key.W) }),
+            ["mulino"] = (6f, new[] { Premi(0.5f, 0.7f, Key.Space) }),
+            ["vasca"] = (6f, new[] { Premi(0.5f, 0.7f, Key.Space) }),
+            ["porta"] = (16f, new[] { Premi(0.5f, 16f, Key.W) }),
+        };
+
+        static float inizio = -1f;
+        static Keyboard tastiera;
+        static float prossimaRiga;
+        static readonly List<string> righe = new();
+
+        static Tasti Premi(float da, float a, params Key[] tasti) => new() { Da = da, A = a, Premuti = tasti };
+
+        static ProvaBologna()
+        {
+            if (SessionState.GetBool(ChiaveFine, false))
+            {
+                EditorApplication.delayCall += () => EditorApplication.Exit(0);
+                return;
+            }
+            if (string.IsNullOrEmpty(SessionState.GetString(ChiaveProva, ""))) return;
+            EditorApplication.update += Aggiorna;
+        }
+
+        public static void DaRigaDiComando()
+        {
+            try
+            {
+                var argomenti = Environment.GetCommandLineArgs();
+                var prova = Valore(argomenti, "-prova") ?? throw new ArgumentException("manca -prova <nome>");
+                var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
+                if (!Programmi.ContainsKey(prova)) throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
+                EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
+                var (posizione, avanti, descrizione) = Partenza(prova);
+                var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
+                lucio.transform.SetPositionAndRotation(posizione, Quaternion.LookRotation(avanti, Vector3.up));
+                File.WriteAllText(uscita, $"prova {prova}: {descrizione}, partenza {F(posizione)}\n");
+                SessionState.SetString(ChiaveProva, prova);
+                SessionState.SetString(ChiaveUscita, uscita);
+                EditorApplication.isPlaying = true;
+            }
+            catch (Exception errore)
+            {
+                Debug.LogException(errore);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        static string Valore(string[] argomenti, string nome)
+        {
+            var i = Array.IndexOf(argomenti, nome);
+            return i >= 0 && i + 1 < argomenti.Length ? argomenti[i + 1] : null;
+        }
+
+        static (Vector3, Vector3, string) Partenza(string prova)
+        {
+            if (prova == "porta")
+            {
+                var opere = OpereBologna.Calcola(StrumentiPianta.Costruisci(StrumentiPianta.Config()), StrumentiPianta.Config(),
+                    AssetGenerati.Configurazione<ConfigMura>("ConfigMura"), AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
+                // La telecamera parte con imbardata zero e W spinge verso nord: si prova la porta che guarda più a nord.
+                var porta = opere.Porte.Where(p => p.Tipo == TipoPorta.Porta).OrderByDescending(p => p.Avanti.y).First();
+                var avanti = new Vector3(porta.Avanti.x, 0f, porta.Avanti.y);
+                return (PezziOrientati.In3D(porta.Centro, 0.1f) - Vector3.forward * DentroLaPorta, Vector3.forward,
+                    $"{porta.Nome}, centro {F(PezziOrientati.In3D(porta.Centro, 0f))}, verso fuori {F(avanti)}");
+            }
+            var prefisso = prova switch { "fossato" => "Tuffo nel fossato", "mulino" => "Tuffo dal mulino", _ => "Tuffo nel robbia" };
+            var tuffo = Object.FindObjectsByType<PuntoTuffo>(FindObjectsSortMode.None).Where(t => t.name.StartsWith(prefisso, StringComparison.Ordinal))
+                            .OrderBy(t => t.name, StringComparer.Ordinal).FirstOrDefault()
+                        ?? throw new InvalidOperationException($"nessun punto \"{prefisso}\"");
+            var dati = tuffo.Dati;
+            var orizzontale = new Vector3(dati.Avanti.x, 0f, dati.Avanti.z).normalized;
+            return (dati.Partenza - orizzontale * DietroIlTuffo, orizzontale, $"{tuffo.name}, bersaglio {F(dati.Bersaglio)}");
+        }
+
+        static void Aggiorna()
+        {
+            if (!EditorApplication.isPlaying) return;
+            var lucio = Object.FindAnyObjectByType<ControlloreLucio>();
+            if (lucio == null) return;
+            if (inizio < 0f)
+            {
+                Time.captureDeltaTime = PassoFotogramma;
+                inizio = Time.time;
+                // Senza finestra a fuoco l'Input System scarterebbe gli eventi della tastiera finta.
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                tastiera = InputSystem.AddDevice<Keyboard>("Tastiera di prova");
+                InputSystem.onBeforeUpdate += PremiTasti;
+            }
+            var t = Time.time - inizio;
+            var (durata, programma) = Programmi[SessionState.GetString(ChiaveProva, "")];
+            var premuti = Premuti(programma, t);
+            // In batchmode il player loop non gira da solo: ogni aggiornamento dell'Editor ne chiede un giro.
+            EditorApplication.QueuePlayerLoopUpdate();
+            if (t >= prossimaRiga)
+            {
+                prossimaRiga = t + Passo;
+                righe.Add(string.Format(CultureInfo.InvariantCulture,
+                    "t {0:0.0} pos {1} acqua {2} tuffo {3} salute {4:0} stato {5} tasti {6}",
+                    t, F(lucio.transform.position), lucio.InAcqua, lucio.InTuffo, lucio.SaluteAttuale, lucio.Stato, string.Join("+", premuti)));
+            }
+            if (t < durata) return;
+            File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
+            EditorApplication.update -= Aggiorna;
+            InputSystem.onBeforeUpdate -= PremiTasti;
+            SessionState.EraseString(ChiaveProva);
+            SessionState.SetBool(ChiaveFine, true);
+            EditorApplication.isPlaying = false;
+            EditorApplication.delayCall += () => EditorApplication.Exit(0);
+        }
+
+        static Key[] Premuti(Tasti[] programma, float t) => programma.Where(p => t >= p.Da && t < p.A).SelectMany(p => p.Premuti).ToArray();
+
+        /// <summary>
+        /// I tasti del programma entrano nell'aggiornamento dell'Input System del gioco: l'Editor ha buffer suoi, e uno stato
+        /// cambiato dal suo aggiornamento il gioco non lo vede.
+        /// </summary>
+        static void PremiTasti()
+        {
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic || tastiera == null) return;
+            var (_, programma) = Programmi[SessionState.GetString(ChiaveProva, "")];
+            InputSystem.QueueStateEvent(tastiera, new KeyboardState(Premuti(programma, Time.time - inizio)));
+        }
+
+        static string F(Vector3 v) => string.Format(CultureInfo.InvariantCulture, "({0:0.00}, {1:0.00}, {2:0.00})", v.x, v.y, v.z);
+    }
+}

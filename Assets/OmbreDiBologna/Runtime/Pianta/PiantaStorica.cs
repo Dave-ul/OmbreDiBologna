@@ -13,6 +13,8 @@ namespace OmbreDiBologna
         /// <summary>Da facciata a facciata, in metri di gioco (solo strade).</summary>
         public float Larghezza;
         public bool Coperto;
+        /// <summary>Per le porte: la sagoma in OpenStreetMap (il punto in <see cref="Punti"/> è il suo baricentro).</summary>
+        public List<Vector2> Sagoma = new();
     }
 
     /// <summary>Un isolato: faccia del grafo delle strade, in senso antiorario, con la via di ogni lato.</summary>
@@ -35,6 +37,8 @@ namespace OmbreDiBologna
         public List<Vector2> Confine = new();
         public List<TracciatoPianta> Strade = new();
         public List<TracciatoPianta> Canali = new();
+        /// <summary>I pezzi dei canali fuori dalle mura, interi fino al bordo dei dati.</summary>
+        public List<TracciatoPianta> CanaliFuori = new();
         public List<TracciatoPianta> Piazze = new();
         public List<TracciatoPianta> Porte = new();
         public List<IsolatoPianta> Isolati = new();
@@ -58,13 +62,18 @@ namespace OmbreDiBologna
             pianta.Strade = Ritagliati(DiTipo(TipoElemento.Strada), Proietta, pianta.Confine,
                 e => (e.Larghezza ?? config.LarghezzaDi(e.Classe)) * config.Scala);
             pianta.Canali = Ritagliati(DiTipo(TipoElemento.Canale), Proietta, pianta.Confine, _ => 0f);
+            pianta.CanaliFuori = DiTipo(TipoElemento.Canale).SelectMany(e => e.Tratti
+                    .SelectMany(t => Geometria2D.RitagliaFuori(Proietta(t), pianta.Confine))
+                    .Select(pezzo => new TracciatoPianta { Nome = e.Nome, Punti = pezzo, Coperto = e.Coperto }))
+                .ToList();
             pianta.Piazze = DiTipo(TipoElemento.Piazza).Where(e => e.Poligono).SelectMany(e => e.Tratti
                     .Select(t => new TracciatoPianta { Nome = e.Nome, Punti = SenzaChiusura(Proietta(t)) }))
                 .Where(p => p.Punti.Count >= 3 && Geometria2D.Contiene(pianta.Confine, Geometria2D.Baricentro(p.Punti)))
                 .ToList();
-            pianta.Porte = DiTipo(TipoElemento.Porta).Select(e => new TracciatoPianta
+            pianta.Porte = DiTipo(TipoElemento.Porta).Select(e =>
             {
-                Nome = e.Nome, Punti = { Geometria2D.Baricentro(SenzaChiusura(Proietta(e.Tratti[0]))) },
+                var sagoma = SenzaChiusura(Proietta(e.Tratti[0]));
+                return new TracciatoPianta { Nome = e.Nome, Punti = { Geometria2D.Baricentro(sagoma) }, Sagoma = sagoma };
             }).ToList();
             var bordi = DiTipo(TipoElemento.Strada).Concat(DiTipo(TipoElemento.Piazza).Where(e => e.Poligono));
             ClassificaFacce(pianta, Grafo(bordi, Proietta, pianta.Confine, config), config);
