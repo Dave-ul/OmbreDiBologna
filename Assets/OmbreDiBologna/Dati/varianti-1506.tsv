@@ -1,0 +1,10 @@
+luogo	variante	dal	al	fonte	nota
+# Parti dei luoghi che ci sono solo in certi anni. Campi separati da tabulazioni; date AAAA, AAAA-MM o AAAA-MM-GG, vuoto = senza limite.
+# Il giorno "dal" e il giorno "al" sono compresi; una data con solo l'anno o il mese vale dal primo giorno o fino all'ultimo.
+# Il giorno di un evento (crollo, distruzione, statua abbattuta) mostra già la città com'è dopo.
+Palazzo Bentivoglio	Palazzo		1507-05-05	WP-Palazzo; NC-Palazzo	la facciata cade il 6 maggio 1507, le volte il 21
+Palazzo Bentivoglio	Guasto	1507-05-06		WP-Palazzo; SM-Guasto	macerie del "Guasto"; la torre sopravvive e resta in tutte le varianti
+San Petronio	Statua di Giulio II	1508-02-21	1511-12-29	WP-Statua	issata sopra la Porta Magna il 21 febbraio 1508, tirata giù il 30 dicembre 1511
+San Petronio	Sant'Ambrogio	1510		WP-Petronio	nella lunetta della Porta Magna; le fonti danno solo l'anno
+Rocca di Galliera	Rocca	1507	1511-05-26	SB-Galliera	ricostruita da Giulio II nel 1507 (le fonti danno solo l'anno), distrutta dalla folla il 27 maggio 1511
+Rocca di Galliera	Rovine	1511-05-27		SB-Galliera; SDB-Chiesa	non più ricostruita

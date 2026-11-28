@@ -16,10 +16,14 @@ namespace OmbreDiBologna
         readonly double metriPerGradoNord;
         readonly double metriPerGradoEst;
 
+        /// <summary>Metri di gioco per metro reale.</summary>
+        public float Scala { get; }
+
         public ProiezioneLocale(PuntoGeo origine, float scala)
         {
             if (scala <= 0f) throw new ArgumentOutOfRangeException(nameof(scala), scala, "la scala deve essere positiva");
             this.origine = origine;
+            Scala = scala;
             metriPerGradoNord = RaggioTerraM * Radianti * scala;
             metriPerGradoEst = metriPerGradoNord * Math.Cos(origine.Lat * Radianti);
         }

@@ -12,13 +12,17 @@ namespace OmbreDiBologna.Editor
     /// <summary>
     /// Fotografa Bologna 1506 senza aprire l'Editor: apre la scena comune con i quartieri, punta una telecamera su alcune opere
     /// cercate per nome e salva un PNG per ognuna. In batchmode:
-    /// -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita &lt;cartella&gt; [-soggetti "A|B"] [-dallalto].
+    /// -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita &lt;cartella&gt; [-soggetti "A|B"] [-dallalto]
+    /// [-data AAAA-MM-GG] (le varianti dei luoghi di quel giorno; senza, quelle della prima missione)
+    /// [-da &lt;gradi&gt;] (azimut da cui si guarda ogni opera, 0 nord e 90 est; senza, da sud-ovest).
     /// </summary>
     public static class FotografieBologna
     {
         const string ArgomentoUscita = "-uscita";
         const string ArgomentoSoggetti = "-soggetti";
         const string ArgomentoDallAlto = "-dallalto";
+        const string ArgomentoData = "-data";
+        const string ArgomentoDa = "-da";
         const int Larghezza = 1600;
         const int Altezza = 900;
         const int Profondita = 24;
@@ -30,6 +34,8 @@ namespace OmbreDiBologna.Editor
         const float DistanzaOpera = 1.6f;
         const float DistanzaMinima = 30f;
         const float AltezzaOpera = 1.6f;
+        /// <summary>Azimut predefinito da cui si guarda un'opera: sud-ovest.</summary>
+        const float AzimutPredefinito = 225f;
 
         static readonly string[] Predefiniti =
         {
@@ -44,7 +50,9 @@ namespace OmbreDiBologna.Editor
                 var argomenti = Environment.GetCommandLineArgs();
                 var uscita = Valore(argomenti, ArgomentoUscita) ?? throw new ArgumentException($"manca {ArgomentoUscita} <cartella>");
                 var soggetti = Valore(argomenti, ArgomentoSoggetti)?.Split('|') ?? Predefiniti;
-                Debug.Log(Fotografa(uscita, soggetti, Array.IndexOf(argomenti, ArgomentoDallAlto) >= 0));
+                var data = Valore(argomenti, ArgomentoData) is { } testo ? DataStorica.Leggi(testo, false) : Missioni.Di(1).Data;
+                var azimut = Valore(argomenti, ArgomentoDa) is { } gradi ? float.Parse(gradi, System.Globalization.CultureInfo.InvariantCulture) : AzimutPredefinito;
+                Debug.Log(Fotografa(uscita, soggetti, Array.IndexOf(argomenti, ArgomentoDallAlto) >= 0, data, azimut));
                 EditorApplication.Exit(0);
             }
             catch (Exception errore)
@@ -60,12 +68,14 @@ namespace OmbreDiBologna.Editor
             return i >= 0 && i + 1 < argomenti.Length ? argomenti[i + 1] : null;
         }
 
-        public static string Fotografa(string cartella, IEnumerable<string> soggetti, bool dallAlto)
+        public static string Fotografa(string cartella, IEnumerable<string> soggetti, bool dallAlto, DataStorica data,
+            float azimut = AzimutPredefinito)
         {
             Directory.CreateDirectory(cartella);
             EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
             foreach (var quartiere in Quartieri.Tutti)
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoQuartiere(quartiere), OpenSceneMode.Additive);
+            foreach (var luogo in Object.FindObjectsByType<VariantiLuogo>(FindObjectsInactive.Include, FindObjectsSortMode.None)) luogo.Applica(data);
             var camera = new GameObject("Fotografo").AddComponent<Camera>();
             camera.fieldOfView = CampoVisivo;
             camera.farClipPlane = LontanoMassimo;
@@ -78,7 +88,7 @@ namespace OmbreDiBologna.Editor
                     fatte.Add($"{soggetto}: non trovato");
                     continue;
                 }
-                fatte.Add(Opera(camera, opera, cartella, dallAlto));
+                fatte.Add(Opera(camera, opera, cartella, dallAlto, azimut));
             }
             Object.DestroyImmediate(camera.gameObject);
             return "Fotografie: " + string.Join("; ", fatte);
@@ -92,8 +102,8 @@ namespace OmbreDiBologna.Editor
             return Scatta(camera, Path.Combine(cartella, "veduta.png"));
         }
 
-        /// <summary>Da sud-ovest e dall'alto, sopra i tetti, a una distanza che lo fa stare tutto nell'inquadratura.</summary>
-        static string Opera(Camera camera, Transform opera, string cartella, bool dallAlto)
+        /// <summary>Dall'azimut dato e dall'alto, sopra i tetti, a una distanza che lo fa stare tutto nell'inquadratura.</summary>
+        static string Opera(Camera camera, Transform opera, string cartella, bool dallAlto, float azimut)
         {
             var renderer = opera.GetComponentsInChildren<Renderer>();
             var collider = opera.GetComponentsInChildren<Collider>();
@@ -101,11 +111,19 @@ namespace OmbreDiBologna.Editor
                 : collider.Length > 0 ? Ingombro(collider.Select(c => c.bounds).ToList())
                 : new Bounds(opera.position, Vector3.one * DistanzaMinima);
             var distanza = Mathf.Max(DistanzaMinima, confini.size.magnitude * DistanzaOpera);
-            var direzione = dallAlto ? new Vector3(0f, 1f, -0.05f).normalized : new Vector3(-1f, AltezzaOpera, -1f).normalized;
+            var direzione = dallAlto ? new Vector3(0f, 1f, -0.05f).normalized : Sguardo(azimut);
             camera.transform.position = confini.center + direzione * distanza;
             camera.transform.LookAt(confini.center);
-            var nome = opera.name.Replace(' ', '_') + (dallAlto ? "_dall_alto" : "");
+            var nome = opera.name.Replace(' ', '_') + (dallAlto ? "_dall_alto" : Mathf.Approximately(azimut, AzimutPredefinito) ? "" : $"_da_{azimut:0}");
             return Scatta(camera, Path.Combine(cartella, nome + ".png"));
+        }
+
+        /// <summary>Verso la telecamera: un passo diagonale in pianta (lungo l'azimut) e <see cref="AltezzaOpera"/> in su.</summary>
+        static Vector3 Sguardo(float azimut)
+        {
+            var radianti = azimut * Mathf.Deg2Rad;
+            var piano = new Vector3(Mathf.Sin(radianti), 0f, Mathf.Cos(radianti)) * Mathf.Sqrt(2f);
+            return (piano + Vector3.up * AltezzaOpera).normalized;
         }
 
         static Bounds Ingombro(IReadOnlyList<Bounds> tutti)

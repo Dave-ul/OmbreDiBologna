@@ -177,7 +177,7 @@ posati a regola lungo le Moline. Le prove in Play mode sono fatte in batchmode c
 mulino e dal casotto, nuoto, uscita sulla riva, passaggio da Porta Galliera e arresto alla barriera. La rocca di Galliera
 (1507-1511) resta alle varianti del 2.7.
 
-### 2.7 Luoghi principali
+### 2.7 Luoghi principali (fatto)
 ```
 Aggiungi i luoghi riconoscibili com'erano nel 1506, ognuno come prefab generato dal builder e posato sulla
 pianta storica, con le varianti degli anni delle missioni (macerie del Guasto dal 1507, statua di Giulio II
@@ -188,6 +188,14 @@ cima, con la cupoletta danneggiata dal terremoto del 1505); il palazzo dei Benti
 con cortili, giardino, scuderie e la torre abbassata; San Giacomo Maggiore con il portico dei Bentivoglio;
 Santo Stefano; i mulini delle Moline. Controlla ogni dettaglio in Docs/storia-1506.md.
 ```
+
+Nota dopo l'esecuzione: i luoghi sono 15 prefab (San Petronio, Palazzo comunale con la torre dell'Orologio, Podestà con l'Arengo,
+Re Enzo, le Due Torri, palazzo Bentivoglio con le scuderie, San Giacomo con il portico, tre chiese di Santo Stefano, rocca di
+Galliera) più i 72 banchi del Mercato di Mezzo. Varianti: Guasto dal 6 maggio 1507, statua di Giulio II dal 21 febbraio 1508 al
+29 dicembre 1511, Sant'Ambrogio dal 1510 (le fonti danno solo l'anno), rocca di Galliera dal 1507 e rovine dal 27 maggio 1511.
+I mulini delle Moline sono quelli del 2.6. Basi e posizioni vengono dalle sagome OSM; per gli edifici scomparsi la nota del dato
+dice da dove vengono. Restano da fare il vuoto attorno a Santo Stefano (l'isolato a blocco unico sparisce intero) e il fossato
+della rocca.
 
 ### 2.8 Torri di osservazione
 ```

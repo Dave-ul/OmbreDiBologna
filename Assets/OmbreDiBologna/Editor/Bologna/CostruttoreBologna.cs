@@ -12,7 +12,8 @@ namespace OmbreDiBologna.Editor
 {
     /// <summary>
     /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, il suolo
-    /// scavato dove passa l'acqua, piazze, orti, mura, porte, torresotti, canali, mulini, tintorie e Lucio in Piazza Maggiore;
+    /// scavato dove passa l'acqua, piazze, orti, mura, porte, torresotti, canali, mulini, tintorie, i luoghi principali (prefab
+    /// con le varianti degli anni, vedi <see cref="CostruttoreLuoghi"/>) e Lucio in Piazza Maggiore;
     /// gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di appigli, stanno nella scena del loro
     /// quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
     /// </summary>
@@ -61,7 +62,8 @@ namespace OmbreDiBologna.Editor
             var (torri, conventi) = Luoghi(configPianta);
             var opere = OpereBologna.Calcola(pianta, configPianta, AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
                 AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
-            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri());
+            var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"));
+            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
 
             var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
@@ -72,6 +74,7 @@ namespace OmbreDiBologna.Editor
             var radiceComune = Gruppo("Bologna 1506", null);
             CreaSuolo(radiceComune, pianta, disposta, materiali, orto, archivio);
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio);
+            var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio);
             CreaCaricatore();
             CreaLucio(Vector3.zero);
 
@@ -94,7 +97,7 @@ namespace OmbreDiBologna.Editor
             Salva(comune, PercorsoScena);
             AggiornaBuild();
             AssetDatabase.SaveAssets();
-            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ".";
+            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi + ".";
         }
 
         sealed class Conteggio

@@ -31,6 +31,8 @@ test-results*.xml
 # Bologna 1506 generata dal builder ("Ombre/Ricostruisci Bologna 1506"): mesh unite e scene si rigenerano dal codice e dai dati
 /Assets/OmbreDiBologna/Generati/MeshUnite/
 /Assets/OmbreDiBologna/Generati/MeshUnite.meta
+/Assets/OmbreDiBologna/Generati/Luoghi/
+/Assets/OmbreDiBologna/Generati/Luoghi.meta
 /Assets/OmbreDiBologna/Scene/Bologna1506/
 /Assets/OmbreDiBologna/Scene/Bologna1506.meta
 /Assets/OmbreDiBologna/Scene/Bologna1506.unity

@@ -1,0 +1,170 @@
+using UnityEngine;
+using static OmbreDiBologna.Editor.PezziLuoghi;
+
+namespace OmbreDiBologna.Editor
+{
+    /// <summary>
+    /// I luoghi di Piazza Maggiore come nel 1506 (Docs/storia-1506.md): San Petronio, il Palazzo comunale con la torre
+    /// dell'Orologio, il Palazzo del Podestà con il portico e la torre dell'Arengo sul voltone, il Palazzo Re Enzo. Ogni ricetta
+    /// lavora nello spazio locale del luogo, con la facciata in Z = profondità / 2.
+    /// </summary>
+    public static class RicettePiazza
+    {
+        public const string Edificio = "Edificio";
+        const float SpessoreBasamento = 0.6f;
+        const float SporgenzaCornicePorta = 0.4f;
+        const float LatoCornicePorta = 0.9f;
+        const float RientroPorta = 0.05f;
+        const float LarghezzaNicchia = 3f;
+        const float ProfonditaNicchia = 0.5f;
+        const float LatoQuadrante = 3.2f;
+        const float SottoLaCima = 6f;
+        const float LarghezzaPortone = 3.2f;
+        const float AltezzaPortone = 5f;
+
+        /// <summary>
+        /// Solo le campate finite: navata centrale in mattone grezzo con il tetto provvisorio a capanna, navatelle e cappelle
+        /// più basse con le terrazze, basamento in marmo e Porta Magna di Jacopo della Quercia con la lunetta vuota. La statua di
+        /// Giulio II nella nicchia sopra la porta e il Sant'Ambrogio nella lunetta sono varianti.
+        /// </summary>
+        public static void SanPetronio(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var edificio = Gruppo(Edificio, luogo);
+            var w = im.Larghezza;
+            var pr = im.Profondita;
+            var navata = w * c.QuotaNavata;
+            var laterale = (w - navata) * 0.25f;
+            var fronte = pr * 0.5f;
+            var centrale = p.Corpo("Navata centrale", edificio, Vector3.zero, navata, pr, d.Altezza, p.Mat.MattoneGrezzo, false);
+            p.Facciata(centrale, Vector3.forward * fronte, Vector3.forward, navata, c.AltezzaBasamento, d.Altezza);
+            p.Capanna("Tetto della navata", edificio, Vector3.up * d.Altezza, pr, navata, p.Mat.Coppi);
+            foreach (var lato in new[] { -1f, 1f })
+            {
+                var x = navata * 0.5f + laterale * 0.5f;
+                var navatella = p.Corpo(lato < 0f ? "Navatella sinistra" : "Navatella destra", edificio, Vector3.right * (lato * x), laterale, pr,
+                    d.Altezza * c.AltezzaNavatelle, p.Mat.MattoneGrezzo, false);
+                p.Facciata(navatella, Vector3.forward * fronte, Vector3.forward, laterale, c.AltezzaBasamento, d.Altezza * c.AltezzaNavatelle);
+                var cappelle = p.Corpo(lato < 0f ? "Cappelle a sinistra" : "Cappelle a destra", edificio, Vector3.right * (lato * (x + laterale * 1.5f)),
+                    laterale * 2f, pr, d.Altezza * c.AltezzaCappelle, p.Mat.MattoneGrezzo, false);
+                p.Facciata(cappelle, Vector3.forward * fronte, Vector3.forward, laterale * 2f, c.AltezzaBasamento, d.Altezza * c.AltezzaCappelle);
+            }
+            var basamento = p.Blocco("Basamento", edificio, new Vector3(0f, 0f, fronte + SpessoreBasamento * 0.5f),
+                new Vector3(w, c.AltezzaBasamento, SpessoreBasamento), p.Mat.Marmo);
+            p.Facciata(edificio, new Vector3(0f, 0f, fronte + SpessoreBasamento), Vector3.forward, w, 0f, c.AltezzaBasamento);
+            PortaMagna(edificio, fronte + SpessoreBasamento, p);
+            Statua(Gruppo(RicetteLuoghi.Statua, luogo), fronte, p);
+            SantAmbrogio(Gruppo(RicetteLuoghi.SantAmbrogio, luogo), fronte + SpessoreBasamento, p);
+            basamento.name = "Basamento in marmo";
+        }
+
+        /// <summary>Il portale: vano buio, stipiti e architrave in marmo che sporgono, lunetta senza figura.</summary>
+        static void PortaMagna(Transform edificio, float filo, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var vano = new Vector3(c.LarghezzaPortaMagna, c.AltezzaPortaMagna, SporgenzaCornicePorta);
+            p.Blocco("Vano della Porta Magna", edificio, new Vector3(0f, 0f, filo + RientroPorta), vano, p.Mat.Buio, false);
+            var x = (c.LarghezzaPortaMagna + LatoCornicePorta) * 0.5f;
+            foreach (var lato in new[] { -1f, 1f })
+                p.Blocco("Stipite", edificio, new Vector3(lato * x, 0f, filo + SporgenzaCornicePorta * 0.5f),
+                    new Vector3(LatoCornicePorta, c.AltezzaPortaMagna + LatoCornicePorta, SporgenzaCornicePorta), p.Mat.Marmo);
+            p.Blocco("Architrave", edificio, new Vector3(0f, c.AltezzaPortaMagna, filo + SporgenzaCornicePorta * 0.5f),
+                new Vector3(c.LarghezzaPortaMagna + LatoCornicePorta * 2f, LatoCornicePorta, SporgenzaCornicePorta), p.Mat.Marmo);
+            p.Presa("Architrave", edificio, new Vector3(0f, 0f, filo + SporgenzaCornicePorta), Vector3.forward, c.AltezzaPortaMagna + LatoCornicePorta,
+                c.LarghezzaPortaMagna + LatoCornicePorta * 2f, true);
+        }
+
+        /// <summary>Giulio II seduto nella nicchia sopra la Porta Magna (1508-1511): basamento, corpo e testa in bronzo.</summary>
+        static void Statua(Transform statua, float fronte, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var h = c.AltezzaStatua;
+            p.Blocco("Nicchia", statua, new Vector3(0f, c.QuotaStatua, fronte + RientroPorta), new Vector3(LarghezzaNicchia, h * 1.3f, ProfonditaNicchia),
+                p.Mat.Buio, false);
+            var avanti = fronte + ProfonditaNicchia;
+            p.Blocco("Seggio", statua, new Vector3(0f, c.QuotaStatua, avanti), new Vector3(h * 0.55f, h * 0.35f, h * 0.45f), p.Mat.Bronzo);
+            p.Blocco("Corpo", statua, new Vector3(0f, c.QuotaStatua + h * 0.35f, avanti), new Vector3(h * 0.42f, h * 0.45f, h * 0.32f), p.Mat.Bronzo);
+            p.Blocco("Testa", statua, new Vector3(0f, c.QuotaStatua + h * 0.8f, avanti), new Vector3(h * 0.18f, h * 0.2f, h * 0.18f), p.Mat.Bronzo);
+            p.Blocco("Braccio benedicente", statua, new Vector3(h * 0.25f, c.QuotaStatua + h * 0.6f, avanti + h * 0.12f),
+                new Vector3(h * 0.08f, h * 0.3f, h * 0.08f), p.Mat.Bronzo, false);
+        }
+
+        /// <summary>Il Sant'Ambrogio del 1510 nella lunetta sopra l'architrave.</summary>
+        static void SantAmbrogio(Transform santo, float filo, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var quota = c.AltezzaPortaMagna + 1f;
+            p.Blocco("Figura", santo, new Vector3(0f, quota, filo + SporgenzaCornicePorta * 0.5f), new Vector3(0.9f, 2.2f, 0.5f), p.Mat.Marmo, false);
+            p.Blocco("Mitra", santo, new Vector3(0f, quota + 2.2f, filo + SporgenzaCornicePorta * 0.5f), new Vector3(0.4f, 0.5f, 0.4f), p.Mat.Marmo, false);
+        }
+
+        /// <summary>Palazzo d'Accursio merlato, con la facciata sulla piazza scalabile e il portone.</summary>
+        public static void PalazzoComunale(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) =>
+            PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone);
+
+        public static void ReEnzo(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) => PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone);
+
+        static void PalazzoMerlato(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p, Material materiale)
+        {
+            var edificio = Gruppo(Edificio, luogo);
+            var corpo = p.Corpo("Palazzo", edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, materiale, false);
+            p.Facciata(corpo, new Vector3(0f, 0f, im.Profondita * 0.5f), Vector3.forward, im.Larghezza, 0f, d.Altezza);
+            p.Merlatura(edificio, Vector3.up * d.Altezza, im.Larghezza, im.Profondita);
+            p.Blocco("Portone", edificio, new Vector3(0f, 0f, im.Profondita * 0.5f + RientroPorta), new Vector3(LarghezzaPortone, AltezzaPortone, 0.2f),
+                p.Mat.Buio, false);
+        }
+
+        /// <summary>Torre di Accursio con il quadrante dell'orologio sulla piazza e i merli in cima.</summary>
+        public static void TorreOrologio(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p)
+        {
+            var edificio = Gruppo(Edificio, luogo);
+            p.Torre("Torre", edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, p.Mat.Mattone);
+            p.Blocco("Quadrante", edificio, new Vector3(0f, d.Altezza - SottoLaCima, im.Profondita * 0.5f + 0.1f), new Vector3(LatoQuadrante, LatoQuadrante, 0.2f),
+                p.Mat.Marmo, false);
+            p.Merlatura(edificio, Vector3.up * d.Altezza, im.Larghezza, im.Profondita);
+        }
+
+        /// <summary>
+        /// Facciata rinascimentale incompiuta (senza cornicione) con il portico del 1484 sulla piazza: il piano terra arretra
+        /// dietro i pilastri, i piani sopra coprono il portico; sopra il portico si sale dai capitelli dei pilastri.
+        /// </summary>
+        public static void Podesta(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var edificio = Gruppo(Edificio, luogo);
+            var w = im.Larghezza;
+            var pr = im.Profondita;
+            var portico = Mathf.Min(c.ProfonditaPortico, pr * 0.4f);
+            p.Corpo("Piano terra", edificio, Vector3.back * (portico * 0.5f), w, pr - portico, c.AltezzaPortico, p.Mat.Intonaco, false, false);
+            var sopra = p.Corpo("Piani alti", edificio, Vector3.up * c.AltezzaPortico, w, pr, d.Altezza - c.AltezzaPortico, p.Mat.Intonaco, false);
+            p.Facciata(sopra, new Vector3(0f, 0f, pr * 0.5f), Vector3.forward, w, 0f, d.Altezza - c.AltezzaPortico);
+            Pilastri(edificio, w, pr * 0.5f - c.LatoPilastro * 0.5f, c.AltezzaPortico, p);
+        }
+
+        static void Pilastri(Transform genitore, float lunghezza, float z, float altezza, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var archi = Mathf.Max(1, Mathf.RoundToInt(lunghezza / c.PassoArchi));
+            var passo = lunghezza / archi;
+            for (var i = 0; i <= archi; i++)
+            {
+                var x = -lunghezza * 0.5f + i * passo;
+                x = Mathf.Clamp(x, -lunghezza * 0.5f + c.LatoPilastro * 0.5f, lunghezza * 0.5f - c.LatoPilastro * 0.5f);
+                p.Blocco($"Pilastro {i}", genitore, new Vector3(x, 0f, z), new Vector3(c.LatoPilastro, altezza, c.LatoPilastro), p.Mat.Pietra);
+            }
+        }
+
+        /// <summary>Torre dell'Arengo sul voltone: quattro pilastri d'angolo, la volta, poi il fusto scalabile fino alla cima.</summary>
+        public static void Arengo(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p)
+        {
+            var c = p.Config;
+            var edificio = Gruppo(Edificio, luogo);
+            var lato = c.LatoPilastro * 2f;
+            foreach (var x in new[] { -1f, 1f })
+            foreach (var z in new[] { -1f, 1f })
+                p.Blocco("Pilastro del voltone", edificio, new Vector3(x * (im.Larghezza - lato) * 0.5f, 0f, z * (im.Profondita - lato) * 0.5f),
+                    new Vector3(lato, c.AltezzaVoltone, lato), p.Mat.Mattone);
+            p.Torre("Torre", edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, p.Mat.Mattone, c.AltezzaVoltone);
+        }
+    }
+}

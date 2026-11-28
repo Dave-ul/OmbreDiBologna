@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85d123df4c1c93921ba585d60c78d1f2, type: 3}
+  m_Name: ConfigLuoghi
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigLuoghi
+  Mattone: {r: 0.6, g: 0.32, b: 0.21, a: 1}
+  MattoneGrezzo: {r: 0.55, g: 0.3, b: 0.22, a: 1}
+  Marmo: {r: 0.86, g: 0.82, b: 0.74, a: 1}
+  Bronzo: {r: 0.36, g: 0.27, b: 0.16, a: 1}
+  Intonaco: {r: 0.78, g: 0.58, b: 0.38, a: 1}
+  Macerie: {r: 0.5, g: 0.38, b: 0.3, a: 1}
+  Tela: {r: 0.74, g: 0.66, b: 0.5, a: 1}
+  TelaRossa: {r: 0.6, g: 0.2, b: 0.14, a: 1}
+  PassoAppigli: 2.4
+  PrimoAppiglio: 2.4
+  MargineAppigli: 0.6
+  PassoMerli: 1.7
+  LarghezzaMerlo: 0.9
+  AltezzaMerli: 1.2
+  SpessoreMerli: 0.5
+  CampateCostruite: 5
+  CampataReale: 18.7
+  QuotaNavata: 0.34
+  AltezzaNavatelle: 0.62
+  AltezzaCappelle: 0.4
+  AltezzaBasamento: 7
+  LarghezzaPortaMagna: 5
+  AltezzaPortaMagna: 9.5
+  QuotaStatua: 12
+  AltezzaStatua: 3.2
+  ProfonditaPortico: 4
+  AltezzaPortico: 7
+  PassoArchi: 4
+  LatoPilastro: 0.8
+  AltezzaVoltone: 9
+  ProfonditaRocchetta: 3
+  AltezzaRocchetta: 4.5
+  LatoCupoletta: 4
+  AltezzaCupoletta: 4
+  StrapiomboGarisenda: 3.22
+  AzimutPendenzaGarisenda: 112
+  Cortili: 5
+  SpessoreAli: 4
+  QuotaGiardino: 0.2
+  AltezzaTorreBentivoglio: 20
+  LatoTorreBentivoglio: 7
+  CumuliGuasto: 70
+  AltezzaMacerie: 2.6
+  SemeMacerie: 1507
+  LatoTorrioni: 8
+  AltezzaTorrioni: 18
+  SpessoreCortina: 2.5
+  LarghezzaFossato: 6
+  CumuliRovine: 45
+  ViaMercato: Via Francesco Rizzoli
+  FonteMercato: WP-Mercato
+  PassoBanchi: 3.5
+  MargineBanchi: 3
+  LarghezzaBanco: 2
+  ProfonditaBanco: 0.9
+  AltezzaBanco: 0.9
+  AltezzaTenda: 2.4

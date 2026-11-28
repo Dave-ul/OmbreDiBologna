@@ -101,9 +101,22 @@ aggrappandosi. Le sponde si aprono dove l'acqua di un altro tratto le attraversa
 uniscono come gli isolati (`UnioneIsolato` + `CompattaIsolato`); i tuffi stanno nel gruppo "Tuffi", che non si unisce perché il
 bersaglio è un oggetto vuoto.
 
+Luoghi principali (prompt 2.7): i luoghi stanno in `Dati/luoghi-1506.tsv` (ricetta, centro lat/lon dalla sagoma OSM, azimut
+della facciata, misure vere, `scala` pianta o vera) e le parti che esistono solo in certi anni in `Dati/varianti-1506.tsv`
+(date AAAA, AAAA-MM o AAAA-MM-GG comprese; il giorno di un evento mostra già la città dopo). Logica pura in `Runtime/Luoghi`
+(`DataStorica` e `Periodo`, `Missioni` con il giorno d'inizio di ognuna, `ImprontaLuogo`, `DisposizioneBanchi`, `FormeLuoghi`).
+`Editor/Luoghi/CostruttoreLuoghi` calcola le basi prima delle case (`Ingombri()` va a `DisposizioneBologna.Disponi` con quelli delle
+opere), poi fa un prefab per luogo in `Generati/Luoghi` (fuori da git) con un figlio per parte fissa e per variante, ognuno con
+la sua mesh unita e il suo gruppo di appigli. `VariantiLuogo` sul prefab accende i figli del periodo; `CalendarioCitta` nella
+scena comune tiene la data (prima missione) e la applica a tutti. Il Mercato di Mezzo sono banchi lungo la via, non un prefab.
+La Garisenda sta 19 m a nord dell'Asinelli: da sud-ovest l'Asinelli la copre, fotografala con `-da 45`. Limiti: un isolato
+fatto come blocco unico che tocca la base di un luogo sparisce tutto (il vuoto attorno a Santo Stefano); il fossato della rocca di
+Galliera non è scavato.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
-  [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto]` scrive un PNG per opera (cercata per nome) più la veduta.
+  [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>]` scrive un PNG per opera (cercata per
+  nome) più la veduta. `-data` sceglie le varianti dei luoghi (senza, la prima missione), `-da` il lato (senza, sud-ovest).
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta -uscita <file>`. Servono tre accorgimenti,

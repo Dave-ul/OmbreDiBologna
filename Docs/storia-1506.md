@@ -104,6 +104,17 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   esce dalle mura verso il Macagnano.
 - **Piazza Maggiore**: Palazzo comunale (d'Accursio), Palazzo del Podestà, Palazzo Re Enzo, San Petronio in
   costruzione dal 1390. (WP-Petronio)
+- **Palazzo comunale** (d'Accursio): il Comune compra la casa di Francesco d'Accursio nel 1287; il palazzo è sede degli
+  Anziani dal 1336 e si amplia dal 1425 (Fioravante Fioravanti). La torre di Accursio, poi torre dell'Orologio, è
+  sopraelevata nel 1444 e ha l'orologio pubblico dal 1451. Nel 1508 Giulio II fa alzare il Torrione con un muro di
+  recinzione. La Madonna di Piazza in terracotta di Niccolò dell'Arca è del 1478 circa; la finestra dell'Alessi del 1553.
+  (WP-Accursio) La merlatura sulla piazza viene dal prompt e dal design: la data non è stata verificata.
+- **Torre dell'Arengo**: torre quadrangolare in cotto alta 47 m, fatta da Alberto di San Pietro nel 1259 al posto della
+  struttura in legno del 1212; il campanone ("Campanazzo") è del 1453, di Aristotele Fioravanti. Sotto c'è il voltone del
+  Podestà, una volta a crociera su quattro pilastri; le statue dei santi sui pilastri sono del 1525. (WP-Podesta) La base
+  viene dalla sagoma OSM (OSM-Luoghi).
+- **Palazzo Re Enzo**: costruito nel 1244-1246 come *Palatium Novum*; la Sala del Trecento è del 1386. Il restauro di
+  Rubbiani del 1905 ricostruisce "le originarie merlature" con aggiunte di fantasia. (WP-ReEnzo)
 - **Palazzo del Podestà**: Giovanni II fa rifare in forme rinascimentali la facciata sulla piazza, su un progetto
   di Aristotele Fioravanti del 1472; portico del 1484, lavori dal 1484-1485 al 1494. La facciata resta incompiuta:
   mancano i trafori delle finestre e il cornicione. (SB-Podesta)
@@ -119,7 +130,21 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   Comunale. (WP-Palazzo; OB-Guasto; INGV; SM-Guasto)
 - **San Giacomo Maggiore**: cappella dei Bentivoglio (1463-1468) e lungo portico su Strada San Donato (1477-1481).
   (WP-Palazzo)
-- **Due Torri**: nel 1506 l'Asinelli ha la cupoletta in cima rifatta dopo il crollo del 1505. (INGV)
+- **Due Torri**: nel 1506 l'Asinelli ha la cupoletta in cima rifatta dopo il crollo del 1505. (INGV) L'Asinelli è alta
+  97,2 m con una base di 8,15 m di lato (SDB-Asinelli); la "rocchetta" che ne circonda la base è del 1488, per i soldati
+  di guardia (SM-DueTorri). La Garisenda, alta in origine circa 60 m, è abbassata a 48 m nella seconda metà del Trecento
+  (SM-DueTorri; per WP-Garisenda da Giovanni Visconti) e pende di 3,22 m verso est-sud-est; la Torre degli Asinelli le sta
+  a mezzogiorno. Il rivestimento in selenite della base è dell'Ottocento. (WP-Garisenda)
+- **San Petronio nel 1506**: il cantiere va dalla facciata verso l'abside. Nel 1469 la chiesa è finita fino alla quinta
+  campata, dove sta il "momentaneo coro", e la sesta è avviata. La navata ha una copertura provvisoria in legno: le volte
+  sono del 1646, l'abside del 1656. Oggi è lunga 132 m e larga 60, con la facciata alta 51 m e le volte a 44,27 m. Nel 1507
+  i fabbricieri incaricano Arduino Arriguzzi della facciata e dei portali minori. (WP-Petronio)
+- **Santo Stefano**: le "sette chiese" ci sono tutte nel 1506. Il Crocifisso è dell'VIII secolo; il Santo Sepolcro, del V
+  secolo, è rifatto all'inizio dell'XI con un perimetro ottagonale irregolare attorno a un colonnato di dodici colonne;
+  Santi Vitale e Agricola è del 431-450, rifatta nell'XI secolo; cortile di Pilato, chiostro (il piano alto del XII
+  secolo) e campanile sono dell'XI secolo. (WP-SantoStefano)
+- **Rocca di Galliera** nella pianta: i ruderi stanno accanto a Porta Galliera, in piazza XX Settembre. Pianta e misure
+  della rocca del 1507 non sono state trovate: nel gioco sono stimate. (SB-Galliera; OSM-Luoghi)
 - **Mercato di Mezzo**: la strada (oggi via Rizzoli) nel punto più largo non arrivava a 7 metri; l'allargamento è
   del piano regolatore del 1889, con demolizioni dal 1910. (BB-PRG; WP-Mercato)
 - **Canali scoperti**: la copertura generale dei canali comincia negli anni Cinquanta del Novecento (WP-Canali). Il
@@ -210,13 +235,17 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **SB-Cronologia**: [Salaborsa, Cronologia di Bologna dal 1502 al 1552](https://www.bibliotecasalaborsa.it/bolognaonline/documents/cronologia_bologna_dal_1502_al_1552)
 - **SB-Galliera**: [Salaborsa, Castello di Galliera](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/castello-di-galliera-b9114d)
 - **SB-Podesta**: [Salaborsa, Palazzo del Podestà](https://www.bibliotecasalaborsa.it/bolognaonline/mappa-degli-scrittori-e-scrittrici-a-bologna/palazzo_del_podesta)
+- **SDB-Asinelli**: [Storia di Bologna, Torre degli Asinelli](https://www.storiadibologna.it/edifici-storici-bologna/architettura-romanica-xi-xiii-secolo/torre-degli-asinelli)
 - **SDB-Chiesa**: [Storia di Bologna, Chiesa e potere](https://www.storiadibologna.it/articoli-curiosita-citta-turrita/chiesa-e-potere-nella-storia-di-bologna)
+- **SM-DueTorri**: [Storia e Memoria di Bologna, Due Torri](https://www.storiaememoriadibologna.it/archivio/luoghi/due-torri-asinelli-e-garisenda)
 - **SM-Alidosi**, **SM-Giulio**, **SM-Guasto**, **SM-Indipendenza**, **SM-Porte**: Storia e Memoria di Bologna,
   [Alidosi Francesco](https://www.storiaememoriadibologna.it/archivio/persone/alidosi-francesco),
   [Giulio II](https://www.storiaememoriadibologna.it/archivio/persone/giulio-ii),
   [Guasto, del](https://www.storiaememoriadibologna.it/archivio/luoghi/guasto-del),
   [Indipendenza, dell'](https://www.storiaememoriadibologna.it/archivio/luoghi/indipendenza-dell),
   [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna)
+- **OSM-Luoghi**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: centri e rettangoli minimi
+  delle sagome dei luoghi principali, misurati con `Strumenti/misura_luoghi_osm.py`
 - **OSM-Torri**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: coordinate delle torri e delle chiese, sagome dei torresotti
 - **SDB-1288**: [Storia di Bologna, 1288: dai portici privati all'obbligo pubblico](https://www.storiadibologna.it/storia/medioevo/1288-dai-portici-privati-allobbligo-pubblico)
 - **TCI-Levante**: [Touring Club Italiano, Bologna entro la terza cerchia: le aree di levante](https://emiliaromagnaturismo.it/it/tci-itinerari/bologna-entro-la-terza-cerchia-le-aree-di-levante)
@@ -229,7 +258,9 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **TR-Marescotti**: [Treccani DBI, Marescotti de' Calvi Agamennone](https://www.treccani.it/enciclopedia/marescotti-de-calvi-agamennone_(Dizionario-Biografico)/)
 - **TR-Michelangelo**: [Treccani, Michelangelo Buonarroti](https://www.treccani.it/enciclopedia/michelangelo-buonarroti/)
 - **WP-Alidosi**: [Wikipedia, Francesco Alidosi](https://en.wikipedia.org/wiki/Francesco_Alidosi)
+- **WP-Accursio**: [Wikipedia, Palazzo d'Accursio](https://it.wikipedia.org/wiki/Palazzo_d%27Accursio)
 - **WP-Canali**: [Wikipedia, Canali di Bologna](https://it.wikipedia.org/wiki/Canali_di_Bologna)
+- **WP-Garisenda**: [Wikipedia, Torre Garisenda](https://it.wikipedia.org/wiki/Torre_Garisenda)
 - **WP-Ginevra**: [Wikipedia, Ginevra Sforza](https://en.wikipedia.org/wiki/Ginevra_Sforza)
 - **WP-Giovanni**: [Wikipedia, Giovanni II Bentivoglio](https://en.wikipedia.org/wiki/Giovanni_II_Bentivoglio)
 - **WP-Giulia**: [Wikipedia, Giulia (colubrina)](https://it.wikipedia.org/wiki/Giulia_(Ferrara))
@@ -237,6 +268,9 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-Mura**: [Wikipedia, Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna)
 - **WP-PortaGalliera**: [Wikipedia, Porta Galliera](https://it.wikipedia.org/wiki/Porta_Galliera)
 - **WP-Palazzo**: [Wikipedia, Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio)
+- **WP-Podesta**: [Wikipedia, Palazzo del Podestà](https://it.wikipedia.org/wiki/Palazzo_del_Podest%C3%A0_(Bologna)), per la torre dell'Arengo
+- **WP-ReEnzo**: [Wikipedia, Palazzo Re Enzo](https://it.wikipedia.org/wiki/Palazzo_Re_Enzo)
+- **WP-SantoStefano**: [Wikipedia, Basilica di Santo Stefano](https://it.wikipedia.org/wiki/Basilica_di_Santo_Stefano_(Bologna))
 - **WP-Petronio**: [Wikipedia, San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna))
 - **UNIBO-Mura**: [C. Galli, M. Grilli, F. Lugli, *Contributo per una conoscenza analitica delle mura bolognesi: il rilievo critico*, Università di Bologna](http://amsacta.unibo.it/id/eprint/3533/1/CONTRIBUTO_PER_UNA_CONOSCENZA_ANALITICA_DELLE_MURA_BOLOGNESI._IL_RILIEVO_CRITICO_Claudio_Galli_Matteo_Grilli_Fabio_Lugli.pdf)
 - **UNIBO-Portico**: [Università di Bologna, Il portico bolognese](https://cris.unibo.it/retrieve/e1dcb338-ebab-7715-e053-1705fe0a6cc9/IlPorticoBolognese_completo.pdf)

@@ -24,12 +24,39 @@ namespace OmbreDiBologna
         public string Fonte = "";
     }
 
+    /// <summary>Riga di Dati/luoghi-1506.tsv: misure in metri reali, fronte in gradi da nord.</summary>
+    public sealed class LuogoDati
+    {
+        public string Nome = "";
+        public string Gruppo = "";
+        public RicettaLuogo Ricetta;
+        public PuntoGeo Punto;
+        public float Fronte;
+        public float Larghezza;
+        public float Profondita;
+        public float Altezza;
+        /// <summary>Vero se la base si riduce con la città, falso se resta a grandezza vera come le torri.</summary>
+        public bool InScalaPianta;
+        public List<string> Fonti = new();
+    }
+
+    /// <summary>Riga di Dati/varianti-1506.tsv.</summary>
+    public sealed class VarianteDati
+    {
+        public string Luogo = "";
+        public string Variante = "";
+        public Periodo Periodo;
+        public List<string> Fonti = new();
+    }
+
     /// <summary>Legge i file dei luoghi in Dati/: campi separati da tabulazioni, righe con # ignorate, intestazione fissa.</summary>
     public static class LettoreLuoghi
     {
         public const string IntestazioneTorri = "nome\tlat\tlon\taltezza\tlato\tfonte\tnota";
         public const string IntestazioneConventi = "nome\tlat\tlon\tchiostro\tfonte\tnota";
         public const string IntestazionePorte = "tipo\tnome\tposizione\tfonte\tnota";
+        public const string IntestazionePrincipali = "nome\tgruppo\tricetta\tlat\tlon\tfronte\tlarghezza\tprofondita\taltezza\tscala\tfonte\tnota";
+        public const string IntestazioneVarianti = "luogo\tvariante\tdal\tal\tfonte\tnota";
 
         const char Commento = '#';
 
@@ -69,6 +96,56 @@ namespace OmbreDiBologna
             Posizione = Testo(campi, 2, riga),
             Fonte = Testo(campi, 3, riga),
         });
+
+        static readonly Dictionary<string, bool> Scale = new() { ["pianta"] = true, ["vera"] = false };
+
+        public static List<LuogoDati> Principali(string testo) => Righe(testo, IntestazionePrincipali, "luoghi", (campi, riga) => new LuogoDati
+        {
+            Nome = Testo(campi, 0, riga),
+            Gruppo = Testo(campi, 1, riga),
+            Ricetta = RicetteLuoghi.Nomi.TryGetValue(campi[2], out var ricetta)
+                ? ricetta
+                : throw new FormatException($"riga {riga}: ricetta \"{campi[2]}\" sconosciuta ({string.Join(", ", RicetteLuoghi.Nomi.Keys)})"),
+            Punto = new PuntoGeo(Numero(campi, 3, riga), Numero(campi, 4, riga)),
+            Fronte = (float)Numero(campi, 5, riga),
+            Larghezza = Positivo(campi, 6, riga),
+            Profondita = Positivo(campi, 7, riga),
+            Altezza = Positivo(campi, 8, riga),
+            InScalaPianta = Scale.TryGetValue(campi[9], out var inPianta)
+                ? inPianta
+                : throw new FormatException($"riga {riga}: scala \"{campi[9]}\" sconosciuta (pianta, vera)"),
+            Fonti = Sigle(Testo(campi, 10, riga)),
+        });
+
+        public static List<VarianteDati> Varianti(string testo) => Righe(testo, IntestazioneVarianti, "varianti", (campi, riga) => new VarianteDati
+        {
+            Luogo = Testo(campi, 0, riga),
+            Variante = Testo(campi, 1, riga),
+            Periodo = PeriodoDi(campi[2], campi[3], riga),
+            Fonti = Sigle(Testo(campi, 4, riga)),
+        });
+
+        static Periodo PeriodoDi(string dal, string al, int riga)
+        {
+            try
+            {
+                return new Periodo(dal.Length == 0 ? DataStorica.Nessuna : DataStorica.Leggi(dal, false),
+                    al.Length == 0 ? DataStorica.Nessuna : DataStorica.Leggi(al, true));
+            }
+            catch (Exception errore) when (errore is FormatException or ArgumentException)
+            {
+                throw new FormatException($"riga {riga}: {errore.Message}", errore);
+            }
+        }
+
+        /// <summary>Più sigle nello stesso campo si separano con il punto e virgola.</summary>
+        static List<string> Sigle(string campo) => campo.Split(';').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+
+        static float Positivo(string[] campi, int indice, int riga)
+        {
+            var valore = (float)Numero(campi, indice, riga);
+            return valore > 0f ? valore : throw new FormatException($"riga {riga}: il campo {indice + 1} dev'essere positivo");
+        }
 
         static List<T> Righe<T>(string testo, string intestazione, string file, Func<string[], int, T> leggi)
         {
