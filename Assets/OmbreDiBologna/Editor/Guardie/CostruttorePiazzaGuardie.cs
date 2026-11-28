@@ -11,8 +11,8 @@ namespace OmbreDiBologna.Editor
     /// <summary>
     /// Ricostruisce da zero la piazza di prova della furtività: una piazza di 50 m chiusa da case con un vicolo per lato, portici a sud
     /// e a ovest, un pozzo di luce a est, la loggia, il pozzo, i banchi del mercato con le tende, casse e un carro (<see cref="EdificiPiazza"/>,
-    /// <see cref="BanchiPiazza"/>), la NavMesh, quattro guardie dell'Ordine (ronda del perimetro, loggia, sentinella al vicolo est, mercato)
-    /// e quattro gruppi di popolani (<see cref="FollaPiazza"/>). Lucio parte fuori, nel vicolo sud.
+    /// <see cref="BanchiPiazza"/>), i panni stesi nel vicolo nord (<see cref="PanniPiazza"/>), la NavMesh, quattro guardie dell'Ordine (ronda del perimetro, loggia, sentinella al vicolo est, mercato)
+    /// e quattro gruppi di popolani (<see cref="FollaPiazza"/>). Lucio parte fuori, nel vicolo sud, con sassi e monete da lanciare.
     /// </summary>
     public static class CostruttorePiazzaGuardie
     {
@@ -58,6 +58,7 @@ namespace OmbreDiBologna.Editor
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaScene);
             var guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
             var folla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            var distrazioni = AssetGenerati.Configurazione<ConfigDistrazioni>("ConfigDistrazioni");
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var livelloGuardie = LivelliFisici.Assicura(LivelliFisici.Guardie);
             var livelloFolla = LivelliFisici.Assicura(LivelliFisici.Folla);
@@ -66,9 +67,9 @@ namespace OmbreDiBologna.Editor
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
             var radice = new GameObject("Piazza delle guardie").transform;
-            var banchi = CreaPiazza(radice);
+            var banchi = CreaPiazza(radice, distrazioni);
             var superficie = CreaNavMesh(radice, ostacoli);
-            var lucio = CreaLucio(guardie);
+            var lucio = CreaLucio(guardie, distrazioni, ostacoli);
             var materiali = new CostruttoreGuardia.Materiali(guardie);
             var gruppo = Gruppo("Guardie", null);
             for (var i = 0; i < Ronde.Length; i++)
@@ -81,7 +82,8 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             var triangoli = NavMesh.CalculateTriangulation().indices.Length / 3;
             return $"Scena salvata in {PercorsoScena}: {Ronde.Length} guardie, {popolani} popolani, {banchi} banchi, " +
-                   $"{radice.GetComponentsInChildren<Nascondiglio>().Length} nascondigli, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
+                   $"{radice.GetComponentsInChildren<Nascondiglio>().Length} nascondigli, " +
+                   $"{radice.GetComponentsInChildren<PanniStesi>().Length} corde di panni, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
         }
 
         static TappaRonda[] Tappe((float X, float Z, float Sosta, float Imbardata)[] dati)
@@ -99,8 +101,11 @@ namespace OmbreDiBologna.Editor
             return tappe;
         }
 
-        /// <summary>Lucio con i rumori dei passi e un ostacolo della NavMesh, perché i popolani lo scansino invece di passargli addosso.</summary>
-        static ControlloreLucio CreaLucio(ConfigGuardie guardie)
+        /// <summary>
+        /// Lucio con i rumori dei passi, le distrazioni (sassi grigi, monete d'ocra) e un ostacolo della NavMesh, perché i popolani lo
+        /// scansino invece di passargli addosso.
+        /// </summary>
+        static ControlloreLucio CreaLucio(ConfigGuardie guardie, ConfigDistrazioni distrazioni, LayerMask ostacoli)
         {
             var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
             var lucio = CostruttoreLucio.Crea(PartenzaLucio, movimento,
@@ -111,6 +116,8 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"),
                 AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
             lucio.gameObject.AddComponent<RumoriLucio>().Imposta(guardie);
+            lucio.gameObject.AddComponent<DistrazioniLucio>().Imposta(distrazioni, lucio.GetComponent<ComandiGiocatore>(), ostacoli,
+                MaterialiPalestra.TintaUnita("Palestra_Scuro", MaterialiPalestra.BloccoScuro), MaterialiPalestra.TintaUnita("Palestra_Ocra", MaterialiPalestra.Ocra));
             var ostacolo = lucio.gameObject.AddComponent<NavMeshObstacle>();
             ostacolo.shape = NavMeshObstacleShape.Capsule;
             ostacolo.radius = movimento.Raggio;
@@ -120,8 +127,8 @@ namespace OmbreDiBologna.Editor
             return lucio;
         }
 
-        /// <summary>Pavimento, case, loggia e ostacoli, banchi; restituisce quanti banchi ci sono.</summary>
-        static int CreaPiazza(Transform radice)
+        /// <summary>Pavimento, case, loggia e ostacoli, banchi e panni stesi; restituisce quanti banchi ci sono.</summary>
+        static int CreaPiazza(Transform radice, ConfigDistrazioni distrazioni)
         {
             var pavimento = MaterialiPalestra.Scacchiera("Palestra_Pavimento", LatoPavimento, LatoCasella);
             Blocco("Pavimento", radice, new Vector3(0f, -SpessorePavimento * 0.5f, 0f),
@@ -133,6 +140,7 @@ namespace OmbreDiBologna.Editor
             EdificiPiazza.Crea(radice, new EdificiPiazza.Materiali(chiaro, medio, scuro, legno));
             var teli = new Material[MaterialiPalestra.Teli.Length];
             for (var i = 0; i < teli.Length; i++) teli[i] = MaterialiPalestra.TintaUnita($"Palestra_Telo_{i}", MaterialiPalestra.Teli[i]);
+            PanniPiazza.Crea(radice, distrazioni, legno, teli);
             return BanchiPiazza.Crea(radice, legno, teli);
         }
 

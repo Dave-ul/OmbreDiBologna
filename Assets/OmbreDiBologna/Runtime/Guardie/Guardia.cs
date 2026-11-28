@@ -30,6 +30,7 @@ namespace OmbreDiBologna
         bool sentito;
         Vector3 puntoRumore;
         float rumoreSentito;
+        bool distrazioneSentita;
         StatoGuardia statoPrima;
         Vector3 destinazione = Vector3.positiveInfinity;
         bool destinazioneRaggiungibile;
@@ -84,11 +85,13 @@ namespace OmbreDiBologna
             var orecchie = Occhi();
             var muro = Physics.Linecast(orecchie, rumore.Posizione + Vector3.up * config.Raggio, ostacoli, QueryTriggerInteraction.Ignore);
             if (!Udito.Sente(orecchie, rumore, muro, config)) return;
-            // Tra due fotogrammi vale il rumore più forte.
-            if (sentito && rumore.Raggio <= rumoreSentito) return;
+            // Tra due fotogrammi vale Lucio prima delle distrazioni, poi il rumore più forte.
+            if (sentito && (rumore.Distrazione && !distrazioneSentita || rumore.Distrazione == distrazioneSentita && rumore.Raggio <= rumoreSentito))
+                return;
             sentito = true;
             puntoRumore = rumore.Posizione;
             rumoreSentito = rumore.Raggio;
+            distrazioneSentita = rumore.Distrazione;
         }
 
         void Update()
@@ -109,6 +112,7 @@ namespace OmbreDiBologna
             {
                 Sentito = sentito,
                 PuntoRumore = puntoRumore,
+                Distrazione = distrazioneSentita,
                 AlPunto = AlPunto(),
             };
             UltimaVisibilita = Visibilita(out var dove);

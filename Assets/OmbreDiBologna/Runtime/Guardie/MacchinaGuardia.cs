@@ -29,13 +29,16 @@ namespace OmbreDiBologna
         public Vector3 PosizioneBersaglio;
         public bool Sentito;
         public Vector3 PuntoRumore;
+        /// <summary>Il rumore sentito è una distrazione: fa sospettare e controllare, ma non sposta la caccia.</summary>
+        public bool Distrazione;
         /// <summary>Arrivata al punto (o il punto non si raggiunge).</summary>
         public bool AlPunto;
     }
 
     /// <summary>
     /// Stati della guardia guidati dal sospetto, da 0 a 1. Vederlo lo fa salire secondo la visibilità, un rumore lo porta almeno a
-    /// <see cref="ConfigGuardie.SospettoDaRumore"/>. Da tranquilla cala sempre, da sospettosa o in allerta solo arrivata al punto da
+    /// <see cref="ConfigGuardie.SospettoDaRumore"/> (una distrazione a <see cref="ConfigGuardie.SospettoDaDistrazione"/>, sotto l'allerta:
+    /// la guardia va a controllare sospettosa). Da tranquilla cala sempre, da sospettosa o in allerta solo arrivata al punto da
     /// controllare. Le soglie salgono e scendono con isteresi: in allerta torna sospettosa sotto la soglia di sospetto, sospettosa
     /// torna tranquilla a zero. A 1 è in caccia; dopo <see cref="ConfigGuardie.TempoPerditaVista"/> senza vederlo passa alla ricerca
     /// attorno all'ultimo punto, che dura <see cref="ConfigGuardie.DurataRicerca"/> e finisce tranquilla.
@@ -92,7 +95,7 @@ namespace OmbreDiBologna
         void AggiornaCaccia(in PercezioneGuardia percezione, bool vede)
         {
             if (vede) Segna(percezione.PosizioneBersaglio);
-            else if (percezione.Sentito) Segna(percezione.PuntoRumore);
+            else if (percezione.Sentito && !percezione.Distrazione) Segna(percezione.PuntoRumore);
             if (senzaVista >= config.TempoPerditaVista) IniziaRicerca(Punto);
         }
 
@@ -120,7 +123,7 @@ namespace OmbreDiBologna
             else if (percezione.Sentito)
             {
                 Segna(percezione.PuntoRumore);
-                Sospetto = Mathf.Max(Sospetto, config.SospettoDaRumore);
+                Sospetto = Mathf.Max(Sospetto, percezione.Distrazione ? config.SospettoDaDistrazione : config.SospettoDaRumore);
             }
             else if (Stato == StatoGuardia.Tranquilla || percezione.AlPunto || !HaPunto)
                 Sospetto -= config.CaloSospetto * dt;

@@ -6,6 +6,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using Object = UnityEngine.Object;
@@ -20,7 +21,10 @@ namespace OmbreDiBologna.Editor
     /// davanti alla sentinella), corsa (Lucio corre alle spalle della sentinella, fuori dal vicolo est: lei lo sente e va a vedere),
     /// folla (Lucio cammina col gruppo della sentinella verso di lei, poi si ferma e il gruppo se ne va), tenda e tenda-in-piedi
     /// (dietro un banco, accovacciato o no, mentre passano le guardie), pozzo e pozzo-androne (nel pozzo di luce, nella parte nascosta
-    /// o davanti all'androne). Ogni riga ha anche la copertura di Lucio e quanto lo vedrebbero le guardie se non fosse nascosto.
+    /// o davanti all'androne), sasso (da fuori del vicolo est lancia un sasso in piazza oltre la sentinella), monete (in mezzo al gruppo
+    /// della sentinella getta monete verso di lei) e panni (dietro l'angolo del vicolo est taglia la corda dei panni stesi). Ogni riga ha
+    /// anche la copertura di Lucio e quanto lo vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo
+    /// lancio, i popolani alle monete, la corda e il cammino sulla NavMesh dalla piazza a fuori del vicolo est.
     /// </summary>
     [InitializeOnLoad]
     public static class ProvaGuardie
@@ -39,6 +43,13 @@ namespace OmbreDiBologna.Editor
         static readonly Vector3 DavantiAllaSentinella = new(17.5f, 0f, 0f);
         /// <summary>Fuori dal vicolo est, alle spalle della sentinella.</summary>
         static readonly Vector3 DietroLaSentinella = new(30.5f, 0f, -3f);
+        /// <summary>Fuori dal vicolo est, sulla sua linea: un sasso tirato verso ovest passa sopra la sentinella.</summary>
+        static readonly Vector3 InLineaColVicolo = new(30.5f, 0f, 0f);
+        /// <summary>Le foto dei panni guardano il vicolo est da fuori, dall'alto lungo il suo asse.</summary>
+        static readonly Vector3 LungoIlVicoloEst = new(26.4f, 1f, 0f);
+        static readonly Vector3 DaFuoriDelVicolo = new(9f, 8f, 0f);
+        const float Ovest = 270f;
+        const float Est = 90f;
 
         sealed class Tasti
         {
@@ -63,6 +74,13 @@ namespace OmbreDiBologna.Editor
             public Tasti[] Programma = Array.Empty<Tasti>();
             /// <summary>Secondi a cui scattare le foto, con -foto &lt;cartella&gt;: dalla telecamera di gioco e dall'alto.</summary>
             public float[] Foto = Array.Empty<float>();
+            /// <summary>Imbardata della telecamera alla partenza: dice dove spingono i tasti e dove vanno i lanci.</summary>
+            public float Imbardata;
+            /// <summary>Scrive scorta, lanci, popolani alle monete, corda dei panni e cammino nel vicolo est.</summary>
+            public bool Distrazioni;
+            /// <summary>Il punto guardato dalla foto dall'alto, se non è Lucio, e da dove lo si guarda.</summary>
+            public Vector3? MiraFoto;
+            public Vector3 DaFoto = SopraLucio;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -93,6 +111,22 @@ namespace OmbreDiBologna.Editor
             ["pozzo-androne"] = new Prova
             {
                 Durata = 62f, Partenza = () => EdificiPiazza.DentroIlPozzo + SpostamentoVersoLAndrone, Guardie = new[] { Perimetro },
+            },
+            ["sasso"] = new Prova
+            {
+                Durata = 30f, Partenza = () => InLineaColVicolo, Imbardata = Ovest, Guardie = new[] { Sentinella }, Distrazioni = true,
+                Programma = new[] { Premi(1f, 1.15f, Key.G), Premi(2.5f, 4.5f, Key.A) }, Foto = new[] { 2f, 6f },
+            },
+            ["monete"] = new Prova
+            {
+                Durata = 60f, Partenza = () => FollaPiazza.Partenza(FollaPiazza.GruppoDellaSentinella), Imbardata = Est,
+                Guardie = new[] { Sentinella }, Gruppi = new[] { FollaPiazza.GruppoDellaSentinella }, Distrazioni = true,
+                Programma = new[] { Premi(3f, 33.5f, Key.W), Premi(34.5f, 34.65f, Key.Q), Premi(35f, 38.5f, Key.W) }, Foto = new[] { 34f, 38f, 42f },
+            },
+            ["panni"] = new Prova
+            {
+                Durata = 30f, Partenza = () => PanniPiazza.AlGancio, Guardie = new[] { Sentinella }, Distrazioni = true,
+                Programma = new[] { Premi(1f, 1.15f, Key.E) }, Foto = new[] { 0.5f, 5f }, MiraFoto = LungoIlVicoloEst, DaFoto = DaFuoriDelVicolo,
             },
         };
 
@@ -150,7 +184,7 @@ namespace OmbreDiBologna.Editor
             if (!EditorApplication.isPlaying) return;
             var lucio = Object.FindAnyObjectByType<ControlloreLucio>();
             if (lucio == null) return;
-            if (inizio < 0f) Inizia();
+            if (inizio < 0f) Inizia(lucio, Programmi[SessionState.GetString(ChiaveProva, "")]);
             var t = Time.time - inizio;
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
             EditorApplication.QueuePlayerLoopUpdate();
@@ -170,8 +204,9 @@ namespace OmbreDiBologna.Editor
             EditorApplication.delayCall += () => EditorApplication.Exit(0);
         }
 
-        static void Inizia()
+        static void Inizia(ControlloreLucio lucio, Prova prova)
         {
+            lucio.Telecamera.Orienta(prova.Imbardata);
             Time.captureDeltaTime = PassoFotogramma;
             inizio = Time.time;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -191,8 +226,9 @@ namespace OmbreDiBologna.Editor
             var nome = $"{SessionState.GetString(ChiaveProva, "")}_{prova.Foto[prossimaFoto]:00}";
             if (Camera.main != null) FotografieBologna.Scatta(Camera.main, Path.Combine(cartella, $"{nome}.png"));
             var alto = new GameObject("Telecamera dall'alto").AddComponent<Camera>();
-            alto.transform.position = lucio.transform.position + SopraLucio;
-            alto.transform.LookAt(lucio.transform.position + Vector3.up * AltezzaMira);
+            var mira = prova.MiraFoto ?? lucio.transform.position + Vector3.up * AltezzaMira;
+            alto.transform.position = mira + prova.DaFoto;
+            alto.transform.LookAt(mira);
             FotografieBologna.Scatta(alto, Path.Combine(cartella, $"{nome}_alto.png"));
             Object.Destroy(alto.gameObject);
             prossimaFoto++;
@@ -213,7 +249,31 @@ namespace OmbreDiBologna.Editor
                     g.transform.eulerAngles.y));
             return string.Format(CultureInfo.InvariantCulture, "t {0:0.00} lucio {1} {2} {3} vicini {4} rumori {5} tasti {6}{7}", t,
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
-                string.Concat(guardie) + Gruppi(prova));
+                string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : ""));
+        }
+
+        static string Distrazioni(ControlloreLucio lucio)
+        {
+            var scorta = lucio.GetComponent<DistrazioniLucio>().Scorta;
+            var lancio = Lanciato.Ultimo == null ? "nessuno" : $"{Lanciato.Ultimo.Tipo} a {F(Lanciato.Ultimo.transform.position)} richiamati {Lanciato.Ultimo.Richiamati}";
+            var attratti = Popolano.Attivi.Where(p => p.Attratto).ToArray();
+            var raccolgono = attratti.Count(p => p.FaseMonete == FaseRaccolta.Raccoglie);
+            var panni = PanniStesi.Attivi.Count > 0 ? PanniStesi.Attivi[0].Stato.ToString() : "nessuno";
+            return string.Format(CultureInfo.InvariantCulture, " | sassi {0} manciate {1} ultimo lancio {2} attratti {3} raccolgono {4} panni {5} cammino {6}",
+                scorta.Sassi, scorta.Manciate, lancio, attratti.Length, raccolgono, panni, Cammino());
+        }
+
+        /// <summary>Lunghezza del cammino sulla NavMesh dalla piazza a fuori del vicolo est, o il suo stato se non arriva.</summary>
+        static string Cammino()
+        {
+            const float Campionamento = 1f;
+            var cammino = new NavMeshPath();
+            if (!NavMesh.SamplePosition(PanniPiazza.DavantiAlVicolo, out var da, Campionamento, NavMesh.AllAreas) ||
+                !NavMesh.SamplePosition(PanniPiazza.FuoriDalVicolo, out var a, Campionamento, NavMesh.AllAreas) ||
+                !NavMesh.CalculatePath(da.position, a.position, NavMesh.AllAreas, cammino)) return "nessuno";
+            var lunghezza = 0f;
+            for (var i = 1; i < cammino.corners.Length; i++) lunghezza += Vector3.Distance(cammino.corners[i - 1], cammino.corners[i]);
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m {1}", lunghezza, cammino.status);
         }
 
         static Key[] Premuti(Tasti[] programma, float t) => programma.Where(p => t >= p.Da && t < p.A).SelectMany(p => p.Premuti).ToArray();

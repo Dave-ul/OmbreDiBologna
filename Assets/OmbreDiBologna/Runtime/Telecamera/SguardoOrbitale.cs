@@ -20,6 +20,9 @@ namespace OmbreDiBologna
         /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Lucio.</summary>
         public float Beccheggio { get; private set; }
 
+        /// <summary>Gira la telecamera all'imbardata data, senza toccare il beccheggio.</summary>
+        public void Orienta(float imbardata) => Imbardata = Avvolgi(imbardata);
+
         /// <param name="mouse">Pixel percorsi dal mouse in questo fotogramma.</param>
         /// <param name="stick">Inclinazione dello stick destro, da -1 a 1.</param>
         public void Ruota(Vector2 mouse, Vector2 stick, float dt)

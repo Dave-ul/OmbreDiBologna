@@ -5,7 +5,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Legge la mappa "Giocatore" e gestisce il cursore: Esc lo libera, il clic lo riprende.
-    /// Le pressioni di salto e accovacciata restano in attesa finché qualcuno le consuma,
+    /// Le pressioni di salto, accovacciata, lanci e interazione restano in attesa finché qualcuno le consuma,
     /// così non si perdono se l'evento arriva tra due fotogrammi.
     /// </summary>
     public sealed class ComandiGiocatore : MonoBehaviour
@@ -17,10 +17,16 @@ namespace OmbreDiBologna
         InputAction corsaLibera;
         InputAction accovacciata;
         InputAction salto;
+        InputAction lanciaSasso;
+        InputAction gettaMonete;
+        InputAction interagisci;
         InputAction liberaCursore;
         InputAction catturaCursore;
         bool accovacciataInAttesa;
         bool saltoInAttesa;
+        bool sassoInAttesa;
+        bool moneteInAttesa;
+        bool interazioneInAttesa;
 
         public Vector2 Movimento => movimento.ReadValue<Vector2>();
         /// <summary>Pixel del mouse in questo fotogramma, zero se il cursore è libero.</summary>
@@ -43,6 +49,12 @@ namespace OmbreDiBologna
             catturaCursore = mappa.FindAction(MappaGiocatore.CatturaCursore, true);
             accovacciata.performed += _ => accovacciataInAttesa = true;
             salto.performed += _ => saltoInAttesa = true;
+            lanciaSasso = mappa.FindAction(MappaGiocatore.LanciaSasso, true);
+            gettaMonete = mappa.FindAction(MappaGiocatore.GettaMonete, true);
+            interagisci = mappa.FindAction(MappaGiocatore.Interagisci, true);
+            lanciaSasso.performed += _ => sassoInAttesa = true;
+            gettaMonete.performed += _ => moneteInAttesa = true;
+            interagisci.performed += _ => interazioneInAttesa = true;
         }
 
         /// <summary>Vero una sola volta per ogni pressione di accovacciata.</summary>
@@ -50,6 +62,15 @@ namespace OmbreDiBologna
 
         /// <summary>Vero una sola volta per ogni pressione di salto.</summary>
         public bool ConsumaSalto() => Consuma(ref saltoInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione del lancio di un sasso.</summary>
+        public bool ConsumaSasso() => Consuma(ref sassoInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione del getto di monete.</summary>
+        public bool ConsumaMonete() => Consuma(ref moneteInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione di interazione (tagliare una corda).</summary>
+        public bool ConsumaInterazione() => Consuma(ref interazioneInAttesa);
 
         static bool Consuma(ref bool inAttesa)
         {

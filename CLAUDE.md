@@ -165,6 +165,19 @@ livello "Folla": vista e udito delle guardie, NavMesh, telecamera e sensori del 
 pozzo di luce a est con androne e pioli, ora `BlocchiPalestra.Pioli`), `BanchiPiazza`, `FollaPiazza` (quattro gruppi, seme fisso).
 L'androne è più stretto della NavMesh (agenti di 0,5 m): le guardie non entrano nel pozzo.
 
+Distrazioni (prompt 3.3): logica pura in `Runtime/Distrazioni`. Un `Rumore` con `Distrazione` porta il sospetto a
+`ConfigGuardie.SospettoDaDistrazione` (tra sospettosa e allerta: la guardia guarda, poi va a controllare); in caccia la
+`MacchinaGuardia` non ci bada, in ricerca va a vederla. Tra due rumori nello stesso fotogramma la `Guardia` tiene quello di Lucio.
+`VoloLancio` (parabola esatta, `VelocitaIniziale` dall'imbardata e dal beccheggio della telecamera: più bassa, tiro più alto;
+`Rimbalza` sui muri, `Appoggia` sui piani poco inclinati), `ScortaDistrazioni` (sassi, manciate, intervallo tra i lanci),
+`RichiamoMonete` (chi accorre e il cerchio attorno alle monete) e `RaccoltaMonete` (accorre, raccoglie, finita), `CordaPanni`
+(taglio dal gancio, caduta accelerata, `Mucchio` da muro a muro). Costanti in `Generati/Config/ConfigDistrazioni`. In scena:
+`DistrazioniLucio` su Lucio (G sasso, Q monete, E taglia; solo `ATerra`), `Lanciato` (il volo cerca gli urti con un Linecast sui
+livelli `ostacoli`, la primitiva non ha collider), `Popolano.Monete.cs` (il richiamato ignora il gruppo, che intanto lo aspetta, e si
+china), `PanniStesi` (il rumore parte prima di accendere il mucchio, se no il mucchio fa da muro; il mucchio ha un `NavMeshObstacle`
+che scava ed è spento nel builder, così non entra nella NavMesh). Piazza: `PanniPiazza` nel vicolo est, gancio girato l'angolo sulla
+facciata di fuori. `TelecameraLucio.Orienta` gira la telecamera per le prove senza mouse.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -175,8 +188,9 @@ Fotografie e prove senza finestre (Editor chiuso):
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
-  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne [-foto <cartella>]`, che scrive ogni 0,25 s copertura e popolani
-  vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, e i gruppi della folla; con
+  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni [-foto <cartella>]`, che scrive ogni 0,25 s
+  copertura e popolani vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, i gruppi
+  della folla e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
   `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va
   dalle 16:30 a notte fonda con il tempo accelerato e scrive sole, lumi accesi e nebbia. Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),

@@ -53,6 +53,8 @@ namespace OmbreDiBologna
         [Range(0f, 1f)] public float SogliaAllerta = 0.6f;
         [Tooltip("Un rumore sentito porta il sospetto almeno fin qui.")]
         [Range(0f, 1f)] public float SospettoDaRumore = 0.35f;
+        [Tooltip("Una distrazione (sasso, monete, panni caduti) porta il sospetto almeno fin qui: tra sospettosa e allerta.")]
+        [Range(0f, 1f)] public float SospettoDaDistrazione = 0.3f;
         [Tooltip("Secondi fermi a guardare quando la guardia diventa sospettosa, prima di andare a controllare.")]
         [Min(0f)] public float PausaSospetto = 1.2f;
         [Tooltip("In caccia, secondi senza vederlo prima di cominciare a cercarlo.")]

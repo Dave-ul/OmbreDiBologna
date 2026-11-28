@@ -12,6 +12,9 @@ namespace OmbreDiBologna
         public const string CorsaLibera = "CorsaLibera";
         public const string Accovacciata = "Accovacciata";
         public const string Salto = "Salto";
+        public const string LanciaSasso = "LanciaSasso";
+        public const string GettaMonete = "GettaMonete";
+        public const string Interagisci = "Interagisci";
         public const string LiberaCursore = "LiberaCursore";
         public const string CatturaCursore = "CatturaCursore";
 
@@ -24,6 +27,9 @@ namespace OmbreDiBologna
             AggiungiPulsante(mappa, CorsaLibera, "<Keyboard>/leftShift", "<Gamepad>/rightTrigger");
             AggiungiPulsante(mappa, Accovacciata, "<Keyboard>/c", "<Gamepad>/buttonEast");
             AggiungiPulsante(mappa, Salto, "<Keyboard>/space", "<Gamepad>/buttonSouth");
+            AggiungiPulsante(mappa, LanciaSasso, "<Keyboard>/g", "<Gamepad>/rightShoulder");
+            AggiungiPulsante(mappa, GettaMonete, "<Keyboard>/q", "<Gamepad>/leftShoulder");
+            AggiungiPulsante(mappa, Interagisci, "<Keyboard>/e", "<Gamepad>/buttonNorth");
             mappa.AddAction(LiberaCursore, InputActionType.Button, "<Keyboard>/escape");
             mappa.AddAction(CatturaCursore, InputActionType.Button, "<Mouse>/leftButton");
             return mappa;

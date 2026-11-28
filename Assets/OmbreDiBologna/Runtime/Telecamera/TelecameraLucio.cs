@@ -18,6 +18,8 @@ namespace OmbreDiBologna
 
         /// <summary>Gradi attorno all'asse verticale da cui la telecamera guarda Lucio.</summary>
         public float Imbardata => sguardo.Imbardata;
+        /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Lucio: guidano l'alzo dei lanci.</summary>
+        public float Beccheggio => sguardo.Beccheggio;
         /// <summary>Vero durante il giro della città da una torre di osservazione.</summary>
         public bool InGiro => giro != null;
         public float Distanza => orbita.Radius;
@@ -35,6 +37,9 @@ namespace OmbreDiBologna
             this.lucio = lucio;
             this.mira = mira;
         }
+
+        /// <summary>Gira la telecamera (e quindi il movimento) verso l'imbardata data: serve alle prove senza mouse.</summary>
+        public void Orienta(float imbardata) => sguardo.Orienta(imbardata);
 
         void Awake() => sguardo = new SguardoOrbitale(config);
 

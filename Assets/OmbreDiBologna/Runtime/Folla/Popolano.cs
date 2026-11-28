@@ -6,10 +6,11 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Popolano della folla: un NavMeshAgent che il suo <see cref="GruppoFolla"/> manda al posto nel crocchio, con l'andatura semplice
-    /// di <see cref="Andatura"/> su braccia, gambe e corpo. Camminando guarda dove va, fermo si gira dove guarda il gruppo.
+    /// di <see cref="Andatura"/> su braccia, gambe e corpo. Camminando guarda dove va, fermo si gira dove guarda il gruppo. Le monete
+    /// gettate lo staccano dal gruppo per un po' (Popolano.Monete.cs).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public sealed class Popolano : MonoBehaviour
+    public sealed partial class Popolano : MonoBehaviour
     {
         /// <summary>Sotto questa velocità (m/s) non si gira nel senso del moto ma verso dove guarda il gruppo.</summary>
         const float VelocitaPerGirarsi = 0.2f;
@@ -77,6 +78,7 @@ namespace OmbreDiBologna
         /// <summary>Va verso il posto nel gruppo alla velocità data; fermo, si gira verso <paramref name="imbardata"/>.</summary>
         public void Segui(Vector3 posto, float velocita, float imbardata)
         {
+            if (Attratto) return;
             imbardataRiposo = imbardata;
             if (agente == null || !agente.isOnNavMesh) return;
             agente.speed = velocita;
@@ -89,6 +91,7 @@ namespace OmbreDiBologna
         void Update()
         {
             var dt = Time.deltaTime;
+            AggiornaRaccolta(dt);
             var moto = Velocita;
             moto.y = 0f;
             Girati(moto, dt);
@@ -107,7 +110,7 @@ namespace OmbreDiBologna
         void Anima(float velocita, float dt)
         {
             var posa = andatura.Aggiorna(velocita, dt);
-            if (figura != null) figura.localPosition = Vector3.up * posa.Sobbalzo;
+            if (figura != null) figura.localPosition = Vector3.up * (posa.Sobbalzo - abbassamento);
             Ruota(spallaSinistra, posa.Braccia);
             Ruota(spallaDestra, -posa.Braccia);
             Ruota(ancaSinistra, posa.Gambe);

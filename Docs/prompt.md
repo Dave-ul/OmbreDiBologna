@@ -273,12 +273,26 @@ tranquille, in piedi la guardia del mercato lo caccia in 3 s; nel pozzo la guard
 lo nasconde. Le guardie non entrano nel pozzo (l'androne è più stretto della NavMesh). Folla, guardie e nascondigli non sono ancora in
 Bologna 1506 e la piazza non ha acqua: lì l'occultamento è coperto solo dai test EditMode.
 
-### 3.3 Distrazioni
+### 3.3 Distrazioni (fatto)
 ```
 Aggiungi le distrazioni: lancio di sassi che crea un rumore, monete gettate che radunano
 i popolani, tagliare le corde dei panni stesi per bloccare un vicolo. Le guardie reagiscono
 con lo stato Sospettosa e vanno a controllare.
 ```
+
+Nota dopo l'esecuzione: G lancia un sasso, Q getta una manciata di monete, E taglia la corda dei panni; Lucio parte con 6 sassi e 3
+manciate, un lancio ogni 0,8 s, solo con i piedi a terra. Il lancio va dove guarda la telecamera: il sasso a 13 m/s con 30° di alzo
+(circa 15 m), le monete a 7 m/s con 35° (circa 5 m); abbassando la telecamera il tiro sale. Sui muri rimbalza e ricade. Dove si ferma
+fa un rumore di distrazione (sasso 16 m, monete 11 m, panni 14 m, dimezzati da un muro): la guardia arriva a sospettosa, guarda 1,2 s,
+va a controllare, si guarda intorno e torna tranquilla; in caccia non ci bada. Alle monete accorrono fino a 6 popolani entro 9 m, si
+chinano 7 s in cerchio e tornano al gruppo, che li aspetta; tra loro Lucio resta confuso. I panni stesi sono nel vicolo est della piazza
+di prova, con il gancio girato l'angolo; tagliati, cadono in un mucchio alto 1,1 m che chiude il vicolo alle guardie (lo scava nella
+NavMesh); Lucio dovrebbe scavalcarlo in corsa libera, ma non è provato. Provato in Play mode con `ProvaGuardie -prova sasso|monete|panni`: il sasso cade a 17 m da Lucio, 10 m oltre la sentinella,
+lei va a vedere e torna al posto senza vedere Lucio; le monete radunano i 4 popolani del gruppo davanti alla sentinella, lei va lì e
+Lucio, in mezzo a loro, non lo vede (finita la raccolta se ne vanno e lo caccia); il mucchio fa passare il cammino dalla piazza a fuori
+del vicolo da 13 a 98 m e la sentinella si ferma davanti. Limiti: i lanci passano attraverso guardie e popolani; i sassi non si
+raccolgono; le monete in acqua richiamano lo stesso; non c'è ancora un segno di mira né un conteggio a schermo (HUD nel 5.1); come il
+resto della furtività, le distrazioni sono solo nella piazza di prova.
 
 ### 3.4 Fuga e notorietà
 ```

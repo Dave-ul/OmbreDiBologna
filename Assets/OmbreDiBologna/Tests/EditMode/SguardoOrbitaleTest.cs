@@ -28,6 +28,14 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Orienta_PortaLImbardataEAvvolge()
+        {
+            sguardo.Orienta(270f);
+            Assert.AreEqual(-90f, sguardo.Imbardata, Tolleranza);
+            Assert.AreEqual(config.BeccheggioIniziale, sguardo.Beccheggio, Tolleranza, "il beccheggio non cambia");
+        }
+
+        [Test]
         public void Mouse_UsaLaSensibilita()
         {
             sguardo.Ruota(new Vector2(10f, 0f), Vector2.zero, 0f);
