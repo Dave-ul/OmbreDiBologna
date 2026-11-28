@@ -94,6 +94,11 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   altri le fonti trovate non danno il punto esatto.
 - **Rocca di Galliera**: rifatta da Giulio II nel 1507 vicino a Porta Galliera, distrutta dalla folla il 27 maggio
   1511. (SB-Galliera; SDB-Chiesa)
+- **Campanili** in piedi nel 1506: San Domenico, gotico, del 1313, alto 52 m con la guglia (WP-SanDomenico); il campanile
+  grande di San Francesco, di Antonio di Vincenzo, del 1397-1402, alto 48,5 m, e quello piccolo del 1260 accanto al transetto
+  (WP-SanFrancesco); i Servi, eretto nel 1453, 52 m (WP-Servi); San Giacomo Maggiore, più antico e sopraelevato nel 1471, 52 m
+  (WP-SanGiacomo); San Petronio, di Giovanni da Brensa, del 1481-1495, alto 65 m (WP-Petronio). Posizioni e lati dalle
+  sagome in OpenStreetMap (OSM-Torri).
 - **Canali**: il canale di Reno entra alla Grada e si divide nel Cavaticcio e nelle Moline, che si riuniscono al
   Porto del Navile; il Navile porta a Ferrara e Venezia. Il canale di Savena e il torrente Aposa attraversano la
   città. (WP-Canali) Le Moline prendono il nome dai mulini da grano mossi dalla forte pendenza. Nel Trecento i mulini
@@ -277,7 +282,9 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-CorpusDomini**: [Wikipedia, Chiesa del Corpus Domini](https://it.wikipedia.org/wiki/Chiesa_del_Corpus_Domini_(Bologna))
 - **WP-SanDomenico**: [Wikipedia, Basilica di San Domenico](https://it.wikipedia.org/wiki/Basilica_di_San_Domenico_(Bologna))
 - **WP-SanFrancesco**: [Wikipedia, Basilica di San Francesco](https://it.wikipedia.org/wiki/Basilica_di_San_Francesco_(Bologna))
+- **WP-SanGiacomo**: [Wikipedia, Chiesa di San Giacomo Maggiore](https://it.wikipedia.org/wiki/Chiesa_di_San_Giacomo_Maggiore_(Bologna))
 - **WP-SanGiovanniMonte**: [Wikipedia, Chiesa di San Giovanni in Monte](https://it.wikipedia.org/wiki/Chiesa_di_San_Giovanni_in_Monte)
+- **WP-Servi**: [Wikipedia, Basilica di Santa Maria dei Servi](https://it.wikipedia.org/wiki/Basilica_di_Santa_Maria_dei_Servi_(Bologna))
 - **WP-Statua**: [Wikipedia, Giulio II benedicente](https://it.wikipedia.org/wiki/Giulio_II_benedicente)
 - **WP-Torri**: [Wikipedia, Torri di Bologna](https://it.wikipedia.org/wiki/Torri_di_Bologna)
 - **design**: date già raccolte in `Docs/design.md` (fase 0), da ricontrollare quando servono.

@@ -14,9 +14,17 @@ namespace OmbreDiBologna
         [SerializeField] Transform mira;
 
         SguardoOrbitale sguardo;
+        GiroCitta giro;
 
         /// <summary>Gradi attorno all'asse verticale da cui la telecamera guarda Lucio.</summary>
         public float Imbardata => sguardo.Imbardata;
+        /// <summary>Vero durante il giro della città da una torre di osservazione.</summary>
+        public bool InGiro => giro != null;
+        public float Distanza => orbita.Radius;
+
+        /// <summary>Il giro parte dallo sguardo attuale e ci torna: intanto il mouse non conta.</summary>
+        public void IniziaGiro(ConfigOsservazione osservazione) =>
+            giro = new GiroCitta(osservazione, sguardo.Imbardata, sguardo.Beccheggio, config.Distanza);
 
         public void Imposta(ConfigTelecamera config, ComandiGiocatore comandi, CinemachineOrbitalFollow orbita,
             ControlloreLucio lucio, Transform mira)
@@ -32,10 +40,27 @@ namespace OmbreDiBologna
 
         void Update()
         {
-            sguardo.Ruota(comandi.SguardoMouse, comandi.SguardoStick, Time.deltaTime);
+            if (giro != null) AvanzaGiro(Time.deltaTime);
+            else Segui(Time.deltaTime);
+            mira.localPosition = Vector3.up * (lucio.AltezzaCorpo - config.AbbassamentoMira);
+        }
+
+        void Segui(float dt)
+        {
+            sguardo.Ruota(comandi.SguardoMouse, comandi.SguardoStick, dt);
             orbita.HorizontalAxis.Value = sguardo.Imbardata;
             orbita.VerticalAxis.Value = sguardo.Beccheggio;
-            mira.localPosition = Vector3.up * (lucio.AltezzaCorpo - config.AbbassamentoMira);
+        }
+
+        void AvanzaGiro(float dt)
+        {
+            giro.Aggiorna(dt);
+            orbita.HorizontalAxis.Value = giro.Imbardata;
+            orbita.VerticalAxis.Value = giro.Beccheggio;
+            orbita.Radius = giro.Distanza;
+            if (!giro.Finito) return;
+            orbita.Radius = config.Distanza;
+            giro = null;
         }
     }
 }

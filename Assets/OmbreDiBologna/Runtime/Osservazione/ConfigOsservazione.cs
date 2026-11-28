@@ -1,0 +1,43 @@
+using UnityEngine;
+
+namespace OmbreDiBologna
+{
+    /// <summary>Costanti delle torri di osservazione: raggio di scoperta, cima, giro della telecamera e segno sulla torre.</summary>
+    [CreateAssetMenu(menuName = "Ombre/Config osservazione", fileName = "ConfigOsservazione")]
+    public sealed class ConfigOsservazione : ScriptableObject
+    {
+        [Header("Scoperta (metri di gioco)")]
+        [Tooltip("Raggio di scoperta per ogni metro di altezza della torre: più è alta, più lontano si vede. Con 10 le sette torri " +
+                 "vedono anche tutte le porte (Porta delle Lame dall'Azzoguidi, 61 m).")]
+        [Min(0f)] public float RaggioPerMetro = 10f;
+        [Min(0f)] public float RaggioMinimo = 150f;
+        [Tooltip("L'Asinelli (97 m) arriva fino a Porta Galliera, a circa 575 m di gioco.")]
+        [Min(0f)] public float RaggioMassimo = 600f;
+
+        [Header("Cima")]
+        [Tooltip("Quanto sotto la quota della terrazza possono stare i piedi (m).")]
+        [Min(0f)] public float TolleranzaQuota = 0.5f;
+        [Tooltip("Quanto oltre i lati della terrazza vale ancora la cima (m).")]
+        [Min(0f)] public float MargineCima = 0.3f;
+        [Tooltip("Secondi fermo a terra sulla cima prima che parta il giro.")]
+        [Min(0f)] public float AttesaInCima = 0.5f;
+
+        [Header("Giro della telecamera")]
+        [Min(0.1f)] public float DurataGiro = 8f;
+        [Tooltip("Secondi per allontanarsi all'inizio e per tornare alla fine.")]
+        [Min(0f)] public float TempoAllontanamento = 1.5f;
+        [Min(0f)] public float DistanzaGiro = 40f;
+        [Tooltip("Gradi sopra l'orizzonte durante il giro: nei limiti di ConfigTelecamera.")]
+        public float BeccheggioGiro = 20f;
+
+        [Header("Segno sulla torre: pennone con il drappo")]
+        public Color DrappoDaScoprire = new(0.86f, 0.8f, 0.62f);
+        public Color DrappoScoperto = new(0.24f, 0.32f, 0.2f);
+        [Min(0.1f)] public float AltezzaPennone = 3f;
+        [Min(0.01f)] public float LatoPennone = 0.1f;
+        [Tooltip("Larghezza e altezza del drappo (m): da lontano deve vedersi.")]
+        public Vector2 Drappo = new(1.8f, 1.2f);
+        [Tooltip("Distanza del pennone dai due lati dell'angolo della terrazza (m).")]
+        [Min(0f)] public float RientroPennone = 0.4f;
+    }
+}

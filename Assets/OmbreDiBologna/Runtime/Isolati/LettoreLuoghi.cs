@@ -49,6 +49,12 @@ namespace OmbreDiBologna
         public List<string> Fonti = new();
     }
 
+    /// <summary>Riga di Dati/osservazione-1506.tsv: il nome di una torre o di un campanile marcato.</summary>
+    public sealed class OsservatorioDati
+    {
+        public string Nome = "";
+    }
+
     /// <summary>Legge i file dei luoghi in Dati/: campi separati da tabulazioni, righe con # ignorate, intestazione fissa.</summary>
     public static class LettoreLuoghi
     {
@@ -57,6 +63,7 @@ namespace OmbreDiBologna
         public const string IntestazionePorte = "tipo\tnome\tposizione\tfonte\tnota";
         public const string IntestazionePrincipali = "nome\tgruppo\tricetta\tlat\tlon\tfronte\tlarghezza\tprofondita\taltezza\tscala\tfonte\tnota";
         public const string IntestazioneVarianti = "luogo\tvariante\tdal\tal\tfonte\tnota";
+        public const string IntestazioneOsservatori = "nome\tnota";
 
         const char Commento = '#';
 
@@ -124,6 +131,9 @@ namespace OmbreDiBologna
             Periodo = PeriodoDi(campi[2], campi[3], riga),
             Fonti = Sigle(Testo(campi, 4, riga)),
         });
+
+        public static List<OsservatorioDati> Osservatori(string testo) => Righe(testo, IntestazioneOsservatori, "osservazione",
+            (campi, riga) => new OsservatorioDati { Nome = Testo(campi, 0, riga) });
 
         static Periodo PeriodoDi(string dal, string al, int riga)
         {

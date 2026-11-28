@@ -36,6 +36,18 @@ namespace OmbreDiBologna
         public StatoArrampicata StatoArrampicata => arrampicata.Stato;
         public StatoParkour StatoParkour => parkour.Stato;
         public float AltezzaCorpo => motore.AltezzaCorpo;
+        public TelecameraLucio Telecamera => telecamera;
+        /// <summary>Con i piedi a terra: né appeso, né in un movimento di parkour, né in acqua.</summary>
+        public bool ATerra => corpo.isGrounded && !arrampicata.Appeso && !parkour.Attiva && !nuoto.Attivo;
+        /// <summary>Fermato dal gioco (in cima a una torre di osservazione): i comandi non lo muovono.</summary>
+        public bool Fermo { get; private set; }
+
+        /// <summary>Ferma Lucio dove sta, o lo libera. Fermo resta soggetto alla gravità e non accumula salti.</summary>
+        public void Ferma(bool fermo)
+        {
+            Fermo = fermo;
+            if (fermo) motore.Riprendi(Vector3.zero, motore.Imbardata);
+        }
 
         public void Imposta(ConfigMovimento config, ConfigArrampicata configArrampicata, ConfigParkour configParkour,
             ComandiGiocatore comandi, TelecameraLucio telecamera, Transform figura)
@@ -78,6 +90,11 @@ namespace OmbreDiBologna
             var dt = Time.deltaTime;
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
+            if (Fermo)
+            {
+                AggiornaFermo(dt);
+                return;
+            }
             if (parkour.Attiva || arrampicata.Appeso) caduta.Interrompi();
             if (parkour.Attiva)
                 AggiornaParkour(dt);
@@ -107,6 +124,12 @@ namespace OmbreDiBologna
                 return;
             }
             ProvaAdAggrapparti(dt);
+        }
+
+        void AggiornaFermo(float dt)
+        {
+            var velocita = motore.Aggiorna(new IngressoMovimento(), LeggiContatti(), dt);
+            corpo.Move(velocita * dt);
         }
 
         void ProvaAdAggrapparti(float dt)

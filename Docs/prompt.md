@@ -197,12 +197,20 @@ I mulini delle Moline sono quelli del 2.6. Basi e posizioni vengono dalle sagome
 dice da dove vengono. Restano da fare il vuoto attorno a Santo Stefano (l'isolato a blocco unico sparisce intero) e il fossato
 della rocca.
 
-### 2.8 Torri di osservazione
+### 2.8 Torri di osservazione (fatto)
 ```
 Aggiungi le torri di osservazione: in cima a torri e campanili marcati, il protagonista si ferma, la
 telecamera fa un giro della città e si scoprono sulla mappa i punti d'interesse vicini.
 Stato delle torri scoperte nel salvataggio (prepara un'interfaccia di salvataggio vuota).
 ```
+
+Nota dopo l'esecuzione: le torri marcate sono sette (Asinelli, Arengo, Azzoguidi e i campanili di San Francesco, San Domenico,
+dei Servi e di San Giacomo Maggiore), con un pennone e un drappo che cambia colore quando la torre è scoperta. I campanili non
+c'erano: ne sono stati aggiunti cinque in piedi nel 1506 (anche San Petronio), costruiti come le torri gentilizie, senza cella
+campanaria né cuspide. I punti d'interesse sono 54: luoghi, porte, torresotti, torri, campanili e conventi. La mappa da guardare
+arriva con il 5.2. Il raggio di scoperta cresce con l'altezza (10 m di gioco per metro, al massimo 600): così ogni punto si vede
+da almeno una torre, ma dall'Asinelli se ne scoprono 49. Il salvataggio è l'interfaccia `ISalvataggio` con `SalvataggioVuoto`,
+che tiene le scoperte in memoria.
 
 ### 2.9 Luce e atmosfera
 ```

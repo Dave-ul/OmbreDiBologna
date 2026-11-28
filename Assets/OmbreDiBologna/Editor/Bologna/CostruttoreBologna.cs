@@ -13,7 +13,8 @@ namespace OmbreDiBologna.Editor
     /// <summary>
     /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, il suolo
     /// scavato dove passa l'acqua, piazze, orti, mura, porte, torresotti, canali, mulini, tintorie, i luoghi principali (prefab
-    /// con le varianti degli anni, vedi <see cref="CostruttoreLuoghi"/>) e Lucio in Piazza Maggiore;
+    /// con le varianti degli anni, vedi <see cref="CostruttoreLuoghi"/>), le torri di osservazione con la mappa dei punti d'interesse
+    /// (<see cref="CostruttoreOsservazione"/>) e Lucio in Piazza Maggiore; torri gentilizie e campanili stanno negli isolati;
     /// gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di appigli, stanno nella scena del loro
     /// quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
     /// </summary>
@@ -59,7 +60,7 @@ namespace OmbreDiBologna.Editor
             var errori = confini.Errori();
             if (errori.Count > 0) throw new InvalidOperationException("ConfigQuartieri: " + string.Join(" ", errori));
             var pianta = StrumentiPianta.Costruisci(configPianta);
-            var (torri, conventi) = Luoghi(configPianta);
+            var (torri, conventi, campanili) = Luoghi(configPianta);
             var opere = OpereBologna.Calcola(pianta, configPianta, AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
                 AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
             var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"));
@@ -76,7 +77,12 @@ namespace OmbreDiBologna.Editor
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio);
             var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio);
             CreaCaricatore();
-            CreaLucio(Vector3.zero);
+            var lucio = CreaLucio(Vector3.zero);
+            var resocontoOsservazione = CostruttoreOsservazione.Costruisci(radiceComune, new CostruttoreOsservazione.Ingressi
+                {
+                    Luoghi = luoghi.Luoghi, Disposta = disposta, Porte = opere.Porte, Conventi = conventi, Campanili = campanili,
+                }, AssetGenerati.Configurazione<ConfigOsservazione>("ConfigOsservazione"), materiali.Legno,
+                lucio.gameObject.AddComponent<OsservatoreLucio>());
 
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();
@@ -97,7 +103,8 @@ namespace OmbreDiBologna.Editor
             Salva(comune, PercorsoScena);
             AggiornaBuild();
             AssetDatabase.SaveAssets();
-            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi + ".";
+            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
+                   ". Osservazione: " + resocontoOsservazione + ".";
         }
 
         sealed class Conteggio
@@ -105,16 +112,18 @@ namespace OmbreDiBologna.Editor
             public int Case, Corpi, Muri, Torri, Vertici, Appigli, Collider, OggettiTolti;
         }
 
-        static (List<TorreSullaPianta>, List<ConventoSullaPianta>) Luoghi(ConfigPianta config)
+        /// <summary>Torri gentilizie e campanili (posati allo stesso modo), conventi e i nomi dei campanili.</summary>
+        static (List<TorreSullaPianta>, List<ConventoSullaPianta>, HashSet<string>) Luoghi(ConfigPianta config)
         {
             var proiezione = new ProiezioneLocale(config.Origine, config.Scala);
-            var torri = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "torri-1506.tsv")))
+            var campanili = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "campanili-1506.tsv")));
+            var torri = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "torri-1506.tsv"))).Concat(campanili)
                 .Select(t => new TorreSullaPianta { Nome = t.Nome, Punto = proiezione.InMetri(t.Punto), Altezza = t.Altezza, Lato = t.Lato ?? 0f })
                 .ToList();
             var conventi = LettoreLuoghi.Conventi(File.ReadAllText(Path.Combine(CartellaDati, "conventi-1506.tsv")))
                 .Select(c => new ConventoSullaPianta { Nome = c.Nome, Punto = proiezione.InMetri(c.Punto), Chiostro = c.Chiostro })
                 .ToList();
-            return (torri, conventi);
+            return (torri, conventi, campanili.Select(c => c.Nome).ToHashSet());
         }
 
         /// <summary>Case, corpi, muri e torri dell'isolato; poi mesh unita, collider sui pezzi e un gruppo di appigli.</summary>
@@ -216,9 +225,9 @@ namespace OmbreDiBologna.Editor
 
         static string Mega(long byteSuDisco) => $"{byteSuDisco / ByteInMegabyte:0.00} MB";
 
-        static void CreaLucio(Vector3 partenza)
+        static ControlloreLucio CreaLucio(Vector3 partenza)
         {
-            CostruttoreLucio.Crea(partenza,
+            return CostruttoreLucio.Crea(partenza,
                 AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
                 AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),

@@ -1,0 +1,11 @@
+nome	nota
+# Torri di osservazione: in cima Lucio si ferma, la telecamera fa il giro della città e si scoprono i punti d'interesse
+# vicini (raggio in ConfigOsservazione, cresce con l'altezza). Ogni nome è un luogo di luoghi-1506.tsv, una torre di
+# torri-1506.tsv o un campanile di campanili-1506.tsv. Scelte per coprire la città: centro, ovest, sud, est e nord-est.
+Torre degli Asinelli	la più alta; Docs/design.md la vuole torre di osservazione (missione 4)
+Torre dell'Arengo	sopra il voltone del Podestà, su Piazza Maggiore
+Torre degli Azzoguidi	detta Altabella, a nord della piazza
+Campanile di San Francesco	ovest
+Campanile di San Domenico	sud
+Campanile dei Servi	sud-est, su Strada Maggiore
+Campanile di San Giacomo Maggiore	nord-est, su Strada San Donato

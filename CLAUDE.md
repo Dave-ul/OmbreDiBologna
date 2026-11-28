@@ -113,13 +113,22 @@ La Garisenda sta 19 m a nord dell'Asinelli: da sud-ovest l'Asinelli la copre, fo
 fatto come blocco unico che tocca la base di un luogo sparisce tutto (il vuoto attorno a Santo Stefano); il fossato della rocca di
 Galliera non è scavato.
 
+Torri di osservazione (prompt 2.8): le torri marcate sono in `Dati/osservazione-1506.tsv` (nomi di luoghi, torri gentilizie o
+campanili); i campanili del 1506 sono in `Dati/campanili-1506.tsv` (stesso formato di `torri-1506.tsv`) e si posano come le torri
+gentilizie. Logica pura in `Runtime/Osservazione`: `CimaTorre` (terrazza, raggio dall'altezza), `ScoperteCitta`, `GiroCitta` (giro
+della telecamera), `SequenzaOsservazione` (attesa a terra in cima, poi il giro; una torre scoperta non riparte) e `Salvataggio`
+(`ISalvataggio`, `SalvataggioVuoto` in memoria, `DatiSalvataggio` con versione). In scena: `TorreOsservazione` sulla cima (pennone e
+drappo, oggetto "<nome> (osservazione)"), `MappaCitta` con i punti d'interesse, `OsservatoreLucio` su Lucio, che lo ferma
+(`ControlloreLucio.Ferma`) e avvia `TelecameraLucio.IniziaGiro`. `Editor/Osservazione/CostruttoreOsservazione` scrive nel resoconto del
+builder i punti che nessuna torre vede: devono essere zero. Prova: `ProvaBologna -prova torre` (in cima all'Asinelli).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>]` scrive un PNG per opera (cercata per
   nome) più la veduta. `-data` sceglie le varianti dei luoghi (senza, la prima missione), `-da` il lato (senza, sud-ovest).
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
-  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta -uscita <file>`. Servono tre accorgimenti,
+  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre -uscita <file>`. Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),
   `Time.captureDeltaTime` a 1/60 (altrimenti migliaia di fotogrammi con dt quasi nullo) e i tasti accodati in
   `InputSystem.onBeforeUpdate` solo per l'aggiornamento `Dynamic`. Accodati dall'aggiornamento dell'Editor, o con

@@ -30,6 +30,7 @@ namespace OmbreDiBologna
             Beccheggio = Mathf.Clamp(Beccheggio + delta.y * verso, config.BeccheggioMinimo, config.BeccheggioMassimo);
         }
 
-        static float Avvolgi(float gradi) => Mathf.Repeat(gradi + MezzoGiro, GiroCompleto) - MezzoGiro;
+        /// <summary>Gradi riportati tra -180 e 180.</summary>
+        public static float Avvolgi(float gradi) => Mathf.Repeat(gradi + MezzoGiro, GiroCompleto) - MezzoGiro;
     }
 }
