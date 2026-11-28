@@ -232,13 +232,24 @@ missione arriva con il 5.3. Provato con foto a 7.1, 12 e 21 e in Play mode con `
 
 ## Fase 3: furtività
 
-### 3.1 Guardie
+### 3.1 Guardie (fatto)
 ```
 Crea le guardie dell'Ordine con NavMesh: ronda su percorsi, campo visivo a cono con
 raycast, udito per corsa e salti, stati Tranquilla, Sospettosa, In allerta, In caccia,
 Ricerca. Barra del sospetto sopra la testa. Macchina a stati e calcolo della visibilità puri
 e testati. Una piazza di prova con 4 guardie.
 ```
+
+Nota dopo l'esecuzione: la piazza di prova (`Scene/PiazzaGuardie.unity`, "Ombre/Ricostruisci Piazza delle guardie") è di 50 m,
+chiusa da case con un vicolo per lato, con loggia, pozzo, banchi, casse e carro; le guardie sono quella del perimetro, della loggia,
+del mercato e la sentinella del vicolo est. La vista è un cono di 110° per 22 m (piena fino a 6 m, poi cala) più la coda dell'occhio
+(200°, 7 m, al 40%); non guarda più di 30° sopra gli occhi, quindi chi sta sui tetti vicini non si vede. Tre raggi su piedi, busto e
+testa dicono quanto di Lucio è scoperto; accovacciato vale la metà, immerso o nelle vasche è invisibile. Si sentono i passi di corsa
+(12 m) e gli atterraggi dopo almeno 0,35 s in volo (10 m), dimezzati da un muro in mezzo; camminare non fa rumore. Il sospetto sale con
+la visibilità e scende solo da tranquilla o arrivata al punto da controllare; in caccia si ferma a 1,4 m da Lucio contando la
+frenata (il combattimento arriva con il 4.1). Provato in Play mode con `ProvaGuardie -prova ronda|vista|corsa`: da 6 m in caccia in
+0,75 s; due passi di corsa alle spalle la fanno girare e uscire dal vicolo. La ricerca è coperta solo dai test EditMode. Le guardie
+non sono ancora in Bologna 1506 e la vista non dipende dalla luce del ciclo giorno-notte.
 
 ### 3.2 Folla e nascondigli
 ```

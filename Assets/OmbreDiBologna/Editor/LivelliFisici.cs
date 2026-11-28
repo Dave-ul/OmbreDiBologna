@@ -7,6 +7,7 @@ namespace OmbreDiBologna.Editor
     public static class LivelliFisici
     {
         public const string Giocatore = "Giocatore";
+        public const string Guardie = "Guardie";
         const int PrimoLivelloUtente = 8;
         const string PercorsoTagManager = "ProjectSettings/TagManager.asset";
 

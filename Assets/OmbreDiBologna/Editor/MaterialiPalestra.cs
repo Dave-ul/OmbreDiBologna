@@ -8,6 +8,7 @@ namespace OmbreDiBologna.Editor
     public static class MaterialiPalestra
     {
         const string ShaderLit = "Universal Render Pipeline/Lit";
+        const string ShaderUnlit = "Universal Render Pipeline/Unlit";
         const string ColoreBase = "_BaseColor";
         const string TextureBase = "_BaseMap";
         const string Levigatezza = "_Smoothness";
@@ -35,6 +36,8 @@ namespace OmbreDiBologna.Editor
         public static readonly Color Robbia = new(0.62f, 0.16f, 0.12f);
         public static readonly Color Ocra = new(0.82f, 0.6f, 0.22f);
         public static readonly Color Legno = new(0.42f, 0.28f, 0.16f);
+        public static readonly Color Tabarro = new(0.42f, 0.42f, 0.44f);
+        public static readonly Color Feltro = new(0.1f, 0.1f, 0.11f);
         public static readonly Color AcquaCanale = new(0.16f, 0.34f, 0.36f, 0.6f);
         public static readonly Color VascaRobbia = new(0.55f, 0.08f, 0.07f, 0.93f);
         public static readonly Color VascaGuado = new(0.1f, 0.18f, 0.45f, 0.93f);
@@ -44,6 +47,14 @@ namespace OmbreDiBologna.Editor
             var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
             materiale.SetColor(ColoreBase, colore);
             materiale.SetFloat(Levigatezza, LevigatezzaOpaca);
+            return AssetGenerati.Salva(materiale, Percorso(nome));
+        }
+
+        /// <summary>Unlit a tinta unita, senza ombre né luce: per segni sopra la scena come la barra del sospetto.</summary>
+        public static Material NonIlluminato(string nome, Color colore)
+        {
+            var materiale = new Material(Shader.Find(ShaderUnlit)) { name = nome };
+            materiale.SetColor(ColoreBase, colore);
             return AssetGenerati.Salva(materiale, Percorso(nome));
         }
 

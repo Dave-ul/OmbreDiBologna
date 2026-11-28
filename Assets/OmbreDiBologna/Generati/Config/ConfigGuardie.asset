@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c9fb231465e3aba796d590eade658da, type: 3}
+  m_Name: ConfigGuardie
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigGuardie
+  AltezzaOcchi: 1.65
+  DistanzaVista: 22
+  AngoloVista: 110
+  AngoloSopra: 30
+  AngoloSotto: 60
+  DistanzaPiena: 6
+  VisibilitaAlLimite: 0.15
+  DistanzaPeriferica: 7
+  AngoloPeriferico: 200
+  FattorePeriferico: 0.4
+  FattoreAccovacciato: 0.5
+  FattoreAttenzione: 1.3
+  PuntiDelCorpo:
+  - 0.15
+  - 0.55
+  - 0.9
+  RaggioCorsa: 12
+  IntervalloPassiCorsa: 0.35
+  RaggioAtterraggio: 10
+  VoloMinimo: 0.35
+  FattoreMuri: 0.5
+  TassoSospetto: 1.5
+  CaloSospetto: 0.08
+  SogliaSospettosa: 0.2
+  SogliaAllerta: 0.6
+  SospettoDaRumore: 0.35
+  PausaSospetto: 1.2
+  TempoPerditaVista: 2.5
+  DurataRicerca: 18
+  FattoreRicerca: 2
+  PuntiRicerca: 4
+  RaggioRicerca: 6
+  VelocitaRonda: 1.4
+  VelocitaSospettosa: 1.6
+  VelocitaAllerta: 2.6
+  VelocitaCaccia: 5.2
+  VelocitaRicerca: 2.2
+  VelocitaRotazione: 240
+  AmpiezzaGuardaIntorno: 60
+  PeriodoGuardaIntorno: 4
+  Raggio: 0.35
+  Altezza: 1.8
+  Accelerazione: 10
+  DistanzaArrivo: 0.5
+  DistanzaCattura: 1.4
+  RaggioCampionamento: 4
+  AltezzaBarra: 2.25
+  DimensioniBarra: {x: 0.8, y: 0.09}
+  SfondoBarra: {r: 0.08, g: 0.07, b: 0.06, a: 1}
+  BarraTranquilla: {r: 0.85, g: 0.82, b: 0.72, a: 1}
+  BarraSospettosa: {r: 0.95, g: 0.8, b: 0.25, a: 1}
+  BarraAllerta: {r: 0.95, g: 0.5, b: 0.12, a: 1}
+  BarraCaccia: {r: 0.85, g: 0.12, b: 0.08, a: 1}
+  BarraRicerca: {r: 0.55, g: 0.35, b: 0.75, a: 1}

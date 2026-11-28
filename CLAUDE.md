@@ -136,6 +136,17 @@ legge la data da `CalendarioCitta`, muove tutto in `Update` e con `PortaAllOra`/
 `MaterialiPalestra.Emissivo` la rimette sull'asset salvato. Le fiaccole dei palazzi stanno al portone, non agli spigoli: sull'angolo
 del Palazzo comunale c'è la torre dell'Orologio.
 
+Guardie (prompt 3.1): logica pura in `Runtime/Guardie`. `CampoVisivo` dà la visibilità da 0 a 1 (cono principale che cala con la
+distanza, coda dell'occhio, limiti sopra e sotto gli occhi, accovacciata, parte scoperta dai raggi; in attenzione le distanze crescono);
+`Udito` e `CanaleRumori` (evento statico) portano i rumori; `RumoriPassi` li ricava dal movimento di Lucio (corsa a terra, atterraggi
+dopo `VoloMinimo`; appeso non è in volo); `RondaGuardia` (tappe con sosta e imbardata); `PuntiRicerca`; `MacchinaGuardia` (stati
+Tranquilla, Sospettosa, InAllerta, InCaccia, Ricerca guidati dal sospetto con isteresi, e `AzioneGuardia` per il corpo). Costanti in
+`Generati/Config/ConfigGuardie`. In scena: `Guardia` (NavMeshAgent con `updateRotation` spento, raggi con i livelli `ostacoli` che
+escludono "Giocatore" e "Guardie"), `BarraSospetto` (due quad Unlit girati verso la telecamera, colore con `MaterialPropertyBlock`),
+`RumoriLucio` su Lucio (per ora solo nella piazza). `Editor/Guardie/CostruttorePiazzaGuardie` fa `Scene/PiazzaGuardie.unity` e la
+NavMesh in `Generati/NavMesh` (`NavMeshSurface` sui collider figli, asset salvato con `CreateAsset`). Con `isStopped` l'agente frena
+con la sua accelerazione: in caccia si ferma a `DistanzaCattura` più v²/2a, altrimenti finisce addosso a Lucio e lo spinge.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -144,8 +155,10 @@ Fotografie e prove senza finestre (Editor chiuso):
   12 m davanti ad altezza d'occhi (per "Lume 3", "Fiaccola di Porta Maggiore 0").
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
-  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (`ciclo`:
-  dalle 16:30 a notte fonda con il tempo accelerato, scrive sole, lumi accesi e nebbia). Servono tre accorgimenti,
+  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
+  piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova ronda|vista|corsa`, che scrive stato, sospetto,
+  azione e visibilità delle guardie ogni 0,25 s). `ciclo` va
+  dalle 16:30 a notte fonda con il tempo accelerato e scrive sole, lumi accesi e nebbia. Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),
   `Time.captureDeltaTime` a 1/60 (altrimenti migliaia di fotogrammi con dt quasi nullo) e i tasti accodati in
   `InputSystem.onBeforeUpdate` solo per l'aggiornamento `Dynamic`. Accodati dall'aggiornamento dell'Editor, o con
