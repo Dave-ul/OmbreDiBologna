@@ -5,7 +5,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Raggi della corsa libera: leggono la scena e passano i risultati alla logica pura
-    /// (Ostacolo, SaltoTraTetti, RilevaBordo). Ignorano il livello di Lucio e i trigger.
+    /// (Ostacolo, SaltoTraTetti, RilevaBordo). Ignorano i livelli dati (Lucio, guardie e popolani) e i trigger.
     /// </summary>
     public sealed class SensoriParkour
     {
@@ -20,11 +20,12 @@ namespace OmbreDiBologna
         readonly List<Vector3> campioniSalto = new();
         readonly List<float> quoteOstacolo = new();
 
-        public SensoriParkour(ConfigParkour config, ConfigMovimento movimento, int livelloGiocatore)
+        /// <param name="ignorati">Maschera dei livelli che i raggi attraversano.</param>
+        public SensoriParkour(ConfigParkour config, ConfigMovimento movimento, int ignorati)
         {
             this.config = config;
             this.movimento = movimento;
-            maschera = Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore);
+            maschera = Physics.DefaultRaycastLayers & ~ignorati;
         }
 
         /// <summary>Normale del terreno sotto i piedi, verso l'alto se non c'è niente.</summary>

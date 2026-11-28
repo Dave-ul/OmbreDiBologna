@@ -239,7 +239,8 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),
                 AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera"),
                 AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua"),
-                AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"));
+                AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"),
+                AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
         }
     }
 }

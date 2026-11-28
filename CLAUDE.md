@@ -147,6 +147,24 @@ escludono "Giocatore" e "Guardie"), `BarraSospetto` (due quad Unlit girati verso
 NavMesh in `Generati/NavMesh` (`NavMeshSurface` sui collider figli, asset salvato con `CreateAsset`). Con `isStopped` l'agente frena
 con la sua accelerazione: in caccia si ferma a `DistanzaCattura` più v²/2a, altrimenti finisce addosso a Lucio e lo spinge.
 
+Folla e nascondigli (prompt 3.2): logica pura in `Runtime/Nascondigli` e `Runtime/Folla`. `RegoleOccultamento.Calcola` dà la
+`Copertura` di Lucio, nell'ordine: acqua (immerso, o a galla nel colore di una vasca: `NascostoInAcqua`, usata anche da `MotoreNuoto`),
+pozzo di luce (in qualsiasi posizione), tenda di un banco (solo accovacciato) e folla (almeno `MinimoGruppo` popolani entro
+`RaggioGruppo` in pianta e `DislivelloGruppo` di quota, Lucio a terra, fermo o camminando fino a `VelocitaMassimaConfuso`). Tra i
+popolani la camminata va al loro passo medio (`PassoInGruppo` → `IngressoMovimento.LimiteCamminata`): la camminata normale, 2,2 m/s,
+non confonde. Costanti in `Generati/Config/ConfigOccultamento`. `ControlloreLucio.Occultamento.cs` la calcola a fine fotogramma
+(`Copertura`, `Nascosto`, `PopolaniVicini`); la `Guardia` non vede Lucio nascosto e tiene `VisibilitaSenzaNascondigli` per le prove;
+`AspettoOccultamento` scurisce la figura finché manca l'HUD. I nascondigli sono volumi `Nascondiglio` senza collider, come `Acqua`:
+lo spazio dietro il piano dei banchi, chiuso dalle tende, e la parte del pozzo di luce a fianco dell'androne. Dall'androne la si vede
+ancora in diagonale: lì nasconde la regola, non i muri. `GruppoFolla` muove una guida senza corpo (`PercorsoGruppo` sugli spigoli di
+`NavMesh.CalculatePath`, tappe con sosta come la `RondaGuardia`) e manda ogni `Popolano` (NavMeshAgent con priorità 60, dopo le
+guardie) al suo posto in cerchio (`FormazioneGruppo`, raggio 0,85 m: al centro c'è posto per Lucio); la guida aspetta chi resta
+indietro. `Andatura` dà braccia, gambe e sobbalzo dalla strada fatta. Costanti in `Generati/Config/ConfigFolla`. I popolani stanno nel
+livello "Folla": vista e udito delle guardie, NavMesh, telecamera e sensori del parkour ignorano guardie e popolani
+(`LivelliGioco.Persone`); Lucio li urta e ha un `NavMeshObstacle` perché lo scansino. Piazza: `EdificiPiazza` (portici a sud e a ovest,
+pozzo di luce a est con androne e pioli, ora `BlocchiPalestra.Pioli`), `BanchiPiazza`, `FollaPiazza` (quattro gruppi, seme fisso).
+L'androne è più stretto della NavMesh (agenti di 0,5 m): le guardie non entrano nel pozzo.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -156,8 +174,10 @@ Fotografie e prove senza finestre (Editor chiuso):
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
-  piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova ronda|vista|corsa`, che scrive stato, sospetto,
-  azione e visibilità delle guardie ogni 0,25 s). `ciclo` va
+  piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
+  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne [-foto <cartella>]`, che scrive ogni 0,25 s copertura e popolani
+  vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, e i gruppi della folla; con
+  `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va
   dalle 16:30 a notte fonda con il tempo accelerato e scrive sole, lumi accesi e nebbia. Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),
   `Time.captureDeltaTime` a 1/60 (altrimenti migliaia di fotogrammi con dt quasi nullo) e i tasti accodati in

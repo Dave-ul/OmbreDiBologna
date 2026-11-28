@@ -161,7 +161,7 @@ namespace OmbreDiBologna.Editor
             return confini;
         }
 
-        static string Scatta(Camera camera, string percorso)
+        public static string Scatta(Camera camera, string percorso)
         {
             var bersaglio = new RenderTexture(Larghezza, Altezza, Profondita);
             camera.targetTexture = bersaglio;

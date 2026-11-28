@@ -42,6 +42,19 @@ namespace OmbreDiBologna.Editor
         public static readonly Color VascaRobbia = new(0.55f, 0.08f, 0.07f, 0.93f);
         public static readonly Color VascaGuado = new(0.1f, 0.18f, 0.45f, 0.93f);
 
+        /// <summary>Teli dei banchi: canapa chiara, robbia e guado.</summary>
+        public static readonly Color[] Teli = { new(0.86f, 0.82f, 0.72f), new(0.66f, 0.22f, 0.16f), new(0.24f, 0.33f, 0.55f) };
+        /// <summary>Vesti dei popolani, nei colori delle tinture di Bologna: guado, robbia, gualda, verde, bruno, lana grezza.</summary>
+        public static readonly Color[] VestiPopolani =
+        {
+            new(0.27f, 0.34f, 0.5f), new(0.55f, 0.22f, 0.16f), new(0.72f, 0.6f, 0.32f),
+            new(0.38f, 0.44f, 0.3f), new(0.38f, 0.27f, 0.18f), new(0.62f, 0.58f, 0.5f),
+        };
+        public static readonly Color CalzePopolani = new(0.22f, 0.19f, 0.17f);
+        public static readonly Color PellePopolani = new(0.82f, 0.64f, 0.5f);
+        public static readonly Color[] BerrettePopolani = { new(0.12f, 0.11f, 0.1f), new(0.5f, 0.14f, 0.12f) };
+        public static readonly Color VeloPopolane = new(0.9f, 0.88f, 0.82f);
+
         public static Material TintaUnita(string nome, Color colore)
         {
             var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };

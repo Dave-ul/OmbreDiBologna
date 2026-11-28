@@ -19,8 +19,6 @@ namespace OmbreDiBologna
 
         public bool InAcqua => nuoto.Attivo;
         public bool Immersa => nuoto.Immersa;
-        /// <summary>Immersa nel canale o dentro una vasca dei tintori.</summary>
-        public bool Nascosta => nuoto.Nascosta;
         public float Respiro => nuoto.Respiro;
         /// <summary>Dal lancio da un PuntoTuffo fino all'acqua o al terreno.</summary>
         public bool InTuffo { get; private set; }

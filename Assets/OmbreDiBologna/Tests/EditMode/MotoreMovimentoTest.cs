@@ -77,6 +77,34 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Camminata_ConUnLimiteVaAlPassoDato()
+        {
+            var tenuto = Avanti();
+            tenuto.LimiteCamminata = 1.2f;
+            Ripeti(tenuto, ATerra, SecondiDiRegime);
+            Assert.AreEqual(1.2f, Orizzontale(motore.Velocita), Tolleranza, "tra i popolani Lucio va al loro passo");
+            Assert.AreEqual(StatoMovimento.Camminata, motore.Stato);
+        }
+
+        [Test]
+        public void Camminata_UnLimiteAltoNonAccelera()
+        {
+            var tenuto = Avanti();
+            tenuto.LimiteCamminata = config.VelocitaCamminata + 1f;
+            Ripeti(tenuto, ATerra, SecondiDiRegime);
+            Assert.AreEqual(config.VelocitaCamminata, Orizzontale(motore.Velocita), Tolleranza);
+        }
+
+        [Test]
+        public void Corsa_IgnoraIlLimiteDellaCamminata()
+        {
+            var corsa = Avanti(corsa: true);
+            corsa.LimiteCamminata = 1.2f;
+            Ripeti(corsa, ATerra, SecondiDiRegime);
+            Assert.AreEqual(config.VelocitaCorsa, Orizzontale(motore.Velocita), Tolleranza, "correndo esce dal gruppo");
+        }
+
+        [Test]
         public void RilasciandoIComandi_SiFerma()
         {
             Ripeti(Avanti(corsa: true), ATerra, SecondiDiRegime);

@@ -67,7 +67,7 @@ namespace OmbreDiBologna
             motore.Riprendi(Vector3.zero, transform.eulerAngles.y);
             arrampicata = new MacchinaArrampicata(configArrampicata);
             parkour = new MacchinaParkour(configParkour);
-            sensori = new SensoriParkour(configParkour, config, gameObject.layer);
+            sensori = new SensoriParkour(configParkour, config, (1 << gameObject.layer) | LivelliGioco.Persone);
             partenza = transform.position;
             AdattaCorpo(corpo, config);
             altezzaApplicata = config.AltezzaInPiedi;
@@ -87,7 +87,12 @@ namespace OmbreDiBologna
 
         void Update()
         {
-            var dt = Time.deltaTime;
+            AggiornaMovimento(Time.deltaTime);
+            AggiornaOccultamento();
+        }
+
+        void AggiornaMovimento(float dt)
+        {
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
             if (Fermo)
@@ -231,6 +236,7 @@ namespace OmbreDiBologna
             Corsa = comandi.CorsaLibera,
             AccovacciataPremuta = accovacciata,
             SaltoPremuto = salto,
+            LimiteCamminata = limiteCamminata,
         };
 
         Contatti LeggiContatti() => new()

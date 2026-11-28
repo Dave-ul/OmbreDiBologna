@@ -85,6 +85,7 @@ namespace OmbreDiBologna.Editor
             var parkour = AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour");
             var acqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
             var salute = AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute");
+            var occultamento = AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento");
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
@@ -101,7 +102,7 @@ namespace OmbreDiBologna.Editor
             PercorsoTetti.Crea(radice, materiali.Chiaro, materiali.Medio, materiali.Legno);
             PercorsoOstacoli.Crea(radice, materiali.Scuro, materiali.Legno);
             CanaleDeiTintori.Crea(radice, new CanaleDeiTintori.Materiali(materiali.Chiaro, materiali.Medio, materiali.Scuro, materiali.Legno));
-            CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute);
+            CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute, occultamento);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

@@ -6,8 +6,9 @@ namespace OmbreDiBologna.Editor
     /// <summary>Livelli fisici del progetto, aggiunti al TagManager se mancano.</summary>
     public static class LivelliFisici
     {
-        public const string Giocatore = "Giocatore";
-        public const string Guardie = "Guardie";
+        public const string Giocatore = LivelliGioco.Giocatore;
+        public const string Guardie = LivelliGioco.Guardie;
+        public const string Folla = LivelliGioco.Folla;
         const int PrimoLivelloUtente = 8;
         const string PercorsoTagManager = "ProjectSettings/TagManager.asset";
 

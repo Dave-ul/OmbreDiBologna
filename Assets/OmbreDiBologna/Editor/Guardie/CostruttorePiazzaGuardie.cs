@@ -9,9 +9,10 @@ using static OmbreDiBologna.Editor.BlocchiPalestra;
 namespace OmbreDiBologna.Editor
 {
     /// <summary>
-    /// Ricostruisce da zero la piazza di prova delle guardie: una piazza di 50 m chiusa da file di case con un vicolo per lato,
-    /// una loggia, il pozzo, i banchi del mercato, casse e un carro per nascondersi, la NavMesh e quattro guardie dell'Ordine
-    /// (ronda del perimetro, loggia, sentinella al vicolo est, mercato). Lucio parte fuori, nel vicolo sud.
+    /// Ricostruisce da zero la piazza di prova della furtività: una piazza di 50 m chiusa da case con un vicolo per lato, portici a sud
+    /// e a ovest, un pozzo di luce a est, la loggia, il pozzo, i banchi del mercato con le tende, casse e un carro (<see cref="EdificiPiazza"/>,
+    /// <see cref="BanchiPiazza"/>), la NavMesh, quattro guardie dell'Ordine (ronda del perimetro, loggia, sentinella al vicolo est, mercato)
+    /// e quattro gruppi di popolani (<see cref="FollaPiazza"/>). Lucio parte fuori, nel vicolo sud.
     /// </summary>
     public static class CostruttorePiazzaGuardie
     {
@@ -23,29 +24,7 @@ namespace OmbreDiBologna.Editor
         const float LatoPavimento = 90f;
         const float SpessorePavimento = 1f;
         const float LatoCasella = 2f;
-        /// <summary>Metà del lato della piazza, fino alla faccia delle case.</summary>
-        const float MezzaPiazza = 25f;
-        const float ProfonditaCase = 4f;
-        const float AltezzaCase = 9f;
-        const float MezzoVicolo = 2f;
         public static readonly Vector3 PartenzaLucio = new(0f, 0f, -33f);
-
-        static readonly float[] PilastriLoggia = { -21f, -17.5f, -14f, -10.5f, -7f };
-        const float ZPilastri = 20.5f;
-        const float LatoPilastro = 0.8f;
-        const float AltezzaLoggia = 4.5f;
-        const float SpessoreTettoLoggia = 0.5f;
-
-        static readonly Vector3 DimensioniPozzo = new(2.4f, 1.1f, 2.4f);
-        static readonly float[] BanchiX = { 6f, 12f, 18f };
-        static readonly float[] BanchiZ = { -6f, -13f };
-        static readonly Vector3 DimensioniBanco = new(3f, 1f, 1.4f);
-        static readonly Vector3 DimensioniTenda = new(3.4f, 0.08f, 2f);
-        const float QuotaTenda = 2.3f;
-        static readonly Vector3[] Casse = { new(-18f, 0f, -10f), new(-19.3f, 0f, -10f), new(-18.6f, 0f, -8.7f), new(-18.6f, 1.2f, -10f) };
-        const float LatoCassa = 1.2f;
-        static readonly Vector3 CentroCarro = new(-10f, 0f, 10f);
-        static readonly Vector3 DimensioniCarro = new(2f, 1.4f, 4f);
 
         /// <summary>Le quattro ronde: nome della guardia e tappe (x, z, sosta, imbardata o NaN se non si gira).</summary>
         static readonly (string Nome, (float X, float Z, float Sosta, float Imbardata)[] Tappe)[] Ronde =
@@ -78,27 +57,31 @@ namespace OmbreDiBologna.Editor
         {
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaScene);
             var guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            var folla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var livelloGuardie = LivelliFisici.Assicura(LivelliFisici.Guardie);
-            var ostacoli = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~(1 << livelloGuardie));
+            var livelloFolla = LivelliFisici.Assicura(LivelliFisici.Folla);
+            var ostacoli = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~(1 << livelloGuardie) & ~(1 << livelloFolla));
 
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
             var radice = new GameObject("Piazza delle guardie").transform;
-            CreaPiazza(radice);
+            var banchi = CreaPiazza(radice);
             var superficie = CreaNavMesh(radice, ostacoli);
             var lucio = CreaLucio(guardie);
             var materiali = new CostruttoreGuardia.Materiali(guardie);
             var gruppo = Gruppo("Guardie", null);
             for (var i = 0; i < Ronde.Length; i++)
                 CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, materiali, lucio, ostacoli, livelloGuardie, i + 1);
+            var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
             AmbienteScena.AggiungiAllaBuild(PercorsoScena, false);
             AssetDatabase.SaveAssets();
             var triangoli = NavMesh.CalculateTriangulation().indices.Length / 3;
-            return $"Scena salvata in {PercorsoScena}: {Ronde.Length} guardie, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
+            return $"Scena salvata in {PercorsoScena}: {Ronde.Length} guardie, {popolani} popolani, {banchi} banchi, " +
+                   $"{radice.GetComponentsInChildren<Nascondiglio>().Length} nascondigli, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
         }
 
         static TappaRonda[] Tappe((float X, float Z, float Sosta, float Imbardata)[] dati)
@@ -116,20 +99,29 @@ namespace OmbreDiBologna.Editor
             return tappe;
         }
 
+        /// <summary>Lucio con i rumori dei passi e un ostacolo della NavMesh, perché i popolani lo scansino invece di passargli addosso.</summary>
         static ControlloreLucio CreaLucio(ConfigGuardie guardie)
         {
-            var lucio = CostruttoreLucio.Crea(PartenzaLucio,
-                AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
+            var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
+            var lucio = CostruttoreLucio.Crea(PartenzaLucio, movimento,
                 AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),
                 AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera"),
                 AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua"),
-                AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"));
+                AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"),
+                AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
             lucio.gameObject.AddComponent<RumoriLucio>().Imposta(guardie);
+            var ostacolo = lucio.gameObject.AddComponent<NavMeshObstacle>();
+            ostacolo.shape = NavMeshObstacleShape.Capsule;
+            ostacolo.radius = movimento.Raggio;
+            ostacolo.height = movimento.AltezzaInPiedi;
+            ostacolo.center = Vector3.up * (movimento.AltezzaInPiedi * 0.5f);
+            ostacolo.carving = false;
             return lucio;
         }
 
-        static void CreaPiazza(Transform radice)
+        /// <summary>Pavimento, case, loggia e ostacoli, banchi; restituisce quanti banchi ci sono.</summary>
+        static int CreaPiazza(Transform radice)
         {
             var pavimento = MaterialiPalestra.Scacchiera("Palestra_Pavimento", LatoPavimento, LatoCasella);
             Blocco("Pavimento", radice, new Vector3(0f, -SpessorePavimento * 0.5f, 0f),
@@ -138,59 +130,13 @@ namespace OmbreDiBologna.Editor
             var medio = MaterialiPalestra.TintaUnita("Palestra_Medio", MaterialiPalestra.BloccoMedio);
             var scuro = MaterialiPalestra.TintaUnita("Palestra_Scuro", MaterialiPalestra.BloccoScuro);
             var legno = MaterialiPalestra.TintaUnita("Palestra_Legno", MaterialiPalestra.Legno);
-            CreaCase(radice, medio);
-            CreaLoggia(radice, chiaro);
-            CreaOstacoli(radice, scuro, legno);
+            EdificiPiazza.Crea(radice, new EdificiPiazza.Materiali(chiaro, medio, scuro, legno));
+            var teli = new Material[MaterialiPalestra.Teli.Length];
+            for (var i = 0; i < teli.Length; i++) teli[i] = MaterialiPalestra.TintaUnita($"Palestra_Telo_{i}", MaterialiPalestra.Teli[i]);
+            return BanchiPiazza.Crea(radice, legno, teli);
         }
 
-        /// <summary>Quattro file di case attorno alla piazza, ognuna aperta al centro da un vicolo largo due volte <see cref="MezzoVicolo"/>.</summary>
-        static void CreaCase(Transform radice, Material materiale)
-        {
-            var case_ = Gruppo("Case", radice);
-            var centroFila = MezzaPiazza + ProfonditaCase * 0.5f;
-            var esterno = MezzaPiazza + ProfonditaCase;
-            var lungoX = MezzaPiazza - MezzoVicolo;
-            var lungoZ = esterno - MezzoVicolo;
-            foreach (var lato in new[] { -1f, 1f })
-            foreach (var verso in new[] { -1f, 1f })
-            {
-                var nordSud = new Vector3(verso * (MezzoVicolo + lungoX * 0.5f), 0f, lato * centroFila);
-                Appoggiato($"Case {(lato > 0 ? "nord" : "sud")} {(verso > 0 ? "est" : "ovest")}", case_, nordSud,
-                    new Vector3(lungoX, AltezzaCase, ProfonditaCase), materiale);
-                var estOvest = new Vector3(lato * centroFila, 0f, verso * (MezzoVicolo + lungoZ * 0.5f));
-                Appoggiato($"Case {(lato > 0 ? "est" : "ovest")} {(verso > 0 ? "nord" : "sud")}", case_, estOvest,
-                    new Vector3(ProfonditaCase, AltezzaCase, lungoZ), materiale);
-            }
-        }
-
-        static void CreaLoggia(Transform radice, Material materiale)
-        {
-            var loggia = Gruppo("Loggia", radice);
-            foreach (var x in PilastriLoggia)
-                Appoggiato($"Pilastro {x}", loggia, new Vector3(x, 0f, ZPilastri), new Vector3(LatoPilastro, AltezzaLoggia, LatoPilastro), materiale);
-            var primo = PilastriLoggia[0] - LatoPilastro;
-            var ultimo = PilastriLoggia[^1] + LatoPilastro;
-            var profondita = MezzaPiazza - ZPilastri + LatoPilastro * 0.5f;
-            Blocco("Tetto della loggia", loggia, new Vector3((primo + ultimo) * 0.5f, AltezzaLoggia + SpessoreTettoLoggia * 0.5f,
-                MezzaPiazza - profondita * 0.5f), new Vector3(ultimo - primo, SpessoreTettoLoggia, profondita), materiale);
-        }
-
-        static void CreaOstacoli(Transform radice, Material pietra, Material legno)
-        {
-            var ostacoli = Gruppo("Nascondigli", radice);
-            Appoggiato("Pozzo", ostacoli, Vector3.zero, DimensioniPozzo, pietra);
-            foreach (var z in BanchiZ)
-            foreach (var x in BanchiX)
-            {
-                Appoggiato($"Banco {x}/{z}", ostacoli, new Vector3(x, 0f, z), DimensioniBanco, legno);
-                Decoro($"Tenda {x}/{z}", ostacoli, new Vector3(x, QuotaTenda, z), DimensioniTenda, legno);
-            }
-            for (var i = 0; i < Casse.Length; i++)
-                Appoggiato($"Cassa {i + 1}", ostacoli, Casse[i], Vector3.one * LatoCassa, legno);
-            Appoggiato("Carro", ostacoli, CentroCarro, DimensioniCarro, legno);
-        }
-
-        /// <summary>NavMesh dei collider della piazza (Lucio e guardie esclusi), salvata come asset accanto alla scena.</summary>
+        /// <summary>NavMesh dei collider della piazza (Lucio, guardie e popolani esclusi), salvata come asset accanto alla scena.</summary>
         static NavMeshSurface CreaNavMesh(Transform radice, LayerMask ostacoli)
         {
             var superficie = radice.gameObject.AddComponent<NavMeshSurface>();

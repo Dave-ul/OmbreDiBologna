@@ -5,7 +5,10 @@ using UnityEngine.Rendering.Universal;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Lucio (CharacterController e figura segnaposto) con telecamera Cinemachine orbitale.</summary>
+    /// <summary>
+    /// Lucio (CharacterController e figura segnaposto che si scurisce quando è nascosto) con telecamera Cinemachine orbitale, che non
+    /// si accorcia per guardie e popolani passati davanti.
+    /// </summary>
     public static class CostruttoreLucio
     {
         const string TagGiocatore = "Player";
@@ -17,7 +20,7 @@ namespace OmbreDiBologna.Editor
         const int TentativiControOstacoli = 4;
 
         public static ControlloreLucio Crea(Vector3 partenza, ConfigMovimento movimento, ConfigArrampicata arrampicata,
-            ConfigParkour parkour, ConfigTelecamera telecamera, ConfigAcqua acqua, ConfigSalute salute)
+            ConfigParkour parkour, ConfigTelecamera telecamera, ConfigAcqua acqua, ConfigSalute salute, ConfigOccultamento occultamento)
         {
             var livello = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var lucio = new GameObject("Lucio") { tag = TagGiocatore };
@@ -34,6 +37,8 @@ namespace OmbreDiBologna.Editor
             guida.Imposta(telecamera, comandi, orbita, controllore, mira);
             controllore.Imposta(movimento, arrampicata, parkour, comandi, guida, figura);
             controllore.ImpostaAcquaESalute(acqua, salute);
+            controllore.ImpostaOccultamento(occultamento);
+            figura.gameObject.AddComponent<AspettoOccultamento>().Imposta(controllore, occultamento, figura.GetComponentsInChildren<Renderer>());
             ControlloreLucio.AdattaCorpo(lucio.GetComponent<CharacterController>(), movimento);
             LivelliFisici.ImpostaRicorsivo(lucio, livello);
             return controllore;
@@ -116,7 +121,8 @@ namespace OmbreDiBologna.Editor
 
         static void ImpostaOstacoli(CinemachineDeoccluder deoccluder, ConfigTelecamera config, int livelloGiocatore)
         {
-            deoccluder.CollideAgainst = Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore);
+            var persone = (1 << LivelliFisici.Assicura(LivelliFisici.Guardie)) | (1 << LivelliFisici.Assicura(LivelliFisici.Folla));
+            deoccluder.CollideAgainst = Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~persone;
             deoccluder.IgnoreTag = TagGiocatore;
             deoccluder.MinimumDistanceFromTarget = config.DistanzaMinima;
             var ostacoli = deoccluder.AvoidObstacles;

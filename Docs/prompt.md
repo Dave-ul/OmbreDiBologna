@@ -251,13 +251,27 @@ frenata (il combattimento arriva con il 4.1). Provato in Play mode con `ProvaGua
 0,75 s; due passi di corsa alle spalle la fanno girare e uscire dal vicolo. La ricerca è coperta solo dai test EditMode. Le guardie
 non sono ancora in Bologna 1506 e la vista non dipende dalla luce del ciclo giorno-notte.
 
-### 3.2 Folla e nascondigli
+### 3.2 Folla e nascondigli (fatto)
 ```
 Aggiungi la folla: popolani che camminano sotto i portici con NavMesh e animazioni semplici.
 Il protagonista si confonde in un gruppo di almeno 3 persone camminando piano; si nasconde anche
 nelle tende dei banchi del mercato, nei pozzi di luce e nell'acqua. Le guardie non lo
 vedono mentre è nascosto. Regole di occultamento testate.
 ```
+
+Nota dopo l'esecuzione: folla e nascondigli sono nella piazza di prova delle guardie, che ora ha portici a sud e a ovest, sei banchi con
+le tende e un pozzo di luce a est con l'androne e i pioli per il tetto. Tredici popolani in quattro gruppi: uno va e viene sotto il
+portico sud, una coppia sotto quello ovest, uno gira per il mercato e sosta ai banchi, uno attraversa la piazza fino alla sentinella.
+Ogni gruppo sta in cerchio attorno a una guida senza corpo che segue la NavMesh. Le figure sono di primitive (uomini con calze e berretta,
+donne con gonna e velo, vesti nei colori delle tinture) e muovono braccia, gambe e corpo col passo. Lucio si confonde con almeno 3
+popolani entro 2,5 m, a terra, fermo o camminando fino a 1,6 m/s: tra loro la camminata va al passo del gruppo, perché quella normale
+(2,2 m/s) non confonde. Nella tenda è nascosto solo accovacciato dietro il piano del banco; nel pozzo di luce, nella parte a fianco
+dell'androne, in qualsiasi posizione; nell'acqua immerso o nel colore di una vasca. Le guardie non lo vedono e la figura si scurisce.
+Provato in Play mode con `ProvaGuardie -prova folla|tenda|tenda-in-piedi|pozzo|pozzo-androne`: in mezzo al gruppo la sentinella lo
+vedrebbe al 30% ma resta tranquilla; quando il gruppo se ne va è in caccia in 2 s; accovacciato nella tenda le guardie passano
+tranquille, in piedi la guardia del mercato lo caccia in 3 s; nel pozzo la guardia lo vedrebbe in diagonale dall'androne, ma la regola
+lo nasconde. Le guardie non entrano nel pozzo (l'androne è più stretto della NavMesh). Folla, guardie e nascondigli non sono ancora in
+Bologna 1506 e la piazza non ha acqua: lì l'occultamento è coperto solo dai test EditMode.
 
 ### 3.3 Distrazioni
 ```

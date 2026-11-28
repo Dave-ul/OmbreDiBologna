@@ -60,11 +60,6 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>I piedi sul punto di tuffo stanno così all'interno del bordo del tetto.</summary>
         const float RientroTuffo = 0.4f;
-        const float PrimoPiolo = 2.4f;
-        const float PassoPioli = 1.2f;
-        const float LarghezzaPiolo = 1f;
-        const float SporgenzaPiolo = 0.15f;
-        const float SpessorePiolo = 0.12f;
 
         public static void Crea(Transform radice, in Materiali materiali)
         {
@@ -125,7 +120,7 @@ namespace OmbreDiBologna.Editor
             var torre = Gruppo("Torre dei tuffi", genitore);
             Appoggiato("Torre", torre, PiedeTorre, new Vector3(LatoTorre, AltezzaTorre, LatoTorre), materiali.Scuro);
             var sud = PiedeTorre.z - LatoTorre * 0.5f;
-            CreaPioli(torre, new Vector3(PiedeTorre.x, 0f, sud), Vector3.back, AltezzaTorre, materiali.Legno);
+            Pioli(torre, new Vector3(PiedeTorre.x, 0f, sud), Vector3.back, AltezzaTorre, materiali.Legno);
             var nord = PiedeTorre.z + LatoTorre * 0.5f;
             var partenza = new Vector3(PiedeTorre.x, AltezzaTorre, nord - RientroTuffo);
             var bersaglio = new Vector3(PiedeTorre.x, SuperficieCanale, (CanaleSudZ + CanaleNordZ) * 0.5f);
@@ -138,7 +133,7 @@ namespace OmbreDiBologna.Editor
             var casa = Gruppo("Casa dei tintori", genitore);
             var piede = new Vector3((CasaX.x + CasaX.y) * 0.5f, 0f, (CasaZ.x + CasaZ.y) * 0.5f);
             Appoggiato("Casa", casa, piede, new Vector3(CasaX.y - CasaX.x, AltezzaCasa, CasaZ.y - CasaZ.x), materiali.Chiaro);
-            CreaPioli(casa, new Vector3(CasaX.y, 0f, piede.z), Vector3.right, AltezzaCasa, materiali.Legno);
+            Pioli(casa, new Vector3(CasaX.y, 0f, piede.z), Vector3.right, AltezzaCasa, materiali.Legno);
             TuffoInVasca("Tuffo nella robbia", casa, VascaRobbia);
             TuffoInVasca("Tuffo nel guado", casa, VascaGuado);
         }
@@ -158,28 +153,6 @@ namespace OmbreDiBologna.Editor
             var arrivo = Gruppo("Bersaglio", punto);
             arrivo.position = bersaglio;
             punto.gameObject.AddComponent<PuntoTuffo>().Imposta(arrivo);
-        }
-
-        /// <summary>Pioli in colonna su una faccia (in <paramref name="faccia"/>, quota zero, normale <paramref name="fuori"/>), l'ultimo in cima con sommità.</summary>
-        static void CreaPioli(Transform genitore, Vector3 faccia, Vector3 fuori, float cima, Material legno)
-        {
-            var pioli = Gruppo("Pioli", genitore);
-            var i = 0;
-            for (var quota = PrimoPiolo; quota < cima - PassoPioli * 0.5f; quota += PassoPioli)
-                CreaPiolo($"Piolo {i++}", pioli, faccia, fuori, quota, false, legno);
-            CreaPiolo("Cornice in cima", pioli, faccia, fuori, cima, true, legno);
-        }
-
-        static void CreaPiolo(string nome, Transform genitore, Vector3 faccia, Vector3 fuori, float quota, bool sommita, Material legno)
-        {
-            var presa = Gruppo(nome, genitore);
-            var bordo = faccia + Vector3.up * quota;
-            presa.SetPositionAndRotation(bordo + fuori * SporgenzaPiolo, Quaternion.LookRotation(fuori));
-            presa.gameObject.isStatic = true;
-            presa.gameObject.AddComponent<Appiglio>().Imposta(LarghezzaPiolo, sommita);
-            var centro = bordo + fuori * (SporgenzaPiolo * 0.5f) + Vector3.down * (SpessorePiolo * 0.5f);
-            // Gli assi locali dell'appiglio: X lungo il bordo, Z fuori dal muro.
-            Decoro("Bordo", presa, centro, new Vector3(LarghezzaPiolo, SpessorePiolo, SporgenzaPiolo), legno);
         }
 
         static void Scatola(string nome, Transform genitore, Vector3 minimo, Vector3 massimo, Material materiale) =>

@@ -41,6 +41,8 @@ namespace OmbreDiBologna
         public AzioneGuardia Azione => macchina?.Azione ?? AzioneGuardia.Ronda;
         /// <summary>La visibilità di Lucio nell'ultimo fotogramma.</summary>
         public float UltimaVisibilita { get; private set; }
+        /// <summary>Quanto lo vedrebbe se non fosse nascosto, per le prove: raggi e campo visivo soltanto.</summary>
+        public float VisibilitaSenzaNascondigli { get; private set; }
         public ConfigGuardie Config => config;
 
         public void Imposta(ConfigGuardie config, TappaRonda[] tappe, ControlloreLucio bersaglio, LayerMask ostacoli, int seme)
@@ -115,10 +117,17 @@ namespace OmbreDiBologna
             return percezione;
         }
 
+        /// <summary>Quella del campo visivo, o zero se Lucio è nascosto (folla, tenda, pozzo di luce, acqua).</summary>
         float Visibilita(out Vector3 dove)
         {
+            VisibilitaSenzaNascondigli = VisibilitaDelCorpo(out dove);
+            return bersaglio != null && bersaglio.Nascosto ? 0f : VisibilitaSenzaNascondigli;
+        }
+
+        float VisibilitaDelCorpo(out Vector3 dove)
+        {
             dove = Vector3.zero;
-            if (bersaglio == null || bersaglio.Nascosta) return 0f;
+            if (bersaglio == null) return 0f;
             var piedi = bersaglio.transform.position;
             dove = piedi;
             var occhi = Occhi();

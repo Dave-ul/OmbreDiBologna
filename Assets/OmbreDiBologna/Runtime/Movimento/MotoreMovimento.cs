@@ -12,6 +12,8 @@ namespace OmbreDiBologna
         public bool Corsa;
         public bool AccovacciataPremuta;
         public bool SaltoPremuto;
+        /// <summary>Velocità massima della camminata (m/s), per tenere il passo di un gruppo; 0 vale come nessun limite.</summary>
+        public float LimiteCamminata;
     }
 
     /// <summary>Quello che la fisica sa del corpo in questo fotogramma.</summary>
@@ -136,7 +138,8 @@ namespace OmbreDiBologna
         float VelocitaMassima(in IngressoMovimento ingresso)
         {
             if (Accovacciata) return config.VelocitaAccovacciata;
-            return ingresso.Corsa ? config.VelocitaCorsa : config.VelocitaCamminata;
+            if (ingresso.Corsa) return config.VelocitaCorsa;
+            return ingresso.LimiteCamminata > 0f ? Mathf.Min(config.VelocitaCamminata, ingresso.LimiteCamminata) : config.VelocitaCamminata;
         }
 
         void AggiornaVerticale(in Contatti contatti, float dt)

@@ -30,7 +30,9 @@ namespace OmbreDiBologna
 
         public bool Attivo { get; private set; }
         public bool Immersa { get; private set; }
-        public bool Nascosta => Attivo && (Immersa || acquaNasconde);
+        /// <summary>Il colore della vasca lo copre anche a galla.</summary>
+        public bool AcquaCopre => Attivo && acquaNasconde;
+        public bool Nascosta => RegoleOccultamento.NascostoInAcqua(Attivo, Immersa, acquaNasconde);
         /// <summary>Secondi di fiato rimasti.</summary>
         public float Respiro { get; private set; }
         public Vector3 Velocita => new(orizzontale.x, verticale, orizzontale.z);
