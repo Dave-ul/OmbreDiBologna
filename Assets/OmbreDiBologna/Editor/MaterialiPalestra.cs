@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -23,6 +24,8 @@ namespace OmbreDiBologna.Editor
         const float LevigatezzaAcqua = 0.85f;
         const float SuperficieTrasparente = 1f;
         const float FusioneAlfa = 0f;
+        const string ColoreEmissione = "_EmissionColor";
+        const string ParolaEmissione = "_EMISSION";
 
         public static readonly Color PavimentoChiaro = new(0.62f, 0.62f, 0.6f);
         public static readonly Color PavimentoScuro = new(0.5f, 0.5f, 0.49f);
@@ -42,6 +45,21 @@ namespace OmbreDiBologna.Editor
             materiale.SetColor(ColoreBase, colore);
             materiale.SetFloat(Levigatezza, LevigatezzaOpaca);
             return AssetGenerati.Salva(materiale, Percorso(nome));
+        }
+
+        /// <summary>Fiamma: Lit con emissione HDR (colore per <paramref name="intensita"/>), che il bloom fa brillare.</summary>
+        public static Material Emissivo(string nome, Color colore, float intensita)
+        {
+            var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
+            materiale.SetColor(ColoreBase, colore);
+            materiale.SetColor(ColoreEmissione, colore * intensita);
+            materiale.EnableKeyword(ParolaEmissione);
+            materiale.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // Nel salvataggio la parola chiave si perde: va rimessa sull'asset salvato.
+            var salvato = AssetGenerati.Salva(materiale, Percorso(nome));
+            salvato.EnableKeyword(ParolaEmissione);
+            EditorUtility.SetDirty(salvato);
+            return salvato;
         }
 
         /// <summary>Acqua: Lit trasparente con fusione alfa, lucida e senza scrittura nel buffer di profondità.</summary>

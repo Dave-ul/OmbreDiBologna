@@ -122,13 +122,30 @@ drappo, oggetto "<nome> (osservazione)"), `MappaCitta` con i punti d'interesse, 
 (`ControlloreLucio.Ferma`) e avvia `TelecameraLucio.IniziaGiro`. `Editor/Osservazione/CostruttoreOsservazione` scrive nel resoconto del
 builder i punti che nessuna torre vede: devono essere zero. Prova: `ProvaBologna -prova torre` (in cima all'Asinelli).
 
+Luce e atmosfera (prompt 2.9): logica pura in `Runtime/Atmosfera`. `CalendarioSolare` passa dal giorno giuliano (le date del gioco)
+al giorno dell'anno solare con `JulianCalendar` (+10 giorni nel Cinquecento) e dà la stagione astronomica; `PosizioneSole` calcola
+elevazione e azimut all'ora solare vera (12 = sole a sud); `OrologioGiorno` fa scorrere l'ora; `CalcoloAtmosfera` sfuma notte,
+crepuscolo e giorno con l'elevazione (sole, luna, ambiente Trilight, nebbia esponenziale al quadrato, lumi, pesi dei Volume) e
+aggiunge la nebbia del mattino secondo la stagione; `PostiLuci` mette i lumi votivi sulle case (sotto il portico se c'è, prima gli
+angoli, a distanza minima) e le fiaccole ai lati del varco delle porte aperte e del portone dei palazzi in
+`ConfigAtmosfera.LuoghiConFiaccole`. Nel 1506 non c'era illuminazione pubblica (dal 1801): niente lampioni. `ProfiliVolume`
+compone i tre Volume globali (base, notte, alba); `Editor/Atmosfera/CostruttoreAtmosfera` salva i profili in `Generati/Atmosfera`
+(fuori da git, rifatti a ogni costruzione, override con `AddObjectToAsset`) e posa luna, lumi, fiaccole e `CicloGiornoNotte`, che
+legge la data da `CalendarioCitta`, muove tutto in `Update` e con `PortaAllOra`/`PortaAl` funziona anche in Edit mode.
+`LuceNotturna` accende luce e fiamma e la fa tremare (`Tremolio`). Il materiale emissivo perde `_EMISSION` nel salvataggio:
+`MaterialiPalestra.Emissivo` la rimette sull'asset salvato. Le fiaccole dei palazzi stanno al portone, non agli spigoli: sull'angolo
+del Palazzo comunale c'è la torre dell'Orologio.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
-  [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>]` scrive un PNG per opera (cercata per
-  nome) più la veduta. `-data` sceglie le varianti dei luoghi (senza, la prima missione), `-da` il lato (senza, sud-ovest).
+  [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
+  opera (cercata per nome) più la veduta. `-data` sceglie le varianti dei luoghi (senza, la prima missione), `-da` il lato (senza,
+  sud-ovest), `-ora` l'ora del ciclo giorno-notte (es. 7.1 per la nebbia dell'alba, 21 per la notte), `-vicino` guarda l'opera da
+  12 m davanti ad altezza d'occhi (per "Lume 3", "Fiaccola di Porta Maggiore 0").
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
-  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre -uscita <file>`. Servono tre accorgimenti,
+  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (`ciclo`:
+  dalle 16:30 a notte fonda con il tempo accelerato, scrive sole, lumi accesi e nebbia). Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),
   `Time.captureDeltaTime` a 1/60 (altrimenti migliaia di fotogrammi con dt quasi nullo) e i tasti accodati in
   `InputSystem.onBeforeUpdate` solo per l'aggiornamento `Dynamic`. Accodati dall'aggiornamento dell'Editor, o con

@@ -14,8 +14,8 @@ namespace OmbreDiBologna.Editor
     /// Ricostruisce da zero Bologna nel 1506 sulla pianta storica. La scena comune "Bologna1506" tiene cielo, sole, il suolo
     /// scavato dove passa l'acqua, piazze, orti, mura, porte, torresotti, canali, mulini, tintorie, i luoghi principali (prefab
     /// con le varianti degli anni, vedi <see cref="CostruttoreLuoghi"/>), le torri di osservazione con la mappa dei punti d'interesse
-    /// (<see cref="CostruttoreOsservazione"/>) e Lucio in Piazza Maggiore; torri gentilizie e campanili stanno negli isolati;
-    /// gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di appigli, stanno nella scena del loro
+    /// (<see cref="CostruttoreOsservazione"/>), luce e atmosfera con il ciclo del giorno (<see cref="CostruttoreAtmosfera"/>) e
+    /// Lucio in Piazza Maggiore; torri gentilizie e campanili stanno negli isolati; gli isolati, ognuno con la sua mesh unita, i collider sui pezzi e un gruppo di appigli, stanno nella scena del loro
     /// quartiere, aperta in modo additivo da <see cref="CaricatoreQuartieri"/>.
     /// </summary>
     public static class CostruttoreBologna
@@ -67,7 +67,7 @@ namespace OmbreDiBologna.Editor
             var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
 
             var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            AmbienteScena.CreaCieloESole();
+            var sole = AmbienteScena.CreaCieloESole();
             var materiali = new MaterialiCitta(citta);
             var orto = MaterialiPalestra.TintaUnita("Citta_Orto", isolati.Orto);
             var muro = MaterialiPalestra.TintaUnita("Citta_Muro", isolati.Muro);
@@ -83,6 +83,12 @@ namespace OmbreDiBologna.Editor
                     Luoghi = luoghi.Luoghi, Disposta = disposta, Porte = opere.Porte, Conventi = conventi, Campanili = campanili,
                 }, AssetGenerati.Configurazione<ConfigOsservazione>("ConfigOsservazione"), materiali.Legno,
                 lucio.gameObject.AddComponent<OsservatoreLucio>());
+            var resocontoAtmosfera = CostruttoreAtmosfera.Costruisci(radiceComune, new CostruttoreAtmosfera.Ingressi
+                {
+                    Sole = sole, Latitudine = (float)configPianta.OrigineLatitudine, Case = disposta.Isolati.SelectMany(i => i.Case),
+                    ProfonditaPortico = citta.ProfonditaPortico, Porte = opere.Porte, Mura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
+                    Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
+                }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
 
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();
@@ -104,7 +110,7 @@ namespace OmbreDiBologna.Editor
             AggiornaBuild();
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
-                   ". Osservazione: " + resocontoOsservazione + ".";
+                   ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ".";
         }
 
         sealed class Conteggio

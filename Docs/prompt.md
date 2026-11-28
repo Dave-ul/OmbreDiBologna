@@ -212,12 +212,21 @@ arriva con il 5.2. Il raggio di scoperta cresce con l'altezza (10 m di gioco per
 da almeno una torre, ma dall'Asinelli se ne scoprono 49. Il salvataggio è l'interfaccia `ISalvataggio` con `SalvataggioVuoto`,
 che tiene le scoperte in memoria.
 
-### 2.9 Luce e atmosfera
+### 2.9 Luce e atmosfera (fatto)
 ```
 Ciclo giorno-notte con le stagioni delle missioni (autunno 1506, primavera 1507, 1511), con luce calda del mattone di giorno, lanterne e fiaccole di notte,
 nebbia leggera della pianura all'alba. Volume URP con post-processing (aggiungi gli override
 con AssetDatabase.AddObjectToAsset). Il ciclo è logica pura con orario testato.
 ```
+
+Nota dopo l'esecuzione: le date del gioco sono giuliane e il sole segue il giorno solare (+10 giorni), quindi la missione 6
+(15 giugno 1510) cade già d'estate e la 4 (gennaio 1507) d'inverno; il ciclo copre tutte e quattro le stagioni. Il sole è
+calcolato per la latitudine di Piazza Maggiore all'ora solare vera. Nel 1506 Bologna non aveva illuminazione pubblica (arriva nel
+1801): di notte ci sono 220 lumi votivi sulle case, sotto i portici, e 26 fiaccole, ai varchi delle undici porte aperte e ai portoni
+dei palazzi del Comune e del Podestà, più la luna. La nebbia del mattino è piena col sole a 1° e si scioglie verso i 14°, più fitta
+in autunno e inverno. Tre Volume globali: base (tonemapping Neutral, bloom, filtro caldo, vignetta), notte e alba pesati dal ciclo;
+ACES saturava troppo il mattone. Ora di partenza e ritmo (1 minuto di gioco al secondo) sono in `ConfigAtmosfera`: l'ora di ogni
+missione arriva con il 5.3. Provato con foto a 7.1, 12 e 21 e in Play mode con `ProvaBologna -prova ciclo`.
 
 ---
 

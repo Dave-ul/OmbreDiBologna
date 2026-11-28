@@ -171,6 +171,16 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   XV, WP-SanFrancesco); Corpus Domini (fondato da Caterina de' Vigri nel 1456, chiesa del 1477-1480, WP-CorpusDomini);
   Santa Maria dei Servi (serviti dal 1265, chiesa del 1346-1354, TCI-Levante); San Giovanni in Monte (monastero già
   grande nel 1428, chiesa rifatta nel 1440; i chiostri attuali sono del 1543-1549, WP-SanGiovanniMonte).
+- **La notte**: nel 1506 Bologna non ha illuminazione pubblica. Il primo piano è del 1796 (Tubertini e Guidicini) e i 658
+  lampioni a olio si accendono nel centro il 26 settembre 1801; prima "la città di notte era affatto oscura, ed il
+  cittadino si serviva di una lanterna" (SB-Illuminazione; SB-1801). Alcune immagini sacre di strada, che a Bologna ci
+  sono già dal Trecento, erano illuminate di notte (GB-Madonne). Nel gioco di notte restano quindi i lumi votivi alle
+  immagini sulle case e le fiaccole della guardia alle porte aperte e ai palazzi del Comune e del Podestà; le fiaccole sono
+  una scelta del gioco, non un fatto documentato.
+- **Calendario e sole**: nel 1506 vale il calendario giuliano. La riforma del 1582 salta dieci giorni (dal 4 al 15
+  ottobre), quindi nel Cinquecento le date delle fonti sono dieci giorni indietro rispetto al sole: il 15 giugno 1510
+  della missione 6 è il 25 giugno solare, già estate (WP-Gregoriano). Il gioco conta le ore come ora solare vera
+  (mezzogiorno con il sole a sud), non "all'italiana" dal tramonto come allora.
 - **Orti**: verso levante l'area dentro la terza cerchia era "ortiva e imperfettamente urbanizzata" e si è costruita fitta
   solo dopo (TCI-Levante); la veduta vaticana del 1575 mostra orti e broli nella fascia vicino alle mura.
 - **Quartieri**: dal Duecento la città è divisa in quattro quartieri amministrativi e militari, Porta Stiera,
@@ -195,6 +205,7 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
 | Statua di Giulio II di Michelangelo | 1508-1511 | WP-Statua |
 | Sant'Ambrogio nella lunetta di San Petronio | 1510 | WP-Petronio |
 | Porta Galliera attuale | 1659-1661 | WP-Mura |
+| Illuminazione pubblica a lampioni: 658 lampioni a olio nel centro | 26 settembre 1801 | SB-1801 |
 | Porta Sant'Isaia (al posto di Porta Peradelli, murata nel 1445) | 1568 | WP-Mura |
 | Ponti in pietra al posto dei ponti levatoi | 1777 | WP-Mura |
 | Portico di San Luca | dal 1674 | design |
@@ -237,6 +248,10 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
   [Galvani, Luigi](https://www.storiaememoriadibologna.it/archivio/luoghi/galvani-luigi),
   [Interventi urbanistici dopo l'Unità d'Italia](https://www.storiaememoriadibologna.it/archivio/eventi/interventi-urbanistici-dopo-lunita-ditalia),
   [Minghetti, Marco](https://www.storiaememoriadibologna.it/archivio/luoghi/minghetti-marco)
+- **SB-1801**, **SB-Illuminazione**: Salaborsa, [Cronologia di Bologna, 1801](https://www.bibliotecasalaborsa.it/bolognaonline/cronologia-di-bologna/1801)
+  e [Progetto di illuminazione pubblica](https://www.bibliotecasalaborsa.it/bolognaonline/events/progetto_di_illuminazione_pubblica)
+- **GB-Madonne**: [G. Barbi, Madonne di strada bolognesi](https://guidobarbi.it/madonne-di-strada-bolognesi-bolognese-street-madonnas/)
+- **WP-Gregoriano**: [Wikipedia, Calendario gregoriano](https://it.wikipedia.org/wiki/Calendario_gregoriano)
 - **SB-Cronologia**: [Salaborsa, Cronologia di Bologna dal 1502 al 1552](https://www.bibliotecasalaborsa.it/bolognaonline/documents/cronologia_bologna_dal_1502_al_1552)
 - **SB-Galliera**: [Salaborsa, Castello di Galliera](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/castello-di-galliera-b9114d)
 - **SB-Podesta**: [Salaborsa, Palazzo del Podestà](https://www.bibliotecasalaborsa.it/bolognaonline/mappa-degli-scrittori-e-scrittrici-a-bologna/palazzo_del_podesta)

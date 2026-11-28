@@ -19,7 +19,8 @@ namespace OmbreDiBologna.Editor
     /// Unity -batchmode -projectPath . -executeMethod OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova &lt;nome&gt; -uscita &lt;file&gt;.
     /// Prove: fossato (tuffo dalle mura e nuoto verso la riva esterna), mulino, vasca, porta (dalla città, per il varco e il ponte
     /// della porta che guarda più a nord, fino alla barriera), torre (in cima all'Asinelli: osservazione, giro della telecamera e W
-    /// premuto mentre Lucio è fermo, poi di nuovo dopo il giro).
+    /// premuto mentre Lucio è fermo, poi di nuovo dopo il giro), ciclo (Lucio fermo in Piazza Maggiore dalle 16:30 a notte fonda,
+    /// col tempo accelerato: sole, lumi e nebbia).
     /// </summary>
     [InitializeOnLoad]
     public static class ProvaBologna
@@ -36,6 +37,10 @@ namespace OmbreDiBologna.Editor
         const float DentroLAngolo = 0.8f;
         /// <summary>In batchmode i fotogrammi corrono a migliaia al secondo: il tempo di gioco avanza a passo fisso.</summary>
         const float PassoFotogramma = 1f / 60f;
+        const string ProvaCiclo = "ciclo";
+        /// <summary>Mezz'ora prima del tramonto di fine ottobre (giuliano), poi 30 minuti di gioco al secondo: alle 2 di notte in 19 s.</summary>
+        const float OraProvaCiclo = 16.5f;
+        const float AccelerazioneCiclo = 30f;
 
         sealed class Tasti
         {
@@ -51,6 +56,7 @@ namespace OmbreDiBologna.Editor
             ["vasca"] = (6f, new[] { Premi(0.5f, 0.7f, Key.Space) }),
             ["porta"] = (16f, new[] { Premi(0.5f, 16f, Key.W) }),
             ["torre"] = (11f, new[] { Premi(2f, 4f, Key.W), Premi(9.5f, 10.5f, Key.W) }),
+            [ProvaCiclo] = (19f, Array.Empty<Tasti>()),
         };
 
         static float inizio = -1f;
@@ -104,6 +110,11 @@ namespace OmbreDiBologna.Editor
         static (Vector3, Vector3, string) Partenza(string prova)
         {
             if (prova == "torre") return SullaTorre();
+            if (prova == ProvaCiclo)
+            {
+                var lucio = Object.FindAnyObjectByType<ControlloreLucio>().transform;
+                return (lucio.position, lucio.forward, "Piazza Maggiore");
+            }
             if (prova == "porta")
             {
                 var opere = OpereBologna.Calcola(StrumentiPianta.Costruisci(StrumentiPianta.Config()), StrumentiPianta.Config(),
@@ -146,6 +157,11 @@ namespace OmbreDiBologna.Editor
                 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 tastiera = InputSystem.AddDevice<Keyboard>("Tastiera di prova");
                 InputSystem.onBeforeUpdate += PremiTasti;
+                if (SessionState.GetString(ChiaveProva, "") == ProvaCiclo && CicloGiornoNotte.Corrente is { } ciclo)
+                {
+                    ciclo.PortaAllOra(OraProvaCiclo);
+                    ciclo.Accelerazione = AccelerazioneCiclo;
+                }
             }
             var t = Time.time - inizio;
             var (durata, programma) = Programmi[SessionState.GetString(ChiaveProva, "")];
@@ -158,7 +174,7 @@ namespace OmbreDiBologna.Editor
                 righe.Add(string.Format(CultureInfo.InvariantCulture,
                     "t {0:0.0} pos {1} acqua {2} tuffo {3} salute {4:0} stato {5} tasti {6}{7}",
                     t, F(lucio.transform.position), lucio.InAcqua, lucio.InTuffo, lucio.SaluteAttuale, lucio.Stato, string.Join("+", premuti),
-                    Osservazione(lucio)));
+                    Osservazione(lucio) + Atmosfera()));
             }
             if (t < durata) return;
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
@@ -177,6 +193,17 @@ namespace OmbreDiBologna.Editor
             return string.Format(CultureInfo.InvariantCulture, " osserva {0} fermo {1} telecamera {2:0.0} m imbardata {3:0} scoperti {4}",
                 osservatore.InCorso, lucio.Fermo, lucio.Telecamera.Distanza, Object.FindAnyObjectByType<Unity.Cinemachine.CinemachineOrbitalFollow>()
                     .HorizontalAxis.Value, mappa.Scoperte.Punti.Count);
+        }
+
+        static string Atmosfera()
+        {
+            var ciclo = CicloGiornoNotte.Corrente;
+            if (ciclo == null || SessionState.GetString(ChiaveProva, "") != ProvaCiclo) return "";
+            var stato = ciclo.Stato;
+            var accese = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l => l.enabled && l.type == LightType.Point);
+            return string.Format(CultureInfo.InvariantCulture, " ora {0:0.00} sole {1:0.0}° luce {2:0.00} luna {3:0.00} lumi {4:0.00} nebbia {5:0.0000} " +
+                "notte {6:0.00} punti accesi {7} nebbia scena {8:0.0000}", ciclo.Ora, ciclo.Sole.Elevazione, stato.IntensitaSole, stato.IntensitaLuna,
+                stato.LuciNotturne, stato.DensitaNebbia, stato.PesoNotte, accese, RenderSettings.fogDensity);
         }
 
         static Key[] Premuti(Tasti[] programma, float t) => programma.Where(p => t >= p.Da && t < p.A).SelectMany(p => p.Premuti).ToArray();
