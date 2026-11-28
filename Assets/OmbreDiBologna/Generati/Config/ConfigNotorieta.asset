@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eec5f67e2c14c8c3a8080c0a1513ce7f, type: 3}
+  m_Name: ConfigNotorieta
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigNotorieta
+  Massimo: 100
+  Soglie:
+  - 25
+  - 50
+  - 80
+  PuntiAvvistato: 15
+  PuntiLancio: 8
+  PuntiTaglioPanni: 12
+  PuntiStrappoBando: 6
+  PuntiAggressione: 25
+  PuntiUccisione: 40
+  VisibilitaTestimone: 0.25
+  RinforziPerLivello: 00000000010000000200000003000000
+  RaggioRinforzi: 60
+  TempoFuga: 10
+  RiduzioneBando: 15
+  DistanzaBando: 1.3
+  SottoIlBando: 2.2
+  RiduzioneCantastorie: 50
+  CostoCantastorie: 12
+  DistanzaCantastorie: 2
+  DurataCanto: 6
+  AmpiezzaGesto: 70
+  GestiAlSecondo: 0.8
+  SoldiIniziali: 30

@@ -294,13 +294,29 @@ del vicolo da 13 a 98 m e la sentinella si ferma davanti. Limiti: i lanci passan
 raccolgono; le monete in acqua richiamano lo stesso; non c'è ancora un segno di mira né un conteggio a schermo (HUD nel 5.1); come il
 resto della furtività, le distrazioni sono solo nella piazza di prova.
 
-### 3.4 Fuga e notorietà
+### 3.4 Fuga e notorietà (fatto)
 ```
 Aggiungi la notorietà: cresce se il protagonista viene visto fare cose illegali, sale il numero di
 guardie che lo cercano. Si abbassa strappando bandi dai muri o pagando un cantastorie.
 Una fuga riuscita (fuori vista per N secondi) chiude la caccia. Valori in configurazione,
 logica testata.
 ```
+
+Nota dopo l'esecuzione: la notorietà va da 0 a 100 punti, con livelli a 25, 50 e 80 (sconosciuto, notato, ricercato, famigerato).
+Alzano i punti, solo se una guardia lo vede almeno al 25% (nascondigli compresi): la caccia che comincia (15), un sasso lanciato (8;
+le monete no), la corda dei panni tagliata (12) e un bando strappato davanti a una guardia (6); aggressione (25) e uccisione (40) sono
+pronte per il 4.1. Il livello dice quante guardie lo cercano: quella che l'ha scoperto più 0, 1, 2 o 3 rinforzi, le libere più vicine
+entro 60 m; finché una guardia in caccia lo vede, le altre sanno dov'è. La caccia si chiude dopo 10 s senza che una guardia in caccia lo
+veda, e tutte tornano in ronda. Un bando strappato senza testimoni toglie 15 punti; sui muri ce n'è uno per ogni strappo che serve per
+tornare a zero, e uno appena strappato non ricompare subito. Il cantastorie, pagato 12 soldi (Lucio ne ha 30), toglie 50 punti e canta
+6 s, gesticolando; chi non è noto non paga. E ora serve a tutto: taglia la corda, strappa il bando o paga il cantastorie, il più vicino.
+Nella piazza di prova ci sono sei bandi (due dietro le case sud, due sulle facciate della piazza, uno dietro le case ovest e uno dietro
+quelle nord) e il cantastorie con la panca e il cartellone fuori dalle case sud. Provato in Play mode con `ProvaGuardie -prova
+fuga|bando|cantastorie`: a 60 punti la sentinella lo caccia a 5 s (75 punti) e chiama le guardie del mercato e della loggia; Lucio entra
+nel pozzo di luce, a 9,5 s cercano, a 17 s la fuga riesce e tornano in ronda; i due bandi dietro le case sud portano da 30 a 15 e a 0;
+il cantastorie da 60 a 10 e, finito il canto, a 0 (soldi da 30 a 6), mentre canta non prende soldi. Limiti: la notorietà non si salva
+ancora e non si vede (HUD nel 5.1); nessuno strappa un bando davanti a una guardia nelle prove (solo test EditMode); i popolani non fanno
+da testimoni; come il resto della furtività, tutto sta nella piazza di prova.
 
 ---
 

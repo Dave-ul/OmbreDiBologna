@@ -71,6 +71,20 @@ namespace OmbreDiBologna
         /// <summary>In allerta, in caccia e in ricerca la vista si allunga.</summary>
         public bool Attenta => Stato >= StatoGuardia.InAllerta;
 
+        /// <summary>
+        /// Un'altra guardia l'ha visto: questa va in caccia verso il punto (o, se lo è già, lo aggiorna) e non lo perde di vista
+        /// finché i compagni lo vedono.
+        /// </summary>
+        public void Richiama(Vector3 punto)
+        {
+            Cambia(StatoGuardia.InCaccia);
+            Segna(punto);
+            senzaVista = 0f;
+        }
+
+        /// <summary>La fuga di Lucio è riuscita: la caccia è chiusa e la guardia torna alla ronda.</summary>
+        public void Calma() => TornaTranquilla();
+
         public StatoGuardia Aggiorna(in PercezioneGuardia percezione, float dt)
         {
             TempoNelloStato += dt;

@@ -54,6 +54,9 @@ namespace OmbreDiBologna.Editor
         public static readonly Color PellePopolani = new(0.82f, 0.64f, 0.5f);
         public static readonly Color[] BerrettePopolani = { new(0.12f, 0.11f, 0.1f), new(0.5f, 0.14f, 0.12f) };
         public static readonly Color VeloPopolane = new(0.9f, 0.88f, 0.82f);
+        /// <summary>Bandi: carta di stracci e inchiostro di galla.</summary>
+        public static readonly Color Carta = new(0.88f, 0.84f, 0.72f);
+        public static readonly Color Inchiostro = new(0.13f, 0.11f, 0.1f);
 
         public static Material TintaUnita(string nome, Color colore)
         {

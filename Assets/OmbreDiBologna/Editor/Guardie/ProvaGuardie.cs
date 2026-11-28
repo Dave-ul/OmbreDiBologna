@@ -22,7 +22,10 @@ namespace OmbreDiBologna.Editor
     /// folla (Lucio cammina col gruppo della sentinella verso di lei, poi si ferma e il gruppo se ne va), tenda e tenda-in-piedi
     /// (dietro un banco, accovacciato o no, mentre passano le guardie), pozzo e pozzo-androne (nel pozzo di luce, nella parte nascosta
     /// o davanti all'androne), sasso (da fuori del vicolo est lancia un sasso in piazza oltre la sentinella), monete (in mezzo al gruppo
-    /// della sentinella getta monete verso di lei) e panni (dietro l'angolo del vicolo est taglia la corda dei panni stesi). Ogni riga ha
+    /// della sentinella getta monete verso di lei), panni (dietro l'angolo del vicolo est taglia la corda dei panni stesi), fuga (già
+    /// ricercato, si fa vedere dalla sentinella, che chiama rinforzi, e scappa nel pozzo di luce finché la fuga riesce), bando (strappa i
+    /// due bandi dietro le case sud) e cantastorie (lo paga due volte: la seconda mentre canta ancora, la terza dopo). Ogni riga ha
+    /// la notorietà, i soldi, i bandi affissi e la caccia comune; e
     /// anche la copertura di Lucio e quanto lo vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo
     /// lancio, i popolani alle monete, la corda e il cammino sulla NavMesh dalla piazza a fuori del vicolo est.
     /// </summary>
@@ -59,6 +62,11 @@ namespace OmbreDiBologna.Editor
         }
 
         const string Perimetro = "Guardia del perimetro";
+        /// <summary>In piazza sulla linea dell'androne del pozzo di luce, nel campo visivo della sentinella quando guarda a nord-ovest.</summary>
+        static readonly Vector3 VersoLAndrone = new(17.5f, 0f, 9.6f);
+        /// <summary>Notorietà di partenza: livello 2, due rinforzi; e quella di due bandi.</summary>
+        const float Ricercato = 60f;
+        const float DueBandi = 30f;
         const string Mercato = "Guardia del mercato";
         /// <summary>Nel pozzo di luce, davanti all'androne: da qui la piazza si vede, e lui si vede dalla piazza.</summary>
         static readonly Vector3 SpostamentoVersoLAndrone = new(0f, 0f, -1.6f);
@@ -81,6 +89,8 @@ namespace OmbreDiBologna.Editor
             /// <summary>Il punto guardato dalla foto dall'alto, se non è Lucio, e da dove lo si guarda.</summary>
             public Vector3? MiraFoto;
             public Vector3 DaFoto = SopraLucio;
+            /// <summary>Punti di notorietà con cui parte Lucio.</summary>
+            public float Notorieta;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -127,6 +137,22 @@ namespace OmbreDiBologna.Editor
             {
                 Durata = 30f, Partenza = () => PanniPiazza.AlGancio, Guardie = new[] { Sentinella }, Distrazioni = true,
                 Programma = new[] { Premi(1f, 1.15f, Key.E) }, Foto = new[] { 0.5f, 5f }, MiraFoto = LungoIlVicoloEst, DaFoto = DaFuoriDelVicolo,
+            },
+            ["fuga"] = new Prova
+            {
+                Durata = 24f, Partenza = () => VersoLAndrone, Notorieta = Ricercato, Guardie = Array.Empty<string>(),
+                Programma = new[] { Premi(3f, 7.5f, Key.D), Premi(7.5f, 8f, Key.W) }, Foto = new[] { 2f, 9f },
+            },
+            ["bando"] = new Prova
+            {
+                Durata = 12f, Partenza = () => NotorietaPiazza.DavantiAlBando(0), Notorieta = DueBandi, Guardie = new[] { Perimetro },
+                Programma = new[] { Premi(1f, 1.15f, Key.E), Premi(2f, 6.5f, Key.D), Premi(7.5f, 7.65f, Key.E) }, Foto = new[] { 0.5f, 8.5f },
+            },
+            ["cantastorie"] = new Prova
+            {
+                Durata = 12f, Partenza = () => NotorietaPiazza.DavantiAlCantastorie, Notorieta = Ricercato, Guardie = new[] { Perimetro },
+                Programma = new[] { Premi(1f, 1.15f, Key.E), Premi(3f, 3.15f, Key.E), Premi(8f, 8.15f, Key.E) }, Foto = new[] { 2f },
+                Imbardata = 180f,
             },
         };
 
@@ -207,6 +233,7 @@ namespace OmbreDiBologna.Editor
         static void Inizia(ControlloreLucio lucio, Prova prova)
         {
             lucio.Telecamera.Orienta(prova.Imbardata);
+            if (prova.Notorieta > 0f) lucio.GetComponent<NotorietaLucio>().ImpostaPunti(prova.Notorieta);
             Time.captureDeltaTime = PassoFotogramma;
             inizio = Time.time;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -249,7 +276,23 @@ namespace OmbreDiBologna.Editor
                     g.transform.eulerAngles.y));
             return string.Format(CultureInfo.InvariantCulture, "t {0:0.00} lucio {1} {2} {3} vicini {4} rumori {5} tasti {6}{7}", t,
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
-                string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : ""));
+                RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : ""));
+        }
+
+        static string RigaNotorieta(ControlloreLucio lucio)
+        {
+            if (!lucio.TryGetComponent<NotorietaLucio>(out var notorieta)) return "";
+            var gestore = Object.FindAnyObjectByType<GestoreCaccia>();
+            var albo = Object.FindAnyObjectByType<AlboBandi>();
+            var cantastorie = Object.FindAnyObjectByType<Cantastorie>();
+            var interazioni = lucio.GetComponent<InterazioniLucio>();
+            var caccia = gestore == null ? "nessuna" : string.Format(CultureInfo.InvariantCulture, "{0} fuori vista {1:0.0} cacce {2} fughe {3} chiamate {4}",
+                gestore.Caccia.InCorso ? "in corso" : "no", gestore.Caccia.FuoriVista, gestore.Caccia.Cacce, gestore.Caccia.FugheRiuscite, gestore.Chiamate);
+            return string.Format(CultureInfo.InvariantCulture,
+                " | notorieta {0:0.0} livello {1} reati {2} soldi {3} bandi {4}/{5} caccia {6} interazioni {7} {8} cantastorie {9} pagato {10}",
+                notorieta.Punti, notorieta.Livello, notorieta.ReatiVisti, notorieta.Soldi, albo != null ? albo.Affissi : 0, albo != null ? albo.Totale : 0,
+                caccia, interazioni != null ? interazioni.Fatte : 0, interazioni != null ? interazioni.Ultima : "",
+                cantastorie != null && cantastorie.Canta ? "canta" : "zitto", cantastorie != null ? cantastorie.Pagato : 0);
         }
 
         static string Distrazioni(ControlloreLucio lucio)

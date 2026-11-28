@@ -178,6 +178,19 @@ china), `PanniStesi` (il rumore parte prima di accendere il mucchio, se no il mu
 che scava ed è spento nel builder, così non entra nella NavMesh). Piazza: `PanniPiazza` nel vicolo est, gancio girato l'angolo sulla
 facciata di fuori. `TelecameraLucio.Orienta` gira la telecamera per le prove senza mouse.
 
+Fuga e notorietà (prompt 3.4): logica pura in `Runtime/Notorieta`. `Notorieta` (punti da 0 al massimo, livelli alle `Soglie`, `Reato`
+con i suoi punti, `StrappaBando` che senza testimoni abbassa e visto è un reato, `PagaCantastorie` con la `Borsa` di soldi, un bando
+affisso per ogni strappo che serve per tornare a zero), `CacciaComune` (comincia con la prima guardia in caccia, si chiude dopo
+`TempoFuga` secondi senza che una guardia in caccia lo veda o quando nessuna è più coinvolta), `Rinforzi` (1 + `RinforziPerLivello`
+guardie, le libere più vicine in pianta) e `AffissioneBandi` (prima i mai strappati, poi i più vecchi). Costanti in
+`Generati/Config/ConfigNotorieta`. In scena: `NotorietaLucio` su Lucio (testimone è una guardia con `UltimaVisibilita` almeno
+`VisibilitaTestimone`, quindi i nascondigli valgono), `GestoreCaccia` in `LateUpdate`, dopo le guardie (avvistamento = reato all'inizio
+della caccia, poi finché una in caccia lo vede `Guardia.Richiama` le coinvolte e i rinforzi sull'ultimo punto; chiusa, `Guardia.Calma`),
+`AlboBandi` con i `Bando`, `Cantastorie`. E è comune: `Interazione` (registro statico, `Distanza` o -1, `Esegui`) per `PanniStesi`,
+`Bando` e `Cantastorie`, e `InterazioniLucio` sceglie la più vicina (`SceltaInterazione`); `DistrazioniLucio` non legge più E. Reati
+oggi: avvistato, sasso lanciato, corda tagliata, bando strappato; aggressione e uccisione aspettano il 4.1. Piazza: `NotorietaPiazza`
+(sei bandi, cantastorie con panca e cartellone fuori dalle case sud, figura da `CostruttorePopolano.CreaFigura`).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -188,9 +201,9 @@ Fotografie e prove senza finestre (Editor chiuso):
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
-  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni [-foto <cartella>]`, che scrive ogni 0,25 s
+  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie [-foto <cartella>]`, che scrive ogni 0,25 s
   copertura e popolani vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, i gruppi
-  della folla e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
+  della folla, notorietà, soldi, bandi e caccia comune e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
   `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va
   dalle 16:30 a notte fonda con il tempo accelerato e scrive sole, lumi accesi e nebbia. Servono tre accorgimenti,
   tutti in `ProvaBologna`: `EditorApplication.QueuePlayerLoopUpdate()` a ogni aggiornamento (altrimenti il gioco non avanza),

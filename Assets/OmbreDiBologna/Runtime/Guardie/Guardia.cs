@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -17,6 +18,8 @@ namespace OmbreDiBologna
         const float FrazioneFermata = 0.5f;
         /// <summary>Un punto spostato meno di questa frazione della distanza d'arrivo non ricalcola il percorso.</summary>
         const float FrazioneNuovoPercorso = 0.5f;
+        static readonly List<Guardia> attive = new();
+
         [SerializeField] ConfigGuardie config;
         [SerializeField] TappaRonda[] tappe;
         [SerializeField] ControlloreLucio bersaglio;
@@ -45,6 +48,15 @@ namespace OmbreDiBologna
         /// <summary>Quanto lo vedrebbe se non fosse nascosto, per le prove: raggi e campo visivo soltanto.</summary>
         public float VisibilitaSenzaNascondigli { get; private set; }
         public ConfigGuardie Config => config;
+        public static IReadOnlyList<Guardia> Attive => attive;
+        /// <summary>In caccia o in ricerca: è dentro la caccia comune del <see cref="GestoreCaccia"/>.</summary>
+        public bool Coinvolta => Stato is StatoGuardia.InCaccia or StatoGuardia.Ricerca;
+
+        /// <summary>Un'altra guardia vede Lucio lì: questa lo caccia (vedi <see cref="MacchinaGuardia.Richiama"/>).</summary>
+        public void Richiama(Vector3 punto) => macchina?.Richiama(punto);
+
+        /// <summary>La fuga di Lucio è riuscita: torna alla ronda.</summary>
+        public void Calma() => macchina?.Calma();
 
         public void Imposta(ConfigGuardie config, TappaRonda[] tappe, ControlloreLucio bersaglio, LayerMask ostacoli, int seme)
         {
@@ -76,9 +88,17 @@ namespace OmbreDiBologna
             if (bersaglio == null) bersaglio = FindAnyObjectByType<ControlloreLucio>();
         }
 
-        void OnEnable() => CanaleRumori.Emesso += Ascolta;
+        void OnEnable()
+        {
+            CanaleRumori.Emesso += Ascolta;
+            attive.Add(this);
+        }
 
-        void OnDisable() => CanaleRumori.Emesso -= Ascolta;
+        void OnDisable()
+        {
+            CanaleRumori.Emesso -= Ascolta;
+            attive.Remove(this);
+        }
 
         void Ascolta(Rumore rumore)
         {

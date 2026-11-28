@@ -7,9 +7,9 @@ namespace OmbreDiBologna
     /// <summary>
     /// Panni stesi su una corda tra due case, legata a un gancio sul muro ad altezza di mano. Tagliata (<see cref="CordaPanni"/>), corda e
     /// panni cadono; a terra il rumore è una distrazione, e il mucchio (collider e <see cref="NavMeshObstacle"/> che scava la NavMesh)
-    /// chiude il vicolo alle guardie. È basso perché Lucio lo scavalchi in corsa libera.
+    /// chiude il vicolo alle guardie. È basso perché Lucio lo scavalchi in corsa libera. Tagliare la corda davanti a una guardia è un reato.
     /// </summary>
-    public sealed class PanniStesi : MonoBehaviour
+    public sealed class PanniStesi : Interazione
     {
         static readonly List<PanniStesi> attivi = new();
 
@@ -49,9 +49,31 @@ namespace OmbreDiBologna
             mucchio.SetActive(false);
         }
 
-        void OnEnable() => attivi.Add(this);
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            attivi.Add(this);
+        }
 
-        void OnDisable() => attivi.Remove(this);
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            attivi.Remove(this);
+        }
+
+        public override float Distanza(Vector3 piedi)
+        {
+            if (!PuoTagliare(piedi)) return -1f;
+            var verso = gancio.position - piedi;
+            return new Vector2(verso.x, verso.z).magnitude;
+        }
+
+        public override bool Esegui(GameObject lucio)
+        {
+            if (!Taglia(lucio.transform.position)) return false;
+            if (lucio.TryGetComponent<NotorietaLucio>(out var notorieta)) notorieta.Segnala(Reato.TaglioPanni);
+            return true;
+        }
 
         public bool PuoTagliare(Vector3 piedi) => corda.PuoTagliare(piedi, gancio.position);
 

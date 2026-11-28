@@ -79,8 +79,32 @@ namespace OmbreDiBologna.Editor
             collider.center = Vector3.up * (aspetto.Altezza * 0.5f);
             Popolano.AdattaAgente(go.AddComponent<NavMeshAgent>(), config, aspetto.Altezza);
             var popolano = go.AddComponent<Popolano>();
+            var perni = CreaFigura(go.transform, aspetto, materiali);
+            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra, aspetto.Fase);
+            LivelliFisici.ImpostaRicorsivo(go, livello);
+            return popolano;
+        }
+
+        /// <summary>La figura con i perni di spalle e anche, per chi la anima.</summary>
+        public readonly struct Perni
+        {
+            public readonly Transform Figura, SpallaSinistra, SpallaDestra, AncaSinistra, AncaDestra;
+
+            public Perni(Transform figura, Transform spallaSinistra, Transform spallaDestra, Transform ancaSinistra, Transform ancaDestra)
+            {
+                Figura = figura;
+                SpallaSinistra = spallaSinistra;
+                SpallaDestra = spallaDestra;
+                AncaSinistra = ancaSinistra;
+                AncaDestra = ancaDestra;
+            }
+        }
+
+        /// <summary>Solo la figura di primitive, figlia di <paramref name="genitore"/>, senza collider né NavMeshAgent (il cantastorie).</summary>
+        public static Perni CreaFigura(Transform genitore, in Aspetto aspetto, Materiali materiali)
+        {
             var figura = new GameObject("Figura").transform;
-            figura.SetParent(go.transform, false);
+            figura.SetParent(genitore, false);
             var veste = materiali.Vesti[aspetto.Veste % materiali.Vesti.Length];
             CreaBustoETesta(figura, aspetto, veste, materiali);
             var gambe = aspetto.Donna ? veste : materiali.Calze;
@@ -92,9 +116,7 @@ namespace OmbreDiBologna.Editor
                 LunghezzaBraccio * aspetto.Altezza, veste);
             var spallaDestra = Arto("Spalla destra", "Braccio", figura, ScostamentoSpalle, QuotaSpalle * aspetto.Altezza, DiametroBraccio,
                 LunghezzaBraccio * aspetto.Altezza, veste);
-            popolano.Imposta(config, figura, spallaSinistra, spallaDestra, ancaSinistra, ancaDestra, aspetto.Fase);
-            LivelliFisici.ImpostaRicorsivo(go, livello);
-            return popolano;
+            return new Perni(figura, spallaSinistra, spallaDestra, ancaSinistra, ancaDestra);
         }
 
         static void CreaBustoETesta(Transform figura, in Aspetto aspetto, Material veste, Materiali materiali)
