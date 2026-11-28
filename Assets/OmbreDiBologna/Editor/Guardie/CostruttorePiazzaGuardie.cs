@@ -13,7 +13,9 @@ namespace OmbreDiBologna.Editor
     /// e a ovest, un pozzo di luce a est, la loggia, il pozzo, i banchi del mercato con le tende, casse e un carro (<see cref="EdificiPiazza"/>,
     /// <see cref="BanchiPiazza"/>), i panni stesi nel vicolo nord (<see cref="PanniPiazza"/>), la NavMesh, quattro guardie dell'Ordine (ronda del perimetro, loggia, sentinella al vicolo est, mercato)
     /// e quattro gruppi di popolani (<see cref="FollaPiazza"/>), i bandi sui muri, il cantastorie e il gestore della caccia
-    /// (<see cref="NotorietaPiazza"/>). Lucio parte fuori, nel vicolo sud, con sassi e monete da lanciare e qualche soldo.
+    /// (<see cref="NotorietaPiazza"/>). Le guardie hanno la spada in mano, Lucio pugnale e spada (<see cref="ArmiCombattimento"/>),
+    /// le pose del combattimento (<see cref="AspettoCombattimento"/>) e il gestore dei turni (<see cref="GestoreCombattimento"/>).
+    /// Lucio parte fuori, nel vicolo sud, con sassi e monete da lanciare e qualche soldo.
     /// </summary>
     public static class CostruttorePiazzaGuardie
     {
@@ -61,6 +63,7 @@ namespace OmbreDiBologna.Editor
             var folla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
             var distrazioni = AssetGenerati.Configurazione<ConfigDistrazioni>("ConfigDistrazioni");
             var notorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            var combattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var livelloGuardie = LivelliFisici.Assicura(LivelliFisici.Guardie);
             var livelloFolla = LivelliFisici.Assicura(LivelliFisici.Folla);
@@ -69,8 +72,9 @@ namespace OmbreDiBologna.Editor
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
             var radice = new GameObject("Piazza delle guardie").transform;
+            var materiali = new CostruttoreGuardia.Materiali(guardie);
             // Lucio prima della piazza, perché bandi e caccia lo conoscano: non è figlio della piazza e non entra nella NavMesh.
-            var lucio = CreaLucio(guardie, distrazioni, notorieta, ostacoli);
+            var lucio = CreaLucio(guardie, distrazioni, notorieta, combattimento, materiali, ostacoli);
             var notorietaLucio = lucio.GetComponent<NotorietaLucio>();
             var banchi = CreaPiazza(radice, distrazioni, out var legno, out var teli);
             var bandi = NotorietaPiazza.CreaBandiECantastorie(radice, notorieta, notorietaLucio, new NotorietaPiazza.Materiali(
@@ -78,10 +82,11 @@ namespace OmbreDiBologna.Editor
                 MaterialiPalestra.TintaUnita("Palestra_Inchiostro", MaterialiPalestra.Inchiostro), legno, teli), livelloFolla);
             var superficie = CreaNavMesh(radice, ostacoli);
             NotorietaPiazza.CreaGestore(notorieta, notorietaLucio);
-            var materiali = new CostruttoreGuardia.Materiali(guardie);
+            CreaGestoreCombattimento(combattimento);
             var gruppo = Gruppo("Guardie", null);
             for (var i = 0; i < Ronde.Length; i++)
-                CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, materiali, lucio, ostacoli, livelloGuardie, i + 1);
+                CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, combattimento, materiali, lucio, ostacoli,
+                    livelloGuardie, i + 1);
             var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
@@ -91,8 +96,16 @@ namespace OmbreDiBologna.Editor
             var triangoli = NavMesh.CalculateTriangulation().indices.Length / 3;
             return $"Scena salvata in {PercorsoScena}: {Ronde.Length} guardie, {popolani} popolani, {banchi} banchi, " +
                    $"{radice.GetComponentsInChildren<Nascondiglio>().Length} nascondigli, " +
-                   $"{radice.GetComponentsInChildren<PanniStesi>().Length} corde di panni, {bandi} bandi, " +
+                   $"{radice.GetComponentsInChildren<PanniStesi>().Length} corde di panni, {bandi} bandi, combattimento a turni, " +
                    $"{radice.GetComponentsInChildren<Cantastorie>().Length} cantastorie, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
+        }
+
+        /// <summary>Il gestore dei turni d'attacco delle guardie, accanto al gestore della caccia.</summary>
+        static GestoreCombattimento CreaGestoreCombattimento(ConfigCombattimento config)
+        {
+            var gestore = new GameObject("Combattimento").AddComponent<GestoreCombattimento>();
+            gestore.Imposta(config);
+            return gestore;
         }
 
         static TappaRonda[] Tappe((float X, float Z, float Sosta, float Imbardata)[] dati)
@@ -111,19 +124,24 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>
-        /// Lucio con i rumori dei passi, le distrazioni (sassi grigi, monete d'ocra), le interazioni con E, la notorietà con la borsa e
-        /// un ostacolo della NavMesh, perché i popolani lo scansino invece di passargli addosso.
+        /// Lucio con i rumori dei passi, le distrazioni (sassi grigi, monete d'ocra), le interazioni con E, la notorietà con la borsa,
+        /// il combattimento con pugnale e spada e un ostacolo della NavMesh, perché i popolani lo scansino invece di passargli addosso.
         /// </summary>
-        static ControlloreLucio CreaLucio(ConfigGuardie guardie, ConfigDistrazioni distrazioni, ConfigNotorieta notorieta, LayerMask ostacoli)
+        static ControlloreLucio CreaLucio(ConfigGuardie guardie, ConfigDistrazioni distrazioni, ConfigNotorieta notorieta,
+            ConfigCombattimento combattimento, CostruttoreGuardia.Materiali materiali, LayerMask ostacoli)
         {
             var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
+            var occultamento = AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento");
             var lucio = CostruttoreLucio.Crea(PartenzaLucio, movimento,
                 AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),
                 AssetGenerati.Configurazione<ConfigTelecamera>("ConfigTelecamera"),
                 AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua"),
                 AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"),
-                AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
+                occultamento);
+            var combattente = lucio.gameObject.AddComponent<CombattimentoLucio>();
+            combattente.Imposta(combattimento, lucio.GetComponent<ComandiGiocatore>());
+            ArmiCombattimento.ArmaLucio(lucio, combattente, movimento, occultamento, materiali.Ferro, materiali.Elsa);
             lucio.gameObject.AddComponent<RumoriLucio>().Imposta(guardie);
             lucio.gameObject.AddComponent<NotorietaLucio>().Imposta(notorieta);
             lucio.gameObject.AddComponent<InterazioniLucio>().Imposta(lucio.GetComponent<ComandiGiocatore>());

@@ -4,7 +4,7 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Barra del sospetto sopra la testa della guardia, sempre girata verso la telecamera: si riempie da sinistra col sospetto e
-    /// prende il colore dello stato. Da tranquilla e senza sospetto non si vede.
+    /// prende il colore dello stato. Da tranquilla e senza sospetto non si vede; abbattuta sparisce.
     /// </summary>
     public sealed class BarraSospetto : MonoBehaviour
     {
@@ -36,7 +36,7 @@ namespace OmbreDiBologna
         void LateUpdate()
         {
             var config = guardia.Config;
-            var visibile = guardia.Stato != StatoGuardia.Tranquilla || guardia.Sospetto > 0f;
+            var visibile = !guardia.Abbattuta && (guardia.Stato != StatoGuardia.Tranquilla || guardia.Sospetto > 0f);
             sfondo.enabled = visibile;
             riempimento.enabled = visibile;
             if (!visibile) return;

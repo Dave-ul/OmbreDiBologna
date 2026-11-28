@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c9eecfb1a128e6ef8507ca875c396bc, type: 3}
+  m_Name: ConfigCombattimento
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigCombattimento
+  Pugnale:
+    Danno: 18
+    Portata: 1.7
+    Angolo: 70
+    Anticipo: 0.15
+    Recupero: 0.25
+    Ricarica: 0.45
+    FinestraParata: 0.2
+    MoltiplicatoreContrattacco: 3.5
+  Spada:
+    Danno: 28
+    Portata: 2.1
+    Angolo: 100
+    Anticipo: 0.3
+    Recupero: 0.35
+    Ricarica: 0.7
+    FinestraParata: 0.3
+    MoltiplicatoreContrattacco: 2
+  RecuperoParata: 0.35
+  RicaricaParata: 0.6
+  FinestraContrattacco: 1
+  DurataSchivata: 0.35
+  InvulnerabilitaSchivata: 0.3
+  DistanzaSchivata: 3
+  RicaricaSchivata: 0.8
+  BarcolloLucio: 0.45
+  MemoriaComando: 0.25
+  ArmaGuardia:
+    Danno: 20
+    Portata: 1.9
+    Angolo: 90
+    Anticipo: 0.6
+    Recupero: 0.6
+    Ricarica: 0
+    FinestraParata: 0
+    MoltiplicatoreContrattacco: 1
+  SaluteGuardia: 60
+  SbilanciamentoGuardia: 1.2
+  BarcolloGuardia: 0.4
+  AngoloDifesa: 120
+  DistanzaIngaggio: 6
+  DistanzaAttesa: 3.5
+  RotazioneInAttacco: 90
+  DislivelloMassimo: 1
+  AngoloInizioAttacco: 40
+  PausaTraTurni: 0.8
+  DurataMassimaTurno: 4
+  RaggioAggancio: 3.5
+  AngoloAggancio: 120

@@ -191,6 +191,26 @@ della caccia, poi finché una in caccia lo vede `Guardia.Richiama` le coinvolte 
 oggi: avvistato, sasso lanciato, corda tagliata, bando strappato; aggressione e uccisione aspettano il 4.1. Piazza: `NotorietaPiazza`
 (sei bandi, cantastorie con panca e cartellone fuori dalle case sud, figura da `CostruttorePopolano.CreaFigura`).
 
+Combattimento (prompt 4.1): logica pura in `Runtime/Combattimento`. `CombattenteLucio` (fasi Pronto, Anticipo, Recupero, Parata,
+RecuperoParata, Schivata, Barcollo; le pressioni restano in memoria per `MemoriaComando`; le ricariche di attacco, parata e schivata
+contano dall'inizio dell'azione; la parata ferma un colpo per la `FinestraParata` dell'arma e apre la `FinestraContrattacco`, in cui
+l'attacco moltiplica il danno; la schivata è invulnerabile per `InvulnerabilitaSchivata`) e `CombattenteGuardia` (Attesa, Anticipo,
+Recupero, Sbilanciata, Barcollo, Abbattuta: in attesa blocca i colpi semplici di Lucio davanti a sé nell'`AngoloDifesa`; mentre
+carica non si ferma; parata da Lucio si sbilancia; colpita in attesa o in recupero barcolla, senza ripartire se già barcolla).
+`TurniAttacco` dà il turno a una guardia pronta alla volta (prima chi non l'ha mai avuto o l'ha avuto meno di recente, poi la più
+vicina), lo toglie quando il suo attacco finisce o lei esce, poi aspetta `PausaTraTurni`. `Colpo` e `SceltaBersaglio` (portata, arco,
+dislivello, aggancio), `PoseCombattimento` (braccio, inclinazione, a terra). Costanti in `Generati/Config/ConfigCombattimento`
+(pugnale rapido, il suo contrattacco abbatte una guardia sana; spada con più danno, portata e finestra di parata). In scena:
+`CombattimentoLucio` su Lucio (F o clic sinistro attacca, R o clic destro para, Alt sinistro schiva, X cambia arma; il clic che
+riprende il cursore non attacca; si gira verso la guardia più vicina nell'arco della telecamera, se no tutto intorno; senza
+direzione schiva lontano da chi attacca; reato Aggressione al primo colpo su una guardia, Uccisione all'abbattimento, visti dalle
+altre), `ControlloreLucio.Combattimento.cs` (impegnato non cammina, la schivata muove il corpo, `Ferisci`, `Sconfitte`; chi combatte
+non si nasconde), `Guardia.Combattimento.cs` (in caccia entro `DistanzaIngaggio` combatte: col turno si avvicina e carica, senza
+resta a `DistanzaAttesa`; abbattuta spegne agente, collider e componente ed esce da `Guardia.Attive`), `GestoreCombattimento`
+(ordine -50, prima di Lucio a -10 e delle guardie). Finito un attacco la guardia chiama `GestoreCombattimento.Fine` nello stesso
+fotogramma: altrimenti, tornata pronta col turno, ricominciava subito e il turno non passava mai. `AspettoCombattimento` muove il
+braccio con l'arma e sdraia le abbattute (`Editor/Guardie/ArmiCombattimento`). Per ora solo nella piazza di prova.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -201,7 +221,7 @@ Fotografie e prove senza finestre (Editor chiuso):
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
-  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie [-foto <cartella>]`, che scrive ogni 0,25 s
+  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie|duello|parata|spada|schivata|turni|sconfitta [-foto <cartella>]`, che scrive ogni 0,25 s
   copertura e popolani vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, i gruppi
   della folla, notorietà, soldi, bandi e caccia comune e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
   `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va

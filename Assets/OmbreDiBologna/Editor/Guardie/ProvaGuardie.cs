@@ -24,10 +24,15 @@ namespace OmbreDiBologna.Editor
     /// o davanti all'androne), sasso (da fuori del vicolo est lancia un sasso in piazza oltre la sentinella), monete (in mezzo al gruppo
     /// della sentinella getta monete verso di lei), panni (dietro l'angolo del vicolo est taglia la corda dei panni stesi), fuga (già
     /// ricercato, si fa vedere dalla sentinella, che chiama rinforzi, e scappa nel pozzo di luce finché la fuga riesce), bando (strappa i
-    /// due bandi dietro le case sud) e cantastorie (lo paga due volte: la seconda mentre canta ancora, la terza dopo). Ogni riga ha
-    /// la notorietà, i soldi, i bandi affissi e la caccia comune; e
-    /// anche la copertura di Lucio e quanto lo vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo
-    /// lancio, i popolani alle monete, la corda e il cammino sulla NavMesh dalla piazza a fuori del vicolo est.
+    /// due bandi dietro le case sud) e cantastorie (lo paga due volte: la seconda mentre canta ancora, la terza dopo).
+    /// Le prove di combattimento mettono Lucio davanti alla sentinella: duello (attacchi semplici con F), parata e spada (un
+    /// giocatore finto para appena una guardia carica e contrattacca, col pugnale o con la spada), schivata (schiva con Alt all'ultimo
+    /// momento), turni (già ricercato, più guardie che si danno il turno mentre lui para) e sconfitta (non si difende e la salute
+    /// finisce). Ogni riga ha la notorietà, i soldi, i bandi affissi e la caccia comune; anche la copertura di Lucio e quanto lo
+    /// vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo lancio, i popolani alle monete, la corda
+    /// e il cammino sulla NavMesh dalla piazza a fuori del vicolo est. Le prove di combattimento aggiungono fase e arma di Lucio,
+    /// salute, sconfitte, colpi dati, bloccati e a vuoto, parate, schivate, subiti, abbattute, contrattacco, il turno e, per ogni
+    /// guardia, la sua fase, la salute, l'ingaggio, la distanza, gli attacchi e i colpi inferti.
     /// </summary>
     [InitializeOnLoad]
     public static class ProvaGuardie
@@ -62,6 +67,13 @@ namespace OmbreDiBologna.Editor
         }
 
         const string Perimetro = "Guardia del perimetro";
+        /// <summary>Quanto prima del colpo in arrivo il giocatore finto schiva (s).</summary>
+        const float AnticipoSchivata = 0.12f;
+        /// <summary>Il giocatore finto para quando il colpo arriva entro questa frazione della finestra di parata dell'arma.</summary>
+        const float FrazioneFinestraParata = 0.5f;
+        static readonly Key[] NessunTasto = Array.Empty<Key>();
+        /// <summary>Il giocatore finto: para, para e contrattacca, o schiva da solo quando una guardia carica.</summary>
+        enum Riflessi { Nessuno, Para, ParaEContrattacca, Schiva }
         /// <summary>In piazza sulla linea dell'androne del pozzo di luce, nel campo visivo della sentinella quando guarda a nord-ovest.</summary>
         static readonly Vector3 VersoLAndrone = new(17.5f, 0f, 9.6f);
         /// <summary>Notorietà di partenza: livello 2, due rinforzi; e quella di due bandi.</summary>
@@ -91,6 +103,12 @@ namespace OmbreDiBologna.Editor
             public Vector3 DaFoto = SopraLucio;
             /// <summary>Punti di notorietà con cui parte Lucio.</summary>
             public float Notorieta;
+            /// <summary>Scrive anche il combattimento: fase e arma di Lucio, salute, colpi e turni, e ogni guardia che combatte.</summary>
+            public bool Combattimento;
+            /// <summary>Il giocatore finto che reagisce alle guardie, se c'è.</summary>
+            public Riflessi Riflessi;
+            /// <summary>L'arma con cui parte Lucio.</summary>
+            public Arma Arma = Arma.Pugnale;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -154,6 +172,36 @@ namespace OmbreDiBologna.Editor
                 Programma = new[] { Premi(1f, 1.15f, Key.E), Premi(3f, 3.15f, Key.E), Premi(8f, 8.15f, Key.E) }, Foto = new[] { 2f },
                 Imbardata = 180f,
             },
+            ["duello"] = new Prova
+            {
+                Durata = 20f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true, Guardie = new[] { Sentinella },
+                Programma = Ripeti(2f, 18f, 0.6f, 0.1f, Key.F), Foto = new[] { 3f, 3.5f, 4f },
+            },
+            ["parata"] = new Prova
+            {
+                Durata = 20f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true,
+                Riflessi = Riflessi.ParaEContrattacca, Guardie = new[] { Sentinella }, Foto = new[] { 3f, 4f },
+            },
+            ["spada"] = new Prova
+            {
+                Durata = 20f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true,
+                Riflessi = Riflessi.ParaEContrattacca, Arma = Arma.Spada, Guardie = new[] { Sentinella },
+            },
+            ["schivata"] = new Prova
+            {
+                Durata = 20f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true,
+                Riflessi = Riflessi.Schiva, Guardie = new[] { Sentinella },
+            },
+            ["turni"] = new Prova
+            {
+                Durata = 40f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true, Notorieta = Ricercato,
+                Riflessi = Riflessi.Para, Guardie = Array.Empty<string>(),
+            },
+            ["sconfitta"] = new Prova
+            {
+                Durata = 25f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true, Notorieta = Ricercato,
+                Guardie = Array.Empty<string>(),
+            },
         };
 
         static float inizio = -1f;
@@ -162,6 +210,14 @@ namespace OmbreDiBologna.Editor
         static readonly List<string> righe = new();
 
         static Tasti Premi(float da, float a, params Key[] tasti) => new() { Da = da, A = a, Premuti = tasti };
+
+        /// <summary>Il tasto premuto per <paramref name="durata"/> secondi ogni <paramref name="ogni"/> secondi, da <paramref name="da"/> ad <paramref name="a"/>.</summary>
+        static Tasti[] Ripeti(float da, float a, float ogni, float durata, Key tasto)
+        {
+            var tasti = new List<Tasti>();
+            for (var t = da; t < a; t += ogni) tasti.Add(Premi(t, t + durata, tasto));
+            return tasti.ToArray();
+        }
 
         static ProvaGuardie()
         {
@@ -217,7 +273,7 @@ namespace OmbreDiBologna.Editor
             if (t >= prossimaRiga)
             {
                 prossimaRiga = t + Passo;
-                righe.Add(Riga(t, lucio, prova, Premuti(prova.Programma, t)));
+                righe.Add(Riga(t, lucio, prova, Premuti(prova, t)));
             }
             ScattaSeEOra(prova, t, lucio);
             if (t < prova.Durata) return;
@@ -234,6 +290,7 @@ namespace OmbreDiBologna.Editor
         {
             lucio.Telecamera.Orienta(prova.Imbardata);
             if (prova.Notorieta > 0f) lucio.GetComponent<NotorietaLucio>().ImpostaPunti(prova.Notorieta);
+            if (prova.Combattimento) lucio.GetComponent<CombattimentoLucio>().Combattente.ImpostaArma(prova.Arma);
             Time.captureDeltaTime = PassoFotogramma;
             inizio = Time.time;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -269,14 +326,43 @@ namespace OmbreDiBologna.Editor
         static string Riga(float t, ControlloreLucio lucio, Prova prova, Key[] premuti)
         {
             var rumori = lucio.TryGetComponent<RumoriLucio>(out var r) ? r.Fatti : 0;
-            var guardie = Object.FindObjectsByType<Guardia>(FindObjectsSortMode.None).OrderBy(g => g.name, StringComparer.Ordinal)
-                .Where(g => prova.Guardie.Length == 0 || prova.Guardie.Contains(g.name))
+            var guardie = GuardieDellaProva(prova)
                 .Select(g => string.Format(CultureInfo.InvariantCulture, " | {0}: {1} {2:0.00} {3} vede {4:0.00} senza nascondigli {5:0.00} pos {6} imb {7:0}",
                     g.name, g.Stato, g.Sospetto, g.Azione, g.UltimaVisibilita, g.VisibilitaSenzaNascondigli, F(g.transform.position),
                     g.transform.eulerAngles.y));
             return string.Format(CultureInfo.InvariantCulture, "t {0:0.00} lucio {1} {2} {3} vicini {4} rumori {5} tasti {6}{7}", t,
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
-                RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : ""));
+                RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : "") +
+                RigaCombattimento(lucio, prova));
+        }
+
+        static IEnumerable<Guardia> GuardieDellaProva(Prova prova) =>
+            Object.FindObjectsByType<Guardia>(FindObjectsSortMode.None).OrderBy(g => g.name, StringComparer.Ordinal)
+                .Where(g => prova.Guardie.Length == 0 || prova.Guardie.Contains(g.name));
+
+        /// <summary>Fase e arma di Lucio, salute, colpi e turni, e per ogni guardia della prova la sua parte di combattimento.</summary>
+        static string RigaCombattimento(ControlloreLucio lucio, Prova prova)
+        {
+            if (!prova.Combattimento || !lucio.TryGetComponent<CombattimentoLucio>(out var combattimento)) return "";
+            var gestore = GestoreCombattimento.Attivo;
+            var turno = gestore == null || gestore.DiTurno == null ? "nessuno" : gestore.DiTurno.name;
+            var dati = gestore != null && gestore.Turni != null ? gestore.Turni.TurniDati : 0;
+            var combattente = combattimento.Combattente;
+            var testo = string.Format(CultureInfo.InvariantCulture,
+                " | combattimento {0} arma {1} salute {2:0} sconfitte {3} dati {4} bloccati {5} vuoto {6} parate {7} schivate {8} subiti {9} " +
+                "abbattute {10} contrattacco {11} turno {12} turni dati {13}",
+                combattente.Fase, combattente.Arma, lucio.SaluteAttuale, lucio.Sconfitte, combattimento.ColpiDati, combattimento.ColpiBloccati,
+                combattimento.ColpiAVuoto, combattimento.Parate, combattimento.Schivate, combattimento.ColpiSubiti, combattimento.Abbattute,
+                combattente.ContrattaccoPronto, turno, dati);
+            return testo + string.Concat(GuardieDellaProva(prova).Select(g => RigaGuardiaCheCombatte(g)));
+        }
+
+        static string RigaGuardiaCheCombatte(Guardia guardia)
+        {
+            var combattente = guardia.Combattente;
+            return string.Format(CultureInfo.InvariantCulture, " | {0} combatte: {1} salute {2:0} ingaggio {3} distanza {4:0.0} attacchi {5} inferti {6}",
+                guardia.name, combattente == null ? "senza config" : combattente.Fase.ToString(), combattente == null ? 0f : combattente.Salute,
+                guardia.InCombattimento, guardia.DistanzaDaLucio, guardia.Attacchi, guardia.ColpiInferti);
         }
 
         static string RigaNotorieta(ControlloreLucio lucio)
@@ -321,12 +407,45 @@ namespace OmbreDiBologna.Editor
 
         static Key[] Premuti(Tasti[] programma, float t) => programma.Where(p => t >= p.Da && t < p.A).SelectMany(p => p.Premuti).ToArray();
 
+        /// <summary>I tasti del programma più quelli del giocatore finto.</summary>
+        static Key[] Premuti(Prova prova, float t) =>
+            Premuti(prova.Programma, t).Concat(TastiRiflessi(prova)).Distinct().ToArray();
+
+        /// <summary>Il giocatore finto para o schiva quando il colpo di una guardia sta per arrivare, e contrattacca appena può.</summary>
+        static Key[] TastiRiflessi(Prova prova)
+        {
+            var combattimento = Object.FindAnyObjectByType<CombattimentoLucio>();
+            if (prova.Riflessi == Riflessi.Nessuno || combattimento == null) return NessunTasto;
+            var arrivo = ColpoInArrivo();
+            if (prova.Riflessi == Riflessi.Schiva) return arrivo <= AnticipoSchivata ? new[] { Key.LeftAlt } : NessunTasto;
+            var para = arrivo <= combattimento.Combattente.Parametri.FinestraParata * FrazioneFinestraParata;
+            if (prova.Riflessi == Riflessi.Para) return para ? new[] { Key.R } : NessunTasto;
+            if (combattimento.Combattente.ContrattaccoPronto) return para ? new[] { Key.R, Key.F } : new[] { Key.F };
+            return para ? new[] { Key.R } : NessunTasto;
+        }
+
+        /// <summary>Secondi al colpo di guardia in arrivo più vicino; infinito se nessuna sta caricando.</summary>
+        static float ColpoInArrivo()
+        {
+            var minimo = float.PositiveInfinity;
+            var attive = Guardia.Attive;
+            for (var i = 0; i < attive.Count; i++)
+            {
+                var guardia = attive[i];
+                var combattente = guardia.Combattente;
+                if (!guardia.InCombattimento || combattente == null || combattente.Fase != FaseCombattimento.Anticipo) continue;
+                var resta = combattente.DurataFase - combattente.TempoNellaFase;
+                if (resta < minimo) minimo = resta;
+            }
+            return minimo;
+        }
+
         /// <summary>I tasti entrano nell'aggiornamento dell'Input System del gioco, non in quello dell'Editor (vedi ProvaBologna).</summary>
         static void PremiTasti()
         {
             if (InputState.currentUpdateType != InputUpdateType.Dynamic || tastiera == null) return;
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
-            InputSystem.QueueStateEvent(tastiera, new KeyboardState(Premuti(prova.Programma, Time.time - inizio)));
+            InputSystem.QueueStateEvent(tastiera, new KeyboardState(Premuti(prova, Time.time - inizio)));
         }
 
         static string F(Vector3 v) => string.Format(CultureInfo.InvariantCulture, "({0:0.0}, {1:0.0}, {2:0.0})", v.x, v.y, v.z);

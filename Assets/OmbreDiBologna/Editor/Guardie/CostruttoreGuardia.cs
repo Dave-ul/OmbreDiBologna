@@ -4,7 +4,10 @@ using UnityEngine.Rendering;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Guardia dell'Ordine: tabarro grigio e cappello di feltro, NavMeshAgent, collider e barra del sospetto sopra la testa.</summary>
+    /// <summary>
+    /// Guardia dell'Ordine: tabarro grigio e cappello di feltro, braccio con la spada, NavMeshAgent, collider e barra del
+    /// sospetto sopra la testa.
+    /// </summary>
     public static class CostruttoreGuardia
     {
         const float DiametroCapsulaUnity = 1f;
@@ -20,6 +23,8 @@ namespace OmbreDiBologna.Editor
             public readonly Material Tabarro = MaterialiPalestra.TintaUnita("Guardia_Tabarro", MaterialiPalestra.Tabarro);
             public readonly Material Feltro = MaterialiPalestra.TintaUnita("Guardia_Feltro", MaterialiPalestra.Feltro);
             public readonly Material Fibbia = MaterialiPalestra.TintaUnita("Guardia_Fibbia", MaterialiPalestra.Ocra);
+            public readonly Material Ferro = MaterialiPalestra.TintaUnita("Arma_Ferro", MaterialiPalestra.Ferro);
+            public readonly Material Elsa = MaterialiPalestra.TintaUnita("Arma_Elsa", MaterialiPalestra.Legno);
             public readonly Material SfondoBarra;
             public readonly Material Barra;
 
@@ -30,8 +35,8 @@ namespace OmbreDiBologna.Editor
             }
         }
 
-        public static Guardia Crea(string nome, Transform genitore, TappaRonda[] tappe, ConfigGuardie config, Materiali materiali,
-            ControlloreLucio lucio, LayerMask ostacoli, int livello, int seme)
+        public static Guardia Crea(string nome, Transform genitore, TappaRonda[] tappe, ConfigGuardie config,
+            ConfigCombattimento combattimento, Materiali materiali, ControlloreLucio lucio, LayerMask ostacoli, int livello, int seme)
         {
             var go = new GameObject(nome);
             go.transform.SetParent(genitore, false);
@@ -44,13 +49,15 @@ namespace OmbreDiBologna.Editor
             Guardia.AdattaAgente(go.AddComponent<NavMeshAgent>(), config);
             var guardia = go.AddComponent<Guardia>();
             guardia.Imposta(config, tappe, lucio, ostacoli, seme);
-            CreaFigura(go.transform, config, materiali);
+            guardia.ImpostaCombattimento(combattimento);
+            var figura = CreaFigura(go.transform, config, materiali);
+            ArmiCombattimento.ArmaGuardia(guardia, figura, config, materiali.Ferro, materiali.Elsa);
             CreaBarra(go.transform, guardia, config, materiali);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return guardia;
         }
 
-        static void CreaFigura(Transform guardia, ConfigGuardie config, Materiali materiali)
+        static Transform CreaFigura(Transform guardia, ConfigGuardie config, Materiali materiali)
         {
             var figura = new GameObject("Figura").transform;
             figura.SetParent(guardia, false);
@@ -64,6 +71,7 @@ namespace OmbreDiBologna.Editor
             var fibbia = Primitiva(PrimitiveType.Cube, "Fibbia", figura, materiali.Fibbia);
             fibbia.localScale = DimensioniFibbia;
             fibbia.localPosition = new Vector3(0f, config.Altezza * QuotaFibbiaSullAltezza, config.Raggio);
+            return figura;
         }
 
         static void CreaBarra(Transform guardia, Guardia logica, ConfigGuardie config, Materiali materiali)

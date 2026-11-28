@@ -25,18 +25,21 @@ namespace OmbreDiBologna
         /// <summary>Il nascondiglio che contiene il busto.</summary>
         public TipoNascondiglio Nascondiglio;
         public int PopolaniVicini;
+        /// <summary>In un'azione di combattimento (attacco, parata, schivata, barcollo): chi combatte non si confonde e non si nasconde.</summary>
+        public bool Combatte;
     }
 
     /// <summary>
     /// Regole di occultamento, senza dipendere dalla scena: nell'acqua se è immerso o nel colore di una vasca; nel pozzo di luce
     /// comunque; nella tenda di un banco solo accovacciato; nella folla con almeno <see cref="ConfigOccultamento.MinimoGruppo"/>
     /// popolani vicini, a terra, fermo o camminando non più svelto di <see cref="ConfigOccultamento.VelocitaMassimaConfuso"/>.
-    /// Nell'ordine: acqua, pozzo, tenda, folla.
+    /// Chi combatte non è mai nascosto. Nell'ordine: combattimento, acqua, pozzo, tenda, folla.
     /// </summary>
     public static class RegoleOccultamento
     {
         public static Copertura Calcola(in SituazioneLucio situazione, ConfigOccultamento config)
         {
+            if (situazione.Combatte) return Copertura.Nessuna;
             if (NascostoInAcqua(situazione.InAcqua, situazione.Immerso, situazione.AcquaCopre)) return Copertura.Acqua;
             if (situazione.Nascondiglio == TipoNascondiglio.PozzoDiLuce) return Copertura.PozzoDiLuce;
             if (situazione.Nascondiglio == TipoNascondiglio.Tenda && NellaTenda(situazione)) return Copertura.Tenda;

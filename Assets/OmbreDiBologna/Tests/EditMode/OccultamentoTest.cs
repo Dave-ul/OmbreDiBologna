@@ -145,6 +145,18 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Combattimento_ChiCombatteNonSiNasconde()
+        {
+            var inGruppo = InGruppo(4);
+            inGruppo.Combatte = true;
+            Assert.AreEqual(Copertura.Nessuna, Di(inGruppo), "in mezzo alla folla, ma sta combattendo");
+
+            var nelPozzo = InNascondiglio(TipoNascondiglio.PozzoDiLuce, StatoMovimento.Fermo);
+            nelPozzo.Combatte = true;
+            Assert.AreEqual(Copertura.Nessuna, Di(nelPozzo), "nemmeno il pozzo di luce copre chi combatte");
+        }
+
+        [Test]
         public void Vicino_EntroIlRaggioEAllaStessaQuota()
         {
             var lucio = new Vector3(5f, 2f, -3f);

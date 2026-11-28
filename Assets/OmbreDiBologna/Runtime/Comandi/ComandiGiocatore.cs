@@ -4,9 +4,9 @@ using UnityEngine.InputSystem;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Legge la mappa "Giocatore" e gestisce il cursore: Esc lo libera, il clic lo riprende.
-    /// Le pressioni di salto, accovacciata, lanci e interazione restano in attesa finché qualcuno le consuma,
-    /// così non si perdono se l'evento arriva tra due fotogrammi.
+    /// Legge la mappa "Giocatore" e gestisce il cursore: Esc lo libera, il clic lo riprende (e quel clic non è un attacco).
+    /// Le pressioni di salto, accovacciata, lanci, interazione e combattimento restano in attesa finché qualcuno le
+    /// consuma, così non si perdono se l'evento arriva tra due fotogrammi.
     /// </summary>
     public sealed class ComandiGiocatore : MonoBehaviour
     {
@@ -20,6 +20,10 @@ namespace OmbreDiBologna
         InputAction lanciaSasso;
         InputAction gettaMonete;
         InputAction interagisci;
+        InputAction attacco;
+        InputAction parata;
+        InputAction schivata;
+        InputAction cambiaArma;
         InputAction liberaCursore;
         InputAction catturaCursore;
         bool accovacciataInAttesa;
@@ -27,6 +31,10 @@ namespace OmbreDiBologna
         bool sassoInAttesa;
         bool moneteInAttesa;
         bool interazioneInAttesa;
+        bool attaccoInAttesa;
+        bool parataInAttesa;
+        bool schivataInAttesa;
+        bool cambioArmaInAttesa;
 
         public Vector2 Movimento => movimento.ReadValue<Vector2>();
         /// <summary>Pixel del mouse in questo fotogramma, zero se il cursore è libero.</summary>
@@ -55,6 +63,24 @@ namespace OmbreDiBologna
             lanciaSasso.performed += _ => sassoInAttesa = true;
             gettaMonete.performed += _ => moneteInAttesa = true;
             interagisci.performed += _ => interazioneInAttesa = true;
+            PreparaCombattimento();
+        }
+
+        /// <summary>Attacco, parata e cambio d'arma; il clic sinistro che riprende il cursore non deve attaccare.</summary>
+        void PreparaCombattimento()
+        {
+            attacco = mappa.FindAction(MappaGiocatore.Attacco, true);
+            parata = mappa.FindAction(MappaGiocatore.Parata, true);
+            schivata = mappa.FindAction(MappaGiocatore.Schivata, true);
+            cambiaArma = mappa.FindAction(MappaGiocatore.CambiaArma, true);
+            // Le prove premono F da una tastiera finta col cursore libero: la tastiera vale sempre.
+            attacco.performed += contesto =>
+            {
+                if (!(contesto.control.device is Mouse) || CursoreCatturato) attaccoInAttesa = true;
+            };
+            parata.performed += _ => parataInAttesa = true;
+            schivata.performed += _ => schivataInAttesa = true;
+            cambiaArma.performed += _ => cambioArmaInAttesa = true;
         }
 
         /// <summary>Vero una sola volta per ogni pressione di accovacciata.</summary>
@@ -71,6 +97,18 @@ namespace OmbreDiBologna
 
         /// <summary>Vero una sola volta per ogni pressione di interazione (tagliare una corda).</summary>
         public bool ConsumaInterazione() => Consuma(ref interazioneInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione di attacco.</summary>
+        public bool ConsumaAttacco() => Consuma(ref attaccoInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione di parata.</summary>
+        public bool ConsumaParata() => Consuma(ref parataInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione di schivata.</summary>
+        public bool ConsumaSchivata() => Consuma(ref schivataInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione del cambio d'arma.</summary>
+        public bool ConsumaCambioArma() => Consuma(ref cambioArmaInAttesa);
 
         static bool Consuma(ref bool inAttesa)
         {

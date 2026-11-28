@@ -8,7 +8,7 @@ namespace OmbreDiBologna
     /// alla MacchinaParkour. Mentre Lucio è appeso o scavalca il CharacterController è spento e il corpo
     /// segue la macchina. Con la corsa libera tenuta scavalca gli ostacoli bassi, salta da solo tra i tetti
     /// correggendo la traiettoria e si aggrappa anche ai bordi senza Appiglio. L'acqua, i tuffi e i danni da
-    /// caduta sono in ControlloreLucio.Acqua.cs.
+    /// caduta sono in ControlloreLucio.Acqua.cs, la schivata e i colpi subiti in ControlloreLucio.Combattimento.cs.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed partial class ControlloreLucio : MonoBehaviour
@@ -113,6 +113,11 @@ namespace OmbreDiBologna
 
         void AggiornaLibera(bool salto, bool accovacciata, float dt)
         {
+            if (MuoviInCombattimento(dt))
+            {
+                if (!EntraInAcqua()) RegistraCaduta();
+                return;
+            }
             var corsaLibera = comandi.CorsaLibera && corpo.isGrounded;
             if (corsaLibera && ProvaOstacolo()) return;
             if (corpo.isGrounded && ProvaTuffo(salto)) salto = false;

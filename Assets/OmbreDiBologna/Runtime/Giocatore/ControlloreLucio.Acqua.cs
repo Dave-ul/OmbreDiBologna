@@ -6,7 +6,8 @@ namespace OmbreDiBologna
     /// Acqua, tuffi e danni da caduta di Lucio. Dai PuntoTuffo salta con il tasto (o da solo sul bordo in corsa
     /// libera) verso il bersaglio in acqua. Nell'acqua alta nuota con il MotoreNuoto, si immerge con
     /// l'accovacciata ed esce aggrappandosi alla sponda. L'acqua profonda attutisce qualsiasi caduta; altrove
-    /// la caduta toglie salute e, se la finisce, Lucio torna alla partenza.
+    /// la caduta toglie salute e, se la finisce, Lucio torna alla partenza (una sconfitta, vedi
+    /// ControlloreLucio.Combattimento.cs).
     /// </summary>
     public sealed partial class ControlloreLucio
     {
@@ -75,8 +76,7 @@ namespace OmbreDiBologna
             if (altezza <= 0f) return false;
             salute.Subisci(DanniCaduta.Calcola(altezza, configSalute));
             if (!salute.Esaurita) return false;
-            salute.Ripristina();
-            TornaAllaPartenza();
+            Sconfiggi();
             return true;
         }
 

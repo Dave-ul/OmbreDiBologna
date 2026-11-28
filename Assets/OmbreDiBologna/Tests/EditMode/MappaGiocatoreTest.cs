@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine.InputSystem;
@@ -23,6 +24,10 @@ namespace OmbreDiBologna.Tests
         [TestCase(MappaGiocatore.CorsaLibera, InputActionType.Button)]
         [TestCase(MappaGiocatore.Accovacciata, InputActionType.Button)]
         [TestCase(MappaGiocatore.Salto, InputActionType.Button)]
+        [TestCase(MappaGiocatore.Attacco, InputActionType.Button)]
+        [TestCase(MappaGiocatore.Parata, InputActionType.Button)]
+        [TestCase(MappaGiocatore.Schivata, InputActionType.Button)]
+        [TestCase(MappaGiocatore.CambiaArma, InputActionType.Button)]
         public void HaLAzione(string nome, InputActionType tipo)
         {
             var azione = mappa.FindAction(nome, throwIfNotFound: true);
@@ -42,11 +47,24 @@ namespace OmbreDiBologna.Tests
         [TestCase(MappaGiocatore.CorsaLibera)]
         [TestCase(MappaGiocatore.Accovacciata)]
         [TestCase(MappaGiocatore.Salto)]
+        [TestCase(MappaGiocatore.Attacco)]
+        [TestCase(MappaGiocatore.Parata)]
+        [TestCase(MappaGiocatore.Schivata)]
+        [TestCase(MappaGiocatore.CambiaArma)]
         public void OgniAzioneHaTastieraEGamepad(string nome)
         {
             var percorsi = mappa.FindAction(nome).bindings.Select(b => b.path).ToList();
             Assert.IsTrue(percorsi.Any(p => p.StartsWith("<Keyboard>")), nome + " senza tastiera");
             Assert.IsTrue(percorsi.Any(p => p.StartsWith("<Gamepad>")), nome + " senza gamepad");
         }
+
+        [Test]
+        public void AttaccoEParata_HannoIlMouse()
+        {
+            CollectionAssert.Contains(Percorsi(MappaGiocatore.Attacco), "<Mouse>/leftButton");
+            CollectionAssert.Contains(Percorsi(MappaGiocatore.Parata), "<Mouse>/rightButton");
+        }
+
+        List<string> Percorsi(string nome) => mappa.FindAction(nome).bindings.Select(b => b.path).ToList();
     }
 }

@@ -38,6 +38,8 @@ namespace OmbreDiBologna.Editor
         public static readonly Color Legno = new(0.42f, 0.28f, 0.16f);
         public static readonly Color Tabarro = new(0.42f, 0.42f, 0.44f);
         public static readonly Color Feltro = new(0.1f, 0.1f, 0.11f);
+        /// <summary>Ferro delle armi: lame grigie e lucide.</summary>
+        public static readonly Color Ferro = new(0.7f, 0.72f, 0.75f);
         public static readonly Color AcquaCanale = new(0.16f, 0.34f, 0.36f, 0.6f);
         public static readonly Color VascaRobbia = new(0.55f, 0.08f, 0.07f, 0.93f);
         public static readonly Color VascaGuado = new(0.1f, 0.18f, 0.45f, 0.93f);

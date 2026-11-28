@@ -7,10 +7,11 @@ namespace OmbreDiBologna
     /// <summary>
     /// Guardia dell'Ordine: lancia i raggi verso i punti del corpo di Lucio per il <see cref="CampoVisivo"/>, ascolta il
     /// <see cref="CanaleRumori"/> e passa tutto alla <see cref="MacchinaGuardia"/>; poi traduce l'azione in NavMesh e rotazione.
-    /// La ronda è la <see cref="RondaGuardia"/> sulle tappe date dal builder.
+    /// La ronda è la <see cref="RondaGuardia"/> sulle tappe date dal builder. In caccia, da vicino, combatte con il
+    /// <see cref="CombattenteGuardia"/> (vedi Guardia.Combattimento.cs) e lascia il resto alla macchina solo quando aspetta.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public sealed class Guardia : MonoBehaviour
+    public sealed partial class Guardia : MonoBehaviour
     {
         /// <summary>Sotto questa velocità al quadrato (m²/s²) la guardia non si gira nel senso del moto.</summary>
         const float MotoMinimo = 0.01f;
@@ -86,6 +87,7 @@ namespace OmbreDiBologna
             macchina = new MacchinaGuardia(config, seme);
             ronda = new RondaGuardia(tappe, config.DistanzaArrivo);
             if (bersaglio == null) bersaglio = FindAnyObjectByType<ControlloreLucio>();
+            PreparaCombattimento();
         }
 
         void OnEnable()
@@ -121,6 +123,7 @@ namespace OmbreDiBologna
             sentito = false;
             macchina.Aggiorna(percezione, dt);
             if (macchina.Stato != statoPrima) CambiaStato();
+            if (AggiornaCombattimento(dt)) return;
             Agisci(dt);
         }
 
@@ -224,7 +227,7 @@ namespace OmbreDiBologna
 
         void VaiAlPunto(float dt)
         {
-            if (macchina.Azione == AzioneGuardia.Insegui && Raggiunto(macchina.Punto))
+            if (macchina.Azione == AzioneGuardia.Insegui && Raggiunto(macchina.Punto, config.DistanzaCattura))
             {
                 Ferma();
                 GiratiVerso(macchina.Punto, dt);
@@ -249,12 +252,12 @@ namespace OmbreDiBologna
         /// In caccia si ferma a <see cref="ConfigGuardie.DistanzaCattura"/> più lo spazio di frenata (v²/2a): a 5,2 m/s sono 1,35 m, e
         /// senza contarli la guardia finiva addosso a Lucio e lo spingeva.
         /// </summary>
-        bool Raggiunto(Vector3 punto)
+        bool Raggiunto(Vector3 punto, float distanza)
         {
             var verso = punto - transform.position;
             verso.y = 0f;
             var frenata = config.Accelerazione > 0f ? agente.velocity.sqrMagnitude / (2f * config.Accelerazione) : 0f;
-            var soglia = config.DistanzaCattura + frenata;
+            var soglia = distanza + frenata;
             return verso.sqrMagnitude <= soglia * soglia;
         }
 
@@ -286,18 +289,24 @@ namespace OmbreDiBologna
             GiratiVersoImbardata(Mathf.Atan2(moto.x, moto.z) * Mathf.Rad2Deg, dt);
         }
 
-        void GiratiVerso(Vector3 punto, float dt)
+        void GiratiVerso(Vector3 punto, float dt) => GiratiVerso(punto, dt, config.VelocitaRotazione);
+
+        /// <summary>Come <see cref="GiratiVerso(Vector3, float)"/>, ma a una velocità di rotazione data (gradi al secondo).</summary>
+        void GiratiVerso(Vector3 punto, float dt, float gradiAlSecondo)
         {
             var verso = punto - transform.position;
             verso.y = 0f;
             if (verso.sqrMagnitude < MotoMinimo) return;
-            GiratiVersoImbardata(Mathf.Atan2(verso.x, verso.z) * Mathf.Rad2Deg, dt);
+            GiratiVersoImbardata(Mathf.Atan2(verso.x, verso.z) * Mathf.Rad2Deg, dt, gradiAlSecondo);
         }
 
-        void GiratiVersoImbardata(float imbardata, float dt)
+        void GiratiVersoImbardata(float imbardata, float dt) => GiratiVersoImbardata(imbardata, dt, config.VelocitaRotazione);
+
+        /// <summary>Come <see cref="GiratiVersoImbardata(float, float)"/>, ma a una velocità di rotazione data.</summary>
+        void GiratiVersoImbardata(float imbardata, float dt, float gradiAlSecondo)
         {
             var ora = transform.eulerAngles.y;
-            var nuova = Mathf.MoveTowardsAngle(ora, imbardata, config.VelocitaRotazione * dt);
+            var nuova = Mathf.MoveTowardsAngle(ora, imbardata, gradiAlSecondo * dt);
             transform.rotation = Quaternion.Euler(0f, nuova, 0f);
         }
 

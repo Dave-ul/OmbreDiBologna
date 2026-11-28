@@ -5,7 +5,8 @@ namespace OmbreDiBologna
     /// <summary>
     /// Occultamento di Lucio, calcolato alla fine di ogni fotogramma con le <see cref="RegoleOccultamento"/>: conta i popolani
     /// vicini, cerca il nascondiglio che contiene il busto e legge acqua e movimento. In mezzo a un gruppo la camminata va al passo
-    /// dei popolani (dal fotogramma dopo), così camminando piano resta confuso. Senza configurazione vale solo l'acqua.
+    /// dei popolani (dal fotogramma dopo), così camminando piano resta confuso. Chi combatte non si nasconde. Senza
+    /// configurazione vale solo l'acqua.
     /// </summary>
     public sealed partial class ControlloreLucio
     {
@@ -40,6 +41,7 @@ namespace OmbreDiBologna
                 AcquaCopre = nuoto.AcquaCopre,
                 Nascondiglio = Nascondiglio.Cerca(piedi + Vector3.up * (AltezzaCorpo * 0.5f)),
                 PopolaniVicini = PopolaniVicini,
+                Combatte = combatte,
             };
             Copertura = RegoleOccultamento.Calcola(situazione, configOccultamento);
         }

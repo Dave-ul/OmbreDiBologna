@@ -2,7 +2,10 @@ using UnityEngine.InputSystem;
 
 namespace OmbreDiBologna
 {
-    /// <summary>Mappa "Giocatore" dell'Input System, definita in codice: tastiera e mouse più gamepad.</summary>
+    /// <summary>
+    /// Mappa "Giocatore" dell'Input System, definita in codice: tastiera e mouse più gamepad. Attacco e parata hanno
+    /// anche il mouse (sinistro e destro), la schivata il tasto Alt e la pressione dello stick sinistro, il cambio d'arma X.
+    /// </summary>
     public static class MappaGiocatore
     {
         public const string Nome = "Giocatore";
@@ -15,6 +18,10 @@ namespace OmbreDiBologna
         public const string LanciaSasso = "LanciaSasso";
         public const string GettaMonete = "GettaMonete";
         public const string Interagisci = "Interagisci";
+        public const string Attacco = "Attacco";
+        public const string Parata = "Parata";
+        public const string Schivata = "Schivata";
+        public const string CambiaArma = "CambiaArma";
         public const string LiberaCursore = "LiberaCursore";
         public const string CatturaCursore = "CatturaCursore";
 
@@ -30,6 +37,10 @@ namespace OmbreDiBologna
             AggiungiPulsante(mappa, LanciaSasso, "<Keyboard>/g", "<Gamepad>/rightShoulder");
             AggiungiPulsante(mappa, GettaMonete, "<Keyboard>/q", "<Gamepad>/leftShoulder");
             AggiungiPulsante(mappa, Interagisci, "<Keyboard>/e", "<Gamepad>/buttonNorth");
+            AggiungiPulsante(mappa, Attacco, "<Mouse>/leftButton", "<Keyboard>/f", "<Gamepad>/buttonWest");
+            AggiungiPulsante(mappa, Parata, "<Mouse>/rightButton", "<Keyboard>/r", "<Gamepad>/leftTrigger");
+            AggiungiPulsante(mappa, Schivata, "<Keyboard>/leftAlt", "<Gamepad>/leftStickPress");
+            AggiungiPulsante(mappa, CambiaArma, "<Keyboard>/x", "<Gamepad>/dpad/up");
             mappa.AddAction(LiberaCursore, InputActionType.Button, "<Keyboard>/escape");
             mappa.AddAction(CatturaCursore, InputActionType.Button, "<Mouse>/leftButton");
             return mappa;
@@ -44,10 +55,19 @@ namespace OmbreDiBologna
             azione.AddBinding("<Gamepad>/leftStick");
         }
 
-        static void AggiungiPulsante(InputActionMap mappa, string nome, string tastiera, string gamepad)
+        static InputAction AggiungiPulsante(InputActionMap mappa, string nome, string tastiera, string gamepad)
         {
             var azione = mappa.AddAction(nome, InputActionType.Button, tastiera);
             azione.AddBinding(gamepad);
+            return azione;
+        }
+
+        /// <summary>Pulsante che ha anche il mouse, oltre alla tastiera e al gamepad.</summary>
+        static InputAction AggiungiPulsante(InputActionMap mappa, string nome, string mouse, string tastiera, string gamepad)
+        {
+            var azione = AggiungiPulsante(mappa, nome, tastiera, gamepad);
+            azione.AddBinding(mouse);
+            return azione;
         }
     }
 }

@@ -322,12 +322,31 @@ da testimoni; come il resto della furtività, tutto sta nella piazza di prova.
 
 ## Fase 4: combattimento
 
-### 4.1 Combattimento ravvicinato
+### 4.1 Combattimento ravvicinato (fatto)
 ```
 Combattimento con pugnale e spada corta: attacco, parata con finestra di tempo, schivata,
 contrattacco dopo una parata riuscita. Le guardie attaccano una alla volta con un gestore
 dei turni. Danni, finestre e cooldown in configurazione e testati.
 ```
+
+Nota dopo l'esecuzione: F (o clic sinistro) attacca, R (o clic destro) para, Alt sinistro schiva, X passa dal pugnale alla spada corta.
+Pugnale: 18 di danno, 1,7 m, carica 0,15 s, un attacco ogni 0,45 s, parata utile 0,2 s, contrattacco ×3,5 (63: abbatte una guardia
+sana, che ha 60). Spada: 28, 2,1 m, carica 0,3 s, ogni 0,7 s, parata 0,3 s, contrattacco ×2 (56). Dopo una parata riuscita il
+contrattacco vale per 1 s; finita la finestra senza colpi Lucio resta scoperto 0,35 s e non ripara prima di 0,6 s. La schivata dura
+0,35 s, sposta di 3 m (senza direzione, lontano da chi attacca), è invulnerabile per 0,3 s e si ripete ogni 0,8 s; colpito, Lucio
+barcolla 0,45 s. Le guardie (spada, 20 di danno, carica 0,6 s ben visibile col braccio alzato, recupero 0,6 s) combattono in caccia
+entro 6 m: una sola ha il turno, si avvicina e carica, le altre aspettano a 3,5 m; finito l'attacco il turno passa dopo 0,8 s a chi
+l'ha avuto meno di recente. In attesa bloccano i colpi semplici davanti a loro; caricando non si fermano; parate restano sbilanciate
+1,2 s. Lucio con 100 di salute regge 5 colpi, poi torna alla partenza. Aggressione e uccisione alzano la notorietà se un'altra guardia
+vede; chi combatte non si nasconde nella folla. Provato in Play mode con `ProvaGuardie -prova duello|parata|spada|schivata|turni|
+sconfitta`: con le parate e il contrattacco del pugnale Lucio abbatte le quattro guardie in 13,5 s senza essere toccato (con la spada
+servono due parate per guardia, 18 s); schivando non viene mai colpito; in turni para 26 attacchi in 40 s di sentinella, mercato e
+perimetro e mai due attaccano insieme; senza difendersi in 25 s prende 11 colpi e cade due volte; a colpi semplici 12 sono bloccati e
+10 vanno a segno. Le prove hanno trovato due difetti che i test EditMode non vedevano: il turno non passava mai (la guardia ricominciava
+a caricare nel fotogramma in cui finiva) e Lucio colpiva a vuoto una guardia arrivata di lato. Limiti: niente animazioni vere (figure di
+primitive che alzano il braccio e cadono sulla schiena), salute e armi non si vedono a schermo (HUD nel 5.1), le guardie non parano
+né schivano, i popolani non reagiscono al combattimento, i corpi restano a terra senza che nessuno li trovi (attacchi silenziosi nel
+4.2), dopo una sconfitta Lucio torna alla partenza della scena; tutto sta ancora nella piazza di prova.
 
 ### 4.2 Attacchi silenziosi
 ```
