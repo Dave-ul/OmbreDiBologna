@@ -95,6 +95,7 @@ namespace OmbreDiBologna
         {
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
+            if (InAttaccoFurtivo) return;
             if (Fermo)
             {
                 AggiornaFermo(dt);

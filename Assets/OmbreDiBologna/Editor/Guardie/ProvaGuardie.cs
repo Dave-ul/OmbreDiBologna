@@ -32,10 +32,12 @@ namespace OmbreDiBologna.Editor
     /// vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo lancio, i popolani alle monete, la corda
     /// e il cammino sulla NavMesh dalla piazza a fuori del vicolo est. Le prove di combattimento aggiungono fase e arma di Lucio,
     /// salute, sconfitte, colpi dati, bloccati e a vuoto, parate, schivate, subiti, abbattute, contrattacco, il turno e, per ogni
-    /// guardia, la sua fase, la salute, l'ingaggio, la distanza, gli attacchi e i colpi inferti.
+    /// guardia, la sua fase, la salute, l'ingaggio, la distanza, gli attacchi e i colpi inferti. Le prove degli attacchi silenziosi
+    /// (<see cref="ProvaGuardie.Furtivi"/>) aggiungono la sequenza di Lucio, attacchi e attacchi visti, i testimoni e, per ogni guardia,
+    /// se è afferrata o abbattuta e se il suo corpo è stato trovato.
     /// </summary>
     [InitializeOnLoad]
-    public static class ProvaGuardie
+    public static partial class ProvaGuardie
     {
         const string ChiaveProva = "OmbreDiBologna.ProvaGuardie";
         const string ChiaveUscita = "OmbreDiBologna.ProvaGuardie.Uscita";
@@ -109,6 +111,10 @@ namespace OmbreDiBologna.Editor
             public Riflessi Riflessi;
             /// <summary>L'arma con cui parte Lucio.</summary>
             public Arma Arma = Arma.Pugnale;
+            /// <summary>Scrive anche la sequenza furtiva, i testimoni e lo stato dei corpi delle guardie.</summary>
+            public bool Furtivo;
+            /// <summary>La guardia di cui si scrive la distanza in pianta da Lucio, se non è vuoto.</summary>
+            public string DistanzaDa;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -201,6 +207,28 @@ namespace OmbreDiBologna.Editor
             {
                 Durata = 25f, Partenza = () => DavantiAllaSentinella, Imbardata = Est, Combattimento = true, Notorieta = Ricercato,
                 Guardie = Array.Empty<string>(),
+            },
+            ["furtivo-dietro"] = new Prova
+            {
+                Durata = 40f, Partenza = () => NelVicoloDietroLaSentinella, Furtivo = true,
+                Programma = Unisci(new[]
+                    { Premi(0.2f, 0.35f, Key.C), Premi(0.4f, 3.2f, Key.A), Premi(3.6f, 6.5f, Key.D), Premi(6.6f, 9.6f, Key.S) },
+                    Ripeti(1.8f, 3.4f, 0.4f, 0.15f, Key.F)),
+            },
+            ["furtivo-alto"] = new Prova
+            {
+                Durata = 20f, Partenza = () => SulTettoDelleCaseEstNord, Furtivo = true,
+                Programma = Unisci(new[] { Premi(0.1f, 2.4f, Key.A), Premi(2.6f, 5f, Key.D) }, Ripeti(0.9f, 2.4f, 0.15f, 0.1f, Key.F)),
+            },
+            ["furtivo-nascondiglio"] = new Prova
+            {
+                Durata = 30f, Partenza = () => BanchiPiazza.DentroIlBanco, Furtivo = true, DistanzaDa = Mercato,
+                Programma = Unisci(new[] { Premi(0.2f, 0.35f, Key.C) }, new[] { Premi(7.2f, 7.35f, Key.F) }),
+            },
+            ["furtivo-visto"] = new Prova
+            {
+                Durata = 30f, Partenza = () => BanchiPiazza.DentroIlBanco, Furtivo = true, DistanzaDa = Mercato,
+                Programma = Unisci(new[] { Premi(0.2f, 0.35f, Key.C) }, new[] { Premi(8.15f, 8.3f, Key.F) }),
             },
         };
 
@@ -333,7 +361,7 @@ namespace OmbreDiBologna.Editor
             return string.Format(CultureInfo.InvariantCulture, "t {0:0.00} lucio {1} {2} {3} vicini {4} rumori {5} tasti {6}{7}", t,
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
                 RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : "") +
-                RigaCombattimento(lucio, prova));
+                RigaCombattimento(lucio, prova) + (prova.Furtivo ? RigaFurtiva(lucio, prova) : ""));
         }
 
         static IEnumerable<Guardia> GuardieDellaProva(Prova prova) =>

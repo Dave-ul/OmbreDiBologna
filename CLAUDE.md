@@ -211,6 +211,24 @@ resta a `DistanzaAttesa`; abbattuta spegne agente, collider e componente ed esce
 fotogramma: altrimenti, tornata pronta col turno, ricominciava subito e il turno non passava mai. `AspettoCombattimento` muove il
 braccio con l'arma e sdraia le abbattute (`Editor/Guardie/ArmiCombattimento`). Per ora solo nella piazza di prova.
 
+Attacchi silenziosi (prompt 4.2): logica pura in `Runtime/Combattimento`. `SceltaAttaccoFurtivo` sceglie su quale vittima `Ignara`
+(non in caccia, non abbattuta) vale l'attacco e con quale dei tre tipi (`TipoAttaccoFurtivo`: vince DallAlto, poi DaNascondiglio, poi
+DaDietro, e a parità di tipo la vittima più vicina in pianta): dall'alto serve `LucioFurtivo.InVolo` entro `RaggioDallAlto`, con un
+dislivello tra `AltezzaMinimaDallAlto` e `AltezzaMassimaDallAlto`; da un nascondiglio `Nascosto` entro `RaggioDaNascondiglio` (4,5 m:
+dal retro del banco alla ronda davanti sono 3,9); da dietro `PortataFurtiva` e `AngoloAlleSpalle`. `PostoDiLucio` lo mette a
+`DistanzaDallaVittima` dietro le spalle della vittima. `ChiHaVisto` prende per ogni `Osservatore` il massimo fra la visibilità di
+Lucio (nulla se nascosto) e quella della vittima, con le `ParteScoperta` date dai raggi, e fa testimone chi arriva a
+`VisibilitaTestimoneFurtivo`. `SequenzaFurtiva` scande gli eventi (`Colpisce` e `Finito` una volta sola; dall'alto prima la
+`DurataPiombata`), `PoseCombattimento` dà le pose (prono, chino sulla vittima). In scena `CombattimentoLucio` prova l'attacco
+silenzioso prima del colpo normale (`AttacchiFurtivi`, `AttacchiVisti`, `UltimiTestimoni`, `UltimoTipo`): a `MomentoColpoFurtivo` la
+vittima cade con qualunque salute, si contano i testimoni e, se ce ne sono, reato Uccisione e `Richiama` delle testimoni;
+`ControlloreLucio.Combattimento.cs` ha `IniziaFurtivo` (spegne il CharacterController e fa `caduta.Interrompi`, così piombare da 9 m
+non fa danno), `PortaA` e `FineFurtivo`; `Guardia.Furtivo.cs` ha `Afferra`, `AbbattiInSilenzio`, `Corpi` e `CercaCorpi`
+(`VisibilitaCorpo`, `AltezzaCorpoATerra`, poi `MacchinaGuardia.TrovaCorpo` manda in ricerca e conta `CorpiTrovati`), e la vittima
+afferrata non percepisce. Trappole trovate: F premuto senza una vittima a portata fa partire l'attacco normale, che ferma Lucio e gli
+toglie l'accovacciata (nelle prove F si preme solo a portata); il balzo dal banco attraversa il piano del banco (nessun collider) e
+lascia Lucio davanti, in piedi nella strada e non nascosto.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -221,7 +239,8 @@ Fotografie e prove senza finestre (Editor chiuso):
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
-  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie|duello|parata|spada|schivata|turni|sconfitta [-foto <cartella>]`, che scrive ogni 0,25 s
+  ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie|duello|parata|spada|schivata|turni|sconfitta|
+  furtivo-dietro|furtivo-alto|furtivo-nascondiglio|furtivo-visto [-foto <cartella>]`, che scrive ogni 0,25 s
   copertura e popolani vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, i gruppi
   della folla, notorietà, soldi, bandi e caccia comune e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
   `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va

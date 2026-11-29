@@ -85,6 +85,17 @@ namespace OmbreDiBologna
         /// <summary>La fuga di Lucio è riuscita: la caccia è chiusa e la guardia torna alla ronda.</summary>
         public void Calma() => TornaTranquilla();
 
+        /// <summary>
+        /// Ha trovato il corpo di una compagna: se non sta cacciando comincia a cercare attorno a quel punto, come dopo aver
+        /// perso Lucio. In caccia lo ignora, perché è già dietro a lui. Vero se la ricerca è cominciata.
+        /// </summary>
+        public bool TrovaCorpo(Vector3 punto)
+        {
+            if (Stato == StatoGuardia.InCaccia) return false;
+            IniziaRicerca(punto);
+            return true;
+        }
+
         public StatoGuardia Aggiorna(in PercezioneGuardia percezione, float dt)
         {
             TempoNelloStato += dt;

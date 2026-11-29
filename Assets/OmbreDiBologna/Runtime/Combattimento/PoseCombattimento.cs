@@ -12,6 +12,8 @@ namespace OmbreDiBologna
         public Vector3 Braccio;
         public float Inclinazione;
         public bool Sdraiato;
+        /// <summary>A terra a faccia in giù.</summary>
+        public bool Prono;
     }
 
     /// <summary>
@@ -35,6 +37,13 @@ namespace OmbreDiBologna
         public const float InclinazioneBarcollo = 15f;
         /// <summary>Di quanto si piega all'indietro una guardia sbilanciata, all'inizio (gradi).</summary>
         public const float InclinazioneSbilanciata = 10f;
+        /// <summary>Di quanto si china in avanti Lucio mentre attacca silenziosamente (gradi).</summary>
+        public const float ChinoFurtivo = -12f;
+        /// <summary>Quanto si piega in avanti la vittima dell'attacco silenzioso, alla fine (gradi).</summary>
+        public const float PiegataFurtiva = -90f;
+
+        /// <summary>La parte del recupero in cui il braccio ricade dopo il colpo: il resto torna piano in guardia.</summary>
+        const float FrazioneCalo = 0.25f;
 
         /// <summary>La posa di Lucio per la fase in corso, con il progresso della fase da 0 a 1.</summary>
         public static PosaCorpo DiLucio(FaseLucio fase, float progresso)
@@ -76,6 +85,44 @@ namespace OmbreDiBologna
                 default:
                     return new PosaCorpo { Braccio = InGuardia };
             }
+        }
+
+        /// <summary>
+        /// La posa di Lucio nell'attacco silenzioso, con il progresso dell'animazione e la frazione in cui cade il colpo:
+        /// il braccio sale fino al colpo, ricade e torna piano in guardia, con il corpo un po' chinato in avanti.
+        /// </summary>
+        public static PosaCorpo DiLucioFurtivo(float progresso, float frazioneColpo) => new()
+        {
+            Braccio = BraccioFurtivo(Mathf.Clamp01(progresso), Mathf.Clamp01(frazioneColpo)),
+            Inclinazione = ChinoFurtivo,
+        };
+
+        /// <summary>
+        /// La posa della vittima dell'attacco silenzioso: dritta fino al colpo, poi si piega in avanti e alla fine resta
+        /// prona a faccia in giù.
+        /// </summary>
+        public static PosaCorpo DellaVittimaFurtiva(float progresso, float frazioneColpo)
+        {
+            var quanto = Mathf.Clamp01(progresso);
+            var colpo = Mathf.Clamp01(frazioneColpo);
+            if (quanto < colpo) return new PosaCorpo { Braccio = InGuardia };
+            var caduta = colpo >= 1f ? 1f : (quanto - colpo) / (1f - colpo);
+            return new PosaCorpo
+            {
+                Braccio = InGuardia,
+                Inclinazione = PiegataFurtiva * caduta,
+                Prono = quanto >= 1f,
+            };
+        }
+
+        static Vector3 BraccioFurtivo(float quanto, float colpo)
+        {
+            if (quanto <= colpo) return colpo <= 0f ? Caricato : Vector3.Lerp(InGuardia, Caricato, quanto / colpo);
+            if (colpo >= 1f) return InGuardia;
+            var dopo = (quanto - colpo) / (1f - colpo);
+            return dopo < FrazioneCalo
+                ? Vector3.Lerp(Caricato, Calato, dopo / FrazioneCalo)
+                : Vector3.Lerp(Calato, InGuardia, (dopo - FrazioneCalo) / (1f - FrazioneCalo));
         }
     }
 }

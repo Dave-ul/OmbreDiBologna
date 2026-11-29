@@ -11,6 +11,8 @@ namespace OmbreDiBologna
     {
         /// <summary>Chi sta sulla schiena è coricato all'indietro di novanta gradi (gradi).</summary>
         const float SdraiatoBeccheggio = -90f;
+        /// <summary>Chi è prono è coricato in avanti di novanta gradi (gradi).</summary>
+        const float PronoBeccheggio = 90f;
 
         [SerializeField] CombattimentoLucio lucio;
         [SerializeField] Guardia guardia;
@@ -42,19 +44,39 @@ namespace OmbreDiBologna
             var combattenteLucio = lucio != null ? lucio.Combattente : null;
             var combattenteGuardia = guardia != null ? guardia.Combattente : null;
             if (combattenteLucio == null && combattenteGuardia == null) return;
-            var posa = combattenteLucio != null
-                ? PoseCombattimento.DiLucio(combattenteLucio.Fase, combattenteLucio.Progresso)
-                : PoseCombattimento.DellaGuardia(combattenteGuardia.Fase, combattenteGuardia.Progresso);
+            var posa = combattenteLucio != null ? PosaDiLucio(combattenteLucio) : PosaDellaGuardia(combattenteGuardia);
             if (braccio != null) braccio.localRotation = Quaternion.Euler(posa.Braccio);
             ApplicaCorpo(posa);
             if (combattenteLucio != null) MostraArma(combattenteLucio.Arma);
         }
 
+        /// <summary>Durante un attacco silenzioso la posa della sequenza vince su quella del combattimento.</summary>
+        PosaCorpo PosaDiLucio(CombattenteLucio combattente)
+        {
+            var sequenza = lucio.Sequenza;
+            return sequenza != null
+                ? PoseCombattimento.DiLucioFurtivo(sequenza.ProgressoColpo, FrazioneColpo(lucio.Config))
+                : PoseCombattimento.DiLucio(combattente.Fase, combattente.Progresso);
+        }
+
+        /// <summary>La vittima dell'attacco silenzioso si piega e finisce prona anche quando la posa direbbe abbattuta.</summary>
+        PosaCorpo PosaDellaGuardia(CombattenteGuardia combattente)
+        {
+            var sequenza = guardia.SequenzaSubita;
+            return sequenza != null
+                ? PoseCombattimento.DellaVittimaFurtiva(sequenza.ProgressoColpo, FrazioneColpo(combattente.Config))
+                : PoseCombattimento.DellaGuardia(combattente.Fase, combattente.Progresso);
+        }
+
+        /// <summary>Dove cade il colpo dentro l'animazione, da 0 a 1.</summary>
+        static float FrazioneColpo(ConfigCombattimento config) =>
+            config != null && config.DurataFurtivo > 0f ? config.MomentoColpoFurtivo / config.DurataFurtivo : 0f;
+
         void ApplicaCorpo(in PosaCorpo posa)
         {
-            if (posa.Sdraiato)
+            if (posa.Sdraiato || posa.Prono)
             {
-                transform.localRotation = Quaternion.Euler(SdraiatoBeccheggio, 0f, 0f);
+                transform.localRotation = Quaternion.Euler(posa.Prono ? PronoBeccheggio : SdraiatoBeccheggio, 0f, 0f);
                 transform.localPosition = Vector3.up * altezzaDaSdraiata;
                 return;
             }

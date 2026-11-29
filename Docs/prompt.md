@@ -348,12 +348,32 @@ primitive che alzano il braccio e cadono sulla schiena), salute e armi non si ve
 né schivano, i popolani non reagiscono al combattimento, i corpi restano a terra senza che nessuno li trovi (attacchi silenziosi nel
 4.2), dopo una sconfitta Lucio torna alla partenza della scena; tutto sta ancora nella piazza di prova.
 
-### 4.2 Attacchi silenziosi
+### 4.2 Attacchi silenziosi (fatto)
 ```
 Attacco furtivo da dietro, dall'alto (saltando giù da un tetto) e da un nascondiglio, con
 animazione dedicata e nessun allarme se nessuno vede. La regola "chi ha visto?" usa il campo
 visivo delle guardie ed è testata.
 ```
+
+Nota dopo l'esecuzione: F (o clic sinistro) prova prima l'attacco silenzioso e, se non c'è nessuno da cogliere, fa il colpo normale. Le
+portate sono da centro a centro in pianta: da dietro 1,6 m con Lucio nell'arco di 140° dietro le spalle, da un nascondiglio 4,5 m da
+qualunque lato (dal retro di un banco alla ronda davanti sono 3,9 m: con i 2,2 m di prima non si arrivava mai), dall'alto 3 m con un
+dislivello fra 1,5 e 10 m, e la vittima deve essere ignara (non in caccia, non a terra). L'animazione dura 1,1 s e la vittima cade a
+0,45 s (dall'alto prima 0,4 s di piombata, poi la stessa animazione); Lucio si mette a 0,7 m dietro la vittima, che cade con qualunque
+salute. Piombando la caduta è interrotta: da 9 m non si prende danno. Testimone è chi vede Lucio o la vittima che cade almeno al 25%
+(durante l'attacco Lucio non è mai nascosto); con almeno un testimone scatta il reato di uccisione (40 punti) e le testimoni lo
+richiamano. Chi vede il corpo di una compagna a terra (25%, guardando a 0,3 m dal suolo) la va a cercare e conta i corpi trovati.
+Provato in Play mode con `ProvaGuardie -prova furtivo-dietro|furtivo-alto|furtivo-nascondiglio|furtivo-visto`: da dietro la sentinella
+cade a 2,25 s senza testimoni e con 0 di notorietà, ma a 5,50 s la mercato trova il corpo a 19 m e a 5,75 è in caccia per
+l'avvistamento (15 punti); dal tetto delle case est la sequenza dall'alto parte a 1 s e la vittima cade a 2 s con salute piena (9 m di
+caduta interrotti), poi la mercato lo vede e lo uccide una volta; dal banco, con F a 7,2 s e la mercato a 4,1 m, la sequenza
+`DaNascondiglio` parte a 7,25 e il colpo arriva a 7,75 senza testimoni e con notorietà 0, ma Lucio finisce a (10,9, 0, -9,5), 3,9 m
+fuori dal banco nella strada, e a 8,50 la sentinella lo inquadra e lo caccia; rifacendola con F a 8,15 il colpo a 8,75 ha la sentinella
+ancora tranquilla (vedeva 0,17) che passa in caccia dopo il colpo: un testimone e notorietà 55, cioè i 40 dell'uccisione più i 15
+dell'avvistamento nello stesso fotogramma. Limiti: niente animazioni vere (figure di primitive che si chinano e cadono prone), il balzo
+dal banco attraversa il piano del banco invece di scavalcarlo, i popolani non fanno da testimoni né trovano corpi, i corpi restano a
+terra per sempre (nessuno li sposta e Lucio non li nasconde), l'avvistamento si somma all'uccisione quando il testimone vede anche
+Lucio, e tutto sta ancora nella piazza di prova.
 
 ### 4.3 Attrezzi
 ```

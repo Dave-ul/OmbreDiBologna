@@ -27,6 +27,7 @@ namespace OmbreDiBologna
             Fase = FaseCombattimento.Attesa;
         }
 
+        public ConfigCombattimento Config => config;
         public FaseCombattimento Fase { get; private set; }
         public float TempoNellaFase { get; private set; }
         public float DurataFase { get; private set; }
@@ -97,6 +98,19 @@ namespace OmbreDiBologna
             if (Fase is FaseCombattimento.Attesa or FaseCombattimento.Recupero)
                 CambiaFase(FaseCombattimento.Barcollo, config.BarcolloGuardia);
             return EsitoColpo.Ferita;
+        }
+
+        /// <summary>
+        /// L'attacco silenzioso: cade qualunque sia la salute, anche mentre carica il colpo o barcolla. Falso se era già
+        /// abbattuta, così chi la trova a terra non la conta due volte.
+        /// </summary>
+        public bool AbbattiSubito()
+        {
+            if (Abbattuta) return false;
+            Salute = 0f;
+            GiaFerita = true;
+            CambiaFase(FaseCombattimento.Abbattuta, 0f);
+            return true;
         }
 
         void CambiaFase(FaseCombattimento fase, float durata)

@@ -110,6 +110,34 @@ namespace OmbreDiBologna
         [Tooltip("Arco attorno a dove guarda la telecamera in cui cerca prima la guardia; se lì non ce n'è, la cerca tutto intorno (gradi).")]
         [Range(0f, 360f)] public float AngoloAggancio = 120f;
 
+        [Header("Attacchi silenziosi")]
+        [Tooltip("Fin dove arriva l'attacco da dietro o da nascondiglio, in pianta da centro a centro (m).")]
+        [Min(0f)] public float PortataFurtiva = 1.6f;
+        [Tooltip("Arco dietro la vittima da cui vale l'attacco da dietro: Lucio è alle spalle se l'angolo fra l'avanti della vittima e la direzione vittima→Lucio, in pianta, è almeno 180 - metà di questo (gradi).")]
+        [Range(0f, 360f)] public float AngoloAlleSpalle = 140f;
+        [Tooltip("Da un nascondiglio Lucio balza fuori sulla vittima entro tanto, da qualunque lato (m in pianta): dal retro di un banco alla strada davanti sono quasi 4 m.")]
+        [Min(0f)] public float RaggioDaNascondiglio = 4.5f;
+        [Tooltip("Piombando dall'alto la vittima si prende entro tanto, in pianta (m).")]
+        [Min(0f)] public float RaggioDallAlto = 3f;
+        [Tooltip("Più basso di così il volo non è una piombata (m sopra i piedi della vittima).")]
+        [Min(0f)] public float AltezzaMinimaDallAlto = 1.5f;
+        [Tooltip("Più alto di così la caduta sulla vittima non si controlla (m sopra i piedi della vittima).")]
+        [Min(0f)] public float AltezzaMassimaDallAlto = 10f;
+        [Tooltip("Quanto dura l'animazione dell'attacco da dietro e da nascondiglio (s).")]
+        [Min(0.01f)] public float DurataFurtivo = 1.1f;
+        [Tooltip("Dall'inizio dell'animazione, il colpo che fa cadere la vittima (s).")]
+        [Min(0f)] public float MomentoColpoFurtivo = 0.45f;
+        [Tooltip("Solo dall'alto: il volo sulla vittima prima della stessa animazione (s), quindi l'attacco dura tanto più DurataFurtivo.")]
+        [Min(0f)] public float DurataPiombata = 0.4f;
+        [Tooltip("Dove si mette Lucio per l'animazione: alle spalle della vittima, a tanto da lei (m).")]
+        [Min(0f)] public float DistanzaDallaVittima = 0.7f;
+        [Tooltip("Chi vede Lucio o la vittima almeno così è un testimone dell'attacco (da 0 a 1).")]
+        [Range(0f, 1f)] public float VisibilitaTestimoneFurtivo = 0.25f;
+        [Tooltip("Chi vede il corpo di una compagna a terra almeno così lo trova (da 0 a 1).")]
+        [Range(0f, 1f)] public float VisibilitaCorpo = 0.25f;
+        [Tooltip("A che altezza si guarda un corpo a terra (m).")]
+        [Min(0f)] public float AltezzaCorpoATerra = 0.3f;
+
         public ParametriArma Parametri(Arma arma) => arma == Arma.Spada ? Spada : Pugnale;
     }
 }

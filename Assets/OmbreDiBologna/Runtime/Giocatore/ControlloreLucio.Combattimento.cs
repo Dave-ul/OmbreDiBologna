@@ -18,6 +18,35 @@ namespace OmbreDiBologna
         public int Sconfitte { get; private set; }
         public float SaluteMassima => salute.Massima;
         public bool InSchivata => schivataRimasta > 0f;
+        /// <summary>Mentre afferra una vittima: il corpo lo muove <see cref="CombattimentoLucio"/>.</summary>
+        public bool InAttaccoFurtivo { get; private set; }
+        /// <summary>In aria e in discesa, né appeso, né in parkour, né in acqua: si può piombare su chi sta sotto.</summary>
+        public bool InCaduta => !corpo.isGrounded && !arrampicata.Appeso && !parkour.Attiva && !nuoto.Attivo &&
+                                motore.Velocita.y < 0f;
+
+        /// <summary>Comincia un attacco silenzioso: il CharacterController si spegne e la caduta in corso non conta più.</summary>
+        public void IniziaFurtivo()
+        {
+            InAttaccoFurtivo = true;
+            caduta.Interrompi();
+            corpo.enabled = false;
+        }
+
+        /// <summary>Porta Lucio dove dice l'animazione, fermo e girato come la vittima.</summary>
+        public void PortaA(Vector3 piedi, float imbardata)
+        {
+            transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
+            motore.Riprendi(Vector3.zero, imbardata);
+        }
+
+        /// <summary>Finito l'attacco silenzioso: il CharacterController torna a muovere Lucio, da fermo.</summary>
+        public void FineFurtivo()
+        {
+            corpo.enabled = true;
+            caduta.Interrompi();
+            motore.Riprendi(Vector3.zero, motore.Imbardata);
+            InAttaccoFurtivo = false;
+        }
 
         public void ImpostaCombattimento(bool impegnato, bool combatte)
         {

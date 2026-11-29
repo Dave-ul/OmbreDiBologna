@@ -130,6 +130,7 @@ namespace OmbreDiBologna
         void Abbatti()
         {
             InCombattimento = false;
+            if (!corpi.Contains(this)) corpi.Add(this);
             if (agente.isOnNavMesh) agente.isStopped = true;
             agente.enabled = false;
             if (TryGetComponent(out Collider collider)) collider.enabled = false;

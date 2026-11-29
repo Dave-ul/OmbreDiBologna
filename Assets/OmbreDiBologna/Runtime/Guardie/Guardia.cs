@@ -118,9 +118,11 @@ namespace OmbreDiBologna
 
         void Update()
         {
+            if (Afferrata) return;
             var dt = Time.deltaTime;
             var percezione = Percepisci();
             sentito = false;
+            if (macchina.Stato != StatoGuardia.InCaccia) CercaCorpi();
             macchina.Aggiorna(percezione, dt);
             if (macchina.Stato != statoPrima) CambiaStato();
             if (AggiornaCombattimento(dt)) return;
@@ -162,17 +164,19 @@ namespace OmbreDiBologna
             var accovacciato = bersaglio.Stato == StatoMovimento.Accovacciata;
             // Fuori dal campo visivo non serve lanciare i raggi.
             if (CampoVisivo.Visibilita(occhi, transform.forward, busto, 1f, accovacciato, macchina.Attenta, config) <= 0f) return 0f;
-            return CampoVisivo.Visibilita(occhi, transform.forward, busto, ParteScoperta(occhi, piedi), accovacciato, macchina.Attenta, config);
+            return CampoVisivo.Visibilita(occhi, transform.forward, busto, ParteScoperta(occhi, piedi, bersaglio.AltezzaCorpo),
+                accovacciato, macchina.Attenta, config);
         }
 
-        float ParteScoperta(Vector3 occhi, Vector3 piedi)
+        /// <summary>La frazione dei punti del corpo (piedi, busto, testa) che nessun muro copre, da 0 a 1.</summary>
+        float ParteScoperta(Vector3 occhi, Vector3 piedi, float altezza)
         {
             var punti = config.PuntiDelCorpo;
             if (punti == null || punti.Length == 0) return 0f;
             var scoperti = 0;
             foreach (var frazione in punti)
             {
-                var punto = piedi + Vector3.up * (bersaglio.AltezzaCorpo * frazione);
+                var punto = piedi + Vector3.up * (altezza * frazione);
                 if (!Physics.Linecast(occhi, punto, ostacoli, QueryTriggerInteraction.Ignore)) scoperti++;
             }
             return (float)scoperti / punti.Length;
