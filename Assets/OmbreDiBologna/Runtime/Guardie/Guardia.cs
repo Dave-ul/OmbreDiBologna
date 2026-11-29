@@ -27,7 +27,9 @@ namespace OmbreDiBologna
         [Tooltip("Livelli che fermano la vista e l'udito: tutto tranne Lucio e le guardie.")]
         [SerializeField] LayerMask ostacoli = Physics.DefaultRaycastLayers;
         [SerializeField] int seme;
+        [SerializeField] ConfigAttrezzi configAttrezzi;
 
+        readonly StatoAccecamento accecamento = new();
         NavMeshAgent agente;
         MacchinaGuardia macchina;
         RondaGuardia ronda;
@@ -43,21 +45,38 @@ namespace OmbreDiBologna
 
         public StatoGuardia Stato => macchina?.Stato ?? StatoGuardia.Tranquilla;
         public float Sospetto => macchina?.Sospetto ?? 0f;
+        /// <summary>Secondi senza vedere Lucio, per le prove.</summary>
+        public float SenzaVista => macchina?.SenzaVista ?? 0f;
+        /// <summary>Secondi nello stato attuale, per le prove.</summary>
+        public float TempoNelloStato => macchina?.TempoNelloStato ?? 0f;
+        /// <summary>Quante volte è stata richiamata, per le prove.</summary>
+        public int Richiami => macchina?.Richiami ?? 0;
         public AzioneGuardia Azione => macchina?.Azione ?? AzioneGuardia.Ronda;
         /// <summary>La visibilità di Lucio nell'ultimo fotogramma.</summary>
         public float UltimaVisibilita { get; private set; }
         /// <summary>Quanto lo vedrebbe se non fosse nascosto, per le prove: raggi e campo visivo soltanto.</summary>
         public float VisibilitaSenzaNascondigli { get; private set; }
         public ConfigGuardie Config => config;
+        /// <summary>Il fumo le ha tolto la vista: non vede, non para e non attacca.</summary>
+        public bool Accecata => accecamento.Accecata(Time.time);
         public static IReadOnlyList<Guardia> Attive => attive;
         /// <summary>In caccia o in ricerca: è dentro la caccia comune del <see cref="GestoreCaccia"/>.</summary>
         public bool Coinvolta => Stato is StatoGuardia.InCaccia or StatoGuardia.Ricerca;
 
-        /// <summary>Un'altra guardia vede Lucio lì: questa lo caccia (vedi <see cref="MacchinaGuardia.Richiama"/>).</summary>
-        public void Richiama(Vector3 punto) => macchina?.Richiama(punto);
+        /// <summary>
+        /// Un'altra guardia vede Lucio lì: questa lo caccia (vedi <see cref="MacchinaGuardia.Richiama"/>). Accecata il richiamo
+        /// non passa: non vede dove andare e la macchina la porta a cercare dopo <see cref="ConfigGuardie.TempoPerditaVista"/>.
+        /// </summary>
+        public void Richiama(Vector3 punto)
+        {
+            if (!RegoleAccecamento.AccettaRichiamo(Accecata)) return;
+            macchina?.Richiama(punto);
+        }
 
         /// <summary>La fuga di Lucio è riuscita: torna alla ronda.</summary>
         public void Calma() => macchina?.Calma();
+
+        public void ImpostaAttrezzi(ConfigAttrezzi attrezzi) => configAttrezzi = attrezzi;
 
         public void Imposta(ConfigGuardie config, TappaRonda[] tappe, ControlloreLucio bersaglio, LayerMask ostacoli, int seme)
         {
@@ -120,6 +139,7 @@ namespace OmbreDiBologna
         {
             if (Afferrata) return;
             var dt = Time.deltaTime;
+            AggiornaAccecamento();
             var percezione = Percepisci();
             sentito = false;
             if (macchina.Stato != StatoGuardia.InCaccia) CercaCorpi();
@@ -130,6 +150,13 @@ namespace OmbreDiBologna
         }
 
         Vector3 Occhi() => transform.position + Vector3.up * config.AltezzaOcchi;
+
+        /// <summary>Gli occhi nella nube rinnovano l'accecamento; uscirne lascia il residuo.</summary>
+        void AggiornaAccecamento()
+        {
+            if (configAttrezzi == null) return;
+            accecamento.Aggiorna(NubiFumo.AccecaChiGuarda(Occhi(), Time.time), Time.time, configAttrezzi);
+        }
 
         PercezioneGuardia Percepisci()
         {
@@ -150,7 +177,10 @@ namespace OmbreDiBologna
         float Visibilita(out Vector3 dove)
         {
             VisibilitaSenzaNascondigli = VisibilitaDelCorpo(out dove);
-            return bersaglio != null && bersaglio.Nascosto ? 0f : VisibilitaSenzaNascondigli;
+            if (bersaglio == null) return 0f;
+            var busto = bersaglio.transform.position + Vector3.up * (bersaglio.AltezzaCorpo * 0.5f);
+            var coperto = NubiFumo.CopreSegmento(Occhi(), busto, Time.time);
+            return RegoleAccecamento.Visibilita(VisibilitaSenzaNascondigli, bersaglio.Nascosto || Accecata, coperto);
         }
 
         float VisibilitaDelCorpo(out Vector3 dove)

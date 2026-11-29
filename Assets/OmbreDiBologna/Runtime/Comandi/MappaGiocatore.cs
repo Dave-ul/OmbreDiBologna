@@ -22,6 +22,11 @@ namespace OmbreDiBologna
         public const string Parata = "Parata";
         public const string Schivata = "Schivata";
         public const string CambiaArma = "CambiaArma";
+        public const string UsaAttrezzo = "UsaAttrezzo";
+        public const string Attrezzo1 = "Attrezzo1";
+        public const string Attrezzo2 = "Attrezzo2";
+        public const string Attrezzo3 = "Attrezzo3";
+        public const string ScorreAttrezzi = "ScorreAttrezzi";
         public const string LiberaCursore = "LiberaCursore";
         public const string CatturaCursore = "CatturaCursore";
 
@@ -41,6 +46,11 @@ namespace OmbreDiBologna
             AggiungiPulsante(mappa, Parata, "<Mouse>/rightButton", "<Keyboard>/r", "<Gamepad>/leftTrigger");
             AggiungiPulsante(mappa, Schivata, "<Keyboard>/leftAlt", "<Gamepad>/leftStickPress");
             AggiungiPulsante(mappa, CambiaArma, "<Keyboard>/x", "<Gamepad>/dpad/up");
+            AggiungiPulsante(mappa, UsaAttrezzo, "<Keyboard>/v", "<Gamepad>/rightStickPress");
+            AggiungiPulsante(mappa, Attrezzo1, "<Keyboard>/1", "<Gamepad>/dpad/left");
+            AggiungiPulsante(mappa, Attrezzo2, "<Keyboard>/2", "<Gamepad>/dpad/down");
+            AggiungiPulsante(mappa, Attrezzo3, "<Keyboard>/3", "<Gamepad>/dpad/right");
+            mappa.AddAction(ScorreAttrezzi, InputActionType.Value, "<Mouse>/scroll");
             mappa.AddAction(LiberaCursore, InputActionType.Button, "<Keyboard>/escape");
             mappa.AddAction(CatturaCursore, InputActionType.Button, "<Mouse>/leftButton");
             return mappa;

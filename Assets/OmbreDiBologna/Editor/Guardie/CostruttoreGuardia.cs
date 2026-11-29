@@ -36,7 +36,8 @@ namespace OmbreDiBologna.Editor
         }
 
         public static Guardia Crea(string nome, Transform genitore, TappaRonda[] tappe, ConfigGuardie config,
-            ConfigCombattimento combattimento, Materiali materiali, ControlloreLucio lucio, LayerMask ostacoli, int livello, int seme)
+            ConfigCombattimento combattimento, Materiali materiali, ControlloreLucio lucio, LayerMask ostacoli, int livello, int seme,
+            ConfigAttrezzi attrezzi = null)
         {
             var go = new GameObject(nome);
             go.transform.SetParent(genitore, false);
@@ -50,6 +51,7 @@ namespace OmbreDiBologna.Editor
             var guardia = go.AddComponent<Guardia>();
             guardia.Imposta(config, tappe, lucio, ostacoli, seme);
             guardia.ImpostaCombattimento(combattimento);
+            guardia.ImpostaAttrezzi(attrezzi);
             var figura = CreaFigura(go.transform, config, materiali);
             ArmiCombattimento.ArmaGuardia(guardia, figura, config, materiali.Ferro, materiali.Elsa);
             CreaBarra(go.transform, guardia, config, materiali);

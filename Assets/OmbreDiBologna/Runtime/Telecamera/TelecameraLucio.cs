@@ -41,6 +41,9 @@ namespace OmbreDiBologna
         /// <summary>Gira la telecamera (e quindi il movimento) verso l'imbardata data: serve alle prove senza mouse.</summary>
         public void Orienta(float imbardata) => sguardo.Orienta(imbardata);
 
+        /// <summary>Gira la telecamera all'imbardata e al beccheggio dati: per mirare in su o in giù nelle prove.</summary>
+        public void Orienta(float imbardata, float beccheggio) => sguardo.Orienta(imbardata, beccheggio);
+
         void Awake() => sguardo = new SguardoOrbitale(config);
 
         void Update()

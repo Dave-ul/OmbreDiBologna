@@ -46,7 +46,8 @@ namespace OmbreDiBologna
         /// </summary>
         bool AggiornaCombattimento(float dt)
         {
-            if (combattente == null || avversario == null) return false;
+            // Accecata non attacca: resta alla macchina degli stati, che la porta a cercare l'ultimo punto.
+            if (combattente == null || avversario == null || !RegoleAccecamento.PuoAttaccare(Accecata)) return false;
             var evento = combattente.Aggiorna(dt);
             if (evento == EventoGuardia.Colpisce) ColpisciLucio();
             else if (evento == EventoGuardia.AttaccoFinito && GestoreCombattimento.Attivo != null) GestoreCombattimento.Attivo.Fine(this);
@@ -120,7 +121,7 @@ namespace OmbreDiBologna
         public EsitoColpo RiceviColpo(float danno, bool contrattacco, bool frontale, Vector3 daDove)
         {
             if (combattente == null) return EsitoColpo.Nessuno;
-            var esito = combattente.RiceviColpo(danno, contrattacco, frontale);
+            var esito = combattente.RiceviColpo(danno, contrattacco, RegoleAccecamento.Frontale(frontale, Accecata));
             if (esito == EsitoColpo.Abbattuta) Abbatti();
             else if (esito != EsitoColpo.Nessuno && macchina.Stato != StatoGuardia.InCaccia) Richiama(daDove);
             return esito;

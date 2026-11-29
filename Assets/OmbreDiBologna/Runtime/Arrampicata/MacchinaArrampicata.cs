@@ -58,6 +58,22 @@ namespace OmbreDiBologna
         /// <summary>Dopo aver lasciato la presa ci si può riaggrappare senza toccare terra (es. a nuoto).</summary>
         public void PermettiPresa() => attendeTerra = false;
 
+        /// <summary>
+        /// Il rampino: porta il corpo alla presa con un tragitto dritto alla velocità data (più alta dei passi a mano) e lo
+        /// lascia aggrappato, come se l'avesse presa da solo. Falso se è già appeso.
+        /// </summary>
+        public bool AggrappatiA(in PresaAppiglio presa, float velocita)
+        {
+            if (Appeso) return false;
+            var mani = PosizioneCorpo + Vector3.up * config.AltezzaMani;
+            var scostamento = presa.ScostamentoPiuVicino(mani);
+            var arrivo = CorpoAppeso(presa, scostamento);
+            var distanza = Vector3.Distance(PosizioneCorpo, arrivo);
+            var durata = Mathf.Max(distanza / Mathf.Max(velocita, 0.01f), config.DurataMinimaPasso);
+            VersoPresa(Tragitto.Dritto(PosizioneCorpo, arrivo, durata), presa, scostamento);
+            return true;
+        }
+
         public void Aggiorna(in IngressoArrampicata ingresso, float dt)
         {
             AppenaLiberata = false;

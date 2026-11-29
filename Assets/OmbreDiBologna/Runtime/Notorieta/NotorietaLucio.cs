@@ -18,7 +18,7 @@ namespace OmbreDiBologna
         public float Punti => notorieta.Punti;
         public int Livello => notorieta.Livello;
         public int BandiDaAffiggere => notorieta.BandiDaAffiggere;
-        public int Soldi => borsa.Soldi;
+        public int Soldi => borsa != null ? borsa.Soldi : config != null ? config.SoldiIniziali : 0;
         /// <summary>I reati visti, per le prove.</summary>
         public int ReatiVisti { get; private set; }
 
@@ -32,6 +32,9 @@ namespace OmbreDiBologna
 
         /// <summary>Per le prove: parte con tanti punti.</summary>
         public void ImpostaPunti(float punti) => notorieta = new Notorieta(config, punti);
+
+        /// <summary>Per le prove: la borsa parte con tanti soldi.</summary>
+        public void ImpostaSoldi(int soldi) => borsa = new Borsa(soldi);
 
         /// <summary>Vero se una guardia lo vede abbastanza da fare da testimone.</summary>
         public bool Visto() => Notorieta.Visto(Guardia.Attive.Select(g => g.UltimaVisibilita), config.VisibilitaTestimone);
@@ -58,6 +61,23 @@ namespace OmbreDiBologna
             return notorieta.StrappaBando(visto);
         }
 
-        public bool PagaCantastorie() => notorieta.PagaCantastorie(borsa);
+        public bool PagaCantastorie()
+        {
+            AssicuraBorsa();
+            return notorieta.PagaCantastorie(borsa);
+        }
+
+        /// <summary>Spende i soldi al mercante; falso se non bastano o la cifra non vale.</summary>
+        public bool Spendi(int soldi)
+        {
+            AssicuraBorsa();
+            return borsa.Spendi(soldi);
+        }
+
+        /// <summary>La borsa c'è anche fuori dal Play mode, quando Awake non è ancora passato (prove EditMode).</summary>
+        void AssicuraBorsa()
+        {
+            if (borsa == null) borsa = new Borsa(config.SoldiIniziali);
+        }
     }
 }

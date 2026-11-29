@@ -23,6 +23,13 @@ namespace OmbreDiBologna
         /// <summary>Gira la telecamera all'imbardata data, senza toccare il beccheggio.</summary>
         public void Orienta(float imbardata) => Imbardata = Avvolgi(imbardata);
 
+        /// <summary>Gira la telecamera all'imbardata e al beccheggio dati (per le prove senza mouse).</summary>
+        public void Orienta(float imbardata, float beccheggio)
+        {
+            Imbardata = Avvolgi(imbardata);
+            Beccheggio = Mathf.Clamp(beccheggio, config.BeccheggioMinimo, config.BeccheggioMassimo);
+        }
+
         /// <param name="mouse">Pixel percorsi dal mouse in questo fotogramma.</param>
         /// <param name="stick">Inclinazione dello stick destro, da -1 a 1.</param>
         public void Ruota(Vector2 mouse, Vector2 stick, float dt)

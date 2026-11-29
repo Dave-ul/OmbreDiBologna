@@ -115,6 +115,14 @@ namespace OmbreDiBologna.Editor
             public bool Furtivo;
             /// <summary>La guardia di cui si scrive la distanza in pianta da Lucio, se non è vuoto.</summary>
             public string DistanzaDa;
+            /// <summary>Scrive la parte degli attrezzi: scelta, scorta, soldi, accecate, arrampicata.</summary>
+            public bool Attrezzi;
+            /// <summary>Beccheggio iniziale della telecamera; NaN lascia quello di partenza.</summary>
+            public float Beccheggio = float.NaN;
+            /// <summary>Giri della telecamera a tempi dati, per mirare in su o cambiare bersaglio.</summary>
+            public Giro[] Giri = System.Array.Empty<Giro>();
+            /// <summary>Soldi di partenza, se non negativo.</summary>
+            public int Soldi = -1;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -249,6 +257,7 @@ namespace OmbreDiBologna.Editor
 
         static ProvaGuardie()
         {
+            AggiungiProgrammiAttrezzi();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -298,6 +307,7 @@ namespace OmbreDiBologna.Editor
             var t = Time.time - inizio;
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
             EditorApplication.QueuePlayerLoopUpdate();
+            ApplicaGiri(lucio, prova, t);
             if (t >= prossimaRiga)
             {
                 prossimaRiga = t + Passo;
@@ -316,8 +326,12 @@ namespace OmbreDiBologna.Editor
 
         static void Inizia(ControlloreLucio lucio, Prova prova)
         {
-            lucio.Telecamera.Orienta(prova.Imbardata);
-            if (prova.Notorieta > 0f) lucio.GetComponent<NotorietaLucio>().ImpostaPunti(prova.Notorieta);
+            if (float.IsNaN(prova.Beccheggio)) lucio.Telecamera.Orienta(prova.Imbardata);
+            else lucio.Telecamera.Orienta(prova.Imbardata, prova.Beccheggio);
+            var notorietaLucio = lucio.GetComponent<NotorietaLucio>();
+            if (prova.Notorieta > 0f) notorietaLucio.ImpostaPunti(prova.Notorieta);
+            if (prova.Soldi >= 0) notorietaLucio.ImpostaSoldi(prova.Soldi);
+            PreparaAttrezzi(prova);
             if (prova.Combattimento) lucio.GetComponent<CombattimentoLucio>().Combattente.ImpostaArma(prova.Arma);
             Time.captureDeltaTime = PassoFotogramma;
             inizio = Time.time;
@@ -361,7 +375,8 @@ namespace OmbreDiBologna.Editor
             return string.Format(CultureInfo.InvariantCulture, "t {0:0.00} lucio {1} {2} {3} vicini {4} rumori {5} tasti {6}{7}", t,
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
                 RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : "") +
-                RigaCombattimento(lucio, prova) + (prova.Furtivo ? RigaFurtiva(lucio, prova) : ""));
+                RigaCombattimento(lucio, prova) + (prova.Furtivo ? RigaFurtiva(lucio, prova) : "") +
+                (prova.Attrezzi ? RigaAttrezzi(lucio, prova) : ""));
         }
 
         static IEnumerable<Guardia> GuardieDellaProva(Prova prova) =>

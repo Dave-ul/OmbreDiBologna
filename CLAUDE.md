@@ -229,6 +229,20 @@ afferrata non percepisce. Trappole trovate: F premuto senza una vittima a portat
 toglie l'accovacciata (nelle prove F si preme solo a portata); il balzo dal banco attraversa il piano del banco (nessun collider) e
 lascia Lucio davanti, in piedi nella strada e non nascosto.
 
+Attrezzi (prompt 4.3): logica pura in `Runtime/Attrezzi`. `RuotaAttrezzi` (Coltelli, Fumo, Rampino) e `ScortaAttrezzi` con
+iniziali/massimi di `ConfigAttrezzi`, `Bottega` (prezzi, ricarica fino al massimo per quanto si paga). Il coltello parte con
+`VoloColtello` (velocità dall'imbardata e dal beccheggio, gravità) e prende il primo busto toccato da `BersaglioColtello` (al raggio
+del coltello si somma quello del corpo della guardia); `LancioBomba` dà l'alzo del fumo (più la telecamera guarda in basso, più il
+tiro sale) e `BombaFumo` lascia una `NubeFumo` che acceca chi ha gli occhi dentro o la guarda attraverso. `StatoAccecamento` tiene
+l'accecamento per la durata della nube più `AccecamentoResiduo`; `RegoleAccecamento` toglie vista, parata e attacco e fa rifiutare i
+richiami delle compagne: così una guardia accecata passa in Ricerca dopo `TempoPerditaVista` anche con le altre in caccia. `MiraRampino`
+sceglie l'`Appiglio` davanti entro `Corda.Portata` e `AngoloMiraMassimo`; `ColtelloLanciato`, `BombaFumo` e `Mercante` sono i
+MonoBehaviour. In scena `AttrezziLucio` su Lucio (V usa, 1/2/3 e rotella scelgono; i coltelli partono anche in aria, il fumo solo a terra,
+il rampino sale a `Corda.VelocitaSalita`), `ControlloreLucio.Rampino.cs` (corda `LineRenderer` dritta), `Mercante` con `Interazione` E;
+`Editor/Guardie/AttrezziScena` monta tutto sia nella piazza sia in Bologna 1506, il mercante solo nella piazza. Prove:
+`ProvaGuardie -prova attrezzo-coltello|fumo|rampino|rampino-vuoto|mercante|mercante-povero`, con scorta, soldi, accecate e
+arrampicata nelle righe.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

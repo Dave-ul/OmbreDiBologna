@@ -66,6 +66,10 @@ namespace OmbreDiBologna
         public Vector3 Punto { get; private set; }
         public bool HaPunto { get; private set; }
         public float TempoNelloStato { get; private set; }
+        /// <summary>Secondi senza vedere Lucio, per le prove.</summary>
+        public float SenzaVista => senzaVista;
+        /// <summary>Quante volte è stata richiamata, per le prove.</summary>
+        public int Richiami { get; private set; }
         /// <summary>I punti della ricerca in corso, intorno all'ultimo avvistamento.</summary>
         public IReadOnlyList<Vector3> PuntiDiRicerca => puntiDiRicerca;
         /// <summary>In allerta, in caccia e in ricerca la vista si allunga.</summary>
@@ -77,6 +81,7 @@ namespace OmbreDiBologna
         /// </summary>
         public void Richiama(Vector3 punto)
         {
+            Richiami++;
             Cambia(StatoGuardia.InCaccia);
             Segna(punto);
             senzaVista = 0f;

@@ -64,6 +64,7 @@ namespace OmbreDiBologna.Editor
             var distrazioni = AssetGenerati.Configurazione<ConfigDistrazioni>("ConfigDistrazioni");
             var notorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
             var combattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            var attrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var livelloGuardie = LivelliFisici.Assicura(LivelliFisici.Guardie);
             var livelloFolla = LivelliFisici.Assicura(LivelliFisici.Folla);
@@ -74,9 +75,11 @@ namespace OmbreDiBologna.Editor
             var radice = new GameObject("Piazza delle guardie").transform;
             var materiali = new CostruttoreGuardia.Materiali(guardie);
             // Lucio prima della piazza, perché bandi e caccia lo conoscano: non è figlio della piazza e non entra nella NavMesh.
-            var lucio = CreaLucio(guardie, distrazioni, notorieta, combattimento, materiali, ostacoli);
+            var lucio = CreaLucio(guardie, distrazioni, notorieta, combattimento, attrezzi, materiali, ostacoli);
             var notorietaLucio = lucio.GetComponent<NotorietaLucio>();
             var banchi = CreaPiazza(radice, distrazioni, out var legno, out var teli);
+            var mercante = MercantePiazza.Crea(radice, attrezzi, legno, teli[0], livelloFolla);
+            CreaAppiglioDelTetto(radice);
             var bandi = NotorietaPiazza.CreaBandiECantastorie(radice, notorieta, notorietaLucio, new NotorietaPiazza.Materiali(
                 MaterialiPalestra.TintaUnita("Palestra_Carta", MaterialiPalestra.Carta),
                 MaterialiPalestra.TintaUnita("Palestra_Inchiostro", MaterialiPalestra.Inchiostro), legno, teli), livelloFolla);
@@ -86,7 +89,7 @@ namespace OmbreDiBologna.Editor
             var gruppo = Gruppo("Guardie", null);
             for (var i = 0; i < Ronde.Length; i++)
                 CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, combattimento, materiali, lucio, ostacoli,
-                    livelloGuardie, i + 1);
+                    livelloGuardie, i + 1, attrezzi);
             var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
@@ -97,7 +100,16 @@ namespace OmbreDiBologna.Editor
             return $"Scena salvata in {PercorsoScena}: {Ronde.Length} guardie, {popolani} popolani, {banchi} banchi, " +
                    $"{radice.GetComponentsInChildren<Nascondiglio>().Length} nascondigli, " +
                    $"{radice.GetComponentsInChildren<PanniStesi>().Length} corde di panni, {bandi} bandi, combattimento a turni, " +
-                   $"{radice.GetComponentsInChildren<Cantastorie>().Length} cantastorie, NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
+                   $"{radice.GetComponentsInChildren<Cantastorie>().Length} cantastorie, un mercante che ricarica gli attrezzi, " +
+                   $"NavMesh di {triangoli} triangoli ({superficie.navMeshData.name})";
+        }
+
+        /// <summary>Il bordo del tetto delle case nord per la prova del rampino, dove il vecchio bordo non arriverebbe.</summary>
+        static void CreaAppiglioDelTetto(Transform radice)
+        {
+            var appiglio = Gruppo("Appiglio del tetto nord", radice);
+            appiglio.SetPositionAndRotation(new Vector3(8f, 9f, 25f - 0.02f), Quaternion.Euler(0f, 180f, 0f));
+            appiglio.gameObject.AddComponent<Appiglio>().Imposta(8f, true);
         }
 
         /// <summary>Il gestore dei turni d'attacco delle guardie, accanto al gestore della caccia.</summary>
@@ -128,7 +140,7 @@ namespace OmbreDiBologna.Editor
         /// il combattimento con pugnale e spada e un ostacolo della NavMesh, perché i popolani lo scansino invece di passargli addosso.
         /// </summary>
         static ControlloreLucio CreaLucio(ConfigGuardie guardie, ConfigDistrazioni distrazioni, ConfigNotorieta notorieta,
-            ConfigCombattimento combattimento, CostruttoreGuardia.Materiali materiali, LayerMask ostacoli)
+            ConfigCombattimento combattimento, ConfigAttrezzi attrezzi, CostruttoreGuardia.Materiali materiali, LayerMask ostacoli)
         {
             var movimento = AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento");
             var occultamento = AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento");
@@ -147,6 +159,7 @@ namespace OmbreDiBologna.Editor
             lucio.gameObject.AddComponent<InterazioniLucio>().Imposta(lucio.GetComponent<ComandiGiocatore>());
             lucio.gameObject.AddComponent<DistrazioniLucio>().Imposta(distrazioni, lucio.GetComponent<ComandiGiocatore>(), ostacoli,
                 MaterialiPalestra.TintaUnita("Palestra_Scuro", MaterialiPalestra.BloccoScuro), MaterialiPalestra.TintaUnita("Palestra_Ocra", MaterialiPalestra.Ocra));
+            AttrezziScena.Monta(lucio, attrezzi, ostacoli);
             var ostacolo = lucio.gameObject.AddComponent<NavMeshObstacle>();
             ostacolo.shape = NavMeshObstacleShape.Capsule;
             ostacolo.radius = movimento.Raggio;

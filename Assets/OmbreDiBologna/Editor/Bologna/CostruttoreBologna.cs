@@ -77,7 +77,7 @@ namespace OmbreDiBologna.Editor
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio);
             var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio);
             CreaCaricatore();
-            var lucio = CreaLucio(Vector3.zero);
+            var lucio = CreaLucio(Vector3.zero, AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"));
             var resocontoOsservazione = CostruttoreOsservazione.Costruisci(radiceComune, new CostruttoreOsservazione.Ingressi
                 {
                     Luoghi = luoghi.Luoghi, Disposta = disposta, Porte = opere.Porte, Conventi = conventi, Campanili = campanili,
@@ -231,9 +231,9 @@ namespace OmbreDiBologna.Editor
 
         static string Mega(long byteSuDisco) => $"{byteSuDisco / ByteInMegabyte:0.00} MB";
 
-        static ControlloreLucio CreaLucio(Vector3 partenza)
+        static ControlloreLucio CreaLucio(Vector3 partenza, ConfigAttrezzi attrezzi)
         {
-            return CostruttoreLucio.Crea(partenza,
+            var controllore = CostruttoreLucio.Crea(partenza,
                 AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
                 AssetGenerati.Configurazione<ConfigArrampicata>("ConfigArrampicata"),
                 AssetGenerati.Configurazione<ConfigParkour>("ConfigParkour"),
@@ -241,6 +241,10 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua"),
                 AssetGenerati.Configurazione<ConfigSalute>("ConfigSalute"),
                 AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
+            var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
+            var ostacoli = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
+            AttrezziScena.Monta(controllore, attrezzi, ostacoli);
+            return controllore;
         }
     }
 }

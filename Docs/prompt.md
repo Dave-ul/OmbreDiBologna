@@ -375,12 +375,35 @@ dal banco attraversa il piano del banco invece di scavalcarlo, i popolani non fa
 terra per sempre (nessuno li sposta e Lucio non li nasconde), l'avvistamento si somma all'uccisione quando il testimone vede anche
 Lucio, e tutto sta ancora nella piazza di prova.
 
-### 4.3 Attrezzi
+### 4.3 Attrezzi (fatto)
 ```
 Ruota degli attrezzi: coltelli da lancio, bombe di fumo (fanno perdere la vista alle
 guardie nel raggio), corda con rampino per salire in fretta. Munizioni limitate, si
 ricaricano dai mercanti.
 ```
+
+Nota dopo l'esecuzione: V usa l'attrezzo scelto, 1/2/3 e la rotella lo cambiano (i coltelli partono anche in aria, la bomba solo con i
+piedi a terra, il rampino solo se c'è un appiglio davanti). Si parte con 4 coltelli, 2 bombe e 3 rampini e la scorta non si rigenera.
+Coltello: velocità dall'imbardata e dal beccheggio della telecamera, 30 di danno, 20 m di portata; il primo busto toccato lo prende,
+un muro lo ferma e lo lascia conficcato 10 s. Fumo: la bomba parte con l'alzo di 40° più il beccheggio (più guardi in basso, più il
+tiro sale), la nube dura 8 s e acceca chi ha gli occhi dentro o la guarda attraverso; usciti resta un residuo di 3 s, e la guardia
+accecata non para, non attacca e non accetta i richiami delle compagne, quindi passa in Ricerca dopo 2,5 s senza vista. Rampino:
+appiglio entro 15 m e 35° dalla mira, salita a 6 m/s lungo la corda (a mano si sale a 2,5 m/s). Mercante: E davanti a lui ricarica
+fino ai massimi per quanto si può pagare (coltello 5, fumo 14, rampino 9). Prove in Play mode con `ProvaGuardie -prova
+attrezzo-coltello|fumo|rampino|rampino-vuoto|mercante|mercante-povero` (righe ogni 0,25 s con scelta, scorta, soldi, guardie
+accecate, arrampicata e ultimo coltello): il coltello lanciato a 6 m ferisce la guardia (60→30) e porta i coltelli 4→3, il secondo
+lancio si conficca in un muro a 7,5 m senza colpire nessuno (3→2); la bomba acceca la sentinella da 2,25 s a 12,0 s con visibilità 0 e
+la manda in Ricerca a 5,0 s, l'accecamento finisce a 13,0 s (8 di nube più 3 di residuo) e a 16,0 s torna a vederlo (0,98); il rampino
+aggancia il bordo del tetto nord e arriva in 1,75 s a 7,45 m (a mano sarebbero circa 3 s), poi si sale in cima a 9,03 m, con la scorta
+di rampini 3→2; mirando al cielo vuoto non aggancia e la scorta resta 3; dal mercante con due coltelli usati la scorta torna 8/2/3 e i
+soldi scendono da 30 a 0 (costo 85, 6 coltelli aggiunti per 30), con soldi a zero non aggiunge niente. La prova ha trovato un difetto
+che i test EditMode non vedevano: il coltello passava a mezzo metro dal centro del busto e mancava la guardia, perché contava solo il
+raggio del coltello; ora al raggio si somma quello del corpo. Limiti: niente ruota visibile né HUD (nel 5.1), la scelta si fa solo a
+tasti; il fumo è una sfera statica che non si gonfia e non si dissolve; la corda è dritta, senza fisica né oscillazione; i coltelli
+conficcati spariscono dopo 10 s e non si raccolgono; il mercante sta solo nella piazza di prova (Bologna 1506 ha gli attrezzi ma non
+un mercante) e soldi e scorte non si salvano; le guardie accecate non tossiscono, non si coprono gli occhi e non reagiscono in modo
+visibile (solo visibilità 0 e niente combattimento), la barra del sospetto resta piena; il rampino prende solo gli `Appiglio`, non
+grondaie o cornicioni qualunque; colpire una guardia non distingue le parti del corpo e fa sempre 30 di danno.
 
 ---
 

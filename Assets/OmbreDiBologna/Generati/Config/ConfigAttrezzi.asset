@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1542c1a253c0ad778f5940ea27aa023, type: 3}
+  m_Name: ConfigAttrezzi
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigAttrezzi
+  Coltelli:
+    Iniziali: 4
+    Massimi: 8
+    IntervalloUso: 0.35
+    PrezzoUnita: 5
+  Fumo:
+    Iniziali: 2
+    Massimi: 4
+    IntervalloUso: 1.5
+    PrezzoUnita: 14
+  Rampino:
+    Iniziali: 3
+    Massimi: 6
+    IntervalloUso: 2
+    PrezzoUnita: 9
+  Coltello:
+    Velocita: 18
+    Gravita: 9.81
+    PortataMassima: 20
+    Danno: 30
+    RaggioColpo: 0.35
+    DurataConficcato: 10
+    DurataCaduta: 1.5
+  Nube:
+    Raggio: 4
+    Durata: 8
+    AccecamentoResiduo: 3
+    Velocita: 7
+    Alzo: 40
+    Gravita: 9.81
+    RaggioRumore: 9
+    BeccheggioNeutro: 15
+    AlzoMinimo: 5
+    AlzoMassimo: 60
+  Corda:
+    Portata: 15
+    AngoloMiraMassimo: 35
+    VelocitaSalita: 6
+    AltezzaMinima: 2
+  AltezzaLancio: 1.5
+  AvantiLancio: 0.4
+  DistanzaMercante: 2

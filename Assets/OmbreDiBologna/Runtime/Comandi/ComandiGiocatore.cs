@@ -10,6 +10,8 @@ namespace OmbreDiBologna
     /// </summary>
     public sealed class ComandiGiocatore : MonoBehaviour
     {
+        /// <summary>Sotto questo scatto la rotella non cambia attrezzo.</summary>
+        const float SogliaScorrimento = 0.1f;
         InputActionMap mappa;
         InputAction movimento;
         InputAction sguardoMouse;
@@ -24,6 +26,9 @@ namespace OmbreDiBologna
         InputAction parata;
         InputAction schivata;
         InputAction cambiaArma;
+        InputAction usaAttrezzo;
+        InputAction[] scelteAttrezzo;
+        InputAction scorreAttrezzi;
         InputAction liberaCursore;
         InputAction catturaCursore;
         bool accovacciataInAttesa;
@@ -35,6 +40,9 @@ namespace OmbreDiBologna
         bool parataInAttesa;
         bool schivataInAttesa;
         bool cambioArmaInAttesa;
+        bool usoAttrezzoInAttesa;
+        readonly bool[] scelteAttrezzoInAttesa = new bool[3];
+        int scorrimentoInAttesa;
 
         public Vector2 Movimento => movimento.ReadValue<Vector2>();
         /// <summary>Pixel del mouse in questo fotogramma, zero se il cursore è libero.</summary>
@@ -64,6 +72,33 @@ namespace OmbreDiBologna
             gettaMonete.performed += _ => moneteInAttesa = true;
             interagisci.performed += _ => interazioneInAttesa = true;
             PreparaCombattimento();
+            PreparaAttrezzi();
+        }
+
+        /// <summary>Uso dell'attrezzo, scelta con 1/2/3 e rotella del mouse per girare la ruota.</summary>
+        void PreparaAttrezzi()
+        {
+            usaAttrezzo = mappa.FindAction(MappaGiocatore.UsaAttrezzo, true);
+            usaAttrezzo.performed += _ => usoAttrezzoInAttesa = true;
+            scelteAttrezzo = new[]
+            {
+                mappa.FindAction(MappaGiocatore.Attrezzo1, true),
+                mappa.FindAction(MappaGiocatore.Attrezzo2, true),
+                mappa.FindAction(MappaGiocatore.Attrezzo3, true),
+            };
+            for (var i = 0; i < scelteAttrezzo.Length; i++)
+            {
+                var indice = i;
+                scelteAttrezzo[i].performed += _ => scelteAttrezzoInAttesa[indice] = true;
+            }
+            scorreAttrezzi = mappa.FindAction(MappaGiocatore.ScorreAttrezzi, true);
+            scorreAttrezzi.performed += contesto => Scorri(contesto.ReadValue<Vector2>());
+        }
+
+        void Scorri(Vector2 rotella)
+        {
+            if (Mathf.Abs(rotella.y) < SogliaScorrimento) return;
+            scorrimentoInAttesa = rotella.y > 0f ? 1 : -1;
         }
 
         /// <summary>Attacco, parata e cambio d'arma; il clic sinistro che riprende il cursore non deve attaccare.</summary>
@@ -109,6 +144,29 @@ namespace OmbreDiBologna
 
         /// <summary>Vero una sola volta per ogni pressione del cambio d'arma.</summary>
         public bool ConsumaCambioArma() => Consuma(ref cambioArmaInAttesa);
+
+        /// <summary>Vero una sola volta per ogni pressione dell'uso dell'attrezzo.</summary>
+        public bool ConsumaUsoAttrezzo() => Consuma(ref usoAttrezzoInAttesa);
+
+        /// <summary>Indice 0..2 dell'attrezzo scelto con 1/2/3, o -1; una pressione sola alla volta.</summary>
+        public int ConsumaSceltaAttrezzo()
+        {
+            for (var i = 0; i < scelteAttrezzoInAttesa.Length; i++)
+            {
+                if (!scelteAttrezzoInAttesa[i]) continue;
+                scelteAttrezzoInAttesa[i] = false;
+                return i;
+            }
+            return -1;
+        }
+
+        /// <summary>+1 o -1 per uno scatto di rotella, zero se non c'è stato.</summary>
+        public int ConsumaScorrimento()
+        {
+            var valore = scorrimentoInAttesa;
+            scorrimentoInAttesa = 0;
+            return valore;
+        }
 
         static bool Consuma(ref bool inAttesa)
         {

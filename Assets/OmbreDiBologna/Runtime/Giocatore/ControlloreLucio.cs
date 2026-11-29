@@ -88,6 +88,7 @@ namespace OmbreDiBologna
         void Update()
         {
             AggiornaMovimento(Time.deltaTime);
+            AggiornaRampino();
             AggiornaOccultamento();
         }
 
