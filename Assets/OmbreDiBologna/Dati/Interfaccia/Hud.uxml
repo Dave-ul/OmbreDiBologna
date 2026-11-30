@@ -48,6 +48,15 @@
                 <ui:Label name="voce-2" text="3  Rampino" class="voce" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="missione" class="riquadro missione" picking-mode="Ignore">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="M" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="issione" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="missione-titolo" text="" class="titolo-missione" picking-mode="Ignore" />
+            <ui:Label name="missione-obiettivo" text="" class="obiettivo" picking-mode="Ignore" />
+            <ui:Label name="missione-messaggio" text="" class="messaggio-missione" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Label name="sottotitolo" text="" class="sottotitolo" picking-mode="Ignore" />
         <ui:VisualElement name="indicatori" class="indicatori" picking-mode="Ignore" />
     </ui:VisualElement>

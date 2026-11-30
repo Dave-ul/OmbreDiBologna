@@ -263,6 +263,26 @@ scena di gioco (`SchermateGioco`, `GestoreOpzioni`, `PannelloOpzioni`), i sottot
 riassegna a tutti gli `UIDocument`: cambiarlo per la foto dell'HUD non deve ricostruire gli alberi, se no i riferimenti di `HudLucio`
 restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 
+Missioni (prompt 5.3): logica pura in `Runtime/Missioni`. `Missione` e `ObiettivoMissione` sono ScriptableObject (tipo Raggiungi,
+Ascolta, Segui, Fuggi, Elimina, Ruba; bersaglio per id, raggio, durata, fallimenti); `AvanzamentoMissione` fa scorrere un obiettivo
+alla volta e nel Segui perdere il bersaglio è `BersaglioPerso`; `GestoreMissione` legge il mondo (`Guardia`, `GestoreCaccia`,
+`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v3, con `Riprova`/`Riprendi` torna
+all'obiettivo e all'inizio del Fuggi chiama `AvviaInseguimento` (tutte le guardie `Richiama`). `LuogoMissione` è un bersaglio fermo;
+`PersonaggioMissione` è ser Anselmo (tappe, NavMeshAgent, sguardo); `RegolePercorso` dice che cammina solo dall'obiettivo Segui in poi,
+quindi ai bandi aspetta anche dopo un Riprova o una ripresa; `LetturaMissione` con `ConfigMissioni.VisibilitaVisto` 0,25 decide
+quando una guardia "lo ha visto". `PianoMissioneBologna` mette i bandi a 1,5 m dalla facciata del Podestà, l'arrivo davanti a una casa
+dall'altra parte, i tetti della tintoria più vicina con Nerina, la partenza di Lucio sul colmo della casa vicina alla piazza (non
+quella dell'arrivo) e il cammino di ser Anselmo lungo la facciata e giù per il lato ovest; le quattro ronde si cercano con una griglia
+nel punto della piazza più lontano da bandi e cammino, a almeno `DistanzaVista` + `MargineRonde` (2 m; oggi 38,6 m), e il builder
+rifiuta la scena se scendono sotto (`DistanzaMinimaRonde`). In scena `Editor/Missioni`: `CostruttoreMissioni` scrive l'asset
+`Generati/Missioni/IlBando.asset`, `MissioneBologna` monta bandi (con il `Nascondiglio` dietro il cartello), ser Anselmo, Nerina,
+quattro guardie, `GestoreCaccia` e `GestoreMissione` e cuoce la NavMesh della piazza in `Generati/NavMesh/Bologna1506.asset` (120×120 m).
+`ControlloreLucio.PortaA` spegne il CharacterController per il teletrasporto e interrompe la misura della caduta: con il corpo acceso
+lo spostamento non reggeva e il salto dal tetto contava come caduta. Prove: `unity` in batchmode con
+`-executeMethod OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova missione-bando|missione-avvistato|missione-perso|missione-fuga|missione-salvataggio
+-uscita <file>`; la quinta vuole `-cartella-dati <cartella>`, le altre scrivono in `/tmp/ombre-prove-missioni/<prova>` (mai nel
+salvataggio vero), e le foto dell'HUD vanno in /tmp/claude-1000 (`hud-missione-<prova>-<n>.png`).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

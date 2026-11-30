@@ -67,6 +67,7 @@ namespace OmbreDiBologna
             var scartati = 0;
             dati.TorriScoperte = Pulisci(dati.TorriScoperte, ref scartati);
             dati.PuntiScoperti = Pulisci(dati.PuntiScoperti, ref scartati);
+            RipulisciMissione(dati);
             if (dati.Progressi != null) RiportaNeiLimiti(dati.Progressi, attrezzi);
             var note = new List<string>();
             if (versione < DatiSalvataggio.VersioneAttuale)
@@ -88,8 +89,20 @@ namespace OmbreDiBologna
                 Versione = DatiSalvataggio.VersioneAttuale,
                 TorriScoperte = Unione(salvato?.TorriScoperte, nuovi.TorriScoperte),
                 PuntiScoperti = Unione(salvato?.PuntiScoperti, nuovi.PuntiScoperti),
+                MissioneId = MissioneUnita(salvato, nuovi),
+                IndiceObiettivo = ObiettivoUnito(salvato, nuovi),
                 Progressi = (nuovi.Progressi ?? salvato?.Progressi)?.Copia(),
             };
+        }
+
+        /// <summary>Chi salva solo le scoperte non tocca la missione; chi ne dichiara una la sostituisce.</summary>
+        static string MissioneUnita(DatiSalvataggio salvato, DatiSalvataggio nuovi) =>
+            string.IsNullOrWhiteSpace(nuovi.MissioneId) ? salvato?.MissioneId?.Trim() ?? "" : nuovi.MissioneId.Trim();
+
+        static int ObiettivoUnito(DatiSalvataggio salvato, DatiSalvataggio nuovi)
+        {
+            if (string.IsNullOrWhiteSpace(nuovi.MissioneId)) return salvato?.IndiceObiettivo ?? 0;
+            return nuovi.IndiceObiettivo;
         }
 
         /// <summary>I nomi in ordine alfabetico, senza doppi: lo stesso stato dà sempre lo stesso file.</summary>
@@ -99,6 +112,14 @@ namespace OmbreDiBologna
             foreach (var nome in (primo ?? Enumerable.Empty<string>()).Concat(secondo ?? Enumerable.Empty<string>()))
                 if (!string.IsNullOrWhiteSpace(nome)) visti.Add(nome.Trim());
             return visti.OrderBy(n => n, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>L'id si ripulisce dagli spazi; senza missione l'indice torna a zero e non è mai negativo.</summary>
+        static void RipulisciMissione(DatiSalvataggio dati)
+        {
+            dati.MissioneId = string.IsNullOrWhiteSpace(dati.MissioneId) ? "" : dati.MissioneId.Trim();
+            if (dati.MissioneId.Length == 0) dati.IndiceObiettivo = 0;
+            else if (dati.IndiceObiettivo < 0) dati.IndiceObiettivo = 0;
         }
 
         static List<string> Pulisci(IEnumerable<string> nomi, ref int scartati)

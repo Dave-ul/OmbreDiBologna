@@ -65,6 +65,17 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
             var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"));
             var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
+            var podesta = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == PianoMissioneBologna.NomePodesta)
+                          ?? throw new InvalidOperationException("Bologna 1506: manca il Palazzo del Podestà fra i luoghi.");
+            var guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            var pianoMissione = PianoMissioneBologna.Calcola(podesta.Impronta, pianta.Piazze, disposta, opere.Opifici, citta,
+                guardie.DistanzaVista);
+            var distanzaRonde = PianoMissioneBologna.DistanzaMinimaRonde(pianoMissione);
+            var distanzaNecessaria = guardie.DistanzaVista + PianoMissioneBologna.MargineRonde;
+            if (distanzaRonde < distanzaNecessaria)
+                throw new InvalidOperationException(
+                    $"Missione 1: le ronde passano a {distanzaRonde:0.0} m dai bandi o dal cammino di ser Anselmo, ne servono {distanzaNecessaria:0.0}.");
+            var configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
 
             var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var sole = AmbienteScena.CreaCieloESole();
@@ -77,7 +88,7 @@ namespace OmbreDiBologna.Editor
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio);
             var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio);
             CreaCaricatore();
-            var lucio = CreaLucio(Vector3.zero, AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"));
+            var lucio = CreaLucio(pianoMissione.PartenzaLucio, configAttrezzi);
             var resocontoOsservazione = CostruttoreOsservazione.Costruisci(radiceComune, new CostruttoreOsservazione.Ingressi
                 {
                     Luoghi = luoghi.Luoghi, Disposta = disposta, Porte = opere.Porte, Conventi = conventi, Campanili = campanili,
@@ -89,7 +100,7 @@ namespace OmbreDiBologna.Editor
                     ProfonditaPortico = citta.ProfonditaPortico, Porte = opere.Porte, Mura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
                     Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
                 }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
-            CostruttoreHud.Costruisci(lucio.gameObject);
+            var hud = CostruttoreHud.Costruisci(lucio.gameObject);
             var resocontoMappa = CostruttoreMappa.Costruisci(lucio);
             CostruttoreSchermate.Costruisci(lucio, true);
 
@@ -103,6 +114,13 @@ namespace OmbreDiBologna.Editor
                 var quartiere = Quartieri.Di(new Vector3(isolato.Centro.x, 0f, isolato.Centro.y), Vector3.zero, confini);
                 CreaIsolato(isolato, Gruppo($"Isolato {isolato.Indice}", radici[quartiere]), costruttore, corpi, archivio, conteggio);
             }
+            var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
+            var ostacoliGuardie = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
+            var resocontoMissione = MissioneBologna.Costruisci(radiceComune, pianoMissione, lucio, hud, lucio.GetComponent<NotorietaLucio>(),
+                AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni"), AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta"),
+                configAttrezzi, guardie,
+                AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento"),
+                LivelliFisici.Assicura(LivelliFisici.Guardie), LivelliFisici.Assicura(LivelliFisici.Folla), ostacoliGuardie);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -114,7 +132,7 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
-                   resocontoMappa + ".";
+                   resocontoMappa + ". Missione: " + resocontoMissione + ".";
         }
 
         sealed class Conteggio

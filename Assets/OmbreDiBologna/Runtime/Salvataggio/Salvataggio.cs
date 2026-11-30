@@ -28,11 +28,15 @@ namespace OmbreDiBologna
     [Serializable]
     public sealed class DatiSalvataggio
     {
-        public const int VersioneAttuale = 2;
+        public const int VersioneAttuale = 3;
 
         public int Versione = VersioneAttuale;
         public List<string> TorriScoperte = new();
         public List<string> PuntiScoperti = new();
+        /// <summary>L'id della missione in corso; vuoto se non ce n'è una.</summary>
+        public string MissioneId = "";
+        /// <summary>L'indice dell'obiettivo attivo; con la missione vuota non vuol dire niente e vale zero.</summary>
+        public int IndiceObiettivo;
         /// <summary>Null quando chi salva dichiara solo le scoperte: al salvataggio restano quelli del file.</summary>
         public ProgressiPartita Progressi;
 
@@ -42,6 +46,8 @@ namespace OmbreDiBologna
             Versione = Versione,
             TorriScoperte = new List<string>(TorriScoperte ?? new List<string>()),
             PuntiScoperti = new List<string>(PuntiScoperti ?? new List<string>()),
+            MissioneId = MissioneId ?? "",
+            IndiceObiettivo = IndiceObiettivo,
             Progressi = Progressi?.Copia(),
         };
     }

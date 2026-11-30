@@ -29,6 +29,11 @@ namespace OmbreDiBologna
         readonly List<Label> cardinali = new();
         readonly List<Label> voci = new();
         readonly Sottotitoli sottotitoli = new();
+        readonly Sottotitoli messaggioMissione = new();
+
+        bool missioneVisibile;
+        string testoMissioneTitolo = "";
+        string testoMissioneObiettivo = "";
 
         VisualElement livelloPunti;
         VisualElement livelloIndicatori;
@@ -39,6 +44,10 @@ namespace OmbreDiBologna
         Label soldi;
         Label scelta;
         Label etichettaSottotitolo;
+        VisualElement pannelloMissione;
+        Label missioneTitolo;
+        Label missioneObiettivo;
+        Label etichettaMessaggioMissione;
         MappaCitta mappa;
         float prossimaRicercaMappa;
         int voceScelta = -1;
@@ -52,6 +61,19 @@ namespace OmbreDiBologna
 
         /// <summary>Mostra un sottotitolo in basso al centro per i secondi dati; con l'opzione spenta non mostra niente.</summary>
         public void MostraSottotitolo(string testo, float secondi) => sottotitoli.Mostra(testo, secondi, SottotitoliAttivi);
+
+        /// <summary>Il riquadro della missione in alto a sinistra: titolo e obiettivo corrente.</summary>
+        public void ImpostaMissione(string titolo, string obiettivo)
+        {
+            testoMissioneTitolo = titolo ?? "";
+            testoMissioneObiettivo = obiettivo ?? "";
+            missioneVisibile = true;
+        }
+
+        public void NascondiMissione() => missioneVisibile = false;
+
+        /// <summary>Un messaggio delle missioni (obiettivo completato, riuscita, fallita) per i secondi dati.</summary>
+        public void MostraMessaggioMissione(string testo, float secondi) => messaggioMissione.Mostra(testo, secondi, true);
 
         /// <summary>Se un sottotitolo è in mostra; le prove leggono questo e il testo.</summary>
         public bool SottotitoloVisibile => sottotitoli.Visibile;
@@ -76,6 +98,7 @@ namespace OmbreDiBologna
             AggiornaAttrezzi();
             AggiornaBussola();
             AggiornaIndicatori();
+            AggiornaMissione();
             AggiornaSottotitolo();
         }
 
@@ -98,6 +121,10 @@ namespace OmbreDiBologna
                 soldi = albero.Q<Label>("soldi");
                 scelta = albero.Q<Label>("attrezzo-scelto");
                 etichettaSottotitolo = albero.Q<Label>("sottotitolo");
+                pannelloMissione = albero.Q("missione");
+                missioneTitolo = albero.Q<Label>("missione-titolo");
+                missioneObiettivo = albero.Q<Label>("missione-obiettivo");
+                etichettaMessaggioMissione = albero.Q<Label>("missione-messaggio");
                 for (var i = 0; i < Cardinali; i++) cardinali.Add(albero.Q<Label>($"cardinale-{i}"));
                 for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
                 if (livelloPunti == null || livelloIndicatori == null) return false;
@@ -120,6 +147,10 @@ namespace OmbreDiBologna
             soldi = null;
             scelta = null;
             etichettaSottotitolo = null;
+            pannelloMissione = null;
+            missioneTitolo = null;
+            missioneObiettivo = null;
+            etichettaMessaggioMissione = null;
             segniPunti.Clear();
             segniGuardie.Clear();
             cardinali.Clear();
@@ -294,6 +325,22 @@ namespace OmbreDiBologna
             CategoriaIndicatore.Allarme => config.ColoreAllarme,
             _ => config.ColoreSospetto,
         };
+
+        /// <summary>Titolo e obiettivo della missione in alto a sinistra, e il messaggio che sparisce da solo.</summary>
+        void AggiornaMissione()
+        {
+            if (pannelloMissione == null) return;
+            pannelloMissione.style.display = missioneVisibile ? DisplayStyle.Flex : DisplayStyle.None;
+            if (missioneTitolo != null && missioneTitolo.text != testoMissioneTitolo) missioneTitolo.text = testoMissioneTitolo;
+            if (missioneObiettivo != null && missioneObiettivo.text != testoMissioneObiettivo)
+                missioneObiettivo.text = testoMissioneObiettivo;
+            messaggioMissione.Aggiorna(Time.unscaledDeltaTime);
+            if (etichettaMessaggioMissione == null) return;
+            var visibile = messaggioMissione.Visibile;
+            etichettaMessaggioMissione.style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visibile && etichettaMessaggioMissione.text != messaggioMissione.Testo)
+                etichettaMessaggioMissione.text = messaggioMissione.Testo;
+        }
 
         /// <summary>Il sottotitolo in basso al centro: scorre anche a tempo fermo e sparisce da solo.</summary>
         void AggiornaSottotitolo()

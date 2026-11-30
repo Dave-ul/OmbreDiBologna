@@ -1,0 +1,173 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace OmbreDiBologna
+{
+    /// <summary>
+    /// Un bersaglio che si muove, come ser Anselmo: va a passo d'uomo lungo le tappe con il NavMeshAgent se è su una NavMesh,
+    /// altrimenti in linea retta; dice quando è arrivato all'ultima tappa e quando lo si è abbattuto. Guarda davanti a sé e
+    /// conta come "Lucio visto" se Lucio gli è vicino, nel cono e senza muri né nascondigli in mezzo (<see cref="SguardoPersonaggio"/>).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PersonaggioMissione : MonoBehaviour, IBersaglioMissione
+    {
+        [SerializeField] string id;
+        [SerializeField] ConfigMissioni config;
+        [SerializeField] Transform[] tappe = new Transform[0];
+        [Tooltip("Livelli che fermano lo sguardo: tutto tranne Lucio e le persone.")]
+        [SerializeField] LayerMask ostacoli = Physics.DefaultRaycastLayers;
+
+        NavMeshAgent agente;
+        ControlloreLucio lucio;
+        int indice;
+        int ultimaTappaImpostata = -1;
+        bool usaAgente;
+        GestoreMissione attesa;
+        int indiceSegui;
+
+        public string Id => id;
+        public Vector3 Posizione => transform.position;
+        public bool Vivo { get; private set; } = true;
+        public bool VedeLucio { get; private set; }
+        public bool Arrivato => tappe == null || indice >= tappe.Length;
+        /// <summary>La tappa verso cui sta andando, per le prove.</summary>
+        public int IndiceTappa => indice;
+
+        /// <summary>
+        /// Aspetta in <paramref name="tappe"/>[0] finché l'obiettivo attivo non è il Segui numero <paramref name="indiceSegui"/>:
+        /// solo allora comincia a camminare (vedi <see cref="RegolePercorso"/>).
+        /// </summary>
+        public void AspettaIlSegui(GestoreMissione gestore, int indiceSegui)
+        {
+            attesa = gestore;
+            this.indiceSegui = indiceSegui;
+        }
+
+        public void Imposta(string id, ConfigMissioni config, Transform[] tappe)
+        {
+            this.id = id;
+            this.config = config;
+            this.tappe = tappe ?? new Transform[0];
+            indice = 0;
+            ultimaTappaImpostata = -1;
+            // In Edit mode OnEnable non passa: chi imposta l'id lo registra subito (builder e prove).
+            RegistroBersagli.Registra(this);
+        }
+
+        /// <summary>Il bersaglio cade: non cammina più e non arriva.</summary>
+        public void Abbatti()
+        {
+            Vivo = false;
+            VedeLucio = false;
+            if (agente != null && agente.isOnNavMesh) agente.isStopped = true;
+        }
+
+        void Awake() => agente = GetComponent<NavMeshAgent>();
+
+        void OnEnable() => RegistroBersagli.Registra(this);
+
+        void OnDisable() => RegistroBersagli.Dimentica(this);
+
+        void Update()
+        {
+            if (!Vivo)
+            {
+                VedeLucio = false;
+                return;
+            }
+            Passo(Time.deltaTime);
+            Guarda();
+        }
+
+        /// <summary>Un passo del cammino; lo chiama Update, le prove lo chiamano a mano.</summary>
+        public void Passo(float dt)
+        {
+            if (!Vivo || config == null || dt <= 0f) return;
+            if (attesa != null && !RegolePercorso.PuoCamminare(attesa.IndiceObiettivo, indiceSegui, attesa.Stato))
+            {
+                Attendi();
+                return;
+            }
+            if (agente != null && agente.isOnNavMesh && agente.isStopped) agente.isStopped = false;
+            if (Arrivato) return;
+            var tappa = tappe[indice];
+            if (tappa == null)
+            {
+                AvanzaTappa();
+                return;
+            }
+
+            if (agente != null && ultimaTappaImpostata != indice)
+            {
+                ultimaTappaImpostata = indice;
+                agente.speed = config.Passo;
+                agente.updateRotation = false;
+                usaAgente = agente.isOnNavMesh && agente.SetDestination(tappa.position);
+            }
+            if (usaAgente)
+            {
+                Orientamento(agente.velocity, dt);
+                if (!agente.pathPending && agente.remainingDistance <= config.DistanzaArrivo) AvanzaTappa();
+                return;
+            }
+
+            var nuova = CamminoPersonaggio.Verso(transform.position, tappa.position, config.Passo, dt, out var raggiunta);
+            Orientamento(nuova - transform.position, dt);
+            transform.position = nuova;
+            if (raggiunta) AvanzaTappa();
+        }
+
+        /// <summary>Torna alla prima tappa e ci resta: la missione non è ancora al Segui.</summary>
+        void Attendi()
+        {
+            indice = 0;
+            ultimaTappaImpostata = -1;
+            usaAgente = false;
+            if (tappe == null || tappe.Length == 0 || tappe[0] == null) return;
+            var posto = tappe[0].position;
+            if (agente != null && agente.isOnNavMesh)
+            {
+                agente.isStopped = true;
+                if (Vector3.Distance(transform.position, posto) > 0.05f) agente.Warp(posto);
+            }
+            else transform.position = posto;
+        }
+
+        void AvanzaTappa()
+        {
+            indice++;
+            ultimaTappaImpostata = -1;
+            usaAgente = false;
+        }
+
+        void Orientamento(Vector3 moto, float dt)
+        {
+            var orizzontale = new Vector3(moto.x, 0f, moto.z);
+            if (orizzontale.sqrMagnitude < Mathf.Epsilon) return;
+            var imbardata = Mathf.Atan2(orizzontale.x, orizzontale.z) * Mathf.Rad2Deg;
+            var ora = transform.eulerAngles.y;
+            transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(ora, imbardata, config.VelocitaRotazione * dt), 0f);
+        }
+
+        /// <summary>Lo sguardo del personaggio: distanza e cono in pianta, con i raggi per i muri.</summary>
+        void Guarda()
+        {
+            if (config == null)
+            {
+                VedeLucio = false;
+                return;
+            }
+            if (lucio == null) lucio = FindAnyObjectByType<ControlloreLucio>();
+            if (lucio == null)
+            {
+                VedeLucio = false;
+                return;
+            }
+            var occhi = transform.position + Vector3.up * config.AltezzaOcchi;
+            var bersaglio = lucio.transform.position + Vector3.up * (lucio.AltezzaCorpo * 0.5f);
+            var coperto = Physics.Linecast(occhi, bersaglio, ostacoli, QueryTriggerInteraction.Ignore);
+            VedeLucio = SguardoPersonaggio.Vede(transform.position, transform.forward, bersaglio,
+                config.DistanzaVistaPersonaggio, config.AngoloVistaPersonaggio, coperto, lucio.Nascosto);
+        }
+    }
+}

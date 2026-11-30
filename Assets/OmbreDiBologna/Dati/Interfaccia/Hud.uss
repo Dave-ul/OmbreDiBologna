@@ -176,6 +176,42 @@
     -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
 }
 
+/* Missione: in alto a sinistra, fuori dalla bussola */
+
+.missione {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 330px;
+    display: none;
+}
+
+/* Sotto l'intestazione vanno il titolo della missione, l'obiettivo e i messaggi: tutti a capo dentro il riquadro. */
+
+.titolo-missione {
+    font-size: 15px;
+    margin-top: 6px;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.obiettivo {
+    font-size: 14px;
+    margin-top: 4px;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.messaggio-missione {
+    font-size: 13px;
+    margin-top: 6px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    white-space: normal;
+    max-width: 100%;
+    display: none;
+}
+
 /* Sottotitoli: in basso al centro, su una striscia di carta */
 
 .sottotitolo {

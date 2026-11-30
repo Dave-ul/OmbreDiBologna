@@ -35,7 +35,15 @@ namespace OmbreDiBologna
         /// <summary>Porta Lucio dove dice l'animazione, fermo e girato come la vittima.</summary>
         public void PortaA(Vector3 piedi, float imbardata)
         {
+            // Lo spostamento non è una caduta: senza interromperla, un salto da un tetto al suolo conterebbe il dislivello
+            // come caduta all'atterraggio (e un teletrasporto da 16 m ammazzerebbe Lucio).
+            caduta.Interrompi();
+            // Il CharacterController ha una posizione sua: spostare il transform con il corpo acceso non lo sposta, e al
+            // primo Move torna dov'era. Si spegne per un istante, come fa TornaAllaPartenza.
+            var corpoAcceso = corpo.enabled;
+            corpo.enabled = false;
             transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
+            corpo.enabled = corpoAcceso;
             motore.Riprendi(Vector3.zero, imbardata);
         }
 

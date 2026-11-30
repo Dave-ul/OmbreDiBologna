@@ -470,13 +470,42 @@ mostrare, la mappa esiste solo in Bologna 1506 e la nebbia si apre solo dalle to
 né la data del calendario; in batchmode `Cursor.lockState` resta None, quindi il cursore libero in pausa non si verifica; il menu non ha
 lingua, audio né voci per le missioni.
 
-### 5.3 Sistema di missioni
+### 5.3 Sistema di missioni (fatto)
 ```
 Sistema di missioni data-driven: ogni missione è uno ScriptableObject con obiettivi in
 sequenza (raggiungi, ascolta, segui senza farti vedere, elimina, ruba, fuggi) e condizioni
 di fallimento. Logica dei passaggi tra obiettivi pura e testata. Crea la prima missione
 del design come esempio.
 ```
+
+Nota dopo l'esecuzione: la logica sta in `Runtime/Missioni` (`Missione` e `ObiettivoMissione` in ScriptableObject, con tipo,
+bersaglio per id, raggio, durata e fallimenti; `AvanzamentoMissione` puro, un obiettivo alla volta; `GestoreMissione` in scena che
+legge il mondo, manda i testi all'HUD, salva id e indice nel `salvataggio.json` v3 e con `Riprova`/`Riprendi` torna all'obiettivo;
+`LuogoMissione` per i bersagli fermi; `PersonaggioMissione` per ser Anselmo, che aspetta ai bandi finché l'obiettivo attivo non è il
+Segui, anche dopo un Riprova o una ripresa, come dice `RegolePercorso`; `LetturaMissione` con la soglia `VisibilitaVisto` 0,25).
+`PianoMissioneBologna` mette i bandi davanti al Podestà e il nascondiglio dietro il cartello, l'arrivo davanti a una casa dall'altra
+parte, i tetti dei tintori con Nerina, la partenza sul colmo di una casa e il cammino di ser Anselmo lungo il lato ovest della piazza;
+le quattro ronde si cercano nel punto della piazza più lontano da bandi e cammino, a almeno `DistanzaVista` + 2 m, e il builder
+rifiuta la scena se scendono sotto. `CostruttoreMissioni` scrive l'asset `Generati/Missioni/IlBando.asset`, `MissioneBologna` monta
+bandi, ser Anselmo, Nerina, quattro guardie, `GestoreCaccia`, `GestoreMissione` e la NavMesh della piazza (`Generati/NavMesh`,
+120×120 m), e `ControlloreLucio.PortaA` spegne il CharacterController per il teletrasporto e interrompe la misura della caduta (chi
+sposta Lucio con il corpo acceso lo vedeva tornare al via, e il salto dal tetto contava come caduta). Prove in Play, con l'Editor
+lanciato direttamente: `ProvaMissione -prova missione-bando|missione-avvistato|missione-perso|missione-fuga|missione-salvataggio`
+(l'ultima vuole `-cartella-dati`; le altre usano `/tmp/ombre-prove-missioni/<prova>`), che scrivono una riga ogni 0,25 s in `-uscita`
+e la foto dell'HUD con la riga della missione in /tmp/claude-1000. `missione-bando`: Ascolta finita a 8,52 s, Segui fino a 61,87,
+Riuscita a 61,90 s; `missione-avvistato`: Avvistato a 19,02 s con "Missione fallita: Lucio è stato visto", Riprova all'indice 2
+(Segui, InCorso); `missione-perso`: BersaglioPerso restando ai bandi; `missione-fuga`: 4 guardie InCaccia alla ripresa, caccia
+comune in corso a 0,10 s, completata sui tetti; `missione-salvataggio`: `il-bando` indice 2 nel file, e dopo il rientro in Play
+riparte dall'indice 2 col Segui. Le prove hanno trovato quattro difetti: ser Anselmo camminava durante l'Ascolta (ora aspetta),
+le guardie vedevano Lucio ai bandi (visto 0,46, Allarme: ora ronde a 38,6 m da bandi e cammino e nascondiglio dietro il cartello),
+`PortaA` che non spostava il CharacterController e contava la caduta, e il riquadro della missione dell'HUD (intestazione
+"MIl bando", messaggi fuori dal riquadro: ora intestazione "Missione", titolo su una riga sotto e testi a capo dentro). Limiti: con
+le ronde lontane dal cammino, durante il Segui può vedere Lucio solo ser Anselmo (la prova dell'Avvistato usa lui); la NavMesh copre
+solo i 120×120 m della piazza e le guardie non inseguono oltre; in Bologna le guardie non combattono (manca `CombattimentoLucio`),
+in caccia inseguono e basta; il Fuggi fino ai tetti dei tintori è una traversata di circa 590 m e la prova teletrasporta Lucio; la
+missione non si sceglie dal menu e parte da sola in Bologna 1506; la pianta (M) non segna i luoghi della missione; il salvataggio
+ricorda id e indice ma non dove sta Lucio né lo stato dei personaggi; il riquadro della missione ha larghezza fissa (330 px) e i
+testi vanno a capo lì; niente folla, dialoghi (5.4) né missioni 2-7 (5.5).
 
 ### 5.4 Dialoghi
 ```

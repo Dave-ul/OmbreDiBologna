@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: il-bando
+  Titolo: Il bando
+  Anno: 1506
+  Data: 20 ottobre 1506
+  Ora: giorno
+  TempoLimite: 0
+  Obiettivi:
+  - Tipo: 0
+    Descrizione: Raggiungi i bandi affissi sotto i portici di Piazza Maggiore
+    IdBersaglio: bandi-piazza-maggiore
+    Raggio: 6
+    Durata: 0
+    Fallimenti: 06000000
+  - Tipo: 1
+    Descrizione: Ascolta chi affigge i bandi e chi prende i nomi
+    IdBersaglio: bandi-piazza-maggiore
+    Raggio: 5
+    Durata: 8
+    Fallimenti: 06000000
+  - Tipo: 2
+    Descrizione: Segui ser Anselmo Guarnaschi senza farti vedere
+    IdBersaglio: ser-anselmo-guarnaschi
+    Raggio: 20
+    Durata: 0
+    Fallimenti: 020000000400000006000000
+  - Tipo: 5
+    Descrizione: Fuggi sui tetti fino ai tetti dei tintori
+    IdBersaglio: tetti-dei-tintori
+    Raggio: 8
+    Durata: 0
+    Fallimenti: 
+  - Tipo: 0
+    Descrizione: Raggiungi Nerina
+    IdBersaglio: nerina
+    Raggio: 2.5
+    Durata: 0
+    Fallimenti: 
+  Fallimenti: 01000000

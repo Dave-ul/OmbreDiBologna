@@ -72,7 +72,7 @@ namespace OmbreDiBologna.Editor
         /// argomento si fotografa l'HUD; le prove delle schermate passano il loro documento (menu, pausa, mappa: la copia del
         /// pannello è la stessa per tutti, quindi il targetTexture vale per tutta l'interfaccia).
         /// </summary>
-        static void PreparaHudProva(UIDocument documento = null)
+        internal static void PreparaHudProva(UIDocument documento = null)
         {
             documentoHud = documento != null ? documento : Object.FindAnyObjectByType<HudLucio>()?.GetComponent<UIDocument>();
             if (documentoHud == null || Camera.main == null) return;
@@ -86,7 +86,7 @@ namespace OmbreDiBologna.Editor
             pannelloHudToccato = true;
         }
 
-        static void ChiudiHudProva()
+        internal static void ChiudiHudProva()
         {
             if (!pannelloHudToccato) return;
             if (Camera.main != null) Camera.main.targetTexture = null;
@@ -99,17 +99,17 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Scatta la foto del gioco con l'interfaccia sopra, nel percorso dato.</summary>
-        static void FotografiaHud(string prova, int numero) =>
-            FotografiaPannello(Path.Combine(CartellaHud, $"hud-{prova.Replace("hud-", "")}-{numero}.png"));
+        static void FotografiaHud(string prova, int numero) => righe.Add(FotografiaHudProva(prova.Replace("hud-", ""), numero));
+
+        /// <summary>La foto dell'HUD per le prove delle missioni, che raccolgono il riscontro da sole.</summary>
+        internal static string FotografiaHudProva(string nome, int numero) =>
+            FotografiaPannello(Path.Combine(CartellaHud, $"hud-{nome}-{numero}.png"));
 
         /// <summary>Unisce la camera di gioco e il pannello in un PNG; se il pannello non ha disegnato niente lo dice.</summary>
-        static void FotografiaPannello(string percorso)
+        internal static string FotografiaPannello(string percorso)
         {
             if (schermoGioco == null || schermoHud == null)
-            {
-                righe.Add($"foto {percorso} non scattata: la prova non ha preparato le RenderTexture");
-                return;
-            }
+                return $"foto {percorso} non scattata: la prova non ha preparato le RenderTexture";
             var gioco = new Texture2D(LarghezzaHud, AltezzaHud, TextureFormat.RGBA32, false);
             RenderTexture.active = schermoGioco;
             gioco.ReadPixels(new Rect(0, 0, LarghezzaHud, AltezzaHud), 0, 0);
@@ -140,7 +140,7 @@ namespace OmbreDiBologna.Editor
             File.WriteAllBytes(percorso, gioco.EncodeToPNG());
             Object.Destroy(gioco);
             Object.Destroy(sopra);
-            righe.Add($"foto {percorso} pixel di pannello {opachi}");
+            return $"foto {percorso} pixel di pannello {opachi}";
         }
 
         /// <summary>I valori letti dal pannello: testi, barra, striscia della bussola e indicatori.</summary>
