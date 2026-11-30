@@ -123,6 +123,13 @@ namespace OmbreDiBologna.Editor
             public Giro[] Giri = System.Array.Empty<Giro>();
             /// <summary>Soldi di partenza, se non negativo.</summary>
             public int Soldi = -1;
+            /// <summary>Scrive i valori letti dal pannello dell'HUD e scatta le foto con il pannello dentro.</summary>
+            public bool Hud;
+            /// <summary>La scena da aprire, se non è la piazza delle guardie.</summary>
+            public string Scena;
+            /// <summary>Secondo a cui ferire Lucio, per la prova della barra della salute; negativo non ferisce.</summary>
+            public float DannoA = -1f;
+            public float Danno;
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -258,6 +265,7 @@ namespace OmbreDiBologna.Editor
         static ProvaGuardie()
         {
             AggiungiProgrammiAttrezzi();
+            AggiungiProgrammiHud();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -275,7 +283,8 @@ namespace OmbreDiBologna.Editor
                 var prova = Valore(argomenti, "-prova") ?? throw new ArgumentException("manca -prova <nome>");
                 var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
                 if (!Programmi.ContainsKey(prova)) throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
-                EditorSceneManager.OpenScene(CostruttorePiazzaGuardie.PercorsoScena, OpenSceneMode.Single);
+                var daAprire = Programmi[prova].Scena ?? Valore(argomenti, "-scena") ?? CostruttorePiazzaGuardie.PercorsoScena;
+                EditorSceneManager.OpenScene(daAprire, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
                 var partenza = Programmi[prova].Partenza();
                 lucio.transform.SetPositionAndRotation(partenza, Quaternion.identity);
@@ -308,6 +317,11 @@ namespace OmbreDiBologna.Editor
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
             EditorApplication.QueuePlayerLoopUpdate();
             ApplicaGiri(lucio, prova, t);
+            if (prova.DannoA > 0f && !dannoApplicato && t >= prova.DannoA)
+            {
+                dannoApplicato = true;
+                lucio.Ferisci(prova.Danno);
+            }
             if (t >= prossimaRiga)
             {
                 prossimaRiga = t + Passo;
@@ -315,6 +329,7 @@ namespace OmbreDiBologna.Editor
             }
             ScattaSeEOra(prova, t, lucio);
             if (t < prova.Durata) return;
+            ChiudiHudProva();
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
             EditorApplication.update -= Aggiorna;
             InputSystem.onBeforeUpdate -= PremiTasti;
@@ -332,6 +347,8 @@ namespace OmbreDiBologna.Editor
             if (prova.Notorieta > 0f) notorietaLucio.ImpostaPunti(prova.Notorieta);
             if (prova.Soldi >= 0) notorietaLucio.ImpostaSoldi(prova.Soldi);
             PreparaAttrezzi(prova);
+            dannoApplicato = false;
+            if (prova.Hud) PreparaHudProva();
             if (prova.Combattimento) lucio.GetComponent<CombattimentoLucio>().Combattente.ImpostaArma(prova.Arma);
             Time.captureDeltaTime = PassoFotogramma;
             inizio = Time.time;
@@ -346,8 +363,15 @@ namespace OmbreDiBologna.Editor
         /// <summary>Le foto della prova, quando arriva il loro secondo: dalla telecamera di gioco e dall'alto alle spalle di Lucio.</summary>
         static void ScattaSeEOra(Prova prova, float t, ControlloreLucio lucio)
         {
+            if (prossimaFoto >= prova.Foto.Length || t < prova.Foto[prossimaFoto]) return;
+            if (prova.Hud)
+            {
+                FotografiaHud(SessionState.GetString(ChiaveProva, ""), prossimaFoto + 1);
+                prossimaFoto++;
+                return;
+            }
             var cartella = SessionState.GetString(ChiaveFoto, "");
-            if (string.IsNullOrEmpty(cartella) || prossimaFoto >= prova.Foto.Length || t < prova.Foto[prossimaFoto]) return;
+            if (string.IsNullOrEmpty(cartella)) return;
             Directory.CreateDirectory(cartella);
             var nome = $"{SessionState.GetString(ChiaveProva, "")}_{prova.Foto[prossimaFoto]:00}";
             if (Camera.main != null) FotografieBologna.Scatta(Camera.main, Path.Combine(cartella, $"{nome}.png"));
@@ -376,7 +400,7 @@ namespace OmbreDiBologna.Editor
                 F(lucio.transform.position), lucio.Stato, lucio.Copertura, lucio.PopolaniVicini, rumori, string.Join("+", premuti),
                 RigaNotorieta(lucio) + string.Concat(guardie) + Gruppi(prova) + (prova.Distrazioni ? Distrazioni(lucio) : "") +
                 RigaCombattimento(lucio, prova) + (prova.Furtivo ? RigaFurtiva(lucio, prova) : "") +
-                (prova.Attrezzi ? RigaAttrezzi(lucio, prova) : ""));
+                (prova.Attrezzi ? RigaAttrezzi(lucio, prova) : "") + (prova.Hud ? RigaHud() : ""));
         }
 
         static IEnumerable<Guardia> GuardieDellaProva(Prova prova) =>

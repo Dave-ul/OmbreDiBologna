@@ -22,6 +22,7 @@ namespace OmbreDiBologna
 
         public RuotaAttrezzi Ruota { get; } = new();
         public ScortaAttrezzi Scorta { get; private set; }
+        public ConfigAttrezzi Config => config;
         /// <summary>L'ultimo attrezzo usato, per le prove.</summary>
         public string UltimoUso { get; private set; } = "";
         public int Usi { get; private set; }

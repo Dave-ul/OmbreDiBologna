@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bd6bb3fceb3ce0ac8a4b5afbc6796cf, type: 3}
+  m_Name: Hud
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigHud
+  AmpiezzaBussola: 120
+  DistanzaMassimaPunti: 600
+  NumeroMassimoPunti: 6
+  MargineIndicatori: 40
+  SospettoMinimo: 0.05
+  LatoIndicatore: 28
+  ColoreSospetto: {r: 0.79, g: 0.54, b: 0.12, a: 1}
+  ColoreRicerca: {r: 0.71, g: 0.4, b: 0.11, a: 1}
+  ColoreAllarme: {r: 0.55, g: 0.12, b: 0.12, a: 1}
+  CaratteriNomePunto: 16
+  SeparazionePunti: 0.17

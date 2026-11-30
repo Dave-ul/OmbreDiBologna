@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="radice" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="bussola" class="riquadro bussola" picking-mode="Ignore">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="B" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="ussola" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="striscia" class="striscia" picking-mode="Ignore">
+                <ui:VisualElement name="punti-bussola" class="livello" picking-mode="Ignore" />
+                <ui:Label name="cardinale-0" text="N" class="cardinale cardinale-forte" picking-mode="Ignore" />
+                <ui:Label name="cardinale-1" text="NE" class="cardinale" picking-mode="Ignore" />
+                <ui:Label name="cardinale-2" text="E" class="cardinale cardinale-forte" picking-mode="Ignore" />
+                <ui:Label name="cardinale-3" text="SE" class="cardinale" picking-mode="Ignore" />
+                <ui:Label name="cardinale-4" text="S" class="cardinale cardinale-forte" picking-mode="Ignore" />
+                <ui:Label name="cardinale-5" text="SO" class="cardinale" picking-mode="Ignore" />
+                <ui:Label name="cardinale-6" text="O" class="cardinale cardinale-forte" picking-mode="Ignore" />
+                <ui:Label name="cardinale-7" text="NO" class="cardinale" picking-mode="Ignore" />
+                <ui:VisualElement class="mira" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="condizione" class="riquadro condizione" picking-mode="Ignore">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="S" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="alute" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="barra-salute" class="barra" picking-mode="Ignore">
+                <ui:VisualElement name="riempimento-salute" class="riempimento" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="notorieta-riga" class="notorieta-riga" picking-mode="Ignore">
+                <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                    <ui:Label text="N" class="capolettera" picking-mode="Ignore" />
+                    <ui:Label text="otorietà" class="titolo" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="stelle" text="☆☆☆" class="stelle" picking-mode="Ignore" />
+                <ui:Label name="soldi" text="0 soldi" class="soldi" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="attrezzi" class="riquadro attrezzi" picking-mode="Ignore">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="A" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="ttrezzi" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="attrezzo-scelto" text="—" class="scelta" picking-mode="Ignore" />
+            <ui:VisualElement name="ruota" class="ruota" picking-mode="Ignore">
+                <ui:Label name="voce-0" text="1  Coltelli" class="voce" picking-mode="Ignore" />
+                <ui:Label name="voce-1" text="2  Fumo" class="voce" picking-mode="Ignore" />
+                <ui:Label name="voce-2" text="3  Rampino" class="voce" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="indicatori" class="indicatori" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

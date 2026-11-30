@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace OmbreDiBologna
+{
+    /// <summary>
+    /// L'HUD in scena: legge Lucio, la notorietà, gli attrezzi, i punti d'interesse e le guardie e riempie il documento UXML
+    /// con la logica pura di <see cref="CalcoloBussola"/>, <see cref="IndicatoreFuoriSchermo"/> e <see cref="TestoHud"/>.
+    /// Gli elementi dei punti e degli indicatori si creano una volta e si riusano: a ogni fotogramma non si allocano elementi
+    /// e si riscrivono i testi solo quando cambiano. Senza notorietà o attrezzi (Palestra, Bologna 1506) quei riquadri si nascondono.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public sealed class HudLucio : MonoBehaviour
+    {
+        const int Cardinali = 8;
+        const float RiprovaMappa = 1f;
+
+        [SerializeField] ControlloreLucio lucio;
+        [SerializeField] NotorietaLucio notorieta;
+        [SerializeField] AttrezziLucio attrezzi;
+        [SerializeField] ConfigHud config;
+        [SerializeField] Camera telecamera;
+
+        readonly List<Vector2> posizioni = new();
+        readonly List<string> nomi = new();
+        readonly List<Label> segniPunti = new();
+        readonly List<Label> segniGuardie = new();
+        readonly List<Label> cardinali = new();
+        readonly List<Label> voci = new();
+
+        VisualElement livelloPunti;
+        VisualElement livelloIndicatori;
+        VisualElement riempimento;
+        VisualElement rigaNotorieta;
+        VisualElement pannelloAttrezzi;
+        Label stelle;
+        Label soldi;
+        Label scelta;
+        MappaCitta mappa;
+        float prossimaRicercaMappa;
+        int voceScelta = -1;
+        string ultimeStelle = "";
+        int ultimiSoldi = int.MinValue;
+        string ultimaScelta = "";
+        float ultimaSalute = -1f;
+
+        public void Imposta(ControlloreLucio lucio, NotorietaLucio notorieta, AttrezziLucio attrezzi, ConfigHud config,
+            Camera telecamera)
+        {
+            this.lucio = lucio;
+            this.notorieta = notorieta;
+            this.attrezzi = attrezzi;
+            this.config = config;
+            this.telecamera = telecamera;
+        }
+
+        void LateUpdate()
+        {
+            if (!Prepara()) return;
+            AggiornaSalute();
+            AggiornaNotorieta();
+            AggiornaAttrezzi();
+            AggiornaBussola();
+            AggiornaIndicatori();
+        }
+
+        /// <summary>Trova gli elementi del documento e crea i pool; falso finché l'albero o Lucio non ci sono.</summary>
+        bool Prepara()
+        {
+            if (config == null) return false;
+            if (livelloPunti == null)
+            {
+                var albero = GetComponent<UIDocument>().rootVisualElement;
+                if (albero == null) return false;
+                livelloPunti = albero.Q("punti-bussola");
+                livelloIndicatori = albero.Q("indicatori");
+                riempimento = albero.Q("riempimento-salute");
+                rigaNotorieta = albero.Q("notorieta-riga");
+                pannelloAttrezzi = albero.Q("attrezzi");
+                stelle = albero.Q<Label>("stelle");
+                soldi = albero.Q<Label>("soldi");
+                scelta = albero.Q<Label>("attrezzo-scelto");
+                for (var i = 0; i < Cardinali; i++) cardinali.Add(albero.Q<Label>($"cardinale-{i}"));
+                for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
+                if (livelloPunti == null || livelloIndicatori == null) return false;
+                CreaPoolPunti();
+            }
+            if (telecamera == null) telecamera = Camera.main;
+            if (lucio == null) lucio = Object.FindAnyObjectByType<ControlloreLucio>();
+            return lucio != null && telecamera != null;
+        }
+
+        void CreaPoolPunti()
+        {
+            while (segniPunti.Count < config.NumeroMassimoPunti)
+            {
+                var segno = new Label { pickingMode = PickingMode.Ignore };
+                segno.AddToClassList("punto");
+                segno.style.display = DisplayStyle.None;
+                livelloPunti.Add(segno);
+                segniPunti.Add(segno);
+            }
+        }
+
+        void AggiornaSalute()
+        {
+            if (riempimento == null || lucio == null) return;
+            var salute = lucio.SaluteAttuale;
+            if (Mathf.Approximately(salute, ultimaSalute)) return;
+            ultimaSalute = salute;
+            riempimento.style.width = Length.Percent(TestoHud.FrazioneSalute(salute, lucio.SaluteMassima) * 100f);
+        }
+
+        void AggiornaNotorieta()
+        {
+            if (rigaNotorieta == null) return;
+            var presente = notorieta != null && notorieta.Config != null;
+            rigaNotorieta.style.display = presente ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!presente) return;
+            var stelleTesto = TestoHud.Notorieta(notorieta.Livello, Notorieta.LivelloMassimo(notorieta.Config));
+            if (stelleTesto != ultimeStelle && stelle != null)
+            {
+                ultimeStelle = stelleTesto;
+                stelle.text = stelleTesto;
+            }
+            if (notorieta.Soldi != ultimiSoldi && soldi != null)
+            {
+                ultimiSoldi = notorieta.Soldi;
+                soldi.text = $"{ultimiSoldi} soldi";
+            }
+        }
+
+        void AggiornaAttrezzi()
+        {
+            if (pannelloAttrezzi == null) return;
+            var presente = attrezzi != null && attrezzi.Scorta != null && attrezzi.Config != null;
+            pannelloAttrezzi.style.display = presente ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!presente) return;
+            var tipo = attrezzi.Ruota.Scelto;
+            var indice = (int)tipo;
+            if (indice != voceScelta)
+            {
+                voceScelta = indice;
+                for (var i = 0; i < voci.Count; i++)
+                    if (voci[i] != null) voci[i].EnableInClassList("voce--scelta", i == indice);
+            }
+            var quanti = attrezzi.Scorta.Quanti(tipo);
+            var testo = $"{TestoHud.NomeAttrezzo(tipo)} {TestoHud.Scorta(quanti, attrezzi.Config.Parametri(tipo).Massimi)}";
+            if (testo != ultimaScelta && scelta != null)
+            {
+                ultimaScelta = testo;
+                scelta.text = testo;
+            }
+        }
+
+        void AggiornaBussola()
+        {
+            if (livelloPunti == null) return;
+            var giocatore = new Vector2(lucio.transform.position.x, lucio.transform.position.z);
+            RaccogliPunti();
+            var imbardata = lucio.Telecamera != null ? lucio.Telecamera.Imbardata : telecamera.transform.eulerAngles.y;
+            var voci = CalcoloBussola.SullaStriscia(posizioni, giocatore, imbardata, config);
+            for (var i = 0; i < segniPunti.Count; i++)
+            {
+                if (i >= voci.Count)
+                {
+                    segniPunti[i].style.display = DisplayStyle.None;
+                    continue;
+                }
+                var segno = segniPunti[i];
+                // Un segno sì e uno no in basso: i nomi vicini non si accavallano.
+                segno.EnableInClassList("punto--basso", i % 2 == 1);
+                segno.style.display = DisplayStyle.Flex;
+                segno.style.left = Length.Percent(voci[i].X * 100f);
+                var testo = TestoHud.NomeCorto(nomi[voci[i].Indice], config.CaratteriNomePunto);
+                if (segno.text != testo) segno.text = testo;
+            }
+            for (var i = 0; i < cardinali.Count; i++)
+            {
+                if (cardinali[i] == null) continue;
+                var x = CalcoloBussola.PosizioneAssoluta(i * (360f / Cardinali), imbardata, config.AmpiezzaBussola);
+                var visibile = x >= 0f && x <= 1f;
+                cardinali[i].style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
+                if (visibile) cardinali[i].style.left = Length.Percent(x * 100f);
+            }
+        }
+
+        /// <summary>I punti della mappa (se c'è) più i <see cref="SegnaleBussola"/> attivi, senza allocare liste nuove.</summary>
+        void RaccogliPunti()
+        {
+            posizioni.Clear();
+            nomi.Clear();
+            if (mappa == null && Time.unscaledTime >= prossimaRicercaMappa)
+            {
+                mappa = Object.FindAnyObjectByType<MappaCitta>();
+                prossimaRicercaMappa = Time.unscaledTime + RiprovaMappa;
+            }
+            if (mappa != null)
+                foreach (var punto in mappa.Punti)
+                {
+                    posizioni.Add(punto.Posizione);
+                    nomi.Add(punto.Nome);
+                }
+            foreach (var segnale in SegnaleBussola.Attivi)
+            {
+                if (segnale == null) continue;
+                var posizione = segnale.transform.position;
+                posizioni.Add(new Vector2(posizione.x, posizione.z));
+                nomi.Add(segnale.Nome);
+            }
+        }
+
+        void AggiornaIndicatori()
+        {
+            if (livelloIndicatori == null) return;
+            var pixel = new Vector2(telecamera.pixelWidth, telecamera.pixelHeight);
+            var usati = 0;
+            foreach (var guardia in Guardia.Attive)
+            {
+                if (guardia == null) continue;
+                var categoria = TestoHud.Categoria(guardia.Sospetto, guardia.Stato, config.SospettoMinimo);
+                if (categoria == CategoriaIndicatore.Nessuno) continue;
+                var testa = guardia.transform.position + Vector3.up * guardia.Config.AltezzaOcchi;
+                var viewport = telecamera.WorldToViewportPoint(testa);
+                var indicatore = IndicatoreFuoriSchermo.Calcola(viewport, viewport.z, pixel, config.MargineIndicatori);
+                if (!indicatore.Visibile) continue;
+                var segno = SegnoGuardia(usati++);
+                segno.style.display = DisplayStyle.Flex;
+                segno.style.left = indicatore.Posizione.x - config.LatoIndicatore * 0.5f;
+                segno.style.top = pixel.y - indicatore.Posizione.y - config.LatoIndicatore * 0.5f;
+                segno.style.rotate = new Rotate(Angle.Degrees(90f - indicatore.Angolo));
+                segno.style.color = Colore(categoria);
+            }
+            for (var i = usati; i < segniGuardie.Count; i++) segniGuardie[i].style.display = DisplayStyle.None;
+        }
+
+        Label SegnoGuardia(int indice)
+        {
+            while (segniGuardie.Count <= indice)
+            {
+                var segno = new Label("\u25B2") { pickingMode = PickingMode.Ignore };
+                segno.AddToClassList("indicatore");
+                segno.style.display = DisplayStyle.None;
+                livelloIndicatori.Add(segno);
+                segniGuardie.Add(segno);
+            }
+            return segniGuardie[indice];
+        }
+
+        Color Colore(CategoriaIndicatore categoria) => categoria switch
+        {
+            CategoriaIndicatore.Ricerca => config.ColoreRicerca,
+            CategoriaIndicatore.Allarme => config.ColoreAllarme,
+            _ => config.ColoreSospetto,
+        };
+    }
+}

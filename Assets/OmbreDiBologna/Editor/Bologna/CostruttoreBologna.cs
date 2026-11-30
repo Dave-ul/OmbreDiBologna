@@ -89,6 +89,7 @@ namespace OmbreDiBologna.Editor
                     ProfonditaPortico = citta.ProfonditaPortico, Porte = opere.Porte, Mura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
                     Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
                 }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
+            CostruttoreHud.Costruisci(lucio.gameObject);
 
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();

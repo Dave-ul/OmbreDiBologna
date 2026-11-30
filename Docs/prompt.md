@@ -409,12 +409,32 @@ grondaie o cornicioni qualunque; colpire una guardia non distingue le parti del 
 
 ## Fase 5: interfaccia e missioni
 
-### 5.1 HUD
+### 5.1 HUD (fatto)
 ```
 HUD con UIDocument (UXML/USS): salute, notorietà, attrezzo scelto, bussola con i punti
 d'interesse, indicatori di sospetto delle guardie fuori schermo. Stile da stampa del
 Cinquecento: carta, inchiostro, capilettera.
 ```
+
+Nota dopo l'esecuzione: l'HUD c'è in tutte e tre le scene (Palestra, piazza delle guardie, Bologna 1506) e lo crea `CostruttoreHud`:
+PanelSettings e tema in `Generati/Interfaccia` (`TemaHud.tss` importa il tema runtime di default), `HudLucio` sull'oggetto con
+`UIDocument`. In alto al centro la bussola (120°, N/E/S/O e tacche NE ecc., segni dei punti su due file con nomi corti); in basso a
+sinistra la salute a barra d'inchiostro e la notorietà (stelle del livello, soldi); in basso a destra l'attrezzo scelto con la scorta e
+la ruota con la voce evidenziata; un livello a tutto schermo che non prende il mouse porta i triangoli delle guardie fuori schermo.
+Stile da stampa: carta #e8dcc0, inchiostro #2b2118, rubrica #8b1e1e, capilettera di due righe, Noto Serif Regolare/Bold/Corsivo in
+`Dati/Font` (SIL OFL 1.1, `LEGGIMI.txt`). Logica pura in `Runtime/Interfaccia` (`ConfigHud`, `CalcoloBussola` con `SullaStriscia`,
+`IndicatoreFuoriSchermo`, `TestoHud`, 23 test EditMode); `HudLucio` legge salute, notorietà, attrezzi, `MappaCitta.Punti` e i
+`SegnaleBussola` (il mercante della piazza) e riusa i segni senza allocare per fotogramma. Prove, coi valori letti DAL PANNELLO:
+`hud-base` barra 222 px piena, stelle vuote (livello 0), 30 soldi, Coltelli 4/8 → Fumo 2/4 → Rampino 3/6 → dopo un coltello Coltelli
+3/8; `hud-bussola` con imbardata 0 → −45° → −90° N 50,0 → 87,5 → fuori e Mercante 15,7 → 53,2 → 90,7; `hud-sospetto` in caccia
+indicatori sul bordo colore #8C1F1F, in ricerca #B5661C, spariti a 21 s, barra da 222 a 144 px dopo 35 di danno; `hud-bologna` tre
+segni su due file (Palazzo comunale, Torre dell'Aren…, Palazzo del Pod…). Le prove hanno trovato quattro difetti: l'USS non era
+agganciato all'UXML (pannello senza stile e barra larga quanto lo schermo), i punti fuori dall'ampiezza si disegnavano lo stesso,
+`-unity-font` è ignorato in 6000.3 (serve `-unity-font-definition` con il .ttf) e a Bologna i nomi si accavallavano (ora 6 punti, 16
+caratteri e separazione 0,17 per fila). Limiti: niente scala né posizione dell'HUD configurabili; i punti non si filtrano per scoperta
+dalle torri e non mostrano la distanza; i nomi si troncano a 16 caratteri e i gruppi fitti perdono segni; i punti fuori dai ±60° non
+hanno un segno di direzione; notorietà e attrezzi compaiono solo dove ci sono i componenti (in Bologna la riga della notorietà è
+nascosta); il mercante è segnato solo nella piazza; l'HUD non ha menu, pausa o sottotitoli e i testi non sono localizzati.
 
 ### 5.2 Mappa e menu
 ```

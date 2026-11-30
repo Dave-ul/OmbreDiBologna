@@ -102,7 +102,8 @@ namespace OmbreDiBologna.Editor
             PercorsoTetti.Crea(radice, materiali.Chiaro, materiali.Medio, materiali.Legno);
             PercorsoOstacoli.Crea(radice, materiali.Scuro, materiali.Legno);
             CanaleDeiTintori.Crea(radice, new CanaleDeiTintori.Materiali(materiali.Chiaro, materiali.Medio, materiali.Scuro, materiali.Legno));
-            CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute, occultamento);
+            var lucio = CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute, occultamento);
+            CostruttoreHud.Costruisci(lucio.gameObject);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

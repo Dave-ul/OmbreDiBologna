@@ -243,6 +243,14 @@ il rampino sale a `Corda.VelocitaSalita`), `ControlloreLucio.Rampino.cs` (corda 
 `ProvaGuardie -prova attrezzo-coltello|fumo|rampino|rampino-vuoto|mercante|mercante-povero`, con scorta, soldi, accecate e
 arrampicata nelle righe.
 
+HUD (prompt 5.1): logica pura in `Runtime/Interfaccia` (`ConfigHud` con ampiezza bussola, margine e sospetto minimo,
+colori delle categorie, `CalcoloBussola` con `SullaStriscia` su due file e separazione 0,17, `IndicatoreFuoriSchermo`, `TestoHud`)
+e `HudLucio` sottile su `UIDocument` con pool di segni; albero e stile in `Dati/Interfaccia/Hud.uxml` e `Hud.uss` (carta,
+inchiostro, capilettera, Noto Serif OFL in `Dati/Font`). `Editor/Interfaccia/CostruttoreHud` crea tema, PanelSettings e
+l'oggetto "Hud" in `Generati/Interfaccia`; i tre builder lo chiamano prima del salvataggio. Bussola: nord = +z, est = +x,
+punti da `MappaCitta` più i `SegnaleBussola` (il mercante in piazza); il segno si mostra solo dentro ampiezza e distanza.
+Indicatori delle guardie solo fuori schermo, colore per `CategoriaIndicatore`.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -323,6 +331,11 @@ Fotografie e prove senza finestre (Editor chiuso):
 - Per le prove in Play mode con un programma di tasti e un registro su file: `script eval --file` con una callback
   in `EditorApplication.update` (vedi sopra). `gameobject set_transform` resta salvato nella scena: alla fine
   ricostruisci la Palestra. La rotazione data a Lucio nella scena vale come imbardata iniziale.
+- L'USS non si applica da solo: l'UXML deve agganciarlo con `<Style src="Hud.uss" />`. In 6000.3 `-unity-font` è
+  ignorato: i TTF si danno con `-unity-font-definition: url("../Font/NotoSerif-Regular.ttf")`.
+- Foto in Play mode con l'HUD: `ProvaGuardie -prova hud-base|hud-bussola|hud-sospetto|hud-bologna [-scena <percorso>]`
+  scrive `hud-<prova>-<n>.png` in /tmp/claude-1000; camera e pannello rendono in due RenderTexture
+  (`PanelSettings.targetTexture` in Play) e il PNG le unisce. `hud-bologna` apre Bologna 1506.
 - `MaterialiPalestra.Salva` riserializza i materiali esistenti a ogni ricostruzione (perdono `RenderType`):
   se l'unica modifica è quella, ripristinali con `git checkout` prima del commit
   (anche quelli trasparenti delle vasche, che perdono le parole chiave aggiunte da Unity).

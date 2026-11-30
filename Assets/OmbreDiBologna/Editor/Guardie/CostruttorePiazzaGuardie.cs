@@ -79,6 +79,7 @@ namespace OmbreDiBologna.Editor
             var notorietaLucio = lucio.GetComponent<NotorietaLucio>();
             var banchi = CreaPiazza(radice, distrazioni, out var legno, out var teli);
             var mercante = MercantePiazza.Crea(radice, attrezzi, legno, teli[0], livelloFolla);
+            mercante.gameObject.AddComponent<SegnaleBussola>().Imposta("Mercante");
             CreaAppiglioDelTetto(radice);
             var bandi = NotorietaPiazza.CreaBandiECantastorie(radice, notorieta, notorietaLucio, new NotorietaPiazza.Materiali(
                 MaterialiPalestra.TintaUnita("Palestra_Carta", MaterialiPalestra.Carta),
@@ -91,6 +92,7 @@ namespace OmbreDiBologna.Editor
                 CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, combattimento, materiali, lucio, ostacoli,
                     livelloGuardie, i + 1, attrezzi);
             var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
+            CostruttoreHud.Costruisci(lucio.gameObject);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
