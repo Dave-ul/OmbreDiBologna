@@ -15,6 +15,8 @@ namespace OmbreDiBologna
         Ruba,
         /// <summary>Nessuno che insegue più, fuori dal raggio di ricerca, o al luogo di fuga.</summary>
         Fuggi,
+        /// <summary>Parlare con qualcuno fino alla fine del suo dialogo (<see cref="ObiettivoMissione.IdDialogo"/>).</summary>
+        Parla,
     }
 
     /// <summary>Perché una missione fallisce. <see cref="Nessuna"/> vuol dire "non è fallita".</summary>

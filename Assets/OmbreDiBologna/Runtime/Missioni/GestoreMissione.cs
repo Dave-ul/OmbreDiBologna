@@ -24,6 +24,8 @@ namespace OmbreDiBologna
         [SerializeField] HudLucio hud;
         [Tooltip("Serve a salvare id e indice nel salvataggio.json; senza, si salva solo in memoria.")]
         [SerializeField] ConfigAttrezzi configAttrezzi;
+        [Tooltip("I dialoghi della scena: l'Ascolta con IdDialogo lo avvia e lo interrompe, e i conclusi tornano qui.")]
+        [SerializeField] RegistaDialoghi regista;
 
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
@@ -33,6 +35,8 @@ namespace OmbreDiBologna
         ISalvataggio salvataggio;
         int sconfitteAllInizio;
         string oggettoRubato = "";
+        /// <summary>Il dialogo che ha avviato il gestore: solo quello si interrompe quando Lucio esce dal raggio.</summary>
+        string dialogoAvviato = "";
 
         public event Action<string> ObiettivoCambiato;
         public event Action MissioneRiuscita;
@@ -43,6 +47,12 @@ namespace OmbreDiBologna
         public int IndiceObiettivo => avanzamento != null ? avanzamento.IndiceObiettivo : 0;
         public CondizioneFallimento Motivo => avanzamento != null ? avanzamento.Motivo : CondizioneFallimento.Nessuna;
         public string TestoObiettivo => avanzamento?.ObiettivoCorrente != null ? avanzamento.ObiettivoCorrente.Descrizione : "";
+
+        /// <summary>L'obiettivo attivo, per chi deve sapere se un'interazione è accesa (vedi <see cref="ParlaCon"/>).</summary>
+        public ObiettivoMissione ObiettivoCorrente => avanzamento != null ? avanzamento.ObiettivoCorrente : null;
+
+        /// <summary>Il regista dei dialoghi della scena; lo assegna il builder, in scena si cerca da sé.</summary>
+        public void ImpostaRegista(RegistaDialoghi regista) => this.regista = regista;
 
         public void Imposta(Missione missione, ConfigMissioni config, ControlloreLucio lucio, NotorietaLucio notorieta,
             GestoreCaccia caccia, HudLucio hud)
@@ -71,6 +81,7 @@ namespace OmbreDiBologna
             if (notorieta == null) notorieta = FindAnyObjectByType<NotorietaLucio>();
             if (caccia == null) caccia = FindAnyObjectByType<GestoreCaccia>();
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
+            if (regista == null) regista = FindAnyObjectByType<RegistaDialoghi>();
             if (salvataggio == null)
                 salvataggio = configAttrezzi != null
                     ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi)
@@ -82,6 +93,7 @@ namespace OmbreDiBologna
         public void Avvia()
         {
             Sgancia();
+            FermaDialogo();
             if (missione == null)
             {
                 hud?.NascondiMissione();
@@ -105,7 +117,50 @@ namespace OmbreDiBologna
         void Update()
         {
             if (avanzamento == null || avanzamento.Stato != StatoMissione.InCorso) return;
-            Avanza(Time.deltaTime, LeggiMondo());
+            var mondo = LeggiMondo();
+            // Gli id dei dialoghi finiti valgono un fotogramma solo: si svuota qui la raccolta del regista.
+            if (regista != null) mondo.DialoghiConclusi = regista.PrendiConclusi();
+            // Prima l'avanzamento (un Ascolta finito chiude l'obiettivo), poi il dialogo dell'obiettivo nuovo o di quello dopo.
+            Avanza(Time.deltaTime, mondo);
+            GestisciDialogo(mondo);
+        }
+
+        /// <summary>
+        /// L'Ascolta con un dialogo lo avvia mentre Lucio è nel raggio e lo interrompe quando esce (al rientro ricomincia da
+        /// capo). Gli altri dialoghi (quelli di <see cref="ParlaCon"/>) non si toccano.
+        /// </summary>
+        void GestisciDialogo(in StatoMondoMissione mondo)
+        {
+            var obiettivo = ObiettivoCorrente;
+            var ascolto = obiettivo != null && obiettivo.Tipo == TipoObiettivo.Ascolta && obiettivo.UsaDialogo;
+            if (!ascolto || regista == null)
+            {
+                FermaDialogo();
+                return;
+            }
+            if (DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) > obiettivo.Raggio)
+            {
+                FermaDialogo();
+                return;
+            }
+            if (regista.InCorso && string.Equals(regista.IdInCorso, obiettivo.IdDialogo, StringComparison.Ordinal)) return;
+            if (regista.Avvia(obiettivo.IdDialogo)) dialogoAvviato = obiettivo.IdDialogo;
+        }
+
+        /// <summary>Interrompe il dialogo avviato dal gestore, se è ancora quello in corso.</summary>
+        void FermaDialogo()
+        {
+            if (dialogoAvviato.Length == 0) return;
+            if (regista != null && regista.InCorso &&
+                string.Equals(regista.IdInCorso, dialogoAvviato, StringComparison.Ordinal)) regista.Interrompi();
+            dialogoAvviato = "";
+        }
+
+        static float DistanzaInPianta(Vector3 a, Vector3 b)
+        {
+            var dx = a.x - b.x;
+            var dz = a.z - b.z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         /// <summary>Un passo dell'avanzamento con un mondo già pronto; lo chiama Update, le prove possono fare lo stesso.</summary>
@@ -161,6 +216,7 @@ namespace OmbreDiBologna
         public bool Riprendi(int indice)
         {
             if (avanzamento == null || !avanzamento.Riprendi(indice)) return false;
+            FermaDialogo();
             sconfitteAllInizio = lucio != null ? lucio.Sconfitte : 0;
             oggettoRubato = "";
             hud?.MostraMessaggioMissione("", 0f);
@@ -218,6 +274,7 @@ namespace OmbreDiBologna
 
         void SuFallimento(CondizioneFallimento motivo)
         {
+            FermaDialogo();
             Mostra(TestoMissione.Fallimento(motivo));
             Salva();
             MissioneFallita?.Invoke(motivo);

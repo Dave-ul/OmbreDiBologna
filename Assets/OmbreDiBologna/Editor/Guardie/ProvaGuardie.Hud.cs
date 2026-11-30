@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -21,6 +22,18 @@ namespace OmbreDiBologna.Editor
         const string CartellaHud = "/tmp/claude-1000";
         const int LarghezzaHud = 1280;
         const int AltezzaHud = 720;
+
+        const string ChiaveCartellaFoto = "OmbreDiBologna.ProvaGuardie.CartellaFoto";
+
+        /// <summary>La cartella delle foto HUD delle prove: le prove delle missioni la spostano con <c>-foto</c>.</summary>
+        internal static void ImpostaCartellaFoto(string cartella)
+        {
+            // In SessionState perché entrare in Play ricarica il dominio: un campo statico tornerebbe al valore di prima.
+            if (!string.IsNullOrWhiteSpace(cartella)) SessionState.SetString(ChiaveCartellaFoto, cartella);
+        }
+
+        static string CartellaFoto =>
+            SessionState.GetString(ChiaveCartellaFoto, "") is { Length: > 0 } cartella ? cartella : CartellaHud;
 
         static RenderTexture schermoGioco;
         static RenderTexture schermoHud;
@@ -103,7 +116,7 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>La foto dell'HUD per le prove delle missioni, che raccolgono il riscontro da sole.</summary>
         internal static string FotografiaHudProva(string nome, int numero) =>
-            FotografiaPannello(Path.Combine(CartellaHud, $"hud-{nome}-{numero}.png"));
+            FotografiaPannello(Path.Combine(CartellaFoto, $"hud-{nome}-{numero}.png"));
 
         /// <summary>Unisce la camera di gioco e il pannello in un PNG; se il pannello non ha disegnato niente lo dice.</summary>
         internal static string FotografiaPannello(string percorso)

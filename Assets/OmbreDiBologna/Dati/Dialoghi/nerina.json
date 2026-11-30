@@ -1,0 +1,101 @@
+{
+  "id": "nerina",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "salita",
+  "nodi": [
+    {
+      "id": "salita",
+      "chi": "nerina",
+      "testo": "Ti ho visto salire dal tetto della tintoria come un gatto. Bravi, i Bentivoglio: sanno ancora arrampicarsi.",
+      "secondi": 5,
+      "prossimo": "domanda"
+    },
+    {
+      "id": "domanda",
+      "chi": "nerina",
+      "testo": "Adesso parla piano, che qui sopra il vento porta le voci. Che cosa sei venuto a cercare sui miei tetti?",
+      "secondi": 5,
+      "scelte": [
+        { "testo": "Voglio vendetta per la mia casa.", "prossimo": "vendetta" },
+        { "testo": "Voglio un posto dove non mi trovino.", "prossimo": "nascondiglio" },
+        { "testo": "Volevo vedere il bando da vicino.", "prossimo": "bando" }
+      ]
+    },
+    {
+      "id": "vendetta",
+      "chi": "nerina",
+      "testo": "La vendetta è un padrone che non paga mai. Tuo padre l'ha provata, e guarda dove è finito: fuori dalle porte, con la bolla appesa al muro.",
+      "secondi": 7,
+      "prossimo": "mezzo"
+    },
+    {
+      "id": "nascondiglio",
+      "chi": "nerina",
+      "testo": "Qui nessuno ti trova, se impari a startene zitto e a camminare sul coppo senza farlo cantare. Ma un nascondiglio non è una casa.",
+      "secondi": 7,
+      "prossimo": "mezzo"
+    },
+    {
+      "id": "bando",
+      "chi": "nerina",
+      "testo": "Il bando l'ho letto anch'io. Dice che Bologna è libera dai Bentivoglio, e sotto ci sono i nomi di chi li ha aiutati: quello è il conto che pagheremo noi, non loro.",
+      "secondi": 8,
+      "prossimo": "mezzo"
+    },
+    {
+      "id": "mezzo",
+      "chi": "nerina",
+      "testo": "Senti. Io tingo la lana di guado e di robbia: il colore entra nella stoffa e non se ne va più. Le parole del papa, quelle se ne vanno con la pioggia. Dimmi che cosa vuoi davvero.",
+      "secondi": 9,
+      "scelte": [
+        { "testo": "Voglio che Bologna sia mia com'era.", "prossimo": "mia" },
+        { "testo": "Voglio che Bologna non sia di nessuno.", "prossimo": "nessuno" },
+        { "testo": "Non lo so ancora.", "prossimo": "nonso" }
+      ]
+    },
+    {
+      "id": "mia",
+      "chi": "nerina",
+      "testo": "Era tua quando la prendevate e la lasciavate come un podere. Io l'ho vista com'era davvero: non è la stessa cosa che \"mia\".",
+      "secondi": 7,
+      "prossimo": "lezione"
+    },
+    {
+      "id": "nessuno",
+      "chi": "nerina",
+      "testo": "Allora comincia a difenderla, invece di possederla. Si comincia dal basso: un tetto, un vicolo, una persona che ti copre le spalle.",
+      "secondi": 7,
+      "prossimo": "lezione"
+    },
+    {
+      "id": "nonso",
+      "chi": "nerina",
+      "testo": "Meglio così. Chi lo sa già, di solito, mente.",
+      "secondi": 4,
+      "prossimo": "lezione"
+    },
+    {
+      "id": "lezione",
+      "chi": "nerina",
+      "testo": "Stanotte dormi tra i tintori, dietro le vasche. Domani t'insegno a correre sui coppi senza scendere in strada: da lassù vedi le ronde prima che ti vedano loro.",
+      "secondi": 8,
+      "prossimo": "dubbio"
+    },
+    {
+      "id": "dubbio",
+      "chi": "lucio",
+      "testo": "E se mi prendono?",
+      "secondi": 2,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Allora gridi il mio nome, che sotto i portici qualcuno risponde sempre. Dai mò, va' a dormire: domani si comincia.",
+      "secondi": 5
+    }
+  ]
+}

@@ -108,6 +108,7 @@ namespace OmbreDiBologna
                         SecondiAscolto = 0f;
                         return false;
                     }
+                    if (obiettivo.UsaDialogo) return DialogoConcluso(mondo, obiettivo.IdDialogo);
                     SecondiAscolto += dt;
                     return SecondiAscolto >= obiettivo.Durata;
 
@@ -123,6 +124,9 @@ namespace OmbreDiBologna
                 case TipoObiettivo.Fuggi:
                     return AlLuogoDiFuga(obiettivo, mondo) || FuoriDalleRicerche(obiettivo, mondo);
 
+                case TipoObiettivo.Parla:
+                    return DialogoConcluso(mondo, obiettivo.IdDialogo);
+
                 default:
                     return false;
             }
@@ -137,6 +141,15 @@ namespace OmbreDiBologna
 
         static bool FuoriDistanza(ObiettivoMissione obiettivo, in StatoMondoMissione mondo) =>
             DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) > obiettivo.Raggio;
+
+        /// <summary>Vero se quel dialogo è fra quelli finiti in questo fotogramma.</summary>
+        static bool DialogoConcluso(in StatoMondoMissione mondo, string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || mondo.DialoghiConclusi == null) return false;
+            foreach (var concluso in mondo.DialoghiConclusi)
+                if (string.Equals(concluso, id, StringComparison.Ordinal)) return true;
+            return false;
+        }
 
         static float DistanzaInPianta(Vector3 a, Vector3 b)
         {

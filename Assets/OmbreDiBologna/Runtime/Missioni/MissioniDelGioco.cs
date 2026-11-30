@@ -13,6 +13,9 @@ namespace OmbreDiBologna
         public const string SerAnselmo = "ser-anselmo-guarnaschi";
         public const string TettiTintori = "tetti-dei-tintori";
         public const string Nerina = "nerina";
+        /// <summary>I dialoghi in Dati/Dialoghi: il bando letto in piazza e la lezione di Nerina sui tetti.</summary>
+        public const string DialogoBando = "bando";
+        public const string DialogoNerina = "nerina";
 
         /// <summary>
         /// Missione 1 di Docs/design.md: ottobre 1506, giorno, Piazza Maggiore. Lucio va a vedere la bolla e la taglia affisse, ascolta
@@ -46,7 +49,7 @@ namespace OmbreDiBologna
                 Descrizione = "Ascolta chi affigge i bandi e chi prende i nomi",
                 IdBersaglio = BandiPiazzaMaggiore,
                 Raggio = 5f,
-                Durata = 8f,
+                IdDialogo = DialogoBando,
             };
             ascolta.Fallimenti.Add(CondizioneFallimento.Allarme);
             missione.Obiettivi.Add(ascolta);
@@ -76,6 +79,13 @@ namespace OmbreDiBologna
                 Descrizione = "Raggiungi Nerina",
                 IdBersaglio = Nerina,
                 Raggio = 2.5f,
+            });
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina",
+                IdBersaglio = Nerina,
+                IdDialogo = DialogoNerina,
             });
             return missione;
         }

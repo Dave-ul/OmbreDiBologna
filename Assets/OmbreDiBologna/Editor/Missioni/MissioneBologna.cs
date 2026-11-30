@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +17,9 @@ namespace OmbreDiBologna.Editor
     public static class MissioneBologna
     {
         const string CartellaNavMesh = AssetGenerati.Radice + "/NavMesh";
+        /// <summary>I dialoghi della missione: l'id è il nome del file, senza estensione.</summary>
+        const string CartellaDialoghi = "Assets/OmbreDiBologna/Dati/Dialoghi";
+        const float RaggioParlaNerina = 3f;
         const string PercorsoNavMesh = CartellaNavMesh + "/Bologna1506.asset";
         const string NomeRadice = "Missione: Il bando";
         const int SemeGuardie = 1506;
@@ -42,11 +46,7 @@ namespace OmbreDiBologna.Editor
             Luogo(radiceMissione, "Bandi affissi", piano.Bandi, MissioniDelGioco.BandiPiazzaMaggiore,
                 Raggio(missione, MissioniDelGioco.BandiPiazzaMaggiore), VersoPiazza(piano));
             Luogo(radiceMissione, "Tetti dei tintori", piano.TettiTintori, MissioniDelGioco.TettiTintori, Raggio(missione, MissioniDelGioco.TettiTintori));
-            var serAnselmo = CreaSerAnselmo(radiceMissione, piano, config, materiali, livelloFolla);
-            CreaNerina(radiceMissione, piano, missione, materiali, livelloFolla);
-
-            var vertici = CreaNavMesh(radiceMissione, piano.CentroPiazza);
-            CreaGuardie(radiceMissione, piano, materiali, guardie, combattimento, attrezzi, lucio, ostacoli, livelloGuardie);
+            var serAnselmo = CreaSerAnselmo(radiceMissione, piano, config, materiali, livelloFolla, ostacoli);
 
             var caccia = new GameObject("Caccia comune");
             caccia.transform.SetParent(radice, false);
@@ -55,10 +55,24 @@ namespace OmbreDiBologna.Editor
             var gestore = radiceMissione.gameObject.AddComponent<GestoreMissione>();
             gestore.Imposta(missione, config, lucio, notorieta, caccia.GetComponent<GestoreCaccia>(), hud);
             gestore.UsaConfigAttrezzi(attrezzi);
+            // Con E si parla: in Bologna l'InterazioniLucio non c'era (stava solo nella piazza di prova).
+            if (lucio != null && !lucio.TryGetComponent<InterazioniLucio>(out var interazioni))
+            {
+                interazioni = lucio.gameObject.AddComponent<InterazioniLucio>();
+                interazioni.Imposta(lucio.GetComponent<ComandiGiocatore>());
+            }
+            // Il regista dei dialoghi e la Nerina con cui si parla: la figura sa a quale obiettivo appartiene il suo dialogo.
+            var regista = CreaRegista(radiceMissione, lucio, hud);
+            gestore.ImpostaRegista(regista);
+            CreaNerina(radiceMissione, piano, missione, materiali, livelloFolla, gestore, regista);
+
+            var vertici = CreaNavMesh(radiceMissione, piano.CentroPiazza);
+            CreaGuardie(radiceMissione, piano, materiali, guardie, combattimento, attrezzi, lucio, ostacoli, livelloGuardie);
             // Ser Anselmo aspetta ai bandi finché la missione non arriva al Segui, anche dopo un Riprova o una ripresa.
             serAnselmo.AspettaIlSegui(gestore, IndiceSegui(missione));
 
-            return $"missione 1: bandi a ({piano.Bandi.x:0.#}, {piano.Bandi.z:0.#}), ser Anselmo fino a " +
+            return $"missione 1: dialoghi {Dialoghi().Length}, interazioni su Lucio {(lucio != null && lucio.GetComponent<InterazioniLucio>() != null)}, " +
+                   $"bandi a ({piano.Bandi.x:0.#}, {piano.Bandi.z:0.#}), ser Anselmo fino a " +
                    $"({piano.ArrivoSerAnselmo.x:0.#}, {piano.ArrivoSerAnselmo.z:0.#}), tetti a ({piano.TettiTintori.x:0.#}, " +
                    $"{piano.TettiTintori.z:0.#}) a {piano.TettiTintori.y:0.#} m, {piano.Ronde.Length} guardie " +
                    $"(ronde a {PianoMissioneBologna.DistanzaMinimaRonde(piano):0.#} m da bandi e cammino), NavMesh {vertici} vertici";
@@ -137,7 +151,7 @@ namespace OmbreDiBologna.Editor
         }
 
         static PersonaggioMissione CreaSerAnselmo(Transform genitore, PostiMissioneBologna piano, ConfigMissioni config,
-            FigureMissione.Materiali materiali, int livello)
+            FigureMissione.Materiali materiali, int livello, LayerMask ostacoli)
         {
             var go = new GameObject("Ser Anselmo Guarnaschi");
             go.transform.SetParent(genitore, false);
@@ -163,20 +177,42 @@ namespace OmbreDiBologna.Editor
             agente.stoppingDistance = 0f;
             var personaggio = go.AddComponent<PersonaggioMissione>();
             personaggio.Imposta(MissioniDelGioco.SerAnselmo, config, tappe);
+            personaggio.ImpostaOstacoli(ostacoli);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return personaggio;
         }
 
         static void CreaNerina(Transform genitore, PostiMissioneBologna piano, Missione missione, FigureMissione.Materiali materiali,
-            int livello)
+            int livello, GestoreMissione gestore, RegistaDialoghi regista)
         {
             var go = new GameObject("Nerina");
             go.transform.SetParent(genitore, false);
             go.transform.position = piano.Nerina;
             FigureMissione.Nerina(go.transform, materiali);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, Raggio(missione, MissioniDelGioco.Nerina));
+            // Con E si parla solo quando l'obiettivo attivo è il Parla con il dialogo di Nerina.
+            var parla = go.AddComponent<ParlaCon>();
+            parla.Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoNerina, RaggioParlaNerina, gestore, regista);
             LivelliFisici.ImpostaRicorsivo(go, livello);
         }
+
+        /// <summary>Il regista dei dialoghi, con i TextAsset di Dati/Dialoghi (l'id è il nome del file).</summary>
+        static RegistaDialoghi CreaRegista(Transform genitore, ControlloreLucio lucio, HudLucio hud)
+        {
+            var go = Gruppo("Dialoghi", genitore);
+            var regista = go.gameObject.AddComponent<RegistaDialoghi>();
+            regista.Imposta(Dialoghi(), hud, lucio, lucio != null ? lucio.GetComponent<ComandiGiocatore>() : null);
+            return regista;
+        }
+
+        static TextAsset[] Dialoghi() =>
+            AssetDatabase.FindAssets("t:TextAsset", new[] { CartellaDialoghi })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(percorso => percorso.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(percorso => percorso, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<TextAsset>)
+                .Where(dialogo => dialogo != null)
+                .ToArray();
 
         /// <summary>
         /// NavMesh della sola area della missione: un piano invisibile figlio della superficie, così la cottura non prende tutta

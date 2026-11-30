@@ -6,6 +6,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -56,7 +58,13 @@ namespace OmbreDiBologna.Editor
         const int IndiceSegui = 2;
         const int IndiceFuggi = 3;
         const int IndiceNerina = 4;
+        const int IndiceParlaNerina = 5;
         const string IdMissione = "il-bando";
+        const string SottotitoliSpenti = "dialogo-sottotitoli-spenti";
+        /// <summary>Secondi tra una battuta saltata con E e la successiva: il testo resta leggibile e la prova non si ferma.</summary>
+        const float PassoTraBattute = 0.6f;
+        /// <summary>Secondi da aspettare prima di fotografare una battuta o le scelte: l'HUD si disegna a fine fotogramma.</summary>
+        const float PassoFotografia = 0.3f;
 
         sealed class Prova
         {
@@ -69,7 +77,7 @@ namespace OmbreDiBologna.Editor
         {
             [Bando] = new Prova
             {
-                Durata = 85f, FotoHud = true,
+                Durata = 120f, FotoHud = true,
                 Descrizione = "ai bandi, ascolto, pedinamento nascosto di ser Anselmo, tetti dei tintori e Nerina: deve riuscire",
             },
             [Avvistato] = new Prova
@@ -84,7 +92,7 @@ namespace OmbreDiBologna.Editor
             },
             [Fuga] = new Prova
             {
-                Durata = 40f,
+                Durata = 60f,
                 Descrizione = "riprende dal Fuggi: le guardie vanno in caccia e Lucio completa sui tetti",
             },
             [Salvataggio] = new Prova
@@ -92,6 +100,11 @@ namespace OmbreDiBologna.Editor
                 Durata = 40f,
                 Descrizione = "dopo l'Ascolta il salvataggio ha id e indice, e rientrando in Play si riparte da lì",
             },
+        [SottotitoliSpenti] = new Prova
+        {
+            Durata = 120f, FotoHud = true,
+            Descrizione = "sottotitoli spenti: il bando avanza senza mostrarsi, scelte di Nerina visibili, missione riuscita",
+        },
         };
 
         sealed class Sessione
@@ -100,6 +113,9 @@ namespace OmbreDiBologna.Editor
             public bool AiTetti;
             public bool DaNerina;
             public bool FotoFatta;
+            public bool SottotitoliSpentiImpostati;
+            public bool BandoMostrato;
+            public bool ScelteMostrate;
             public bool Ripreso;
             public bool Riprovato;
             public bool FaseDue;
@@ -119,6 +135,11 @@ namespace OmbreDiBologna.Editor
             public bool CompletatoAlLuogo;
             public bool SalvataggioLetto;
             public bool SalvataggioOk;
+            public bool FotoBando;
+            public bool FotoScelte;
+            public float InizioDialogoBando = -1f;
+            public float InizioScelte = -1f;
+            public float ProssimoSalto;
             public string Salvataggio = "";
             public int IndiceRipreso = -1;
             public StatoMissione StatoRipreso = StatoMissione.InCorso;
@@ -133,6 +154,11 @@ namespace OmbreDiBologna.Editor
         static LuogoMissione tetti;
         static LuogoMissione nerina;
         static PersonaggioMissione anselmo;
+        static RegistaDialoghi regista;
+        static Keyboard tastiera;
+        static bool premiE;
+        static bool premiUno;
+        static bool fotoDialoghi;
 
         static ProvaMissione()
         {
@@ -162,6 +188,7 @@ namespace OmbreDiBologna.Editor
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
                 if (prova == Salvataggio) EliminaSalvataggio();
+                ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
                 File.WriteAllText(uscita, $"prova {prova}: {programma.Descrizione}; partenza {F(lucio.transform.position)}, " +
@@ -245,6 +272,17 @@ namespace OmbreDiBologna.Editor
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
                 PercorsiDati.Cartella));
+            regista = Object.FindAnyObjectByType<RegistaDialoghi>();
+            // Imposta sottotitoli spenti per la prova dialogo-sottotitoli-spenti
+            if (prova == SottotitoliSpenti)
+            {
+                var hud = Object.FindAnyObjectByType<HudLucio>();
+                if (hud != null) hud.SottotitoliAttivi = false;
+            }
+            fotoDialoghi = prova == Bando && Programmi[prova].FotoHud;
+            premiE = false;
+            premiUno = false;
+            PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
         }
 
@@ -255,6 +293,7 @@ namespace OmbreDiBologna.Editor
             else if (prova == Perso) EseguiPerso(t, lucio, gestore);
             else if (prova == Fuga) EseguiFuga(t, lucio, gestore);
             else if (prova == Salvataggio) EseguiSalvataggio(t, lucio, gestore);
+            else if (prova == SottotitoliSpenti) EseguiSottotitoliSpenti(t, lucio, gestore);
         }
 
         /// <summary>
@@ -263,6 +302,7 @@ namespace OmbreDiBologna.Editor
         /// </summary>
         static bool AiBandiEAscolto(float t, ControlloreLucio lucio, GestoreMissione gestore)
         {
+            GuidaDialogo(t, gestore);
             if (bandi == null) return false;
             if (!s.AiBandi)
             {
@@ -358,6 +398,8 @@ namespace OmbreDiBologna.Editor
 
         static void EseguiFuga(float t, ControlloreLucio lucio, GestoreMissione gestore)
         {
+            // Dopo l'arrivo da Nerina c'è il Parla (5.4): E e la prima scelta come nella prova del bando.
+            GuidaDialogo(t, gestore);
             if (!s.Ripreso)
             {
                 s.Ripreso = true;
@@ -408,6 +450,39 @@ namespace OmbreDiBologna.Editor
             SessionState.SetString(ChiaveSalvataggioLetto, s.Salvataggio);
             SessionState.SetInt(ChiaveFase, 2);
             righe.Add($"t {t:0.00} salvataggio: {s.Salvataggio}");
+        }
+
+
+        static void EseguiSottotitoliSpenti(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            // Imposta i sottotitoli spenti per questa prova
+            var hud = Object.FindAnyObjectByType<HudLucio>();
+            if (hud != null && !s.SottotitoliSpentiImpostati)
+            {
+                s.SottotitoliSpentiImpostati = true;
+                hud.SottotitoliAttivi = false;
+                righe.Add($"t {t:0.00} sottotitoli spenti attivati");
+            }
+            // Il bando non deve mai comparire; le scelte di Nerina sì.
+            if (hud != null && hud.BattutaVisibile && regista != null && regista.InCorso && regista.Corrente.HasValue)
+            {
+                if (gestore.IndiceObiettivo == IndiceAscolta) s.BandoMostrato = true;
+                if (regista.Corrente.Value.Scelte.Count > 0) s.ScelteMostrate = true;
+            }
+            // Usa la logica del bando per il resto
+            if (!AiBandiEAscolto(t, lucio, gestore)) return;
+            if (gestore.IndiceObiettivo == IndiceSegui)
+            {
+                Pedina(lucio);
+                if (!s.FotoFatta && s.InizioSegui >= 0f && t - s.InizioSegui >= TempoPrimaDellaFoto)
+                {
+                    s.FotoFatta = true;
+                    righe.Add(ProvaGuardie.FotografiaHudProva("dialogo-bando", 1));
+                }
+                return;
+            }
+            if (gestore.IndiceObiettivo == IndiceFuggi) VaiAiTetti(lucio);
+            else if (gestore.IndiceObiettivo >= IndiceNerina) VaiDaNerina(lucio);
         }
 
         static void Pedina(ControlloreLucio lucio)
@@ -548,11 +623,12 @@ namespace OmbreDiBologna.Editor
         static string Riga(float t, ControlloreLucio lucio, GestoreMissione gestore)
         {
             var caccia = Object.FindAnyObjectByType<GestoreCaccia>();
+            var interazioni = lucio.TryGetComponent<InterazioniLucio>(out var fatte) ? fatte.Fatte : -1;
             var visibilita = Guardia.Attive.Count == 0 ? 0f : Guardia.Attive.Max(g => g.UltimaVisibilita);
             var inCaccia = Guardia.Attive.Count(g => g.Stato == StatoGuardia.InCaccia);
             return string.Format(CultureInfo.InvariantCulture,
                 "t {0:0.00} {1} indice {2} motivo {3} | lucio {4} nascosto {5} copertura {6} visto {7:0.00} in caccia {8} allarme {9}" +
-                " sconfitte {19} salute {20:0}" +
+                " sconfitte {19} salute {20:0} terra {21} interazioni {22}" +
                 " | anselmo {10} tappa {11} arrivato {12} distanza {13:0.0} | tetti {14:0.0} | hud \"{15}\" \"{16}\" msg \"{17}\"" +
                 " | guardie {18}",
                 t, gestore.Stato, gestore.IndiceObiettivo, gestore.Motivo, F(lucio.transform.position), lucio.Nascosto, lucio.Copertura,
@@ -563,7 +639,8 @@ namespace OmbreDiBologna.Editor
                 TestoHud("missione-titolo", ""), TestoHud("missione-obiettivo", ""), MessaggioHud(),
                 string.Join("; ", Guardia.Attive.OrderBy(g => g.name, StringComparer.Ordinal).Select(g => string.Format(
                     CultureInfo.InvariantCulture, "{0} {1} sospetto {2:0.00} vede {3:0.00} a {4:0.0}", g.name, g.Stato, g.Sospetto,
-                    g.UltimaVisibilita, InPianta(lucio.transform.position, g.transform.position)))), lucio.Sconfitte, lucio.SaluteAttuale);
+                    g.UltimaVisibilita, InPianta(lucio.transform.position, g.transform.position)))), lucio.Sconfitte, lucio.SaluteAttuale,
+                lucio.ATerra, interazioni);
         }
 
         static bool Fine(string prova, float t, GestoreMissione gestore, out bool ok, out string messaggio)
@@ -596,6 +673,12 @@ namespace OmbreDiBologna.Editor
                 ok = gestore.Stato == StatoMissione.Riuscita && s.InCacciaAllInizio > 0 && s.AllarmeAllInizio && s.CompletatoAlLuogo;
                 messaggio = $"missione {gestore.Stato}, guardie in caccia all'inizio {s.InCacciaAllInizio}, allarme {s.AllarmeAllInizio}, " +
                             $"completato ai tetti {s.CompletatoAlLuogo}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == SottotitoliSpenti)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && !s.BandoMostrato && s.ScelteMostrate;
+                messaggio = $"missione {gestore.Stato}, bando mostrato {s.BandoMostrato}, scelte mostrate {s.ScelteMostrate}";
                 return gestore.Stato != StatoMissione.InCorso || t >= durata;
             }
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
@@ -651,6 +734,7 @@ namespace OmbreDiBologna.Editor
 
         static void Concludi(bool ok, string messaggio)
         {
+            InputSystem.onBeforeUpdate -= PremiTasti;
             righe.Add($"ESITO {(ok ? "ok" : "no")}: {messaggio}");
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
             righe.Clear();
@@ -665,6 +749,78 @@ namespace OmbreDiBologna.Editor
             SessionState.SetInt(ChiaveEsito, ok ? 0 : 1);
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>
+        /// Manda avanti i dialoghi come farebbe un giocatore: E salta le battute senza scelte (una ogni <see cref="PassoTraBattute"/>
+        /// secondi, così restano leggibili) e 1 sceglie. All'obiettivo Parla preme E sulla figura finché il dialogo non parte.
+        /// </summary>
+        static void GuidaDialogo(float t, GestoreMissione gestore)
+        {
+            if (regista == null) return;
+            if (!regista.InCorso)
+            {
+                if (gestore.IndiceObiettivo == IndiceParlaNerina && t >= s.ProssimoSalto)
+                {
+                    s.ProssimoSalto = t + PassoTraBattute;
+                    premiE = true;
+                }
+                return;
+            }
+            var corrente = regista.Corrente;
+            if (!corrente.HasValue) return;
+            var ascolta = gestore.IndiceObiettivo == IndiceAscolta;
+            if (fotoDialoghi)
+            {
+                if (ascolta && s.InizioDialogoBando < 0f) s.InizioDialogoBando = t;
+                if (ascolta && !s.FotoBando && t - s.InizioDialogoBando >= PassoFotografia)
+                {
+                    s.FotoBando = true;
+                    righe.Add(ProvaGuardie.FotografiaHudProva("dialogo-bando", 1));
+                }
+                var scelte = corrente.Value.Scelte.Count > 0;
+                if (scelte && s.InizioScelte < 0f) s.InizioScelte = t;
+                if (scelte && !s.FotoScelte && t - s.InizioScelte >= PassoFotografia)
+                {
+                    s.FotoScelte = true;
+                    righe.Add(ProvaGuardie.FotografiaHudProva("dialogo-nerina-scelte", 1));
+                }
+            }
+            if (corrente.Value.Scelte.Count > 0) premiUno = true;
+            else if (t >= s.ProssimoSalto)
+            {
+                s.ProssimoSalto = t + PassoTraBattute;
+                premiE = true;
+            }
+        }
+
+        /// <summary>
+        /// I tasti entrano nell'aggiornamento dell'Input System del gioco: quelli accodati dall'aggiornamento dell'Editor
+        /// finiscono nei buffer dell'Editor e il gioco non li vede (la stessa trappola di ProvaBologna).
+        /// </summary>
+        static void PreparaTastiera()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            tastiera = InputSystem.AddDevice<Keyboard>("Tastiera di prova");
+            InputSystem.onBeforeUpdate += PremiTasti;
+        }
+
+        static void PremiTasti()
+        {
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic || tastiera == null) return;
+            var tasti = new List<Key>();
+            if (premiE)
+            {
+                tasti.Add(Key.E);
+                premiE = false;
+            }
+            if (premiUno)
+            {
+                tasti.Add(Key.Digit1);
+                premiUno = false;
+            }
+            InputSystem.QueueStateEvent(tastiera, new KeyboardState(tasti.ToArray()));
         }
 
         static string F(Vector3 v) => string.Format(CultureInfo.InvariantCulture, "({0:0.00}, {1:0.00}, {2:0.00})", v.x, v.y, v.z);

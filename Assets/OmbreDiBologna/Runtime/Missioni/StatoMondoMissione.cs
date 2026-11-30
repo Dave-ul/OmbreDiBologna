@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmbreDiBologna
@@ -32,5 +33,7 @@ namespace OmbreDiBologna
         public int GuardieInseguono;
         [Tooltip("Distanza in pianta dalla più vicina guardia che lo cerca ancora.")]
         public float DistanzaGuardieInseguono;
+        [Tooltip("Gli id dei dialoghi arrivati alla fine; vuoto o null se nessuno.")]
+        public IReadOnlyCollection<string> DialoghiConclusi;
     }
 }

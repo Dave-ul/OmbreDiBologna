@@ -171,7 +171,7 @@ namespace OmbreDiBologna.Tests
         // --- La prima missione del design ---
 
         [Test]
-        public void IlBando_HaLeCinqueTappeDelDesign()
+        public void IlBando_HaLeTappeDelDesignEIlParlatoConNerina()
         {
             var missione = IlBando();
 
@@ -182,7 +182,11 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual("giorno", missione.Ora);
 
             CollectionAssert.AreEqual(
-                new[] { TipoObiettivo.Raggiungi, TipoObiettivo.Ascolta, TipoObiettivo.Segui, TipoObiettivo.Fuggi, TipoObiettivo.Raggiungi },
+                new[]
+                {
+                    TipoObiettivo.Raggiungi, TipoObiettivo.Ascolta, TipoObiettivo.Segui, TipoObiettivo.Fuggi,
+                    TipoObiettivo.Raggiungi, TipoObiettivo.Parla,
+                },
                 missione.Obiettivi.Select(o => o.Tipo).ToArray());
 
             CollectionAssert.AreEqual(
@@ -193,8 +197,23 @@ namespace OmbreDiBologna.Tests
                     MissioniDelGioco.SerAnselmo,
                     MissioniDelGioco.TettiTintori,
                     MissioniDelGioco.Nerina,
+                    MissioniDelGioco.Nerina,
                 },
                 missione.Obiettivi.Select(o => o.IdBersaglio).ToArray());
+        }
+
+        [Test]
+        public void IlBando_AscoltaIlBandoEParlaConNerina()
+        {
+            var missione = IlBando();
+
+            var ascolta = missione.Obiettivi.First(o => o.Tipo == TipoObiettivo.Ascolta);
+            Assert.AreEqual(MissioniDelGioco.DialogoBando, ascolta.IdDialogo, "l'ascolto ai bandi è il dialogo del bando");
+
+            var parla = missione.Obiettivi.Last();
+            Assert.AreEqual(TipoObiettivo.Parla, parla.Tipo);
+            Assert.AreEqual(MissioniDelGioco.DialogoNerina, parla.IdDialogo);
+            CollectionAssert.IsEmpty(missione.Valida());
         }
 
         [Test]

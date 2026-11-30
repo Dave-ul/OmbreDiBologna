@@ -283,6 +283,27 @@ lo spostamento non reggeva e il salto dal tetto contava come caduta. Prove: `uni
 -uscita <file>`; la quinta vuole `-cartella-dati <cartella>`, le altre scrivono in `/tmp/ombre-prove-missioni/<prova>` (mai nel
 salvataggio vero), e le foto dell'HUD vanno in /tmp/claude-1000 (`hud-missione-<prova>-<n>.png`).
 
+Dialoghi (prompt 5.4): i testi stanno in `Dati/Dialoghi/<id>.json` (oggi `bando` e `nerina`), un oggetto con `id`, `personaggi`
+(mappa id → nome mostrato), `iniziale` e `nodi`; ogni nodo ha `id`, `chi`, `testo`, `secondi` (> 0), `prossimo` (vuoto = fine) e al
+massimo tre `scelte` con `testo` e `prossimo`. `LettoreDialoghi.Leggi` (Newtonsoft) lancia `FormatException` per id mancanti o doppi,
+`chi` sconosciuto, `prossimo` inesistente, scelta senza uscita, nodo irraggiungibile, testo vuoto o più di tre scelte; un test legge
+tutti i file della cartella e controlla che ogni `IdDialogo` di `MissioniDelGioco` abbia il suo. `Conversazione` è pura: le battute
+senza scelte scorrono a tempo, `Salta` passa alla prossima, una battuta con scelte aspetta solo `Scegli`; eventi `BattutaCambiata` e
+`Conclusa`. In scena `RegistaDialoghi` (`[DefaultExecutionOrder(-20)]`, così consuma E e 1/2/3 prima di `InterazioniLucio` e degli
+attrezzi) prende i `TextAsset` dal builder `MissioneBologna` attraverso `RegistroDialoghi` (l'id è il nome del file; un file che non
+si legge dà un `Debug.LogError` e nessun dialogo): E salta, 1/2/3 scelgono senza cambiare attrezzo, Lucio resta fermo solo sulle
+scelte e il regista lo libera solo se l'ha fermato lui (non tocca la torre di osservazione). `RegoleDialoghi.SiMostra`: con i
+sottotitoli spenti le battute senza scelte avanzano senza mostrarsi, le scelte e la battuta che le precede si vedono sempre. L'HUD
+(`HudLucio.MostraBattuta`/`NascondiBattuta`) mette il nome in un cartiglio sopra la battuta e le scelte numerate sotto. Gli obiettivi:
+`TipoObiettivo.Parla` finisce quando si conclude `IdDialogo`; un `Ascolta` con `IdDialogo` ignora la durata e finisce col dialogo,
+che `GestoreMissione` avvia con Lucio nel raggio e interrompe quando esce (al rientro ricomincia); i conclusi arrivano in
+`StatoMondoMissione.DialoghiConclusi` per un fotogramma (`RaccoltaDialoghi`). `ParlaCon` (E) sta su Nerina ed è attiva solo
+sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio resta v3: un dialogo a metà ricomincia dall'obiettivo. Per
+aggiungere un dialogo: il file `.json` in `Dati/Dialoghi`, l'`IdDialogo` nell'obiettivo, poi si ricostruiscono l'asset della missione e
+la scena. Prova in più: `-prova dialogo-sottotitoli-spenti` (il bando scorre nascosto, le scelte di Nerina si vedono, missione riuscita).
+Nel 5.4 `PersonaggioMissione.ImpostaOstacoli` riceve dal builder la maschera delle guardie (senza Lucio e le persone): con il default
+il raggio dello sguardo colpiva la capsula di Lucio e ser Anselmo non lo vedeva mai.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

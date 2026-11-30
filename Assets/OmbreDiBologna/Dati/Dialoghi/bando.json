@@ -1,0 +1,67 @@
+{
+  "id": "bando",
+  "personaggi": {
+    "banditore": "Banditore",
+    "anselmo": "ser Anselmo Guarnaschi",
+    "popolano": "Popolano",
+    "popolana": "Popolana"
+  },
+  "iniziale": "apertura",
+  "nodi": [
+    {
+      "id": "apertura",
+      "chi": "banditore",
+      "testo": "Udite, udite, buona gente di Bologna! Per volontà di nostro signore Giulio Secondo, pontefice massimo, si legge la bolla data a Forlì il dì undici d'ottobre.",
+      "secondi": 7,
+      "prossimo": "taglia"
+    },
+    {
+      "id": "taglia",
+      "chi": "banditore",
+      "testo": "Giovanni Bentivoglio è ribelle alla Santa Chiesa, e con lui i figli suoi. Dodicimila ducati a chi lo dà vivo, seimila a chi lo dà morto, e la metà per ciascun figliolo.",
+      "secondi": 8,
+      "prossimo": "commento"
+    },
+    {
+      "id": "commento",
+      "chi": "popolano",
+      "testo": "Dai mò, dodicimila ducati! Con tanti soldi compro mezzo mercato e mi avanza il pane per l'inverno.",
+      "secondi": 5,
+      "prossimo": "rimprovero"
+    },
+    {
+      "id": "rimprovero",
+      "chi": "popolana",
+      "testo": "Sta zitto, burdèl, che se ti sente qualcuno ti mette in lista anche te, e poi ti tocca andare a morire di fame fuori dalle porte.",
+      "secondi": 6,
+      "prossimo": "notaio"
+    },
+    {
+      "id": "notaio",
+      "chi": "anselmo",
+      "testo": "Piano, piano. Chi ha letto il bando si fermi qui e dica il suo nome e la sua contrada. Il notaio scrive per la Santa Chiesa.",
+      "secondi": 6,
+      "prossimo": "difesa"
+    },
+    {
+      "id": "difesa",
+      "chi": "popolano",
+      "testo": "E chi lo dice che ho letto? Io guardavo il muro, io.",
+      "secondi": 4,
+      "prossimo": "risposta-notaio"
+    },
+    {
+      "id": "risposta-notaio",
+      "chi": "anselmo",
+      "testo": "Il muro non si legge, compare. Tu hai gli occhi sul foglio e la bocca aperta: nome e contrada, o ti scrivo per contumace.",
+      "secondi": 6,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "banditore",
+      "testo": "E ricordate: chi dà ricetto a un Bentivoglio o a un suo seguace è scomunicato, e i suoi beni sono della Camera. Così vuole la bolla.",
+      "secondi": 7
+    }
+  ]
+}

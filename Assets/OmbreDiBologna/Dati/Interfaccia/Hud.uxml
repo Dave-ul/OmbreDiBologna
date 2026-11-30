@@ -57,7 +57,11 @@
             <ui:Label name="missione-obiettivo" text="" class="obiettivo" picking-mode="Ignore" />
             <ui:Label name="missione-messaggio" text="" class="messaggio-missione" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="sottotitolo" text="" class="sottotitolo" picking-mode="Ignore" />
+        <ui:VisualElement name="sottotitolo-blocco" class="sottotitolo-blocco" picking-mode="Ignore">
+            <ui:Label name="sottotitolo-nome" text="" class="sottotitolo-nome" picking-mode="Ignore" />
+            <ui:Label name="sottotitolo" text="" class="sottotitolo" picking-mode="Ignore" />
+            <ui:VisualElement name="sottotitolo-scelte" class="sottotitolo-scelte" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="indicatori" class="indicatori" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

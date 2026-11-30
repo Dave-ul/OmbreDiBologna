@@ -507,11 +507,19 @@ missione non si sceglie dal menu e parte da sola in Bologna 1506; la pianta (M) 
 ricorda id e indice ma non dove sta Lucio né lo stato dei personaggi; il riquadro della missione ha larghezza fissa (330 px) e i
 testi vanno a capo lì; niente folla, dialoghi (5.4) né missioni 2-7 (5.5).
 
-### 5.4 Dialoghi
+### 5.4 Dialoghi (fatto)
 ```
 Dialoghi a scelte semplici da file JSON, con sottotitoli e nomi dei personaggi. Scrivi i
 testi della prima missione in italiano, con qualche parola in bolognese per i popolani.
 ```
+
+Fatto: dialoghi da `Dati/Dialoghi/*.json` validati all'avvio, con nome del personaggio in un cartiglio sopra la battuta e fino a tre
+scelte numerate (tasti 1/2/3, E salta). Nella missione 1 l'Ascolta ai bandi è il dialogo `bando` (il banditore legge la bolla di
+Giulio II con la taglia, ser Anselmo prende i nomi, due popolani commentano con "dai mò" e "burdèl") e finisce con lui; dopo
+"Raggiungi Nerina" c'è "Parla con Nerina" (E), con due scelte di Lucio (vendetta, nascondiglio o bando; poi che cosa vuole per Bologna)
+che cambiano la risposta e riconvergono. Con i sottotitoli spenti il bando scorre senza mostrarsi, le scelte si vedono sempre. Fuori:
+un dialogo a metà non si salva (riparte dall'obiettivo); le scelte non cambiano la missione e Nerina non ne tiene ancora il conto;
+niente voci; scelte solo da tastiera, niente clic; ser Anselmo e i popolani non hanno battute fuori dal bando.
 
 ### 5.5 Le altre missioni
 ```

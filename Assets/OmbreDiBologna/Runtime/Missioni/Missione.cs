@@ -65,6 +65,8 @@ namespace OmbreDiBologna
                 errori.Add($"{chi} ({obiettivo.Tipo}): il raggio deve essere maggiore di zero.");
             if (obiettivo.UsaDurata && obiettivo.Durata <= 0f)
                 errori.Add($"{chi} ({obiettivo.Tipo}): la durata deve essere maggiore di zero.");
+            if (obiettivo.Tipo == TipoObiettivo.Parla && string.IsNullOrWhiteSpace(obiettivo.IdDialogo))
+                errori.Add($"{chi} (Parla): manca l'id del dialogo.");
             ValidaCondizioni(chi, obiettivo.Fallimenti, errori);
         }
 

@@ -214,12 +214,37 @@
 
 /* Sottotitoli: in basso al centro, su una striscia di carta */
 
-.sottotitolo {
+/* Il blocco del dialogo: nome, battuta e scelte, in colonna al centro in basso. */
+
+.sottotitolo-blocco {
     position: absolute;
     left: 50%;
     bottom: 96px;
     translate: -50% 0;
-    max-width: 70%;
+    /* Tra i riquadri di salute e attrezzi: il dialogo non li copre. */
+    width: 56%;
+    align-items: center;
+}
+
+.sottotitolo-nome {
+    letter-spacing: 2px;
+    font-size: 14px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    /* Cartiglio di carta come il riquadro della battuta: leggibile su ogni sfondo. */
+    background-color: rgba(232, 220, 192, 0.92);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 3px;
+    padding: 1px 10px;
+    margin-bottom: 2px;
+    display: none;
+}
+
+.sottotitolo {
+    position: relative;
+    max-width: 100%;
+    white-space: normal;
     padding: 5px 12px;
     background-color: rgba(232, 220, 192, 0.92);
     border-color: #2b2118;
@@ -229,6 +254,28 @@
     color: #2b2118;
     -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
     -unity-text-align: middle-center;
+    display: none;
+}
+
+/* Le scelte del dialogo, numerate, su strisce di carta */
+
+.sottotitolo-scelte {
+    width: 100%;
+    margin-top: 4px;
+    display: none;
+}
+
+.scelta-dialogo {
+    width: 100%;
+    white-space: normal;
+    margin: 2px 0;
+    padding: 3px 10px;
+    font-size: 14px;
+    background-color: rgba(232, 220, 192, 0.92);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 3px;
+    -unity-text-align: middle-left;
     display: none;
 }
 

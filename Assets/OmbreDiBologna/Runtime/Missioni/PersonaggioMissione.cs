@@ -43,6 +43,12 @@ namespace OmbreDiBologna
             this.indiceSegui = indiceSegui;
         }
 
+        /// <summary>
+        /// I livelli che fermano lo sguardo. Va dato senza Lucio e le persone: con il default il raggio verso Lucio colpisce la sua
+        /// capsula e lo sguardo risulta sempre coperto (difetto del 5.3: ser Anselmo non vedeva mai Lucio).
+        /// </summary>
+        public void ImpostaOstacoli(LayerMask ostacoli) => this.ostacoli = ostacoli;
+
         public void Imposta(string id, ConfigMissioni config, Transform[] tappe)
         {
             this.id = id;

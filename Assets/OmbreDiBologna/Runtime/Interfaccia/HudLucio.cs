@@ -14,6 +14,7 @@ namespace OmbreDiBologna
     public sealed class HudLucio : MonoBehaviour
     {
         const int Cardinali = 8;
+        const int ScelteMassime = 3;
         const float RiprovaMappa = 1f;
 
         [SerializeField] ControlloreLucio lucio;
@@ -30,6 +31,12 @@ namespace OmbreDiBologna
         readonly List<Label> voci = new();
         readonly Sottotitoli sottotitoli = new();
         readonly Sottotitoli messaggioMissione = new();
+        readonly List<string> testiScelte = new();
+        readonly List<Label> scelteBattuta = new();
+
+        bool battutaVisibile;
+        string nomeBattuta = "";
+        string testoBattuta = "";
 
         bool missioneVisibile;
         string testoMissioneTitolo = "";
@@ -44,6 +51,8 @@ namespace OmbreDiBologna
         Label soldi;
         Label scelta;
         Label etichettaSottotitolo;
+        Label etichettaNome;
+        VisualElement elencoScelte;
         VisualElement pannelloMissione;
         Label missioneTitolo;
         Label missioneObiettivo;
@@ -62,6 +71,28 @@ namespace OmbreDiBologna
         /// <summary>Mostra un sottotitolo in basso al centro per i secondi dati; con l'opzione spenta non mostra niente.</summary>
         public void MostraSottotitolo(string testo, float secondi) => sottotitoli.Mostra(testo, secondi, SottotitoliAttivi);
 
+        /// <summary>
+        /// Una battuta di dialogo: nome del personaggio sopra, testo al centro e fino a tre scelte numerate sotto. Resta finché
+        /// non arriva un'altra battuta o <see cref="NascondiBattuta"/>.
+        /// </summary>
+        public void MostraBattuta(string nome, string testo, IReadOnlyList<string> scelte)
+        {
+            nomeBattuta = nome ?? "";
+            testoBattuta = testo ?? "";
+            testiScelte.Clear();
+            if (scelte != null)
+                for (var i = 0; i < scelte.Count && i < ScelteMassime; i++)
+                    testiScelte.Add(scelte[i] ?? "");
+            battutaVisibile = true;
+        }
+
+        /// <summary>Toglie la battuta e le scelte dallo schermo.</summary>
+        public void NascondiBattuta()
+        {
+            battutaVisibile = false;
+            testiScelte.Clear();
+        }
+
         /// <summary>Il riquadro della missione in alto a sinistra: titolo e obiettivo corrente.</summary>
         public void ImpostaMissione(string titolo, string obiettivo)
         {
@@ -78,6 +109,8 @@ namespace OmbreDiBologna
         /// <summary>Se un sottotitolo è in mostra; le prove leggono questo e il testo.</summary>
         public bool SottotitoloVisibile => sottotitoli.Visibile;
         public string SottotitoloInMostra => sottotitoli.Testo;
+        /// <summary>Se una battuta di dialogo è sullo schermo (per le prove).</summary>
+        public bool BattutaVisibile => battutaVisibile;
 
 
         public void Imposta(ControlloreLucio lucio, NotorietaLucio notorieta, AttrezziLucio attrezzi, ConfigHud config,
@@ -121,6 +154,9 @@ namespace OmbreDiBologna
                 soldi = albero.Q<Label>("soldi");
                 scelta = albero.Q<Label>("attrezzo-scelto");
                 etichettaSottotitolo = albero.Q<Label>("sottotitolo");
+                etichettaNome = albero.Q<Label>("sottotitolo-nome");
+                elencoScelte = albero.Q("sottotitolo-scelte");
+                CreaScelte();
                 pannelloMissione = albero.Q("missione");
                 missioneTitolo = albero.Q<Label>("missione-titolo");
                 missioneObiettivo = albero.Q<Label>("missione-obiettivo");
@@ -147,6 +183,11 @@ namespace OmbreDiBologna
             soldi = null;
             scelta = null;
             etichettaSottotitolo = null;
+            etichettaNome = null;
+            elencoScelte = null;
+            scelteBattuta.Clear();
+            battutaVisibile = false;
+            testiScelte.Clear();
             pannelloMissione = null;
             missioneTitolo = null;
             missioneObiettivo = null;
@@ -342,18 +383,71 @@ namespace OmbreDiBologna
                 etichettaMessaggioMissione.text = messaggioMissione.Testo;
         }
 
-        /// <summary>Il sottotitolo in basso al centro: scorre anche a tempo fermo e sparisce da solo.</summary>
+        /// <summary>Il riquadro del dialogo in basso al centro: nome, battuta e scelte, più i sottotitoli a tempo.</summary>
         void AggiornaSottotitolo()
         {
             var albero = GetComponent<UIDocument>().rootVisualElement;
             if (albero == null) return;
-            if (etichettaSottotitolo == null || etichettaSottotitolo.panel != albero.panel)
-                etichettaSottotitolo = albero.Q<Label>("sottotitolo");
+            if (etichettaSottotitolo == null || etichettaSottotitolo.panel != albero.panel) RiprendiSottotitolo(albero);
             if (etichettaSottotitolo == null) return;
             sottotitoli.Aggiorna(Time.unscaledDeltaTime);
-            var visibile = sottotitoli.Visibile;
+
+            var visibile = battutaVisibile ? !string.IsNullOrEmpty(testoBattuta) : sottotitoli.Visibile;
             etichettaSottotitolo.style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
-            if (visibile && etichettaSottotitolo.text != sottotitoli.Testo) etichettaSottotitolo.text = sottotitoli.Testo;
+            var testo = battutaVisibile ? testoBattuta : sottotitoli.Testo;
+            if (visibile && etichettaSottotitolo.text != testo) etichettaSottotitolo.text = testo;
+
+            AggiornaNomeBattuta();
+            AggiornaScelte();
+        }
+
+        /// <summary>Se il documento ha rifatto l'albero, gli elementi di prima vivono su un pannello vecchio: si riprendono.</summary>
+        void RiprendiSottotitolo(VisualElement albero)
+        {
+            etichettaSottotitolo = albero.Q<Label>("sottotitolo");
+            etichettaNome = albero.Q<Label>("sottotitolo-nome");
+            elencoScelte = albero.Q("sottotitolo-scelte");
+            scelteBattuta.Clear();
+            CreaScelte();
+        }
+
+        /// <summary>Tre etichette per le scelte, fatte una volta sola e riusate.</summary>
+        void CreaScelte()
+        {
+            if (elencoScelte == null) return;
+            while (scelteBattuta.Count < ScelteMassime)
+            {
+                var voce = new Label { pickingMode = PickingMode.Ignore };
+                voce.AddToClassList("scelta-dialogo");
+                voce.style.display = DisplayStyle.None;
+                elencoScelte.Add(voce);
+                scelteBattuta.Add(voce);
+            }
+        }
+
+        void AggiornaNomeBattuta()
+        {
+            if (etichettaNome == null) return;
+            var mostra = battutaVisibile && !string.IsNullOrEmpty(nomeBattuta);
+            etichettaNome.style.display = mostra ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!mostra) return;
+            var nome = nomeBattuta.ToUpperInvariant();
+            if (etichettaNome.text != nome) etichettaNome.text = nome;
+        }
+
+        void AggiornaScelte()
+        {
+            if (elencoScelte == null) return;
+            var mostra = battutaVisibile && testiScelte.Count > 0;
+            elencoScelte.style.display = mostra ? DisplayStyle.Flex : DisplayStyle.None;
+            for (var i = 0; i < scelteBattuta.Count; i++)
+            {
+                var visibile = mostra && i < testiScelte.Count;
+                scelteBattuta[i].style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!visibile) continue;
+                var testo = $"{i + 1}. {testiScelte[i]}";
+                if (scelteBattuta[i].text != testo) scelteBattuta[i].text = testo;
+            }
         }
     }
 }
