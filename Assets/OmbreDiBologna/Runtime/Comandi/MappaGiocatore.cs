@@ -22,6 +22,7 @@ namespace OmbreDiBologna
         public const string Parata = "Parata";
         public const string Schivata = "Schivata";
         public const string CambiaArma = "CambiaArma";
+        public const string Mappa = "Mappa";
         public const string UsaAttrezzo = "UsaAttrezzo";
         public const string Attrezzo1 = "Attrezzo1";
         public const string Attrezzo2 = "Attrezzo2";
@@ -46,6 +47,7 @@ namespace OmbreDiBologna
             AggiungiPulsante(mappa, Parata, "<Mouse>/rightButton", "<Keyboard>/r", "<Gamepad>/leftTrigger");
             AggiungiPulsante(mappa, Schivata, "<Keyboard>/leftAlt", "<Gamepad>/leftStickPress");
             AggiungiPulsante(mappa, CambiaArma, "<Keyboard>/x", "<Gamepad>/dpad/up");
+            AggiungiPulsante(mappa, Mappa, "<Keyboard>/m", "<Gamepad>/start");
             AggiungiPulsante(mappa, UsaAttrezzo, "<Keyboard>/v", "<Gamepad>/rightStickPress");
             AggiungiPulsante(mappa, Attrezzo1, "<Keyboard>/1", "<Gamepad>/dpad/left");
             AggiungiPulsante(mappa, Attrezzo2, "<Keyboard>/2", "<Gamepad>/dpad/down");

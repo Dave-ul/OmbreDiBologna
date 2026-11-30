@@ -104,10 +104,12 @@ namespace OmbreDiBologna.Editor
             CanaleDeiTintori.Crea(radice, new CanaleDeiTintori.Materiali(materiali.Chiaro, materiali.Medio, materiali.Scuro, materiali.Legno));
             var lucio = CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute, occultamento);
             CostruttoreHud.Costruisci(lucio.gameObject);
+            CostruttoreSchermate.Costruisci(lucio, false);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");
-            AmbienteScena.AggiungiAllaBuild(PercorsoScena, true);
+            // In testa alla build c'è il menu principale: la palestra sta in coda come le altre.
+            AmbienteScena.AggiungiAllaBuild(PercorsoScena, false);
             AssetDatabase.SaveAssets();
             return $"Scena salvata in {PercorsoScena}";
         }

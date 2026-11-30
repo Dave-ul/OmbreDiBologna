@@ -15,6 +15,7 @@ namespace OmbreDiBologna
         InputActionMap mappa;
         InputAction movimento;
         InputAction sguardoMouse;
+        Vector2 sguardoDiProva;
         InputAction sguardoStick;
         InputAction corsaLibera;
         InputAction accovacciata;
@@ -31,6 +32,9 @@ namespace OmbreDiBologna
         InputAction scorreAttrezzi;
         InputAction liberaCursore;
         InputAction catturaCursore;
+        InputAction apriMappa;
+        bool mappaInAttesa;
+        bool indietroInAttesa;
         bool accovacciataInAttesa;
         bool saltoInAttesa;
         bool sassoInAttesa;
@@ -46,11 +50,27 @@ namespace OmbreDiBologna
 
         public Vector2 Movimento => movimento.ReadValue<Vector2>();
         /// <summary>Pixel del mouse in questo fotogramma, zero se il cursore è libero.</summary>
-        public Vector2 SguardoMouse => CursoreCatturato ? sguardoMouse.ReadValue<Vector2>() : Vector2.zero;
+        /// <summary>Il delta del mouse del fotogramma; con il cursore libero non gira lo sguardo.</summary>
+        public Vector2 SguardoMouse
+        {
+            get
+            {
+                if (sguardoDiProva == Vector2.zero) return CursoreCatturato ? sguardoMouse.ReadValue<Vector2>() : Vector2.zero;
+                var delta = sguardoDiProva;
+                sguardoDiProva = Vector2.zero;
+                return delta;
+            }
+        }
+
+        /// <summary>Per le prove senza mouse: il prossimo fotogramma legge questo delta al posto di quello vero.</summary>
+        public void ImpostaSguardoDiProva(Vector2 delta) => sguardoDiProva = delta;
         public Vector2 SguardoStick => sguardoStick.ReadValue<Vector2>();
         /// <summary>Tasto tenuto della corsa libera: corre, scavalca, salta tra i tetti e si aggrappa ai bordi.</summary>
         public bool CorsaLibera => corsaLibera.IsPressed();
         public bool CursoreCatturato => Cursor.lockState == CursorLockMode.Locked;
+
+        /// <summary>Vero mentre è aperta un'interfaccia a tutto schermo: il gioco non riprende il cursore da solo.</summary>
+        public bool InterfacciaAperta { get; set; }
 
         void Awake()
         {
@@ -63,6 +83,9 @@ namespace OmbreDiBologna
             salto = mappa.FindAction(MappaGiocatore.Salto, true);
             liberaCursore = mappa.FindAction(MappaGiocatore.LiberaCursore, true);
             catturaCursore = mappa.FindAction(MappaGiocatore.CatturaCursore, true);
+            apriMappa = mappa.FindAction(MappaGiocatore.Mappa, true);
+            apriMappa.performed += _ => mappaInAttesa = true;
+            liberaCursore.performed += _ => indietroInAttesa = true;
             accovacciata.performed += _ => accovacciataInAttesa = true;
             salto.performed += _ => saltoInAttesa = true;
             lanciaSasso = mappa.FindAction(MappaGiocatore.LanciaSasso, true);
@@ -117,6 +140,12 @@ namespace OmbreDiBologna
             schivata.performed += _ => schivataInAttesa = true;
             cambiaArma.performed += _ => cambioArmaInAttesa = true;
         }
+
+        /// <summary>Vero una sola volta per ogni pressione del tasto della mappa.</summary>
+        public bool ConsumaMappa() => Consuma(ref mappaInAttesa);
+
+        /// <summary>Vero una sola volta per ogni Esc premuto: apre la pausa, o torna indietro di un livello.</summary>
+        public bool ConsumaIndietro() => Consuma(ref indietroInAttesa);
 
         /// <summary>Vero una sola volta per ogni pressione di accovacciata.</summary>
         public bool ConsumaAccovacciata() => Consuma(ref accovacciataInAttesa);
@@ -191,8 +220,7 @@ namespace OmbreDiBologna
 
         void Update()
         {
-            if (liberaCursore.WasPressedThisFrame()) CatturaCursore(false);
-            else if (catturaCursore.WasPressedThisFrame()) CatturaCursore(true);
+            if (!InterfacciaAperta && catturaCursore.WasPressedThisFrame()) CatturaCursore(true);
         }
 
         static void CatturaCursore(bool cattura)

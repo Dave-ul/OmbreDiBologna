@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Opzioni.uss" />
+    <ui:VisualElement name="radice" class="velo">
+        <ui:VisualElement class="foglio">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="O" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="pzioni" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Slider name="sensibilita" label="Sensibilità" class="voce-opzione" />
+            <ui:Slider name="volume" label="Volume" class="voce-opzione" />
+            <ui:Slider name="testi" label="Dimensione testi" class="voce-opzione" />
+            <ui:Toggle name="sottotitoli" label="Sottotitoli" class="interruttore" />
+            <ui:Button name="ripristina" text="Ripristina" class="voce" />
+            <ui:Button name="chiudi" text="Chiudi" class="voce" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

@@ -1,0 +1,109 @@
+/* Menu principale: la pianta antica velata, il titolo con il capolettera e le voci su carta. */
+
+.menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    color: #2b2118;
+}
+
+.pianta {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.velo-menu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(232, 220, 192, 0.62);
+}
+
+.foglio {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    translate: 0 -50%;
+    min-width: 420px;
+    padding: 26px 34px 22px 34px;
+    background-color: rgba(232, 220, 192, 0.93);
+    border-color: #2b2118;
+    border-width: 2px;
+    border-radius: 4px;
+}
+
+.titolo-riga {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.capolettera {
+    font-size: 76px;
+    line-height: 66px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin: 0 0 -10px 0;
+}
+
+.titolo {
+    font-size: 40px;
+    letter-spacing: 1px;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.sottotitolo {
+    margin: 6px 0 22px 4px;
+    font-size: 18px;
+    letter-spacing: 8px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+.voce {
+    height: 40px;
+    margin: 2px 0;
+    padding-left: 10px;
+    font-size: 20px;
+    color: #2b2118;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(43, 33, 24, 0.3);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+}
+
+.voce:hover {
+    color: #8b1e1e;
+}
+
+.voce:disabled,
+.voce:disabled:hover {
+    color: #8a7a66;
+    opacity: 0.6;
+}
+
+.conferma {
+    margin-top: 14px;
+    padding: 12px;
+    border-color: #8b1e1e;
+    border-width: 1px;
+    border-radius: 3px;
+}
+
+.domanda {
+    font-size: 16px;
+    margin-bottom: 6px;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+/* fine del foglio */

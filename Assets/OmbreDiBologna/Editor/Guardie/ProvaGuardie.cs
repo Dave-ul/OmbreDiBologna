@@ -130,6 +130,8 @@ namespace OmbreDiBologna.Editor
             /// <summary>Secondo a cui ferire Lucio, per la prova della barra della salute; negativo non ferisce.</summary>
             public float DannoA = -1f;
             public float Danno;
+            /// <summary>Il caso delle schermate (menu, pausa, opzioni, mappa, salvataggio, sottotitoli): lo guida ProvaGuardie.Schermate.</summary>
+            public string Caso = "";
         }
 
         static readonly Dictionary<string, Prova> Programmi = new()
@@ -266,6 +268,7 @@ namespace OmbreDiBologna.Editor
         {
             AggiungiProgrammiAttrezzi();
             AggiungiProgrammiHud();
+            AggiungiProgrammiSchermate();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -285,9 +288,9 @@ namespace OmbreDiBologna.Editor
                 if (!Programmi.ContainsKey(prova)) throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
                 var daAprire = Programmi[prova].Scena ?? Valore(argomenti, "-scena") ?? CostruttorePiazzaGuardie.PercorsoScena;
                 EditorSceneManager.OpenScene(daAprire, OpenSceneMode.Single);
-                var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
-                var partenza = Programmi[prova].Partenza();
-                lucio.transform.SetPositionAndRotation(partenza, Quaternion.identity);
+                var lucio = Object.FindAnyObjectByType<ControlloreLucio>();
+                var partenza = Programmi[prova].Partenza != null ? Programmi[prova].Partenza() : Vector3.zero;
+                if (lucio != null) lucio.transform.SetPositionAndRotation(partenza, Quaternion.identity);
                 File.WriteAllText(uscita, $"prova {prova}: partenza {F(partenza)}\n");
                 SessionState.SetString(ChiaveProva, prova);
                 SessionState.SetString(ChiaveUscita, uscita);
@@ -310,23 +313,25 @@ namespace OmbreDiBologna.Editor
         static void Aggiorna()
         {
             if (!EditorApplication.isPlaying) return;
-            var lucio = Object.FindAnyObjectByType<ControlloreLucio>();
-            if (lucio == null) return;
-            if (inizio < 0f) Inizia(lucio, Programmi[SessionState.GetString(ChiaveProva, "")]);
-            var t = Time.time - inizio;
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
+            var scenario = !string.IsNullOrEmpty(prova.Caso);
+            var lucio = Object.FindAnyObjectByType<ControlloreLucio>();
+            if (lucio == null && !scenario) return;
+            if (inizio < 0f) Inizia(lucio, prova);
+            var t = (scenario ? Time.unscaledTime : Time.time) - inizio;
             EditorApplication.QueuePlayerLoopUpdate();
-            ApplicaGiri(lucio, prova, t);
+            if (lucio != null) ApplicaGiri(lucio, prova, t);
             if (prova.DannoA > 0f && !dannoApplicato && t >= prova.DannoA)
             {
                 dannoApplicato = true;
                 lucio.Ferisci(prova.Danno);
             }
-            if (t >= prossimaRiga)
+            if (!scenario && t >= prossimaRiga)
             {
                 prossimaRiga = t + Passo;
                 righe.Add(Riga(t, lucio, prova, Premuti(prova, t)));
             }
+            if (scenario) PassoCaso(prova, t);
             ScattaSeEOra(prova, t, lucio);
             if (t < prova.Durata) return;
             ChiudiHudProva();
@@ -341,17 +346,22 @@ namespace OmbreDiBologna.Editor
 
         static void Inizia(ControlloreLucio lucio, Prova prova)
         {
-            if (float.IsNaN(prova.Beccheggio)) lucio.Telecamera.Orienta(prova.Imbardata);
-            else lucio.Telecamera.Orienta(prova.Imbardata, prova.Beccheggio);
-            var notorietaLucio = lucio.GetComponent<NotorietaLucio>();
-            if (prova.Notorieta > 0f) notorietaLucio.ImpostaPunti(prova.Notorieta);
-            if (prova.Soldi >= 0) notorietaLucio.ImpostaSoldi(prova.Soldi);
-            PreparaAttrezzi(prova);
+            var scenario = !string.IsNullOrEmpty(prova.Caso);
+            if (lucio != null && lucio.Telecamera != null)
+            {
+                if (float.IsNaN(prova.Beccheggio)) lucio.Telecamera.Orienta(prova.Imbardata);
+                else lucio.Telecamera.Orienta(prova.Imbardata, prova.Beccheggio);
+            }
+            var notorietaLucio = lucio != null ? lucio.GetComponent<NotorietaLucio>() : null;
+            if (notorietaLucio != null && prova.Notorieta > 0f) notorietaLucio.ImpostaPunti(prova.Notorieta);
+            if (notorietaLucio != null && prova.Soldi >= 0) notorietaLucio.ImpostaSoldi(prova.Soldi);
+            if (lucio != null) PreparaAttrezzi(prova);
             dannoApplicato = false;
             if (prova.Hud) PreparaHudProva();
-            if (prova.Combattimento) lucio.GetComponent<CombattimentoLucio>().Combattente.ImpostaArma(prova.Arma);
+            if (scenario) PreparaCaso(prova);
+            if (prova.Combattimento && lucio != null) lucio.GetComponent<CombattimentoLucio>().Combattente.ImpostaArma(prova.Arma);
             Time.captureDeltaTime = PassoFotogramma;
-            inizio = Time.time;
+            inizio = scenario ? Time.unscaledTime : Time.time;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             tastiera = InputSystem.AddDevice<Keyboard>("Tastiera di prova");
@@ -512,7 +522,8 @@ namespace OmbreDiBologna.Editor
         {
             if (InputState.currentUpdateType != InputUpdateType.Dynamic || tastiera == null) return;
             var prova = Programmi[SessionState.GetString(ChiaveProva, "")];
-            InputSystem.QueueStateEvent(tastiera, new KeyboardState(Premuti(prova, Time.time - inizio)));
+            var t = (!string.IsNullOrEmpty(prova.Caso) ? Time.unscaledTime : Time.time) - inizio;
+            InputSystem.QueueStateEvent(tastiera, new KeyboardState(Premuti(prova, t)));
         }
 
         static string F(Vector3 v) => string.Format(CultureInfo.InvariantCulture, "({0:0.0}, {1:0.0}, {2:0.0})", v.x, v.y, v.z);

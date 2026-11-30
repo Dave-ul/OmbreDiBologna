@@ -67,10 +67,14 @@ namespace OmbreDiBologna.Editor
             };
         }
 
-        /// <summary>Il gioco e il pannello rendono in due RenderTexture: la foto li unisce, così l'HUD finisce nel PNG.</summary>
-        static void PreparaHudProva()
+        /// <summary>
+        /// Il gioco e il pannello rendono in due RenderTexture: la foto li unisce, così l'interfaccia finisce nel PNG. Senza
+        /// argomento si fotografa l'HUD; le prove delle schermate passano il loro documento (menu, pausa, mappa: la copia del
+        /// pannello è la stessa per tutti, quindi il targetTexture vale per tutta l'interfaccia).
+        /// </summary>
+        static void PreparaHudProva(UIDocument documento = null)
         {
-            documentoHud = Object.FindAnyObjectByType<HudLucio>()?.GetComponent<UIDocument>();
+            documentoHud = documento != null ? documento : Object.FindAnyObjectByType<HudLucio>()?.GetComponent<UIDocument>();
             if (documentoHud == null || Camera.main == null) return;
             schermoGioco = new RenderTexture(LarghezzaHud, AltezzaHud, 24, RenderTextureFormat.ARGB32) { name = "Prova HUD, gioco" };
             schermoHud = new RenderTexture(LarghezzaHud, AltezzaHud, 24, RenderTextureFormat.ARGB32) { name = "Prova HUD, pannello" };
@@ -94,12 +98,16 @@ namespace OmbreDiBologna.Editor
             pannelloHud = null;
         }
 
-        /// <summary>Scatta la foto del gioco con l'HUD sopra: se il pannello non ha disegnato niente lo dice nella riga.</summary>
-        static void FotografiaHud(string prova, int numero)
+        /// <summary>Scatta la foto del gioco con l'interfaccia sopra, nel percorso dato.</summary>
+        static void FotografiaHud(string prova, int numero) =>
+            FotografiaPannello(Path.Combine(CartellaHud, $"hud-{prova.Replace("hud-", "")}-{numero}.png"));
+
+        /// <summary>Unisce la camera di gioco e il pannello in un PNG; se il pannello non ha disegnato niente lo dice.</summary>
+        static void FotografiaPannello(string percorso)
         {
             if (schermoGioco == null || schermoHud == null)
             {
-                righe.Add($"foto hud non scattata: la prova non ha preparato le RenderTexture");
+                righe.Add($"foto {percorso} non scattata: la prova non ha preparato le RenderTexture");
                 return;
             }
             var gioco = new Texture2D(LarghezzaHud, AltezzaHud, TextureFormat.RGBA32, false);
@@ -128,8 +136,7 @@ namespace OmbreDiBologna.Editor
             }
             gioco.SetPixels32(sottoPx);
             gioco.Apply();
-            Directory.CreateDirectory(CartellaHud);
-            var percorso = Path.Combine(CartellaHud, $"hud-{prova.Replace("hud-", "")}-{numero}.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(percorso));
             File.WriteAllBytes(percorso, gioco.EncodeToPNG());
             Object.Destroy(gioco);
             Object.Destroy(sopra);

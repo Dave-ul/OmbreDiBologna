@@ -20,6 +20,12 @@ namespace OmbreDiBologna
         /// <summary>Gradi sopra l'orizzonte da cui la telecamera guarda Lucio.</summary>
         public float Beccheggio { get; private set; }
 
+        /// <summary>Moltiplicatore della sensibilità scelto nelle opzioni: la config non si tocca.</summary>
+        public float Sensibilita { get; private set; } = 1f;
+
+        /// <summary>Imposta il moltiplicatore delle opzioni; zero o negativo non gira più lo sguardo.</summary>
+        public void ImpostaSensibilita(float moltiplicatore) => Sensibilita = Mathf.Max(0f, moltiplicatore);
+
         /// <summary>Gira la telecamera all'imbardata data, senza toccare il beccheggio.</summary>
         public void Orienta(float imbardata) => Imbardata = Avvolgi(imbardata);
 
@@ -34,7 +40,8 @@ namespace OmbreDiBologna
         /// <param name="stick">Inclinazione dello stick destro, da -1 a 1.</param>
         public void Ruota(Vector2 mouse, Vector2 stick, float dt)
         {
-            var delta = mouse * config.SensibilitaMouse + Vector2.Scale(stick, config.VelocitaStick) * dt;
+            var delta = mouse * (config.SensibilitaMouse * Sensibilita) +
+                        Vector2.Scale(stick, config.VelocitaStick) * (Sensibilita * dt);
             var verso = config.InvertiVerticale ? 1f : -1f;
             Imbardata = Avvolgi(Imbardata + delta.x);
             Beccheggio = Mathf.Clamp(Beccheggio + delta.y * verso, config.BeccheggioMinimo, config.BeccheggioMassimo);

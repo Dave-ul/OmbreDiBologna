@@ -1,0 +1,115 @@
+/* Mappa della città come pianta antica: carta, inchiostro, rubrica. */
+
+.mappa {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(43, 33, 24, 0.6);
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    font-size: 14px;
+    color: #2b2118;
+}
+
+.foglio {
+    align-items: center;
+    padding: 14px 24px 10px 24px;
+    background-color: #e8dcc0;
+    border-color: #2b2118;
+    border-width: 2px;
+    border-radius: 2px;
+}
+
+.titolo-citta {
+    font-size: 44px;
+    letter-spacing: 12px;
+    color: #2b2118;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin: 0;
+    padding: 0;
+}
+
+.didascalia {
+    font-size: 15px;
+    color: #5a4a38;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    margin: 0 0 10px 0;
+    padding: 0;
+}
+
+.cornice {
+    border-color: #2b2118;
+    border-width: 1px;
+    background-color: #e8dcc0;
+}
+
+.pianta {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.nebbia {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.segni {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.segno {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 11px;
+    padding: 0 3px;
+    color: #2b2118;
+    background-color: rgba(232, 220, 192, 0.85);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 2px;
+}
+
+.segno--torre {
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.segno--porta {
+    color: #5a4a38;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+.lucio {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    font-size: 22px;
+    color: #8b1e1e;
+    -unity-text-align: middle-center;
+    translate: -50% -50%;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.piede {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #5a4a38;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+/* fine del foglio */

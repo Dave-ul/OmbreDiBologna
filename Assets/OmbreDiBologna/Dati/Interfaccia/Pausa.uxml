@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Pausa.uss" />
+    <ui:VisualElement name="radice" class="velo">
+        <ui:VisualElement class="foglio">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="P" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="ausa" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Button name="riprendi" text="Riprendi" class="voce" />
+            <ui:Button name="mappa" text="Mappa" class="voce" />
+            <ui:Button name="opzioni" text="Opzioni" class="voce" />
+            <ui:Button name="salva" text="Salva" class="voce" />
+            <ui:Button name="menu" text="Menu principale" class="voce" />
+            <ui:Button name="esci" text="Esci" class="voce" />
+            <ui:Label name="esito" text="" class="esito" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

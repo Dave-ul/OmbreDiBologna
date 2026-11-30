@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Mappa.uss" />
+    <ui:VisualElement name="radice" class="mappa" picking-mode="Ignore">
+        <ui:VisualElement class="foglio" picking-mode="Ignore">
+            <ui:Label text="BONONIA" class="titolo-citta" picking-mode="Ignore" />
+            <ui:Label text="Bologna nel 1506, come la veduta vaticana del 1575" class="didascalia" picking-mode="Ignore" />
+            <ui:VisualElement name="cornice" class="cornice" picking-mode="Ignore">
+                <ui:VisualElement name="pianta" class="pianta" picking-mode="Ignore" />
+                <ui:VisualElement name="nebbia" class="nebbia" picking-mode="Ignore" />
+                <ui:VisualElement name="segni" class="segni" picking-mode="Ignore" />
+                <ui:Label name="lucio" text="▲" class="lucio" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label text="Le zone coperte si scoprono dalle torri di osservazione · M o Esc per chiudere" class="piede"
+                      picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

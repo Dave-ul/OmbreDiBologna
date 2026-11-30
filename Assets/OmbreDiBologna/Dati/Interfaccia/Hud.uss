@@ -176,6 +176,26 @@
     -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
 }
 
+/* Sottotitoli: in basso al centro, su una striscia di carta */
+
+.sottotitolo {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    translate: -50% 0;
+    max-width: 70%;
+    padding: 5px 12px;
+    background-color: rgba(232, 220, 192, 0.92);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 3px;
+    font-size: 15px;
+    color: #2b2118;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    -unity-text-align: middle-center;
+    display: none;
+}
+
 /* Indicatori delle guardie fuori schermo */
 
 .indicatori {

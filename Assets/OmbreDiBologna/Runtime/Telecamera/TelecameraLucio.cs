@@ -38,6 +38,12 @@ namespace OmbreDiBologna
             this.mira = mira;
         }
 
+        /// <summary>Il moltiplicatore della sensibilità delle opzioni, senza toccare la config della telecamera.</summary>
+        public void ImpostaSensibilita(float moltiplicatore) => sguardo.ImpostaSensibilita(moltiplicatore);
+
+        /// <summary>Il moltiplicatore in vigore: le prove leggono che sia stato applicato davvero.</summary>
+        public float Sensibilita => sguardo != null ? sguardo.Sensibilita : 1f;
+
         /// <summary>Gira la telecamera (e quindi il movimento) verso l'imbardata data: serve alle prove senza mouse.</summary>
         public void Orienta(float imbardata) => sguardo.Orienta(imbardata);
 

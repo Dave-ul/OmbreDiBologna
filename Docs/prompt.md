@@ -436,12 +436,39 @@ dalle torri e non mostrano la distanza; i nomi si troncano a 16 caratteri e i gr
 hanno un segno di direzione; notorietà e attrezzi compaiono solo dove ci sono i componenti (in Bologna la riga della notorietà è
 nascosta); il mercante è segnato solo nella piazza; l'HUD non ha menu, pausa o sottotitoli e i testi non sono localizzati.
 
-### 5.2 Mappa e menu
+### 5.2 Mappa e menu (fatto)
 ```
 Mappa della città disegnata come una pianta antica, nello stile della veduta vaticana del 1575, con nebbia sulle zone non scoperte
 dalle torri. Menu principale, pausa e opzioni (sensibilità, volume, sottotitoli,
 dimensione dei testi). Salvataggio su file JSON con versione, validato al caricamento.
 ```
+
+Nota dopo l'esecuzione: la mappa è la pianta antica di `CostruttoreMappa` (PNG in `Generati/Mappa`, stile della veduta vaticana: carta,
+ocra e coppi, rubrica, rosa dei venti a stella) e la nebbia si ricostruisce dalle torri osservate; `MappaLucio` la apre con M nella
+sola Bologna 1506, `DisposizioneSegni` mette i nomi dei punti scoperti (ognuno largo quanto il suo testo, chi non entra in una fila
+scende sull'altra, chi non entra da nessuna parte si salta, `CentroInTela` non lo fa uscire dalla cornice). `Scene/MenuPrincipale.unity`
+è la prima nella build: pianta velata, titolo col capolettera, Continua (`AggiornaContinua`, `StatoMenu`) attivo solo con un salvataggio
+che si legge, Nuova partita che sopra un salvataggio chiede conferma e lo mette da parte. Pausa, opzioni e mappa stanno in ogni scena di
+gioco (`SchermateGioco` con Esc, `GestoreOpzioni`, `PannelloOpzioni`, `Sottotitoli` in `HudLucio`); albero e stile in
+`Dati/Interfaccia/{Menu,Pausa,Opzioni}.uxml/.uss`. Salvataggio JSON v2 in `Runtime/Salvataggio` (`FileSalvataggio` con migrazione del v1,
+`.rotto` per i file illeggibili, `.vecchio` per la partita messa da parte, `FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei
+dati: le prove usano `-cartella-dati /tmp/claude-1000/prova-dati` e non toccano il salvataggio vero). Prove in Play, coi valori letti dal
+gioco e dal pannello (foto in /tmp/claude-1000): `menu` Continua False → True con un salvataggio valido → False con il file rotto
+diventato `.rotto`; `pausa` timeScale 0,00 con l'HUD nascosto e 1,00 dopo, schermata Gioco; `opzioni` scala 1,00 → 1,60 (la barra salute
+resta 222,0 px logici, 221,3 a scala 1,60: la scala ingrandisce il disegno, si vede in `hud-prima`/`hud-dopo`), volume 0,30,
+sensibilità 1,00 → 1,20° e 2,00 → 2,40° per gli stessi 10 px di mouse, Esc da Opzioni torna alla Pausa, `opzioni.json` riletto con
+2,00/0,30/1,60 e sottotitoli accesi; `mappa` nebbia 100,0% → 69,0% dopo il Campanile dei Servi (41 punti nuovi), M chiude e riporta
+timeScale 1,00; `salvataggio` 321 soldi e 2 coltelli ritrovati dopo la ricarica della scena, v1 vecchio migrato a versione 2; `sottotitoli`
+etichetta Flex col testo, spenta dopo i secondi e mai con l'opzione chiusa. `hud-base` e `hud-bologna` rifatte col pannello clonato: barra
+222,0 px, scorta che scende 4/8 → 3/8, bussola N 50,0 con i tre punti di Bologna. Le prove hanno trovato sette difetti: il velo del menu
+era opaco (alpha 150 → 0,62), gli slider delle opzioni restavano grigi del tema di default, i nomi della mappa si accavallavano e
+uscivano dalla tela, i riferimenti dell'HUD restavano stantii dopo il cambio di `PanelSettings.targetTexture`, in Bologna mancava
+`NotorietaLucio` (soldi e notorietà non entravano nel salvataggio), la sensibilità non si misura col tempo fermo (si prova in gioco) e la
+foto del menu era indietro di un fotogramma (difetto della prova: ora si scatta un passo dopo il cambio di stato). Limiti: il volume non
+si sente finché il gioco non ha sorgenti audio (`AudioListener.volume` 0,30 ma nessun suono), i sottotitoli non hanno ancora dialoghi da
+mostrare, la mappa esiste solo in Bologna 1506 e la nebbia si apre solo dalle torri osservate; il salvataggio non ricorda dove sta Lucio
+né la data del calendario; in batchmode `Cursor.lockState` resta None, quindi il cursore libero in pausa non si verifica; il menu non ha
+lingua, audio né voci per le missioni.
 
 ### 5.3 Sistema di missioni
 ```

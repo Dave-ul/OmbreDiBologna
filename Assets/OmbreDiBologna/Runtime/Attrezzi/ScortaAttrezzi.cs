@@ -36,6 +36,10 @@ namespace OmbreDiBologna
             return true;
         }
 
+        /// <summary>Porta la scorta a un valore letto dal salvataggio, dentro i limiti della config.</summary>
+        public void Imposta(TipoAttrezzo tipo, int quanti) =>
+            this.quanti[(int)tipo] = Mathf.Clamp(quanti, 0, config.Parametri(tipo).Massimi);
+
         /// <summary>Quanti pezzi mancano al massimo.</summary>
         public int Mancanti(TipoAttrezzo tipo) => Mathf.Max(0, config.Parametri(tipo).Massimi - Quanti(tipo));
 

@@ -22,8 +22,7 @@ namespace OmbreDiBologna.Editor
         public static HudLucio Costruisci(GameObject lucio)
         {
             AssetGenerati.AssicuraCartella(Cartella);
-            var tema = AssicuraTema();
-            var pannello = AssicuraPannello(tema);
+            var pannello = Pannello();
             var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(PercorsoUxml)
                        ?? throw new InvalidOperationException($"Manca {PercorsoUxml}");
             var hud = new GameObject("Hud");
@@ -38,6 +37,13 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigHud>("Hud"),
                 Camera.main);
             return componente;
+        }
+
+        /// <summary>Il pannello dell'HUD con il suo tema: lo usano anche la mappa e i menu, sulle stesse impostazioni.</summary>
+        public static PanelSettings Pannello()
+        {
+            AssetGenerati.AssicuraCartella(Cartella);
+            return AssicuraPannello(AssicuraTema());
         }
 
         /// <summary>Il tema runtime di default di Unity, importato da un .tss nostro (come fa il menu di PanelSettings).</summary>

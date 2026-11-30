@@ -28,6 +28,7 @@ namespace OmbreDiBologna
         readonly List<Label> segniGuardie = new();
         readonly List<Label> cardinali = new();
         readonly List<Label> voci = new();
+        readonly Sottotitoli sottotitoli = new();
 
         VisualElement livelloPunti;
         VisualElement livelloIndicatori;
@@ -37,6 +38,7 @@ namespace OmbreDiBologna
         Label stelle;
         Label soldi;
         Label scelta;
+        Label etichettaSottotitolo;
         MappaCitta mappa;
         float prossimaRicercaMappa;
         int voceScelta = -1;
@@ -44,6 +46,17 @@ namespace OmbreDiBologna
         int ultimiSoldi = int.MinValue;
         string ultimaScelta = "";
         float ultimaSalute = -1f;
+
+        /// <summary>Se l'opzione dei sottotitoli è accesa: la spegne <see cref="GestoreOpzioni"/>.</summary>
+        public bool SottotitoliAttivi { get; set; } = true;
+
+        /// <summary>Mostra un sottotitolo in basso al centro per i secondi dati; con l'opzione spenta non mostra niente.</summary>
+        public void MostraSottotitolo(string testo, float secondi) => sottotitoli.Mostra(testo, secondi, SottotitoliAttivi);
+
+        /// <summary>Se un sottotitolo è in mostra; le prove leggono questo e il testo.</summary>
+        public bool SottotitoloVisibile => sottotitoli.Visibile;
+        public string SottotitoloInMostra => sottotitoli.Testo;
+
 
         public void Imposta(ControlloreLucio lucio, NotorietaLucio notorieta, AttrezziLucio attrezzi, ConfigHud config,
             Camera telecamera)
@@ -63,16 +76,19 @@ namespace OmbreDiBologna
             AggiornaAttrezzi();
             AggiornaBussola();
             AggiornaIndicatori();
+            AggiornaSottotitolo();
         }
 
         /// <summary>Trova gli elementi del documento e crea i pool; falso finché l'albero o Lucio non ci sono.</summary>
         bool Prepara()
         {
             if (config == null) return false;
+            var albero = GetComponent<UIDocument>().rootVisualElement;
+            if (albero == null) return false;
+            // Se il documento ha rifatto il suo albero, gli elementi di prima vivono su un pannello vecchio: si riprendono.
+            if (livelloPunti != null && livelloPunti.panel != albero.panel) AzzeraElementi();
             if (livelloPunti == null)
             {
-                var albero = GetComponent<UIDocument>().rootVisualElement;
-                if (albero == null) return false;
                 livelloPunti = albero.Q("punti-bussola");
                 livelloIndicatori = albero.Q("indicatori");
                 riempimento = albero.Q("riempimento-salute");
@@ -81,6 +97,7 @@ namespace OmbreDiBologna
                 stelle = albero.Q<Label>("stelle");
                 soldi = albero.Q<Label>("soldi");
                 scelta = albero.Q<Label>("attrezzo-scelto");
+                etichettaSottotitolo = albero.Q<Label>("sottotitolo");
                 for (var i = 0; i < Cardinali; i++) cardinali.Add(albero.Q<Label>($"cardinale-{i}"));
                 for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
                 if (livelloPunti == null || livelloIndicatori == null) return false;
@@ -89,6 +106,29 @@ namespace OmbreDiBologna
             if (telecamera == null) telecamera = Camera.main;
             if (lucio == null) lucio = Object.FindAnyObjectByType<ControlloreLucio>();
             return lucio != null && telecamera != null;
+        }
+
+        /// <summary>Dimentica gli elementi del vecchio albero, così il prossimo giro li rilegge dal documento.</summary>
+        void AzzeraElementi()
+        {
+            livelloPunti = null;
+            livelloIndicatori = null;
+            riempimento = null;
+            rigaNotorieta = null;
+            pannelloAttrezzi = null;
+            stelle = null;
+            soldi = null;
+            scelta = null;
+            etichettaSottotitolo = null;
+            segniPunti.Clear();
+            segniGuardie.Clear();
+            cardinali.Clear();
+            voci.Clear();
+            voceScelta = -1;
+            ultimeStelle = "";
+            ultimiSoldi = int.MinValue;
+            ultimaScelta = "";
+            ultimaSalute = -1f;
         }
 
         void CreaPoolPunti()
@@ -254,5 +294,19 @@ namespace OmbreDiBologna
             CategoriaIndicatore.Allarme => config.ColoreAllarme,
             _ => config.ColoreSospetto,
         };
+
+        /// <summary>Il sottotitolo in basso al centro: scorre anche a tempo fermo e sparisce da solo.</summary>
+        void AggiornaSottotitolo()
+        {
+            var albero = GetComponent<UIDocument>().rootVisualElement;
+            if (albero == null) return;
+            if (etichettaSottotitolo == null || etichettaSottotitolo.panel != albero.panel)
+                etichettaSottotitolo = albero.Q<Label>("sottotitolo");
+            if (etichettaSottotitolo == null) return;
+            sottotitoli.Aggiorna(Time.unscaledDeltaTime);
+            var visibile = sottotitoli.Visibile;
+            etichettaSottotitolo.style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visibile && etichettaSottotitolo.text != sottotitoli.Testo) etichettaSottotitolo.text = sottotitoli.Testo;
+        }
     }
 }

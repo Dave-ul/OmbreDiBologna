@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/OmbreDiBologna/Scene/MenuPrincipale.unity
+    guid: 857f92918bc6a76c895600f9fd12c86e
+  - enabled: 1
     path: Assets/OmbreDiBologna/Scene/Palestra.unity
     guid: e99d6d7bc011463dd8013f175fa906be
   - enabled: 1

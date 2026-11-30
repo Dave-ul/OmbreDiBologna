@@ -247,9 +247,21 @@ HUD (prompt 5.1): logica pura in `Runtime/Interfaccia` (`ConfigHud` con ampiezza
 colori delle categorie, `CalcoloBussola` con `SullaStriscia` su due file e separazione 0,17, `IndicatoreFuoriSchermo`, `TestoHud`)
 e `HudLucio` sottile su `UIDocument` con pool di segni; albero e stile in `Dati/Interfaccia/Hud.uxml` e `Hud.uss` (carta,
 inchiostro, capilettera, Noto Serif OFL in `Dati/Font`). `Editor/Interfaccia/CostruttoreHud` crea tema, PanelSettings e
-l'oggetto "Hud" in `Generati/Interfaccia`; i tre builder lo chiamano prima del salvataggio. Bussola: nord = +z, est = +x,
+l'oggetto "Hud" in `Generati/Interfaccia`; i builder lo chiamano prima del salvataggio. Bussola: nord = +z, est = +x,
 punti da `MappaCitta` più i `SegnaleBussola` (il mercante in piazza); il segno si mostra solo dentro ampiezza e distanza.
 Indicatori delle guardie solo fuori schermo, colore per `CategoriaIndicatore`.
+
+Mappa, menu e salvataggio (prompt 5.2): la mappa è la pianta antica di `CostruttoreMappa` (`Generati/Mappa`, stile della veduta
+vaticana, rosa dei venti a stella) con la nebbia ricostruita dalle torri osservate; `MappaLucio` (su `UIDocument`) la apre con M solo in
+Bologna 1506 e `DisposizioneSegni` mette i nomi: ognuno largo quanto il suo testo (`LarghezzaCarattereSegni`, `AltezzaSegni`), chi non
+sta su una fila scende sull'altra (`SfalsamentoSegni` più dell'altezza di un nome, se no le file si toccano), chi non sta da nessuna parte
+si salta e `CentroInTela` non lo fa uscire dalla cornice. `Scene/MenuPrincipale.unity` è la prima nella build: pianta velata, Continua
+attivo solo con un salvataggio che si legge (`MenuPrincipale.AggiornaContinua`, `StatoMenu`). Pausa (Esc), opzioni e mappa stanno in ogni
+scena di gioco (`SchermateGioco`, `GestoreOpzioni`, `PannelloOpzioni`), i sottotitoli in `HudLucio`; UXML/USS in
+`Dati/Interfaccia/{Menu,Pausa,Opzioni}`. Salvataggio JSON v2 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione del v1, `.rotto`,
+`.vecchio`), `FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei dati. `GestoreOpzioni` clona il `PanelSettings` a runtime e lo
+riassegna a tutti gli `UIDocument`: cambiarlo per la foto dell'HUD non deve ricostruire gli alberi, se no i riferimenti di `HudLucio`
+restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
@@ -262,7 +274,8 @@ Fotografie e prove senza finestre (Editor chiuso):
   OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
   ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie|duello|parata|spada|schivata|turni|sconfitta|
-  furtivo-dietro|furtivo-alto|furtivo-nascondiglio|furtivo-visto [-foto <cartella>]`, che scrive ogni 0,25 s
+  furtivo-dietro|furtivo-alto|furtivo-nascondiglio|furtivo-visto|menu|pausa|opzioni|mappa|salvataggio|sottotitoli [-foto <cartella>]
+  [-cartella-dati <cartella>]`, che scrive ogni 0,25 s
   copertura e popolani vicini di Lucio, stato, sospetto, azione e visibilità delle guardie, anche quella senza nascondigli, i gruppi
   della folla, notorietà, soldi, bandi e caccia comune e, nelle prove delle distrazioni, scorta, ultimo lancio, popolani alle monete, corda e cammino nel vicolo est; con
   `-foto` scatta dalla telecamera di gioco e dall'alto ai secondi della prova). `ciclo` va
@@ -333,6 +346,13 @@ Fotografie e prove senza finestre (Editor chiuso):
   ricostruisci la Palestra. La rotazione data a Lucio nella scena vale come imbardata iniziale.
 - L'USS non si applica da solo: l'UXML deve agganciarlo con `<Style src="Hud.uss" />`. In 6000.3 `-unity-font` è
   ignorato: i TTF si danno con `-unity-font-definition: url("../Font/NotoSerif-Regular.ttf")`.
+- Le prove delle schermate (`-prova menu|pausa|opzioni|mappa|salvataggio|sottotitoli`) aprono `MenuPrincipale`, la Palestra o
+  Bologna 1506 e vogliono `-cartella-dati /tmp/claude-1000/prova-dati` (rifatta a ogni prova): senza, scriverebbero sul salvataggio
+  vero. Guidano i comandi pubblici (`SchermateGioco.ApriPausa/ApriMappa/ApriOpzioni/Indietro`, `MenuPrincipale.AggiornaContinua`,
+  `PannelloOpzioni.Imposta*`) e non i clic dell'interfaccia. La foto va scattata un passo DOPO il cambio di stato: presa nello stesso
+  aggiornamento mostra ancora il disegno di prima (menu con Continua grigio mentre `enabledSelf` è già True). La sensibilità si misura in
+  gioco (`ComandiGiocatore.ImpostaSguardoDiProva`), perché col tempo fermo la telecamera non gira; in batchmode `Cursor.lockState` resta
+  None, quindi la liberazione del cursore in pausa non si può verificare.
 - Foto in Play mode con l'HUD: `ProvaGuardie -prova hud-base|hud-bussola|hud-sospetto|hud-bologna [-scena <percorso>]`
   scrive `hud-<prova>-<n>.png` in /tmp/claude-1000; camera e pannello rendono in due RenderTexture
   (`PanelSettings.targetTexture` in Play) e il PNG le unisce. `hud-bologna` apre Bologna 1506.

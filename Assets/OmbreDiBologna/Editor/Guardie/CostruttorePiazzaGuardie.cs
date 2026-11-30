@@ -93,6 +93,7 @@ namespace OmbreDiBologna.Editor
                     livelloGuardie, i + 1, attrezzi);
             var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
             CostruttoreHud.Costruisci(lucio.gameObject);
+            CostruttoreSchermate.Costruisci(lucio, false);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

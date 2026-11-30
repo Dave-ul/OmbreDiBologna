@@ -90,6 +90,8 @@ namespace OmbreDiBologna.Editor
                     Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
                 }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
             CostruttoreHud.Costruisci(lucio.gameObject);
+            var resocontoMappa = CostruttoreMappa.Costruisci(lucio);
+            CostruttoreSchermate.Costruisci(lucio, true);
 
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();
@@ -111,7 +113,8 @@ namespace OmbreDiBologna.Editor
             AggiornaBuild();
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
-                   ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ".";
+                   ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
+                   resocontoMappa + ".";
         }
 
         sealed class Conteggio
@@ -245,6 +248,9 @@ namespace OmbreDiBologna.Editor
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var ostacoli = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
             AttrezziScena.Monta(controllore, attrezzi, ostacoli);
+            // Soldi e notorietà servono anche in città: sono quelli che il salvataggio riporta fra una partita e l'altra.
+            controllore.gameObject.AddComponent<NotorietaLucio>()
+                .Imposta(AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta"));
             return controllore;
         }
     }
