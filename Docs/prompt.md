@@ -528,6 +528,16 @@ prompt se diventa lungo. Per ognuna: quartiere e luoghi di Bologna nell'anno del
 una via furtiva e una via rumorosa.
 ```
 
+Fatto (5.5, missione 2): "La notte della fuga", 1 novembre 1506 alle 23, al Palazzo Bentivoglio, con sette obiettivi (cortile,
+congedo da Ermes, furto del registro in 90 s, lettura, fuga al Canale delle Moline, tuffo e nuoto, dialogo con Nerina). La fuga non
+fa scattare l'allarme da sola (`InseguimentoAlFuggi = false`), gli uomini dell'Ordine compaiono col furto, il registro si prende
+con E (`InterazioneFurto`) e il tuffo porta davvero in acqua. `AvvioMissione` sceglie la missione da `-missione`, menu o salvataggio,
+accende il suo allestimento e a missione riuscita salva e ricarica la successiva. Prove: `fuga-furtiva`, `fuga-tempo`,
+`fuga-rumorosa`, `fuga-tuffo`, `passaggio`, `fuga-foto` (le prove `fuga-*` vogliono `-missione la-notte-della-fuga`; tutte vogliono
+`-cartella-dati <cartella temporanea>` e `-uscita <file>`, `fuga-foto` anche `-foto /tmp/claude-1000/foto-fuga`).
+Fuori: missioni 3-7 ed epilogo, il conto di Nerina, la scelta delle missioni dal menu (si parte da `-missione` o dopo la
+precedente), le vasche dei tintori sono un tratto d'acqua del canale oltre la tintoria e la NavMesh della fuga copre solo il cortile.
+
 ---
 
 ## Fase 6: rifinitura

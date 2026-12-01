@@ -1,0 +1,68 @@
+{
+  "id": "congedo",
+  "personaggi": {
+    "ermes": "Ermes Bentivoglio",
+    "lucio": "Lucio"
+  },
+  "iniziale": "scuderie",
+  "nodi": [
+    {
+      "id": "scuderie",
+      "chi": "ermes",
+      "testo": "Sei qui anche tu. I cavalli sono sellati e le casse sono sul carro: stanotte si parte per la Lombardia, e prima dell'alba saremo lontani dalle mura.",
+      "secondi": 8,
+      "prossimo": "domanda"
+    },
+    {
+      "id": "domanda",
+      "chi": "lucio",
+      "testo": "Vengo con voi. Datemi un cavallo, un posto sul carro, quello che volete: a palazzo non ho più niente da fare.",
+      "secondi": 6,
+      "prossimo": "no"
+    },
+    {
+      "id": "no",
+      "chi": "ermes",
+      "testo": "Non posso portarti, Lucio. Nella bolla del papa il tuo nome non c'è: se ti prendono con noi, fanno pagare a te il conto di tutta la casa.",
+      "secondi": 9,
+      "prossimo": "perche"
+    },
+    {
+      "id": "perche",
+      "chi": "lucio",
+      "testo": "E allora che faccio? Mi nascondo in una stalla e aspetto che mi trovino?",
+      "secondi": 5,
+      "prossimo": "scelta"
+    },
+    {
+      "id": "scelta",
+      "chi": "ermes",
+      "testo": "Scegli tu, ma scegli bene: da stanotte nessuno di noi può coprirti le spalle.",
+      "secondi": 5,
+      "scelte": [
+        { "testo": "Resto, ma non me ne starò fermo.", "prossimo": "resta" },
+        { "testo": "Datemi almeno un cavallo, e me ne vado per conto mio.", "prossimo": "cavallo" }
+      ]
+    },
+    {
+      "id": "resta",
+      "chi": "ermes",
+      "testo": "Fa' come dici. Io seguo nostro padre, come ho sempre fatto: il conto con chi ci ha venduti lo faremo quando torneremo.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "cavallo",
+      "chi": "ermes",
+      "testo": "Un cavallo no, che i cavalli sono contati. Ma le scuderie restano aperte finché il carro non è fuori porta: prendi quello che ti serve e non farti vedere.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "lucio",
+      "testo": "Allora ci rivedremo, Ermes. E che Bologna non vi dimentichi.",
+      "secondi": 5
+    }
+  ]
+}

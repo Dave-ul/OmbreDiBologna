@@ -68,6 +68,19 @@ namespace OmbreDiBologna
         /// <summary>Dove si salva la missione; le prove usano un <see cref="SalvataggioVuoto"/>.</summary>
         public void UsaSalvataggio(ISalvataggio salvataggio) => this.salvataggio = salvataggio;
 
+        /// <summary>Il salvataggio in uso, creato come in <see cref="Start"/> se non è ancora stato dichiarato.</summary>
+        public ISalvataggio Salvataggio
+        {
+            get
+            {
+                if (salvataggio == null)
+                    salvataggio = configAttrezzi != null
+                        ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi)
+                        : new SalvataggioVuoto();
+                return salvataggio;
+            }
+        }
+
         /// <summary>Senza un salvataggio dichiarato, in gioco si scrive nel salvataggio.json con questa configurazione.</summary>
         public void UsaConfigAttrezzi(ConfigAttrezzi attrezzi)
         {
@@ -245,9 +258,13 @@ namespace OmbreDiBologna
             return obiettivo != null && obiettivo.Tipo == TipoObiettivo.Fuggi;
         }
 
+        /// <summary>La fuga fa scattare l'inseguimento solo se la missione lo vuole.</summary>
+        bool Insegue() => missione == null || missione.InseguimentoAlFuggi;
+
         /// <summary>La caccia comincia come dopo un reato visto: le guardie della scena lo richiamano e la notorietà sale.</summary>
         void AvviaInseguimento()
         {
+            if (!Insegue()) return;
             var punto = lucio != null ? lucio.transform.position : transform.position;
             foreach (var guardia in Guardia.Attive)
                 if (guardia != null)

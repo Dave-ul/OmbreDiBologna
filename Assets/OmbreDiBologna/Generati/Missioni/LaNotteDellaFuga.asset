@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: la-notte-della-fuga
+  Titolo: La notte della fuga
+  Anno: 1506
+  Data: 1 novembre 1506
+  Ora: notte
+  OraDelGiorno: 23
+  TempoLimite: 0
+  InseguimentoAlFuggi: 0
+  Obiettivi:
+  - Tipo: 0
+    Descrizione: Raggiungi il cortile del palazzo Bentivoglio
+    IdBersaglio: cortile-bentivoglio
+    Raggio: 15
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    Fallimenti: 
+  - Tipo: 6
+    Descrizione: Parla con Ermes alle scuderie
+    IdBersaglio: ermes
+    Raggio: 3
+    Durata: 0
+    IdDialogo: congedo
+    TempoLimite: 0
+    Fallimenti: 
+  - Tipo: 4
+    Descrizione: Ruba il registro dei debiti dello studio
+    IdBersaglio: registro-debiti
+    Raggio: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 90
+    Fallimenti: 
+  - Tipo: 1
+    Descrizione: Leggi il registro dei debiti
+    IdBersaglio: registro-debiti
+    Raggio: 5
+    Durata: 0
+    IdDialogo: registro
+    TempoLimite: 0
+    Fallimenti: 
+  - Tipo: 5
+    Descrizione: Fuggi verso il Canale delle Moline
+    IdBersaglio: canale-moline
+    Raggio: 25
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    Fallimenti: 
+  - Tipo: 0
+    Descrizione: Tuffati e nuota fino alle vasche dei tintori
+    IdBersaglio: vasche-tintori
+    Raggio: 8
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    Fallimenti: 
+  - Tipo: 6
+    Descrizione: Parla con Nerina alle vasche
+    IdBersaglio: nerina
+    Raggio: 2.5
+    Durata: 0
+    IdDialogo: tuffo
+    TempoLimite: 0
+    Fallimenti: 
+  Fallimenti: 01000000

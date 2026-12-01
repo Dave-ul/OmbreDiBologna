@@ -109,6 +109,8 @@ namespace OmbreDiBologna
             PreparaCombattimento();
         }
 
+        void Start() => AgenteNavMesh.Riaggancia(agente);
+
         void OnEnable()
         {
             CanaleRumori.Emesso += Ascolta;

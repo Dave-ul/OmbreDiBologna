@@ -23,6 +23,8 @@ namespace OmbreDiBologna
         [Min(0f)] public float Durata;
         [Tooltip("L'id del dialogo in Dati/Dialoghi: per Parla, e per l'Ascolta che finisce col dialogo.")]
         public string IdDialogo;
+        [Tooltip("Secondi dall'inizio di questo obiettivo; zero = nessun limite per questo obiettivo.")]
+        [Min(0f)] public float TempoLimite;
         [Tooltip("Falliscono solo mentre questo obiettivo è quello attivo.")]
         public List<CondizioneFallimento> Fallimenti = new();
 

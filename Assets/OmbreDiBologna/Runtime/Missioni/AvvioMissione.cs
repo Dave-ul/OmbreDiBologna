@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace OmbreDiBologna
+{
+    /// <summary>Un allestimento della scena comune: la missione, la sua radice e dove parte Lucio.</summary>
+    [Serializable]
+    public sealed class AllestimentoMissione
+    {
+        public Missione Missione;
+        public Transform Radice;
+        public Vector3 Partenza;
+        public float Imbardata;
+    }
+
+    /// <summary>
+    /// All'avvio di Bologna 1506 sceglie la missione (riga di comando, poi menu, poi salvataggio, altrimenti la prima),
+    /// accende solo il suo allestimento, porta Lucio al punto di partenza e l'orologio all'ora della missione. A missione
+    /// riuscita salva la successiva all'indice zero e ricarica la scena; dopo l'ultima resta lì.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-50)]
+    public sealed class AvvioMissione : MonoBehaviour
+    {
+        public const string ArgomentoMissione = "-missione";
+
+        [SerializeField] List<AllestimentoMissione> allestimenti = new();
+        [SerializeField] ConfigMissioni config;
+
+        /// <summary>L'id chiesto dal menu (nuova partita o continua); resta fra un caricamento e l'altro.</summary>
+        public static string Richiesta;
+
+        string id;
+        GestoreMissione gestore;
+        bool passaggio;
+        float attesaPassaggio;
+        string successivaPassaggio;
+
+        public string Id => id;
+
+        public void Imposta(IEnumerable<AllestimentoMissione> elenco, ConfigMissioni configMissioni)
+        {
+            allestimenti = elenco != null ? new List<AllestimentoMissione>(elenco) : new List<AllestimentoMissione>();
+            config = configMissioni;
+        }
+
+        void Start()
+        {
+            id = SceltaMissione.Scegli(RichiestaDaRigaDiComando() ?? Richiesta, DalSalvataggio(), MissioniDelGioco.Ordine);
+            foreach (var allestimento in allestimenti)
+                if (allestimento != null && allestimento.Radice != null)
+                    allestimento.Radice.gameObject.SetActive(allestimento.Missione != null && allestimento.Missione.Id == id);
+            var attivo = AllestimentoDi(id);
+            var lucio = FindAnyObjectByType<ControlloreLucio>();
+            if (lucio != null && attivo != null)
+            {
+                var partenza = attivo.Partenza;
+                if ((lucio.transform.position - partenza).sqrMagnitude > 0.01f) lucio.PortaA(partenza, attivo.Imbardata);
+                else lucio.transform.rotation = Quaternion.Euler(0f, attivo.Imbardata, 0f);
+            }
+            if (attivo != null && attivo.Missione != null)
+            {
+                var ciclo = FindAnyObjectByType<CicloGiornoNotte>();
+                if (ciclo != null) ciclo.PortaAllOra(attivo.Missione.OraDelGiorno);
+            }
+            gestore = attivo?.Radice != null ? attivo.Radice.GetComponentInChildren<GestoreMissione>(true) : null;
+            if (gestore != null) gestore.MissioneRiuscita += SuRiuscita;
+        }
+
+        void OnDestroy()
+        {
+            if (gestore != null) gestore.MissioneRiuscita -= SuRiuscita;
+        }
+
+        void SuRiuscita()
+        {
+            if (passaggio) return;
+            passaggio = true;
+            successivaPassaggio = MissioniDelGioco.Successiva(id);
+            if (string.IsNullOrEmpty(successivaPassaggio)) return;
+            attesaPassaggio = config != null ? config.DurataMessaggio : 4f;
+        }
+
+        void Update()
+        {
+            if (attesaPassaggio <= 0f) return;
+            attesaPassaggio -= Time.deltaTime;
+            if (attesaPassaggio > 0f) return;
+            if (Salva(successivaPassaggio))
+            {
+                Richiesta = successivaPassaggio;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
+            else Debug.LogWarning("AvvioMissione: salvataggio della successiva fallito");
+        }
+
+        bool Salva(string successiva)
+        {
+            var salvataggio = gestore != null ? gestore.Salvataggio : null;
+            if (salvataggio == null) return false;
+            if (!salvataggio.Carica(out var dati) || dati == null) dati = new DatiSalvataggio();
+            dati.MissioneId = successiva;
+            dati.IndiceObiettivo = 0;
+            try
+            {
+                salvataggio.Salva(dati);
+                return true;
+            }
+            catch (Exception errore)
+            {
+                Debug.LogWarning($"Missione successiva non salvata: {errore.Message}");
+                return false;
+            }
+        }
+
+        AllestimentoMissione AllestimentoDi(string missioneId)
+        {
+            foreach (var allestimento in allestimenti)
+                if (allestimento != null && allestimento.Missione != null && allestimento.Missione.Id == missioneId)
+                    return allestimento;
+            return null;
+        }
+
+        string DalSalvataggio()
+        {
+            var salvataggio = PrimoGestore()?.Salvataggio;
+            if (salvataggio == null) return null;
+            return salvataggio.Carica(out var dati) && dati != null ? dati.MissioneId : null;
+        }
+
+        GestoreMissione PrimoGestore()
+        {
+            foreach (var allestimento in allestimenti)
+            {
+                if (allestimento == null || allestimento.Radice == null) continue;
+                var trovato = allestimento.Radice.GetComponentInChildren<GestoreMissione>(true);
+                if (trovato != null) return trovato;
+            }
+            return FindAnyObjectByType<GestoreMissione>(FindObjectsInactive.Include);
+        }
+
+        static string RichiestaDaRigaDiComando()
+        {
+            var argomenti = Environment.GetCommandLineArgs();
+            foreach (var argomento in argomenti)
+                if (argomento.StartsWith(ArgomentoMissione + ":", StringComparison.Ordinal))
+                    return argomento[(ArgomentoMissione.Length + 1)..];
+            var i = Array.IndexOf(argomenti, ArgomentoMissione);
+            return i >= 0 && i + 1 < argomenti.Length ? argomenti[i + 1] : null;
+        }
+    }
+}

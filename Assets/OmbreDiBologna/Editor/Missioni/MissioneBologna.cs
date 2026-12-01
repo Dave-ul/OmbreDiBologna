@@ -20,7 +20,7 @@ namespace OmbreDiBologna.Editor
         /// <summary>I dialoghi della missione: l'id è il nome del file, senza estensione.</summary>
         const string CartellaDialoghi = "Assets/OmbreDiBologna/Dati/Dialoghi";
         const float RaggioParlaNerina = 3f;
-        const string PercorsoNavMesh = CartellaNavMesh + "/Bologna1506.asset";
+        const string PercorsoNavMesh = CartellaNavMesh + "/Bologna1506_IlBando.asset";
         const string NomeRadice = "Missione: Il bando";
         const int SemeGuardie = 1506;
 
@@ -33,14 +33,15 @@ namespace OmbreDiBologna.Editor
         /// <summary>Costruisce la missione sotto <paramref name="radice"/> e torna il resoconto per il builder.</summary>
         public static string Costruisci(Transform radice, PostiMissioneBologna piano, ControlloreLucio lucio, HudLucio hud,
             NotorietaLucio notorieta, ConfigMissioni config, ConfigNotorieta configNotorieta, ConfigAttrezzi attrezzi,
-            ConfigGuardie guardie, ConfigCombattimento combattimento, int livelloGuardie, int livelloFolla, LayerMask ostacoli)
+            ConfigGuardie guardie, ConfigCombattimento combattimento, int livelloGuardie, int livelloFolla, LayerMask ostacoli,
+            out Transform radiceMissione)
         {
             var missione = Missione();
             var errori = PianoMissioneBologna.Verifica(missione, piano);
             if (errori.Count > 0) throw new InvalidOperationException("Missione 1: " + string.Join(" ", errori));
 
             var materiali = new FigureMissione.Materiali();
-            var radiceMissione = Gruppo(NomeRadice, radice);
+            radiceMissione = Gruppo(NomeRadice, radice);
             CreaBandi(radiceMissione, piano, materiali);
             // Il luogo guarda la piazza, come il cartello: la prova dei nascondigli deve sapere da che parte è il portico scoperto.
             Luogo(radiceMissione, "Bandi affissi", piano.Bandi, MissioniDelGioco.BandiPiazzaMaggiore,
@@ -49,7 +50,7 @@ namespace OmbreDiBologna.Editor
             var serAnselmo = CreaSerAnselmo(radiceMissione, piano, config, materiali, livelloFolla, ostacoli);
 
             var caccia = new GameObject("Caccia comune");
-            caccia.transform.SetParent(radice, false);
+            caccia.transform.SetParent(radiceMissione, false);
             caccia.AddComponent<GestoreCaccia>().Imposta(configNotorieta, notorieta);
 
             var gestore = radiceMissione.gameObject.AddComponent<GestoreMissione>();
@@ -80,7 +81,7 @@ namespace OmbreDiBologna.Editor
 
         static Missione Missione()
         {
-            CostruttoreMissioni.Genera();
+            // Gli asset li ha già rigenerati il builder di Bologna, prima di caricare le configurazioni.
             var missione = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando);
             if (missione == null) throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
             return missione;

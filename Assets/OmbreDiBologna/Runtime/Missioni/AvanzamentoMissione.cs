@@ -20,6 +20,8 @@ namespace OmbreDiBologna
         public float Tempo { get; private set; }
         /// <summary>Secondi passati di fila dentro il raggio dell'Ascolta attivo; uscire lo azzera.</summary>
         public float SecondiAscolto { get; private set; }
+        /// <summary>Secondi dall'inizio dell'obiettivo attivo; si azzera a ogni cambio, ripresa e ricomincio.</summary>
+        public float SecondiObiettivo { get; private set; }
 
         /// <summary>Null a missione finita o senza obiettivi (dati non validi: <see cref="Missione.Valida"/> lo dice prima).</summary>
         public ObiettivoMissione ObiettivoCorrente =>
@@ -42,6 +44,14 @@ namespace OmbreDiBologna
 
             var passo = Mathf.Max(0f, dt);
             Tempo += passo;
+            SecondiObiettivo += passo;
+
+            // Il tempo limite dell'obiettivo vale da solo: non serve elencarlo fra i suoi fallimenti.
+            if (obiettivo.TempoLimite > 0f && SecondiObiettivo >= obiettivo.TempoLimite)
+            {
+                Fallisci(CondizioneFallimento.TempoScaduto);
+                return;
+            }
 
             if (ProvaFallimenti(Missione.Fallimenti, obiettivo, mondo)) return;
             if (ProvaFallimenti(obiettivo.Fallimenti, obiettivo, mondo)) return;
@@ -66,6 +76,7 @@ namespace OmbreDiBologna
             Motivo = CondizioneFallimento.Nessuna;
             Tempo = 0f;
             SecondiAscolto = 0f;
+            SecondiObiettivo = 0f;
             return true;
         }
 
@@ -163,6 +174,7 @@ namespace OmbreDiBologna
             var completato = IndiceObiettivo;
             IndiceObiettivo++;
             SecondiAscolto = 0f;
+            SecondiObiettivo = 0f;
             ObiettivoCompletato?.Invoke(completato);
             if (IndiceObiettivo < Missione.Obiettivi.Count) return;
             Stato = StatoMissione.Riuscita;

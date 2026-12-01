@@ -42,6 +42,17 @@ namespace OmbreDiBologna.Editor
         const string Perso = "missione-perso";
         const string Fuga = "missione-fuga";
         const string Salvataggio = "missione-salvataggio";
+        const string FugaFurtiva = "fuga-furtiva";
+        const string FugaTempo = "fuga-tempo";
+        const string FugaRumorosa = "fuga-rumorosa";
+        const string FugaTuffo = "fuga-tuffo";
+        const string Passaggio = "passaggio";
+        const string FugaFoto = "fuga-foto";
+        const string IdFuga = "la-notte-della-fuga";
+        /// <summary>Tempo di gioco per fotogramma nella prova del tempo limite: 90 s passano in pochi secondi.</summary>
+        const float PassoTempoRapido = 0.9f;
+        const float AttesaTuffo = 0.4f;
+        const float AttesaFoto = 0.4f;
 
         const float Passo = 0.25f;
         const float PassoFotogramma = 1f / 60f;
@@ -100,11 +111,41 @@ namespace OmbreDiBologna.Editor
                 Durata = 40f,
                 Descrizione = "dopo l'Ascolta il salvataggio ha id e indice, e rientrando in Play si riparte da lì",
             },
-        [SottotitoliSpenti] = new Prova
-        {
-            Durata = 120f, FotoHud = true,
-            Descrizione = "sottotitoli spenti: il bando avanza senza mostrarsi, scelte di Nerina visibili, missione riuscita",
-        },
+                    [SottotitoliSpenti] = new Prova
+            {
+                Durata = 120f, FotoHud = true,
+                Descrizione = "sottotitoli spenti: il bando avanza senza mostrarsi, scelte di Nerina visibili, missione riuscita",
+            },
+            [FugaFurtiva] = new Prova
+            {
+                Durata = 120f,
+                Descrizione = "missione 2 da capo a fine: cortile, Ermes, registro, fuga al canale e vasche, senza allarme",
+            },
+            [FugaTempo] = new Prova
+            {
+                Durata = 160f,
+                Descrizione = "la missione 2 non ruba il registro: dopo il tempo limite fallisce per TempoScaduto",
+            },
+            [FugaRumorosa] = new Prova
+            {
+                Durata = 90f,
+                Descrizione = "la missione 2 si fa vedere dagli uomini dell'Ordine, poi ruba il registro e arriva alla fine con allarme",
+            },
+            [FugaTuffo] = new Prova
+            {
+                Durata = 90f,
+                Descrizione = "dal punto di tuffo del Canale delle Moline Lucio si butta, nuota fino alle vasche e completa",
+            },
+            [Passaggio] = new Prova
+            {
+                Durata = 120f,
+                Descrizione = "missione 1 riuscita: salva la notte della fuga a indice 0 e la scena ricaricata parte dalla missione 2 alle 23",
+            },
+            [FugaFoto] = new Prova
+            {
+                Durata = 90f,
+                Descrizione = "foto della missione 2: strada, cortile, studio, Ordine, canale e vasche con Nerina",
+            },
         };
 
         sealed class Sessione
@@ -140,6 +181,26 @@ namespace OmbreDiBologna.Editor
             public float InizioDialogoBando = -1f;
             public float InizioScelte = -1f;
             public float ProssimoSalto;
+            public bool AiCortile;
+            public bool ParlatoErmes;
+            public bool ARegistroFuga;
+            public bool AlCanaleFuga;
+            public bool AlleVascheFuga;
+            public bool DaNerinaFuga;
+            public bool AllarmeMai;
+            public bool AllarmeRumoroso;
+            public bool TuffoFatto;
+            public bool Nuotato;
+            public bool FotoStrada;
+            public bool FotoCortile;
+            public bool FotoStudio;
+            public bool FotoOrdine;
+            public bool FotoCanale;
+            public bool FotoVasche;
+            public float TempoFoto = -1f;
+            public string IdRipreso = "";
+            public float OraRipresa = -1f;
+            public int AvvioIniziale;
             public string Salvataggio = "";
             public int IndiceRipreso = -1;
             public StatoMissione StatoRipreso = StatoMissione.InCorso;
@@ -154,10 +215,18 @@ namespace OmbreDiBologna.Editor
         static LuogoMissione tetti;
         static LuogoMissione nerina;
         static PersonaggioMissione anselmo;
+        static LuogoMissione cortileFuga;
+        static PersonaggioMissione ermes;
+        static LuogoMissione registroFuga;
+        static LuogoMissione canaleFuga;
+        static LuogoMissione vascheFuga;
+        static LuogoMissione nerinaFuga;
         static RegistaDialoghi regista;
         static Keyboard tastiera;
         static bool premiE;
         static bool premiUno;
+        static bool premiSalto;
+        static bool premiAvanti;
         static bool fotoDialoghi;
 
         static ProvaMissione()
@@ -181,13 +250,17 @@ namespace OmbreDiBologna.Editor
                 var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
                 if (!Programmi.TryGetValue(prova, out var programma))
                     throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
-                if (prova == Salvataggio && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
-                    throw new ArgumentException($"{Salvataggio} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
+                if (EUnaFuga(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdFuga)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdFuga}");
+                if (prova == FugaFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
+                    throw new ArgumentException($"{FugaFoto} vuole -foto <cartella>");
+                if ((prova == Salvataggio || prova == Passaggio) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
+                    throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
                 if (!argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
-                if (prova == Salvataggio) EliminaSalvataggio();
+                if (prova == Salvataggio || prova == Passaggio) EliminaSalvataggio();
                 ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
@@ -220,6 +293,9 @@ namespace OmbreDiBologna.Editor
             var i = Array.IndexOf(argomenti, nome);
             return i >= 0 && i + 1 < argomenti.Length ? argomenti[i + 1] : null;
         }
+
+        static bool EUnaFuga(string prova) =>
+            prova is FugaFurtiva or FugaTempo or FugaRumorosa or FugaTuffo or FugaFoto;
 
         static void Aggiorna()
         {
@@ -258,7 +334,7 @@ namespace OmbreDiBologna.Editor
 
         static void Inizia(string prova, GestoreMissione gestore)
         {
-            Time.captureDeltaTime = PassoFotogramma;
+            Time.captureDeltaTime = prova == FugaTempo ? PassoTempoRapido : PassoFotogramma;
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
@@ -266,9 +342,18 @@ namespace OmbreDiBologna.Editor
             tetti = Luogo(MissioniDelGioco.TettiTintori);
             nerina = Luogo(MissioniDelGioco.Nerina);
             anselmo = Personaggio(MissioniDelGioco.SerAnselmo);
+            if (EUnaFuga(prova))
+            {
+                cortileFuga = Luogo(MissioniDelGioco.CortileBentivoglio);
+                ermes = Personaggio(MissioniDelGioco.Ermes);
+                registroFuga = Luogo(MissioniDelGioco.RegistroDebiti);
+                canaleFuga = Luogo(MissioniDelGioco.CanaleMoline);
+                vascheFuga = Luogo(MissioniDelGioco.VascheTintori);
+                nerinaFuga = Luogo(MissioniDelGioco.Nerina);
+            }
             // Ogni prova comincia dalla prima riga della missione: nessuna riprende da un salvataggio dimenticato.
             // Solo la prova del salvataggio legge il file, e la sua seconda fase deve riprenderlo davvero.
-            if (prova != Salvataggio) gestore.UsaSalvataggio(new SalvataggioVuoto());
+            if (prova != Salvataggio && prova != Passaggio) gestore.UsaSalvataggio(new SalvataggioVuoto());
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
                 PercorsiDati.Cartella));
@@ -282,6 +367,9 @@ namespace OmbreDiBologna.Editor
             fotoDialoghi = prova == Bando && Programmi[prova].FotoHud;
             premiE = false;
             premiUno = false;
+            premiSalto = false;
+            premiAvanti = false;
+            if (prova == Passaggio) s.FotoFatta = true;
             PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
         }
@@ -294,6 +382,12 @@ namespace OmbreDiBologna.Editor
             else if (prova == Fuga) EseguiFuga(t, lucio, gestore);
             else if (prova == Salvataggio) EseguiSalvataggio(t, lucio, gestore);
             else if (prova == SottotitoliSpenti) EseguiSottotitoliSpenti(t, lucio, gestore);
+            else if (prova == FugaFurtiva) EseguiFugaFurtiva(t, lucio, gestore);
+            else if (prova == FugaTempo) EseguiFugaTempo(t, lucio, gestore);
+            else if (prova == FugaRumorosa) EseguiFugaRumorosa(t, lucio, gestore);
+            else if (prova == FugaTuffo) EseguiFugaTuffo(t, lucio, gestore);
+            else if (prova == Passaggio) EseguiPassaggio(t, lucio, gestore);
+            else if (prova == FugaFoto) EseguiFugaFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -485,6 +579,473 @@ namespace OmbreDiBologna.Editor
             else if (gestore.IndiceObiettivo >= IndiceNerina) VaiDaNerina(lucio);
         }
 
+        /// <summary>La missione 2 da capo a fine: ogni tappa è un teletrasporto al bersaglio, i dialoghi si mandano avanti con E e 1.</summary>
+        static void EseguiFugaFurtiva(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (CacciaInCorso()) s.AllarmeMai = true;
+            GuidaDialogoFuga(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case 0:
+                    if (cortileFuga == null || s.AiCortile) return;
+                    s.AiCortile = true;
+                    Porta(lucio, cortileFuga.Posizione);
+                    return;
+                case 1:
+                    if (ermes == null) return;
+                    if (!s.ParlatoErmes)
+                    {
+                        s.ParlatoErmes = true;
+                        Porta(lucio, ermes.Posizione, Imbardata(ermes.Posizione, cortileFuga != null ? cortileFuga.Posizione : ermes.Posizione));
+                    }
+                    return;
+                case 2:
+                    if (registroFuga == null) return;
+                    if (!s.ARegistroFuga)
+                    {
+                        s.ARegistroFuga = true;
+                        Porta(lucio, registroFuga.Posizione);
+                        return;
+                    }
+                    PremiE(t);
+                    return;
+                case 3:
+                    if (registroFuga == null) return;
+                    if (!s.ARegistroFuga)
+                    {
+                        s.ARegistroFuga = true;
+                        Porta(lucio, registroFuga.Posizione);
+                    }
+                    return;
+                case 4:
+                    if (canaleFuga == null || s.AlCanaleFuga) return;
+                    s.AlCanaleFuga = true;
+                    Porta(lucio, canaleFuga.Posizione);
+                    return;
+                case 5:
+                    if (vascheFuga == null || s.AlleVascheFuga) return;
+                    s.AlleVascheFuga = true;
+                    Porta(lucio, vascheFuga.Posizione);
+                    return;
+                default:
+                    if (nerinaFuga == null || s.DaNerinaFuga) return;
+                    s.DaNerinaFuga = true;
+                    Porta(lucio, nerinaFuga.Posizione);
+                    return;
+            }
+        }
+
+        /// <summary>La missione 2 non ruba il registro: il tempo limite dell'obiettivo la fa fallire.</summary>
+        static void EseguiFugaTempo(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoFuga(t, gestore);
+            if (gestore.IndiceObiettivo == 0 && !s.AiCortile)
+            {
+                s.AiCortile = true;
+                Porta(lucio, cortileFuga != null ? cortileFuga.Posizione : Vector3.zero);
+            }
+            else if (gestore.IndiceObiettivo == 1 && !s.ParlatoErmes && ermes != null)
+            {
+                s.ParlatoErmes = true;
+                Porta(lucio, ermes.Posizione, Imbardata(ermes.Posizione, cortileFuga != null ? cortileFuga.Posizione : ermes.Posizione));
+            }
+            else if (gestore.IndiceObiettivo >= 2 && !s.AlCanaleFuga)
+            {
+                // Lontano dalle guardie: qui conta solo che il tempo dell'obiettivo scada.
+                s.AlCanaleFuga = true;
+                if (canaleFuga != null) Porta(lucio, canaleFuga.Posizione);
+            }
+        }
+
+        /// <summary>Si fa vedere dagli uomini dell'Ordine, poi ruba lo stesso il registro e completa con l'allarme.</summary>
+        static void EseguiFugaRumorosa(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (CacciaInCorso()) s.AllarmeRumoroso = true;
+            GuidaDialogoFuga(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case 0:
+                    if (cortileFuga != null && !s.AiCortile)
+                    {
+                        s.AiCortile = true;
+                        Porta(lucio, cortileFuga.Posizione);
+                    }
+                    return;
+                case 1:
+                    if (ermes != null && !s.ParlatoErmes)
+                    {
+                        s.ParlatoErmes = true;
+                        Porta(lucio, ermes.Posizione,
+                            Imbardata(ermes.Posizione, cortileFuga != null ? cortileFuga.Posizione : ermes.Posizione));
+                    }
+                    return;
+                case 2:
+                    if (registroFuga == null) return;
+                    if (!s.ARegistroFuga)
+                    {
+                        s.ARegistroFuga = true;
+                        Porta(lucio, registroFuga.Posizione);
+                        s.TempoFoto = t;
+                        return;
+                    }
+                    if (!s.AllarmeRumoroso)
+                    {
+                        var uomo = UomoDellOrdine(lucio);
+                        if (uomo == null || t - s.TempoFoto < 0.5f) return;
+                        var davanti = uomo.transform.position + uomo.transform.forward * 3f;
+                        davanti.y = 0f;
+                        Porta(lucio, davanti, Imbardata(davanti, uomo.transform.position));
+                        return;
+                    }
+                    Porta(lucio, registroFuga.Posizione);
+                    PremiE(t);
+                    return;
+                case 3:
+                    PortaAlRegistro(lucio);
+                    return;
+                default:
+                    EseguiFugaFinale(t, lucio, gestore);
+                    return;
+            }
+        }
+
+        /// <summary>Dal punto di tuffo si butta in acqua e nuota fino alle vasche, senza teletrasporti in mezzo.</summary>
+        static void EseguiFugaTuffo(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoFuga(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case 0:
+                    if (cortileFuga != null && !s.AiCortile)
+                    {
+                        s.AiCortile = true;
+                        Porta(lucio, cortileFuga.Posizione);
+                    }
+                    return;
+                case 1:
+                    if (ermes != null && !s.ParlatoErmes)
+                    {
+                        s.ParlatoErmes = true;
+                        Porta(lucio, ermes.Posizione,
+                            Imbardata(ermes.Posizione, cortileFuga != null ? cortileFuga.Posizione : ermes.Posizione));
+                    }
+                    return;
+                case 2:
+                    if (registroFuga == null) return;
+                    if (!s.ARegistroFuga)
+                    {
+                        s.ARegistroFuga = true;
+                        Porta(lucio, registroFuga.Posizione);
+                        return;
+                    }
+                    PremiE(t);
+                    return;
+                case 3:
+                    PortaAlRegistro(lucio);
+                    return;
+                case 4:
+                    if (canaleFuga == null || s.AlCanaleFuga) return;
+                    s.AlCanaleFuga = true;
+                    Porta(lucio, canaleFuga.Posizione, AngoloDelTuffo(canaleFuga.Posizione));
+                    s.TempoFoto = t;
+                    return;
+                case 5:
+                    if (!s.TuffoFatto)
+                    {
+                        if (t - s.TempoFoto < AttesaTuffo) return;
+                        s.TuffoFatto = true;
+                        premiSalto = true;
+                        righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} dal punto di tuffo {1}", t, F(lucio.transform.position)));
+                        return;
+                    }
+                    if (lucio.InAcqua && !s.Nuotato)
+                    {
+                        s.Nuotato = true;
+                        righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} in acqua, nuoto cominciato {1}", t, F(lucio.transform.position)));
+                    }
+                    if (!s.Nuotato) return;
+                    premiAvanti = true;
+                    if (vascheFuga != null)
+                    {
+                        var verso = vascheFuga.Posizione - lucio.transform.position;
+                        verso.y = 0f;
+                        if (verso.sqrMagnitude > 0.01f)
+                            lucio.Telecamera.Orienta(Mathf.Atan2(verso.x, verso.z) * Mathf.Rad2Deg);
+                    }
+                    return;
+                default:
+                    premiAvanti = false;
+                    EseguiFugaFinale(t, lucio, gestore);
+                    return;
+            }
+        }
+
+        /// <summary>La missione 1 fino in fondo, poi la verifica dopo il passaggio automatico alla missione 2.</summary>
+        static void EseguiPassaggio(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (SessionState.GetInt(ChiaveFase, 0) == 2)
+            {
+                if (s.FaseDue) return;
+                var avvio = Object.FindAnyObjectByType<AvvioMissione>();
+                var ciclo = Object.FindAnyObjectByType<CicloGiornoNotte>();
+                if (avvio == null || ciclo == null || avvio.GetInstanceID() == s.AvvioIniziale) return;
+                s.FaseDue = true;
+                s.IdRipreso = avvio.Id;
+                s.OraRipresa = ciclo.Ora;
+                var file = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito,
+                    AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"));
+                s.SalvataggioOk = file.Carica(out var dati) && dati != null && dati.MissioneId == IdFuga &&
+                                  dati.IndiceObiettivo == 0;
+                s.Salvataggio = file.Percorso;
+                righe.Add(string.Format(CultureInfo.InvariantCulture,
+                    "t {0:0.00} dopo il passaggio: id {1}, ora {2:0.0}, salvataggio {3}", t, s.IdRipreso, s.OraRipresa, s.Salvataggio));
+                return;
+            }
+            EseguiBando(t, lucio, gestore);
+            if (gestore.Stato != StatoMissione.Riuscita) return;
+            if (SessionState.GetInt(ChiaveFase, 0) == 2) return;
+            s.AvvioIniziale = Object.FindAnyObjectByType<AvvioMissione>()?.GetInstanceID() ?? 0;
+            SessionState.SetInt(ChiaveFase, 2);
+            righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} missione 1 riuscita: aspetto il passaggio", t));
+        }
+
+        /// <summary>Le sei foto della missione 2, scattate mentre la missione avanza.</summary>
+        static void EseguiFugaFoto(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoFuga(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case 0:
+                    if (!s.FotoStrada)
+                    {
+                        if (s.TempoFoto < 0f)
+                        {
+                            s.TempoFoto = t;
+                            OrientA(lucio, cortileFuga != null ? cortileFuga.Posizione : lucio.transform.position + lucio.transform.forward * 10f);
+                        }
+                        else if (t - s.TempoFoto >= AttesaFoto)
+                        {
+                            var fuori = cortileFuga != null ? lucio.transform.position - cortileFuga.Posizione : lucio.transform.forward * 10f;
+                            fuori.y = 0f;
+                            FotoFuga("01-strada-palazzo", lucio.transform.position + Vector3.up * 3f + fuori.normalized * 8f,
+                                cortileFuga != null ? cortileFuga.Posizione + Vector3.up * 2f : lucio.transform.position + lucio.transform.forward * 15f);
+                            s.FotoStrada = true;
+                            s.TempoFoto = t;
+                        }
+                        return;
+                    }
+                    if (!s.AiCortile)
+                    {
+                        s.AiCortile = true;
+                        Porta(lucio, cortileFuga != null ? cortileFuga.Posizione : lucio.transform.position);
+                        s.TempoFoto = t;
+                        return;
+                    }
+                    return;
+                case 1:
+                    if (!s.FotoCortile)
+                    {
+                        if (t - s.TempoFoto < AttesaFoto) return;
+                        var guardia = Guardia.Attive.OrderBy(g => InPianta(g.transform.position, lucio.transform.position)).FirstOrDefault();
+                        FotoFuga("02-cortile-guardie", (cortileFuga != null ? cortileFuga.Posizione : lucio.transform.position) + Vector3.up * 3f,
+                            guardia != null ? guardia.transform.position + Vector3.up * 1f :
+                            (cortileFuga != null ? cortileFuga.Posizione : lucio.transform.position));
+                        s.FotoCortile = true;
+                    }
+                    if (ermes != null && !s.ParlatoErmes)
+                    {
+                        s.ParlatoErmes = true;
+                        Porta(lucio, ermes.Posizione,
+                            Imbardata(ermes.Posizione, cortileFuga != null ? cortileFuga.Posizione : ermes.Posizione));
+                    }
+                    return;
+                case 2:
+                    if (registroFuga == null) return;
+                    if (!s.ARegistroFuga)
+                    {
+                        s.ARegistroFuga = true;
+                        Porta(lucio, registroFuga.Posizione, lucio.transform.eulerAngles.y);
+                        s.TempoFoto = t;
+                        return;
+                    }
+                    if (!s.FotoStudio)
+                    {
+                        if (t - s.TempoFoto < AttesaFoto) return;
+                        var dentro = cortileFuga != null ? registroFuga.Posizione - cortileFuga.Posizione : Vector3.forward;
+                        dentro.y = 0f;
+                        if (dentro.sqrMagnitude < 0.01f) dentro = Vector3.forward;
+                        FotoFuga("03-studio-registro", registroFuga.Posizione + dentro.normalized * 2.5f + Vector3.up * 2.2f,
+                            registroFuga.Posizione + Vector3.up * 0.8f);
+                        s.FotoStudio = true;
+                        s.TempoFoto = t;
+                        return;
+                    }
+                    if (!s.FotoOrdine)
+                    {
+                        var uomo = UomoDellOrdine(lucio);
+                        if (uomo == null || t - s.TempoFoto < AttesaFoto) return;
+                        FotoFuga("04-uomini-ordine", cortileFuga != null ? cortileFuga.Posizione + Vector3.up * 3f : lucio.transform.position + Vector3.up * 3f,
+                            uomo.transform.position + Vector3.up * 1f);
+                        s.FotoOrdine = true;
+                        return;
+                    }
+                    PremiE(t);
+                    return;
+                case 3:
+                    PortaAlRegistro(lucio);
+                    return;
+                case 4:
+                    if (canaleFuga == null || s.AlCanaleFuga) return;
+                    s.AlCanaleFuga = true;
+                    Porta(lucio, canaleFuga.Posizione,
+                        Imbardata(canaleFuga.Posizione, vascheFuga != null ? vascheFuga.Posizione : canaleFuga.Posizione));
+                    s.TempoFoto = t;
+                    return;
+                case 5:
+                    if (!s.FotoCanale && t - s.TempoFoto >= AttesaFoto)
+                    {
+                        var verso = vascheFuga != null && canaleFuga != null ? vascheFuga.Posizione - canaleFuga.Posizione : Vector3.forward;
+                        verso.y = 0f;
+                        var occhi = (canaleFuga != null ? canaleFuga.Posizione : lucio.transform.position) + Vector3.up * 3f +
+                                    verso.normalized * 10f;
+                        FotoFuga("05-canale-tuffo", occhi, canaleFuga != null ? canaleFuga.Posizione : lucio.transform.position);
+                        s.FotoCanale = true;
+                        s.TempoFoto = t;
+                    }
+                    if (vascheFuga != null && s.FotoCanale && !s.AlleVascheFuga)
+                    {
+                        s.AlleVascheFuga = true;
+                        Porta(lucio, vascheFuga.Posizione);
+                    }
+                    return;
+                default:
+                    if (!s.DaNerinaFuga)
+                    {
+                        s.DaNerinaFuga = true;
+                        var acqua = vascheFuga != null ? vascheFuga.Posizione : lucio.transform.position;
+                        if (nerinaFuga != null) Porta(lucio, acqua, Imbardata(acqua, nerinaFuga.Posizione));
+                        s.TempoFoto = t;
+                        return;
+                    }
+                    if (!s.FotoVasche)
+                    {
+                        if (t - s.TempoFoto < AttesaFoto) return;
+                        var acqua = vascheFuga != null ? vascheFuga.Posizione : lucio.transform.position;
+                        var riva = nerinaFuga != null ? nerinaFuga.Posizione : acqua;
+                        var asse = riva - acqua;
+                        asse.y = 0f;
+                        var lato = asse.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, asse.normalized) : Vector3.right;
+                        var mira = (acqua + riva) * 0.5f + Vector3.up * 0.6f;
+                        FotoFuga("06-vasche-nerina", mira + lato * 9f + Vector3.up * 3.2f, mira);
+                        s.FotoVasche = true;
+                        if (nerinaFuga != null) Porta(lucio, nerinaFuga.Posizione);
+                        return;
+                    }
+                    EseguiFugaFinale(t, lucio, gestore);
+                    return;
+            }
+        }
+
+        /// <summary>Il resto della missione 2 (dal canale a Nerina), uguale per le prove che ci arrivano.</summary>
+        static void EseguiFugaFinale(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (gestore.IndiceObiettivo == 4)
+            {
+                if (canaleFuga != null && !s.AlCanaleFuga)
+                {
+                    s.AlCanaleFuga = true;
+                    Porta(lucio, canaleFuga.Posizione);
+                }
+                return;
+            }
+            if (gestore.IndiceObiettivo == 5)
+            {
+                if (vascheFuga != null && !s.AlleVascheFuga)
+                {
+                    s.AlleVascheFuga = true;
+                    Porta(lucio, vascheFuga.Posizione);
+                }
+                return;
+            }
+            if (nerinaFuga != null && !s.DaNerinaFuga)
+            {
+                s.DaNerinaFuga = true;
+                Porta(lucio, nerinaFuga.Posizione);
+            }
+        }
+
+        static void PortaAlRegistro(ControlloreLucio lucio)
+        {
+            if (registroFuga == null) return;
+            s.ARegistroFuga = true;
+            if (InPianta(lucio.transform.position, registroFuga.Posizione) > 1f)
+                Porta(lucio, registroFuga.Posizione);
+        }
+
+        /// <summary>L'imbardata del punto di tuffo più vicino: porta verso l'acqua.</summary>
+        static float AngoloDelTuffo(Vector3 piedi)
+        {
+            var punto = PuntoTuffo.Tutti().OrderBy(p => (p.Partenza - piedi).sqrMagnitude).FirstOrDefault();
+            var avanti = punto.Avanti;
+            return avanti.sqrMagnitude > 1e-4f ? Mathf.Atan2(avanti.x, avanti.z) * Mathf.Rad2Deg : 0f;
+        }
+
+        static Guardia UomoDellOrdine(ControlloreLucio lucio) =>
+            Guardia.Attive.Where(g => g != null && g.name.StartsWith("Uomo dell'Ordine", StringComparison.Ordinal))
+                .OrderBy(g => InPianta(g.transform.position, lucio.transform.position)).FirstOrDefault();
+
+        static void OrientA(ControlloreLucio lucio, Vector3 punto)
+        {
+            var verso = punto - lucio.transform.position;
+            verso.y = 0f;
+            if (verso.sqrMagnitude < 0.01f) return;
+            lucio.Telecamera.Orienta(Mathf.Atan2(verso.x, verso.z) * Mathf.Rad2Deg);
+        }
+
+        /// <summary>Foto da una telecamera libera: la scena è illuminata dalle lanterne vere della missione.</summary>
+        static void FotoFuga(string nome, Vector3 occhi, Vector3 mira)
+        {
+            var cartella = ProvaGuardie.CartellaFotoProva;
+            Directory.CreateDirectory(cartella);
+            var go = new GameObject("Telecamera foto fuga");
+            var camera = go.AddComponent<Camera>();
+            camera.fieldOfView = 55f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 1000f;
+            if (Camera.main != null)
+            {
+                camera.clearFlags = Camera.main.clearFlags;
+                camera.backgroundColor = Camera.main.backgroundColor;
+                camera.cullingMask = Camera.main.cullingMask;
+            }
+            go.transform.SetPositionAndRotation(occhi, Quaternion.LookRotation((mira - occhi).normalized, Vector3.up));
+            righe.Add($"foto {FotografieBologna.Scatta(camera, Path.Combine(cartella, nome + ".png"))} in {cartella}");
+            Object.Destroy(go);
+        }
+
+        static float prossimaInterazione;
+
+        static void PremiE(float t)
+        {
+            if (t < prossimaInterazione) return;
+            prossimaInterazione = t + PassoTraBattute;
+            premiE = true;
+        }
+
+        static void GuidaDialogoFuga(float t, GestoreMissione gestore)
+        {
+            if (regista == null) return;
+            if (!regista.InCorso)
+            {
+                if (gestore.IndiceObiettivo == 1 || gestore.IndiceObiettivo >= 6) PremiE(t);
+                return;
+            }
+            var corrente = regista.Corrente;
+            if (!corrente.HasValue) return;
+            if (corrente.Value.Scelte.Count > 0) premiUno = true;
+            else PremiE(t);
+        }
+
         static void Pedina(ControlloreLucio lucio)
         {
             if (anselmo == null)
@@ -628,7 +1189,7 @@ namespace OmbreDiBologna.Editor
             var inCaccia = Guardia.Attive.Count(g => g.Stato == StatoGuardia.InCaccia);
             return string.Format(CultureInfo.InvariantCulture,
                 "t {0:0.00} {1} indice {2} motivo {3} | lucio {4} nascosto {5} copertura {6} visto {7:0.00} in caccia {8} allarme {9}" +
-                " sconfitte {19} salute {20:0} terra {21} interazioni {22}" +
+                " sconfitte {19} salute {20:0} terra {21} interazioni {22} nuota {23} tuffo {24} tempoOb {25:0.0}" +
                 " | anselmo {10} tappa {11} arrivato {12} distanza {13:0.0} | tetti {14:0.0} | hud \"{15}\" \"{16}\" msg \"{17}\"" +
                 " | guardie {18}",
                 t, gestore.Stato, gestore.IndiceObiettivo, gestore.Motivo, F(lucio.transform.position), lucio.Nascosto, lucio.Copertura,
@@ -640,7 +1201,7 @@ namespace OmbreDiBologna.Editor
                 string.Join("; ", Guardia.Attive.OrderBy(g => g.name, StringComparer.Ordinal).Select(g => string.Format(
                     CultureInfo.InvariantCulture, "{0} {1} sospetto {2:0.00} vede {3:0.00} a {4:0.0}", g.name, g.Stato, g.Sospetto,
                     g.UltimaVisibilita, InPianta(lucio.transform.position, g.transform.position)))), lucio.Sconfitte, lucio.SaluteAttuale,
-                lucio.ATerra, interazioni);
+                lucio.ATerra, interazioni, lucio.InAcqua, lucio.InTuffo, gestore.Avanzamento.SecondiObiettivo);
         }
 
         static bool Fine(string prova, float t, GestoreMissione gestore, out bool ok, out string messaggio)
@@ -679,6 +1240,45 @@ namespace OmbreDiBologna.Editor
             {
                 ok = gestore.Stato == StatoMissione.Riuscita && !s.BandoMostrato && s.ScelteMostrate;
                 messaggio = $"missione {gestore.Stato}, bando mostrato {s.BandoMostrato}, scelte mostrate {s.ScelteMostrate}";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == FugaFurtiva)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && !s.AllarmeMai;
+                messaggio = $"missione {gestore.Stato}, allarme mai {s.AllarmeMai}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == FugaTempo)
+            {
+                ok = gestore.Stato == StatoMissione.Fallita && gestore.Motivo == CondizioneFallimento.TempoScaduto;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == FugaRumorosa)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && s.AllarmeRumoroso;
+                messaggio = $"missione {gestore.Stato}, allarme {s.AllarmeRumoroso}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == FugaTuffo)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && s.TuffoFatto && s.Nuotato;
+                messaggio = $"missione {gestore.Stato}, tuffo {s.TuffoFatto}, nuoto {s.Nuotato}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == Passaggio)
+            {
+                var salvato = s.SalvataggioOk;
+                ok = s.FaseDue && s.IdRipreso == IdFuga && Mathf.Abs(s.OraRipresa - 23f) <= 0.1f && salvato;
+                messaggio = $"dopo il passaggio id {s.IdRipreso}, ora {s.OraRipresa:0.0}, salvataggio {salvato} ({s.Salvataggio})";
+                return s.FaseDue || t >= durata;
+            }
+            if (prova == FugaFoto)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && s.FotoStrada && s.FotoCortile && s.FotoStudio &&
+                     s.FotoOrdine && s.FotoCanale && s.FotoVasche;
+                messaggio = $"missione {gestore.Stato}, foto strada {s.FotoStrada}, cortile {s.FotoCortile}, studio {s.FotoStudio}, " +
+                            $"ordine {s.FotoOrdine}, canale {s.FotoCanale}, vasche {s.FotoVasche}";
                 return gestore.Stato != StatoMissione.InCorso || t >= durata;
             }
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
@@ -820,6 +1420,12 @@ namespace OmbreDiBologna.Editor
                 tasti.Add(Key.Digit1);
                 premiUno = false;
             }
+            if (premiSalto)
+            {
+                tasti.Add(Key.Space);
+                premiSalto = false;
+            }
+            if (premiAvanti) tasti.Add(Key.W);
             InputSystem.QueueStateEvent(tastiera, new KeyboardState(tasti.ToArray()));
         }
 

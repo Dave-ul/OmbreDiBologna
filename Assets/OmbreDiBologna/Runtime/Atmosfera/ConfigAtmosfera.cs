@@ -106,6 +106,13 @@ namespace OmbreDiBologna
         [Tooltip("Luoghi di Dati/luoghi-1506.tsv con due fiaccole sulla facciata: le sedi del governo, con la guardia.")]
         public string[] LuoghiConFiaccole = { "Palazzo comunale", "Palazzo del Podestà" };
         [Range(0f, 1f)] public float TremolioFiaccola = 0.25f;
+
+        [Header("Lanterne della missione 2")]
+        [Tooltip("Poche lanterne calde: il cortile resta scuro e i nascondigli funzionano.")]
+        [Min(0f)] public float IntensitaLanterna = 2.4f;
+        [Min(0.1f)] public float RaggioLanterna = 9f;
+        [Min(0.5f)] public float AltezzaLanterna = 2.2f;
+        [Range(0f, 1f)] public float TremolioLanterna = 0.18f;
         public Color ColoreFiamma = new(1f, 0.6f, 0.26f);
         [Tooltip("Luminosità della fiamma vista da lontano (emissione HDR, la raccoglie il bloom).")]
         [Min(0f)] public float EmissioneFiamma = 6f;

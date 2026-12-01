@@ -1,21 +1,59 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmbreDiBologna
 {
     /// <summary>
     /// Le missioni scritte a mano, in memoria: il passo B le salva in asset e le lega alla scena. Gli identificativi dei luoghi sono
-    /// stringhe chiare, gli stessi che userà il builder.
+    /// stringhe chiare, gli stessi che userà il builder. <see cref="Ordine"/>, <see cref="PerId"/> e <see cref="Successiva"/> sono
+    /// l'unico punto da cui si sceglie la missione all'avvio e si passa alla successiva.
     /// </summary>
     public static class MissioniDelGioco
     {
+        public const string IdIlBando = "il-bando";
+        public const string IdLaNotteDellaFuga = "la-notte-della-fuga";
+
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
         public const string SerAnselmo = "ser-anselmo-guarnaschi";
         public const string TettiTintori = "tetti-dei-tintori";
         public const string Nerina = "nerina";
-        /// <summary>I dialoghi in Dati/Dialoghi: il bando letto in piazza e la lezione di Nerina sui tetti.</summary>
+
+        /// <summary>Luoghi e persone della missione 2 "La notte della fuga" (1 novembre 1506, palazzo Bentivoglio).</summary>
+        public const string CortileBentivoglio = "cortile-bentivoglio";
+        public const string Ermes = "ermes";
+        public const string StudioBentivoglio = "studio-bentivoglio";
+        public const string RegistroDebiti = "registro-debiti";
+        public const string CanaleMoline = "canale-moline";
+        public const string VascheTintori = "vasche-tintori";
+
+        /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
+        public const string DialogoCongedo = "congedo";
+        public const string DialogoRegistro = "registro";
+        public const string DialogoTuffo = "tuffo";
+
+        /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
+        public static readonly IReadOnlyList<string> Ordine = new[] { IdIlBando, IdLaNotteDellaFuga };
+
+        /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
+        public static Missione PerId(string id) => id switch
+        {
+            IdIlBando => IlBando(),
+            IdLaNotteDellaFuga => LaNotteDellaFuga(),
+            _ => null,
+        };
+
+        /// <summary>L'id della missione dopo quella data; null se è l'ultima o se l'id non è nell'elenco.</summary>
+        public static string Successiva(string id)
+        {
+            for (var i = 0; i < Ordine.Count; i++)
+                if (string.Equals(Ordine[i], id, StringComparison.Ordinal))
+                    return i + 1 < Ordine.Count ? Ordine[i + 1] : null;
+            return null;
+        }
 
         /// <summary>
         /// Missione 1 di Docs/design.md: ottobre 1506, giorno, Piazza Maggiore. Lucio va a vedere la bolla e la taglia affisse, ascolta
@@ -25,11 +63,12 @@ namespace OmbreDiBologna
         public static Missione IlBando()
         {
             var missione = ScriptableObject.CreateInstance<Missione>();
-            missione.Id = "il-bando";
+            missione.Id = IdIlBando;
             missione.Titolo = "Il bando";
             missione.Anno = "1506";
             missione.Data = "20 ottobre 1506";
             missione.Ora = "giorno";
+            missione.OraDelGiorno = 10f;
 
             missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
 
@@ -86,6 +125,92 @@ namespace OmbreDiBologna
                 Descrizione = "Parla con Nerina",
                 IdBersaglio = Nerina,
                 IdDialogo = DialogoNerina,
+            });
+            return missione;
+        }
+
+        /// <summary>
+        /// Missione 2 di Docs/design.md: 1 novembre 1506, notte, palazzo Bentivoglio in Strada San Donato.
+        /// Lucio resta quando la famiglia parte per la Lombardia; ruba il registro dei debiti e fugge al Canale delle Moline.
+        /// </summary>
+        public static Missione LaNotteDellaFuga()
+        {
+            var missione = ScriptableObject.CreateInstance<Missione>();
+            missione.Id = IdLaNotteDellaFuga;
+            missione.Titolo = "La notte della fuga";
+            missione.Anno = "1506";
+            missione.Data = "1 novembre 1506";
+            missione.Ora = "notte";
+            missione.OraDelGiorno = 23f;
+            // La fuga notturna può restare silenziosa: la caccia parte solo se una guardia lo vede.
+            missione.InseguimentoAlFuggi = false;
+
+            missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
+
+            // 1. Il cortile del palazzo: nessuna fretta.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi il cortile del palazzo Bentivoglio",
+                IdBersaglio = CortileBentivoglio,
+                Raggio = 15f,
+            });
+
+            // 2. Il congedo da Ermes alle scuderie.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Ermes alle scuderie",
+                IdBersaglio = Ermes,
+                Raggio = 3f,
+                IdDialogo = DialogoCongedo,
+            });
+
+            // 3. Il registro dei debiti: gli uomini dell'Ordine arrivano allo studio, quindi il tempo è contato.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ruba,
+                Descrizione = "Ruba il registro dei debiti dello studio",
+                IdBersaglio = RegistroDebiti,
+                TempoLimite = 90f,
+            });
+
+            // 4. Leggere il registro.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ascolta,
+                Descrizione = "Leggi il registro dei debiti",
+                IdBersaglio = RegistroDebiti,
+                Raggio = 5f,
+                IdDialogo = DialogoRegistro,
+            });
+
+            // 5. La fuga verso il Canale delle Moline.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Fuggi,
+                Descrizione = "Fuggi verso il Canale delle Moline",
+                IdBersaglio = CanaleMoline,
+                Raggio = 25f,
+            });
+
+            // 6. Il tuffo e il nuoto fino alle vasche dei tintori.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Tuffati e nuota fino alle vasche dei tintori",
+                IdBersaglio = VascheTintori,
+                Raggio = 8f,
+            });
+
+            // 7. Nerina aspetta alle vasche: la lezione del tuffo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina alle vasche",
+                IdBersaglio = Nerina,
+                Raggio = 2.5f,
+                IdDialogo = DialogoTuffo,
             });
             return missione;
         }

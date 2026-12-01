@@ -304,6 +304,22 @@ la scena. Prova in più: `-prova dialogo-sottotitoli-spenti` (il bando scorre na
 Nel 5.4 `PersonaggioMissione.ImpostaOstacoli` riceve dal builder la maschera delle guardie (senza Lucio e le persone): con il default
 il raggio dello sguardo colpiva la capsula di Lucio e ser Anselmo non lo vedeva mai.
 
+Missione 2 (prompt 5.5): "La notte della fuga" (1 novembre 1506, ore 23) sta in `MissioniDelGioco.LaNotteDellaFuga`; `PianoMissioneFuga`
+calcola cortile e studio davanti al Palazzo Bentivoglio, Ermes alle scuderie, il punto di tuffo sul Canale delle Moline e le vasche
+dei tintori venti metri più avanti. Sette obiettivi: cortile, congedo da Ermes, furto del registro (novanta secondi), lettura,
+fuga al canale con `InseguimentoAlFuggi = false`, tuffo e nuoto, dialogo con Nerina. `MissioneFuga` monta cortile, studio, tavolo,
+`InterazioneFurto` sul registro, `ComparsaAllObiettivo` che accende gli uomini dell'Ordine all'obiettivo del furto, Nerina, cinque
+guardie, lanterne (`Atmosfera_Fiamma` e `LuceNotturna`) e la NavMesh in `Generati/NavMesh/Bologna1506_Fuga.asset`. `AvvioMissione`
+sceglie con `SceltaMissione` (`-missione <id>`, poi `Richiesta` del menu, poi il salvataggio, poi la prima), accende solo l'allestimento
+della missione (radice, partenza, imbardata) e a missione riuscita salva la successiva a indice zero e ricarica dopo
+`ConfigMissioni.DurataMessaggio` (4 s). `Missione.TempoLimite` vale per tutta la missione, `ObiettivoMissione.TempoLimite` per il
+singolo obiettivo (nel furto 90 s, non serve elencare `TempoScaduto`); `Riprova`/`Riprendi` ripartono dall'obiettivo. Prove 5.5:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova fuga-furtiva|fuga-tempo|fuga-rumorosa|fuga-tuffo
+-missione la-notte-della-fuga -cartella-dati <temp> -uscita <file>`; `-prova passaggio -cartella-dati <temp> -uscita <file>`
+(parte dalla missione 1 e verifica il passaggio); `-prova fuga-foto -missione la-notte-della-fuga -cartella-dati <temp>
+-foto /tmp/claude-1000/foto-fuga -uscita <file>` (scrive `01-strada-palazzo` ... `06-vasche-nerina`).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

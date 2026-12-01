@@ -71,6 +71,8 @@ namespace OmbreDiBologna
             imbardataRiposo = transform.eulerAngles.y;
         }
 
+        void Start() => AgenteNavMesh.Riaggancia(agente);
+
         void OnEnable() => attivi.Add(this);
 
         void OnDisable() => attivi.Remove(this);

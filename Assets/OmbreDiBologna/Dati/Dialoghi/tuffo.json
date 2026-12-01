@@ -1,0 +1,37 @@
+{
+  "id": "tuffo",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "acqua",
+  "nodi": [
+    {
+      "id": "acqua",
+      "chi": "nerina",
+      "testo": "Bravo, sei arrivato intero. L'acqua non si vince a forza: se ti dibatti ti tira giù, se ti fidi ti porta.",
+      "secondi": 7,
+      "prossimo": "lezione"
+    },
+    {
+      "id": "lezione",
+      "chi": "nerina",
+      "testo": "Le braccia larghe, i piedi che spingono piano. Le vasche dei tintori sono profonde: chi ci casca senza saper nuotare non torna a raccontarlo.",
+      "secondi": 9,
+      "prossimo": "risposta"
+    },
+    {
+      "id": "risposta",
+      "chi": "lucio",
+      "testo": "A palazzo nessuno mi ha insegnato a nuotare. Al massimo a non cadere nel canale.",
+      "secondi": 5,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Allora comincia adesso. Domani ti porto al canale all'alba, e se affondi ti ripesco io. Dai mò, esci dall'acqua: sei tutto un brivido.",
+      "secondi": 9
+    }
+  ]
+}

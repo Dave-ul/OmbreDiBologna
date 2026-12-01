@@ -1,0 +1,43 @@
+{
+  "id": "registro",
+  "personaggi": {
+    "lucio": "Lucio"
+  },
+  "iniziale": "apertura",
+  "nodi": [
+    {
+      "id": "apertura",
+      "chi": "lucio",
+      "testo": "Il registro dei debiti. Ogni riga un nome, ogni nome una somma: qui c'è scritto chi ha venduto Bologna, e a quanto.",
+      "secondi": 6,
+      "prossimo": "primo"
+    },
+    {
+      "id": "primo",
+      "chi": "lucio",
+      "testo": "Messer Raimondo Sassoferri, il primo della lista. Amico di casa, seduto alla nostra tavola, e già pagato per aprire le porte al papa.",
+      "secondi": 9,
+      "prossimo": "torrani"
+    },
+    {
+      "id": "torrani",
+      "chi": "lucio",
+      "testo": "Poi messer Ludovico Torrani, banchiere del Mercato di Mezzo: i suoi soldi corrono da una parte all'altra secondo chi comanda.",
+      "secondi": 8,
+      "prossimo": "gherardo"
+    },
+    {
+      "id": "gherardo",
+      "chi": "lucio",
+      "testo": "E mastro Gherardo, lanternaio, che accende i lumi sulle torri: una lanterna di troppo, e le mosse dei miei fratelli sono di tutti.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "lucio",
+      "testo": "Basta così. Questo registro vale più di dieci spade, e nessuno deve trovarlo addosso a me.",
+      "secondi": 5
+    }
+  ]
+}

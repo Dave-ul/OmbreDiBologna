@@ -35,6 +35,9 @@ namespace OmbreDiBologna.Editor
         static string CartellaFoto =>
             SessionState.GetString(ChiaveCartellaFoto, "") is { Length: > 0 } cartella ? cartella : CartellaHud;
 
+        /// <summary>La cartella scelta con <c>-foto</c>, per le prove che scattano da sole.</summary>
+        internal static string CartellaFotoProva => CartellaFoto;
+
         static RenderTexture schermoGioco;
         static RenderTexture schermoHud;
         static UIDocument documentoHud;

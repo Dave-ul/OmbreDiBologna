@@ -23,6 +23,9 @@ namespace OmbreDiBologna.Editor
         static readonly Vector3 FiammaLume = new(0.06f, 0.09f, 0.06f);
         static readonly Vector3 FiammaFiaccola = new(0.14f, 0.2f, 0.14f);
         static readonly Vector3 Asta = new(0.05f, 0.6f, 0.05f);
+        static readonly Vector3 CorpoLanterna = new(0.3f, 0.5f, 0.3f);
+        static readonly Vector3 FiammaLanterna = new(0.12f, 0.2f, 0.12f);
+        const float CimaLanterna = 0.62f;
         /// <summary>La luce sta un poco davanti alla fiamma, perché il muro dietro non la copra tutta.</summary>
         const float AvantiLuce = 0.25f;
         const float SottoFiammaLume = 0.17f;
@@ -61,6 +64,22 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             return $"{lumi.Count} lumi votivi, {fiaccole.Count} fiaccole, si parte alle {config.OraIniziale:0.#} " +
                    $"(sole a {ciclo.Sole.Elevazione:0}°)";
+        }
+
+        /// <summary>
+        /// Lanterna a piede libero (scrittoio, palo nel cortile, riva): corpo di legno, fiamma e luce calda che trema.
+        /// Usa lo stesso <see cref="LuceNotturna"/> dei lumi e delle fiaccole, quindi si accende col buio.
+        /// </summary>
+        public static void Lanterna(string nome, Transform genitore, Vector3 posizione, ConfigAtmosfera config,
+            Material legno, Material fiamma)
+        {
+            var radice = new GameObject(nome).transform;
+            radice.SetParent(genitore, false);
+            radice.position = posizione;
+            Pezzo("Corpo", radice, Vector3.up * (CorpoLanterna.y * 0.5f), Quaternion.identity, CorpoLanterna, legno);
+            var cima = Vector3.up * CimaLanterna;
+            var fuoco = Pezzo("Fiamma", radice, cima, Quaternion.identity, FiammaLanterna, fiamma);
+            Accendi(radice, cima, fuoco, config.IntensitaLanterna, config.RaggioLanterna, config.TremolioLanterna, config);
         }
 
         static List<(string Nome, PostoLuce Posto)> Fiaccole(Ingressi ingressi, ConfigAtmosfera config)

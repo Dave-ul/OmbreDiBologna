@@ -53,6 +53,8 @@ namespace OmbreDiBologna.Editor
         {
             var orologio = System.Diagnostics.Stopwatch.StartNew();
             AssetGenerati.AssicuraCartella(CartellaQuartieri);
+            // Prima di caricare le configurazioni: la generazione fa un Refresh che ricarica gli asset.
+            CostruttoreMissioni.Genera();
             var configPianta = StrumentiPianta.Config();
             var citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
             var isolati = AssetGenerati.Configurazione<ConfigIsolati>("ConfigIsolati");
@@ -61,8 +63,10 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("ConfigQuartieri: " + string.Join(" ", errori));
             var pianta = StrumentiPianta.Costruisci(configPianta);
             var (torri, conventi, campanili) = Luoghi(configPianta);
-            var opere = OpereBologna.Calcola(pianta, configPianta, AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
-                AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
+            var configMura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura");
+            var configCanali = AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali");
+            var configAcqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
+            var opere = OpereBologna.Calcola(pianta, configPianta, configMura, configCanali);
             var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"));
             var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
             var podesta = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == PianoMissioneBologna.NomePodesta)
@@ -116,11 +120,40 @@ namespace OmbreDiBologna.Editor
             }
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var ostacoliGuardie = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
+            var configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            var configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            var configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            var livelloGuardie = LivelliFisici.Assicura(LivelliFisici.Guardie);
+            var livelloFolla = LivelliFisici.Assicura(LivelliFisici.Folla);
             var resocontoMissione = MissioneBologna.Costruisci(radiceComune, pianoMissione, lucio, hud, lucio.GetComponent<NotorietaLucio>(),
-                AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni"), AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta"),
-                configAttrezzi, guardie,
-                AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento"),
-                LivelliFisici.Assicura(LivelliFisici.Guardie), LivelliFisici.Assicura(LivelliFisici.Folla), ostacoliGuardie);
+                configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento, livelloGuardie, livelloFolla, ostacoliGuardie,
+                out var radiceIlBando);
+
+            var palazzo = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Palazzo Bentivoglio")
+                          ?? throw new InvalidOperationException("Bologna 1506: manca il Palazzo Bentivoglio fra i luoghi.");
+            var scuderie = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Scuderie dei Bentivoglio")
+                           ?? throw new InvalidOperationException("Bologna 1506: mancano le scuderie dei Bentivoglio.");
+            // La NavMesh della missione 1 fa operazioni sugli asset che ricaricano le configurazioni: si rileggono qui.
+            citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCanali = AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali");
+            configAcqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
+            var configAtmosfera = AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera");
+            materiali = new MaterialiCitta(citta);
+            var tintoriaFuga = TintoriaVicina(opere.Opifici, palazzo.Impronta.Centro);
+            var postiFuga = PianoMissioneFuga.Calcola(palazzo.Impronta, scuderie.Impronta, tintoriaFuga,
+                configCanali, configAcqua, configPianta.Scala);
+            var missioneFuga = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLaNotteDellaFuga)
+                               ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLaNotteDellaFuga}.");
+            var resocontoFuga = MissioneFuga.Costruisci(radiceComune, postiFuga, palazzo.Impronta, missioneFuga, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
+                configAtmosfera, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceFuga);
+            radiceFuga.gameObject.SetActive(false);
+            CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, configMissioni);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -132,7 +165,7 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
-                   resocontoMappa + ". Missione: " + resocontoMissione + ".";
+                   resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ".";
         }
 
         sealed class Conteggio
@@ -252,6 +285,48 @@ namespace OmbreDiBologna.Editor
         }
 
         static string Mega(long byteSuDisco) => $"{byteSuDisco / ByteInMegabyte:0.00} MB";
+
+        /// <summary>La tintoria più vicina al palazzo: il canale e le vasche della missione 2 sono le sue.</summary>
+        static Tintoria TintoriaVicina(Opifici opifici, Vector2 centro)
+        {
+            Tintoria migliore = null;
+            var minima = float.PositiveInfinity;
+            if (opifici == null) return null;
+            foreach (var tintoria in opifici.Tintorie)
+            {
+                if (tintoria == null) continue;
+                var distanza = (tintoria.Centro - centro).sqrMagnitude;
+                if (distanza >= minima) continue;
+                minima = distanza;
+                migliore = tintoria;
+            }
+            return migliore;
+        }
+
+        static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
+            ConfigMissioni config)
+        {
+            var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
+                        ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
+            var fuga = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLaNotteDellaFuga)
+                       ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLaNotteDellaFuga}.");
+            var go = new GameObject("Avvio missione");
+            go.transform.SetParent(radice, false);
+            var avvio = go.AddComponent<AvvioMissione>();
+            avvio.Imposta(new[]
+            {
+                new AllestimentoMissione
+                {
+                    Missione = bando, Radice = radice.Find("Missione: Il bando"), Partenza = partenzaBando,
+                    Imbardata = lucio != null ? lucio.transform.eulerAngles.y : 0f,
+                },
+                new AllestimentoMissione
+                {
+                    Missione = fuga, Radice = radice.Find("Missione: La notte della fuga"), Partenza = partenzaFuga, Imbardata = 0f,
+                },
+            }, config);
+            if (lucio != null) avvio.transform.position = partenzaBando;
+        }
 
         static ControlloreLucio CreaLucio(Vector3 partenza, ConfigAttrezzi attrezzi)
         {

@@ -20,9 +20,14 @@ namespace OmbreDiBologna
         public string Data;
         [Tooltip("Testuale: \"giorno\", \"notte\", \"alba\".")]
         public string Ora;
+        [Tooltip("Ora del giorno dell'inizio, da 0 a 24 (12 è mezzogiorno): la usa l'orologio.")]
+        [Range(0f, 24f)] public float OraDelGiorno;
 
         [Tooltip("Secondi per finire la missione; zero vuol dire nessun limite.")]
         [Min(0f)] public float TempoLimite;
+
+        [Tooltip("All'inizio del Fuggi tutte le guardie si mettono in caccia: spento se la fuga può restare silenziosa.")]
+        public bool InseguimentoAlFuggi = true;
 
         public List<ObiettivoMissione> Obiettivi = new();
         [Tooltip("Valgono dalla prima all'ultima tappa.")]
@@ -68,6 +73,8 @@ namespace OmbreDiBologna
             if (obiettivo.Tipo == TipoObiettivo.Parla && string.IsNullOrWhiteSpace(obiettivo.IdDialogo))
                 errori.Add($"{chi} (Parla): manca l'id del dialogo.");
             ValidaCondizioni(chi, obiettivo.Fallimenti, errori);
+            if (Contiene(obiettivo.Fallimenti, CondizioneFallimento.TempoScaduto) && obiettivo.TempoLimite <= 0f)
+                errori.Add($"{chi}: TempoScaduto senza tempo limite: serve un tempo limite maggiore di zero.");
         }
 
         static void ValidaCondizioni(string chi, List<CondizioneFallimento> condizioni, List<string> errori)

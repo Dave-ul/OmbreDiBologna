@@ -70,6 +70,8 @@ namespace OmbreDiBologna
 
         void Awake() => agente = GetComponent<NavMeshAgent>();
 
+        void Start() => AgenteNavMesh.Riaggancia(agente);
+
         void OnEnable() => RegistroBersagli.Registra(this);
 
         void OnDisable() => RegistroBersagli.Dimentica(this);

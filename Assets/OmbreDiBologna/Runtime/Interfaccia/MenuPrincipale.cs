@@ -75,6 +75,9 @@ namespace OmbreDiBologna
         void Continua()
         {
             if (!stato.ContinuaAttiva) return;
+            // Continua riprende la missione del salvataggio, se è ancora nell'elenco; se no riparte dalla prima.
+            var id = salvataggio != null && salvataggio.Carica(out var dati) && dati != null ? dati.MissioneId : null;
+            AvvioMissione.Richiesta = SceltaMissione.Scegli(null, id, MissioniDelGioco.Ordine);
             Comincia();
         }
 
@@ -95,6 +98,7 @@ namespace OmbreDiBologna
             if (!stato.Conferma()) return;
             conferma.style.display = DisplayStyle.None;
             salvataggio?.MettiDaParteVecchio();
+            AvvioMissione.Richiesta = MissioniDelGioco.IdIlBando;
             Comincia();
         }
 
