@@ -70,17 +70,30 @@ namespace OmbreDiBologna.Editor
             return figura;
         }
 
-        static Transform Capsula(string nome, Transform genitore, Material materiale, float diametro, float altezza, float quota)
+        public static Transform Capsula(string nome, Transform genitore, Material materiale, float diametro, float altezza, float quota)
         {
             var scala = new Vector3(diametro / DiametroCapsula, altezza / AltezzaCapsula, diametro / DiametroCapsula);
             return Primitiva(PrimitiveType.Capsule, nome, genitore, materiale, scala, Vector3.up * quota);
         }
 
-        static Transform Sfera(string nome, Transform genitore, Material materiale, float diametro, float quota) =>
+        public static Transform Sfera(string nome, Transform genitore, Material materiale, float diametro, float quota) =>
             Primitiva(PrimitiveType.Sphere, nome, genitore, materiale, Vector3.one * diametro, Vector3.up * quota);
 
-        static Transform Cubo(string nome, Transform genitore, Material materiale, Vector3 dimensioni, float quota) =>
+        public static Transform Cubo(string nome, Transform genitore, Material materiale, Vector3 dimensioni, float quota) =>
             Primitiva(PrimitiveType.Cube, nome, genitore, materiale, dimensioni, Vector3.up * quota);
+
+        public static Transform Gentiluomo(Transform genitore, Materiali materiali)
+        {
+            var figura = new GameObject("Messer Raimondo").transform;
+            figura.SetParent(genitore, false);
+            Capsula("Veste", figura, materiali.Robbia, 0.5f, 1.2f, AltezzaNotaio * 0.4f);
+            Sfera("Testa", figura, materiali.Pelle, DiametroTesta, AltezzaNotaio * 0.82f);
+            Cubo("Tesa", figura, materiali.Nero, DimensioniTesa, AltezzaNotaio * 0.9f);
+            Cubo("Cappello", figura, materiali.Nero, DimensioniCappello, AltezzaNotaio * 0.93f);
+            Braccio("Braccio destro", figura, materiali.Robbia, 0.16f, AltezzaNotaio * 0.56f);
+            Braccio("Braccio sinistro", figura, materiali.Robbia, -0.16f, AltezzaNotaio * 0.56f);
+            return figura;
+        }
 
         static Transform Braccio(string nome, Transform genitore, Material materiale, float lato, float quota)
         {

@@ -25,6 +25,8 @@ namespace OmbreDiBologna
         public string IdDialogo;
         [Tooltip("Secondi dall'inizio di questo obiettivo; zero = nessun limite per questo obiettivo.")]
         [Min(0f)] public float TempoLimite;
+        [Tooltip("Metri in pianta: da quanto la guardia che insegue è vicina al papa scatta CorteoDisturbato.")]
+        [Min(0f)] public float RaggioCorteo;
         [Tooltip("Falliscono solo mentre questo obiettivo è quello attivo.")]
         public List<CondizioneFallimento> Fallimenti = new();
 

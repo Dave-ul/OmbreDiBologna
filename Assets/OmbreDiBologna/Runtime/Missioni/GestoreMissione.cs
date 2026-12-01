@@ -26,6 +26,8 @@ namespace OmbreDiBologna
         [SerializeField] ConfigAttrezzi configAttrezzi;
         [Tooltip("I dialoghi della scena: l'Ascolta con IdDialogo lo avvia e lo interrompe, e i conclusi tornano qui.")]
         [SerializeField] RegistaDialoghi regista;
+        [Tooltip("Il papa in movimento: la sua distanza dalle guardie che inseguono fa scattare CorteoDisturbato.")]
+        [SerializeField] Transform papa;
 
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
@@ -53,6 +55,12 @@ namespace OmbreDiBologna
 
         /// <summary>Il regista dei dialoghi della scena; lo assegna il builder, in scena si cerca da sé.</summary>
         public void ImpostaRegista(RegistaDialoghi regista) => this.regista = regista;
+
+        /// <summary>Chi sta in mezzo al corteo: senza, la distanza degli inseguitori dal papa resta infinita.</summary>
+        public void ImpostaPapa(Transform papa) => this.papa = papa;
+
+        /// <summary>Il papa in movimento, per le prove.</summary>
+        public Transform Papa => papa;
 
         public void Imposta(Missione missione, ConfigMissioni config, ControlloreLucio lucio, NotorietaLucio notorieta,
             GestoreCaccia caccia, HudLucio hud)
@@ -209,6 +217,9 @@ namespace OmbreDiBologna
                 OggettoRubato = "",
                 GuardieInseguono = LetturaMissione.Inseguono(stati),
                 DistanzaGuardieInseguono = LetturaMissione.DistanzaDaiCercatori(posizioneLucio, cercatori),
+                DistanzaInseguitoriDalPapa = papa != null
+                    ? LetturaMissione.DistanzaDaiCercatori(papa.position, cercatori)
+                    : float.PositiveInfinity,
             };
         }
 

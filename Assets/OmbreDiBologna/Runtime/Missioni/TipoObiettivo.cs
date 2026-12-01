@@ -33,5 +33,7 @@ namespace OmbreDiBologna
         TempoScaduto,
         /// <summary>La città è in allarme.</summary>
         Allarme,
+        /// <summary>Una guardia insegue Lucio a meno di <see cref="ObiettivoMissione.RaggioCorteo"/> dal papa in movimento.</summary>
+        CorteoDisturbato,
     }
 }

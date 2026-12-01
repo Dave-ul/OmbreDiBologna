@@ -320,6 +320,24 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova fuga-furtiva|fuga-tem
 (parte dalla missione 1 e verifica il passaggio); `-prova fuga-foto -missione la-notte-della-fuga -cartella-dati <temp>
 -foto /tmp/claude-1000/foto-fuga -uscita <file>` (scrive `01-strada-palazzo` ... `06-vasche-nerina`).
 
+Missione 3 (prompt 5.5): "L'ingresso del papa" (11 novembre 1506, mattina) sta in `MissioniDelGioco.LIngressoDelPapa`;
+`PianoMissioneIngresso` mette la partenza di Lucio davanti a Porta Maggiore, la folla, l'accoglienza sulla via, il vicolo della fuga e
+Nerina, lungo il ramo di Strada Maggiore che entra dalla porta. Sei obiettivi: la folla (raggio 10 m), l'accoglienza (Ascolta con il
+dialogo `accoglienza`), il pedinamento di Sassoferri (Segui, raggio 28 m), l'eliminazione dello stesso senza farlo vedere, la fuga nel
+vicolo e il dialogo con Nerina (`nerina-papa`). Segui ed Elimina falliscono con `CondizioneFallimento.CorteoDisturbato` quando una
+guardia insegue entro `RaggioCorteo` (25 m) dal papa: `DistanzaInseguitoriDalPapa` la riempie `GestoreMissione.LeggiMondo` dalla
+minima sui `cercatori` (le guardie `Coinvolta`, non solo quella addosso a Lucio), e il papa glielo dà `GestoreMissione.ImpostaPapa`.
+`MissioneIngresso` monta il corteo (il papa su una mula bianca, quattro figure avanti e quattro dietro che partono alla fine
+dell'accoglienza con `AspettaIlSegui` e il passo lento di `PersonaggioMissione.ImpostaPasso`), Sassoferri che aspetta alla porta e poi
+cammina su `PercorsoSassoferri`, la folla fitta e le cinque guardie del papa. La folla ferma sono 375 figure in una mesh sola (11 draw
+call, senza collider né NavMeshAgent): restano `Popolano` perché `RegoleOccultamento` conta quei componenti entro 2,5 m. Le ombre del
+portico sono un `Nascondiglio` ogni dodici metri; la NavMesh è `Generati/NavMesh/Bologna1506_Ingresso.asset`. Prove 5.5:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova papa-furtiva|papa-corteo|papa-rumorosa|papa-perso
+-missione l-ingresso-del-papa -cartella-dati <temp> -uscita <file>`; `-prova papa-foto -missione l-ingresso-del-papa
+-cartella-dati <temp> -foto /tmp/claude-1000/foto-papa -uscita <file>` (scrive `01-porta-folla`, `02-accoglienza`,
+`03-corteo-strada`, `04-vicolo-nerina`, `05-corteo-dallalto`).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

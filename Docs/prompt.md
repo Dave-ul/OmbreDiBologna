@@ -535,8 +535,19 @@ con E (`InterazioneFurto`) e il tuffo porta davvero in acqua. `AvvioMissione` sc
 accende il suo allestimento e a missione riuscita salva e ricarica la successiva. Prove: `fuga-furtiva`, `fuga-tempo`,
 `fuga-rumorosa`, `fuga-tuffo`, `passaggio`, `fuga-foto` (le prove `fuga-*` vogliono `-missione la-notte-della-fuga`; tutte vogliono
 `-cartella-dati <cartella temporanea>` e `-uscita <file>`, `fuga-foto` anche `-foto /tmp/claude-1000/foto-fuga`).
-Fuori: missioni 3-7 ed epilogo, il conto di Nerina, la scelta delle missioni dal menu (si parte da `-missione` o dopo la
-precedente), le vasche dei tintori sono un tratto d'acqua del canale oltre la tintoria e la NavMesh della fuga copre solo il cortile.
+
+Fatto (5.5, missione 3): "L'ingresso del papa", 11 novembre 1506 di mattina, a Porta Maggiore e lungo Strada Maggiore, con sei
+obiettivi (folla, accoglienza, pedinamento di Sassoferri, eliminazione dello stesso, fuga nel vicolo, Nerina). Il corteo del papa con
+otto figure parte alla fine del dialogo dell'accoglienza, Sassoferri aspetta alla porta e poi cammina; Segui ed Elimina falliscono con
+`CorteoDisturbato` se una guardia insegue entro 25 m dal papa. La via è piena di popolani fermi (375 figure in una mesh sola, senza
+collider) e le ombre dei portici sono un nascondiglio ogni dodici metri. Prove: `papa-furtiva`, `papa-corteo`, `papa-rumorosa`,
+`papa-perso`, `papa-foto` (le prove `papa-*` vogliono `-missione l-ingresso-del-papa`; tutte vogliono `-cartella-dati <cartella
+temporanea>` e `-uscita <file>`, `papa-foto` anche `-foto /tmp/claude-1000/foto-papa`).
+Fuori: missioni 4-7 ed epilogo, il conto di Nerina, la scelta delle missioni dal menu (si parte da `-missione` o dopo la
+precedente), le vasche dei tintori sono un tratto d'acqua del canale oltre la tintoria e la NavMesh della fuga copre solo il cortile;
+per la missione 3 il luogo della folla alla porta sta 5 m fuori dalla strada (funziona col raggio di 10 m), la foto della porta non
+inquadra l'arco, la folla è ferma e pesa circa 27 MB di mesh, le distanze dal papa contano tutti i cercatori e il Segui dura circa
+5 minuti.
 
 ---
 

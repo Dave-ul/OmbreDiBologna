@@ -48,9 +48,16 @@ namespace OmbreDiBologna.Editor
         const string FugaTuffo = "fuga-tuffo";
         const string Passaggio = "passaggio";
         const string FugaFoto = "fuga-foto";
+        const string PapaFurtiva = "papa-furtiva";
+        const string PapaCorteo = "papa-corteo";
+        const string PapaRumorosa = "papa-rumorosa";
+        const string PapaPerso = "papa-perso";
+        const string PapaFoto = "papa-foto";
         const string IdFuga = "la-notte-della-fuga";
+        const string IdIngresso = "l-ingresso-del-papa";
         /// <summary>Tempo di gioco per fotogramma nella prova del tempo limite: 90 s passano in pochi secondi.</summary>
         const float PassoTempoRapido = 0.9f;
+        const float PassoPapa = 1f / 30f;
         const float AttesaTuffo = 0.4f;
         const float AttesaFoto = 0.4f;
 
@@ -70,6 +77,15 @@ namespace OmbreDiBologna.Editor
         const int IndiceFuggi = 3;
         const int IndiceNerina = 4;
         const int IndiceParlaNerina = 5;
+        const int IndiceFollaPapa = 0;
+        const int IndiceAccoglienzaPapa = 1;
+        const int IndiceSeguiPapa = 2;
+        const int IndiceEliminaPapa = 3;
+        const int IndiceFuggiPapa = 4;
+        const int IndiceNerinaPapa = 5;
+        /// <summary>Il pedinamento resta a questa distanza dal bersaglio: dentro i 28 m del Segui della missione 3.</summary>
+        const float DistanzaPedinamentoPapa = 20f;
+        const float MargineDalPapa = 15f;
         const string IdMissione = "il-bando";
         const string SottotitoliSpenti = "dialogo-sottotitoli-spenti";
         /// <summary>Secondi tra una battuta saltata con E e la successiva: il testo resta leggibile e la prova non si ferma.</summary>
@@ -146,6 +162,31 @@ namespace OmbreDiBologna.Editor
                 Durata = 90f,
                 Descrizione = "foto della missione 2: strada, cortile, studio, Ordine, canale e vasche con Nerina",
             },
+            [PapaFurtiva] = new Prova
+            {
+                Durata = 400f,
+                Descrizione = "missione 3 per intero: folla alla porta, accoglienza, pedinamento nascosto di Sassoferri, eliminazione non visto, vicolo e Nerina",
+            },
+            [PapaCorteo] = new Prova
+            {
+                Durata = 240f,
+                Descrizione = "un allarme accanto al papa durante il Segui: fallisce con CorteoDisturbato",
+            },
+            [PapaRumorosa] = new Prova
+            {
+                Durata = 400f,
+                Descrizione = "Sassoferri colpito lontano dal papa, una guardia lo insegue: la missione non fallisce e la fuga al vicolo riesce",
+            },
+            [PapaPerso] = new Prova
+            {
+                Durata = 200f,
+                Descrizione = "Lucio resta indietro nel Segui: fallisce con BersaglioPerso",
+            },
+            [PapaFoto] = new Prova
+            {
+                Durata = 200f,
+                Descrizione = "foto della missione 3: porta con la folla, accoglienza, corteo su Strada Maggiore, corteo dall'alto, vicolo con Nerina",
+            },
         };
 
         sealed class Sessione
@@ -197,6 +238,18 @@ namespace OmbreDiBologna.Editor
             public bool FotoOrdine;
             public bool FotoCanale;
             public bool FotoVasche;
+            public bool AllaFollaPapa;
+            public bool AccoglienzaPapa;
+            public bool SassoferriUcciso;
+            public bool AllarmePapa;
+            public bool AlVicoloPapa;
+            public bool DaNerinaPapa;
+            public bool FotoPortaPapa;
+            public bool FotoAccoglienzaPapa;
+            public bool FotoCorteoPapa;
+            public bool FotoDallAltoPapa;
+            public bool FotoVicoloPapa;
+            public float TempoAzionePapa = -1f;
             public float TempoFoto = -1f;
             public string IdRipreso = "";
             public float OraRipresa = -1f;
@@ -221,6 +274,11 @@ namespace OmbreDiBologna.Editor
         static LuogoMissione canaleFuga;
         static LuogoMissione vascheFuga;
         static LuogoMissione nerinaFuga;
+        static LuogoMissione follaPapa;
+        static LuogoMissione vicoloPapa;
+        static LuogoMissione nerinaPapa;
+        static PersonaggioMissione sassoferri;
+        static PersonaggioMissione papa;
         static RegistaDialoghi regista;
         static Keyboard tastiera;
         static bool premiE;
@@ -252,8 +310,10 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
                 if (EUnaFuga(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdFuga)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdFuga}");
-                if (prova == FugaFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
-                    throw new ArgumentException($"{FugaFoto} vuole -foto <cartella>");
+                if (EUnaIngresso(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdIngresso)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdIngresso}");
+                if (prova is FugaFoto or PapaFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
+                    throw new ArgumentException($"{prova} vuole -foto <cartella>");
                 if ((prova == Salvataggio || prova == Passaggio) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
@@ -297,6 +357,9 @@ namespace OmbreDiBologna.Editor
         static bool EUnaFuga(string prova) =>
             prova is FugaFurtiva or FugaTempo or FugaRumorosa or FugaTuffo or FugaFoto;
 
+        static bool EUnaIngresso(string prova) =>
+            prova is PapaFurtiva or PapaCorteo or PapaRumorosa or PapaPerso or PapaFoto;
+
         static void Aggiorna()
         {
             var prova = SessionState.GetString(ChiaveProva, "");
@@ -334,7 +397,7 @@ namespace OmbreDiBologna.Editor
 
         static void Inizia(string prova, GestoreMissione gestore)
         {
-            Time.captureDeltaTime = prova == FugaTempo ? PassoTempoRapido : PassoFotogramma;
+            Time.captureDeltaTime = prova == FugaTempo ? PassoTempoRapido : EUnaIngresso(prova) ? PassoPapa : PassoFotogramma;
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
@@ -350,6 +413,14 @@ namespace OmbreDiBologna.Editor
                 canaleFuga = Luogo(MissioniDelGioco.CanaleMoline);
                 vascheFuga = Luogo(MissioniDelGioco.VascheTintori);
                 nerinaFuga = Luogo(MissioniDelGioco.Nerina);
+            }
+            if (EUnaIngresso(prova))
+            {
+                follaPapa = Luogo(MissioniDelGioco.FollaAllaPorta);
+                vicoloPapa = Luogo(MissioniDelGioco.VicoloDellaFuga);
+                nerinaPapa = vicoloPapa != null ? LuogoPiuVicino(MissioniDelGioco.Nerina, vicoloPapa.Posizione) : null;
+                sassoferri = Personaggio(MissioniDelGioco.Sassoferri);
+                papa = Personaggio(MissioniDelGioco.Papa);
             }
             // Ogni prova comincia dalla prima riga della missione: nessuna riprende da un salvataggio dimenticato.
             // Solo la prova del salvataggio legge il file, e la sua seconda fase deve riprenderlo davvero.
@@ -388,6 +459,11 @@ namespace OmbreDiBologna.Editor
             else if (prova == FugaTuffo) EseguiFugaTuffo(t, lucio, gestore);
             else if (prova == Passaggio) EseguiPassaggio(t, lucio, gestore);
             else if (prova == FugaFoto) EseguiFugaFoto(t, lucio, gestore);
+            else if (prova == PapaFurtiva) EseguiPapaFurtiva(t, lucio, gestore);
+            else if (prova == PapaCorteo) EseguiPapaCorteo(t, lucio, gestore);
+            else if (prova == PapaRumorosa) EseguiPapaRumorosa(t, lucio, gestore);
+            else if (prova == PapaPerso) EseguiPapaPerso(t, lucio, gestore);
+            else if (prova == PapaFoto) EseguiPapaFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -795,7 +871,8 @@ namespace OmbreDiBologna.Editor
                 var file = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito,
                     AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"));
                 s.SalvataggioOk = file.Carica(out var dati) && dati != null && dati.MissioneId == IdFuga &&
-                                  dati.IndiceObiettivo == 0;
+                                  dati.IndiceObiettivo == 0 &&
+                                  MissioniDelGioco.Successiva(avvio.Id) == MissioniDelGioco.IdLIngressoDelPapa;
                 s.Salvataggio = file.Percorso;
                 righe.Add(string.Format(CultureInfo.InvariantCulture,
                     "t {0:0.00} dopo il passaggio: id {1}, ora {2:0.0}, salvataggio {3}", t, s.IdRipreso, s.OraRipresa, s.Salvataggio));
@@ -944,6 +1021,328 @@ namespace OmbreDiBologna.Editor
                     EseguiFugaFinale(t, lucio, gestore);
                     return;
             }
+        }
+
+        /// <summary>La missione 3 per intero, nascondendosi nelle ombre dei portici: folla, accoglienza, pedinamento, colpo e fuga.</summary>
+        static void EseguiPapaFurtiva(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (CacciaInCorso()) s.AllarmePapa = true;
+            GuidaDialogoPapa(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case IndiceFollaPapa:
+                    AllaFollaPapa(lucio);
+                    return;
+                case IndiceAccoglienzaPapa:
+                    if (!s.AccoglienzaPapa && sassoferri != null)
+                    {
+                        s.AccoglienzaPapa = true;
+                        Nasconditi(sassoferri.Posizione, lucio);
+                    }
+                    return;
+                case IndiceSeguiPapa:
+                    if (sassoferri != null) SeguiNascosto(lucio, sassoferri);
+                    return;
+                case IndiceEliminaPapa:
+                    if (sassoferri == null || s.SassoferriUcciso) return;
+                    SeguiNascosto(lucio, sassoferri);
+                    if (!lucio.Nascosto) return;
+                    s.SassoferriUcciso = true;
+                    sassoferri.Abbatti();
+                    righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} Sassoferri cade non visto {1}", t, F(sassoferri.Posizione)));
+                    return;
+                case IndiceFuggiPapa:
+                    if (vicoloPapa != null && !s.AlVicoloPapa)
+                    {
+                        s.AlVicoloPapa = true;
+                        Porta(lucio, vicoloPapa.Posizione);
+                    }
+                    return;
+                default:
+                    VaiDaNerinaPapa(t, lucio, gestore);
+                    return;
+            }
+        }
+
+        /// <summary>Un allarme accanto al papa: la guardia più vicina lo insegue e la missione deve fallire con CorteoDisturbato.</summary>
+        static void EseguiPapaCorteo(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoPapa(t, gestore);
+            if (gestore.IndiceObiettivo < IndiceSeguiPapa)
+            {
+                EseguiPapaAvvicinamento(t, lucio, gestore);
+                return;
+            }
+            if (gestore.Stato != StatoMissione.InCorso || papa == null) return;
+            if (t - s.TempoAzionePapa < 1f) return;
+            s.TempoAzionePapa = t;
+            var posto = papa.transform.position + papa.transform.forward * 2.5f;
+            Porta(lucio, new Vector3(posto.x, 0f, posto.z), Imbardata(lucio.transform.position, papa.transform.position));
+            var guardia = Guardia.Attive.OrderBy(g => InPianta(g.transform.position, papa.transform.position)).FirstOrDefault();
+            if (guardia == null) return;
+            guardia.Richiama(lucio.transform.position);
+            righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} allarme accanto al papa: {1} in caccia a {2:0.0} m da lui",
+                t, guardia.name, InPianta(guardia.transform.position, papa.transform.position)));
+        }
+
+        /// <summary>Sassoferri colpito quando il corteo è lontano, poi l'allarme e la fuga: la missione resta in piedi.</summary>
+        static void EseguiPapaRumorosa(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (CacciaInCorso()) s.AllarmePapa = true;
+            GuidaDialogoPapa(t, gestore);
+            switch (gestore.IndiceObiettivo)
+            {
+                case IndiceFollaPapa:
+                    AllaFollaPapa(lucio);
+                    return;
+                case IndiceAccoglienzaPapa:
+                    if (sassoferri != null) Nasconditi(sassoferri.Posizione, lucio);
+                    return;
+                case IndiceSeguiPapa:
+                    if (sassoferri != null) SeguiNascosto(lucio, sassoferri);
+                    return;
+                case IndiceEliminaPapa:
+                    if (sassoferri == null || s.SassoferriUcciso) return;
+                    SeguiNascosto(lucio, sassoferri);
+                    if (papa != null && InPianta(sassoferri.Posizione, papa.transform.position) < 2f * MargineDalPapa) return;
+                    s.SassoferriUcciso = true;
+                    sassoferri.Abbatti();
+                    righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} Sassoferri colpito a {1:0.0} m dal papa", t,
+                        papa != null ? InPianta(sassoferri.Posizione, papa.transform.position) : -1f));
+                    return;
+                case IndiceFuggiPapa:
+                    if (!s.AllarmePapa)
+                    {
+                        s.AllarmePapa = true;
+                        var guardia = Guardia.Attive.OrderBy(g => InPianta(g.transform.position, lucio.transform.position)).FirstOrDefault();
+                        if (guardia != null)
+                        {
+                            guardia.Richiama(lucio.transform.position);
+                            righe.Add(string.Format(CultureInfo.InvariantCulture, "t {0:0.00} {1} lo insegue lontano dal papa", t, guardia.name));
+                        }
+                        return;
+                    }
+                    if (vicoloPapa != null && !s.AlVicoloPapa)
+                    {
+                        s.AlVicoloPapa = true;
+                        Porta(lucio, vicoloPapa.Posizione);
+                    }
+                    return;
+                default:
+                    VaiDaNerinaPapa(t, lucio, gestore);
+                    return;
+            }
+        }
+
+        /// <summary>Lucio resta alla porta mentre Sassoferri se ne va: il Segui deve fallire con BersaglioPerso.</summary>
+        static void EseguiPapaPerso(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoPapa(t, gestore);
+            if (gestore.IndiceObiettivo < IndiceSeguiPapa)
+            {
+                EseguiPapaAvvicinamento(t, lucio, gestore);
+                return;
+            }
+            if (follaPapa != null && !s.AllaFollaPapa) s.AllaFollaPapa = true;
+            if (follaPapa != null && InPianta(lucio.transform.position, follaPapa.Posizione) > 1f)
+                Porta(lucio, follaPapa.Posizione);
+        }
+
+        static void EseguiPapaAvvicinamento(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (gestore.IndiceObiettivo == IndiceFollaPapa)
+            {
+                AllaFollaPapa(lucio);
+                return;
+            }
+            if (!s.AccoglienzaPapa && sassoferri != null)
+            {
+                s.AccoglienzaPapa = true;
+                Nasconditi(sassoferri.Posizione, lucio);
+            }
+        }
+
+        /// <summary>Le cinque foto della missione 3, scattate mentre la scena si popola.</summary>
+        static void EseguiPapaFoto(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            GuidaDialogoPapa(t, gestore);
+            // Il vicolo si fotografa subito: arrivandoci col corteo ci vorrebbero i minuti del Segui.
+            if (!s.FotoVicoloPapa && nerinaPapa != null)
+            {
+                var mira = nerinaPapa.Posizione + Vector3.up * 1.2f;
+                // Dall'imbocco del vicolo, in mezzo alla luce della strada: dentro il vicolo è troppo buio per vederla.
+                var imbocco = vicoloPapa != null ? vicoloPapa.Posizione : mira + Vector3.forward * 10f;
+                FotoFuga("04-vicolo-nerina", new Vector3(imbocco.x, 2.2f, imbocco.z), mira);
+                s.FotoVicoloPapa = true;
+                s.TempoFoto = t;
+                return;
+            }
+            // La folla è a otto metri dalla partenza: il primo obiettivo si chiude prima che il fotogramma arrivi qui.
+            if (!s.FotoPortaPapa)
+            {
+                var mira = follaPapa != null ? follaPapa.Posizione : lucio.transform.position;
+                // Il luogo della folla non ha imbardata: la porta è otto metri oltre la folla, dalla parte opposta di Sassoferri.
+                var verso = sassoferri != null ? mira - sassoferri.Posizione : -Vector3.forward;
+                verso.y = 0f;
+                verso = verso.sqrMagnitude > 1e-4f ? verso.normalized : -Vector3.forward;
+                // Dal dentro della città verso la porta, con la folla accalcata davanti al portone oltre Sassoferri.
+                var guarda = sassoferri != null ? sassoferri.Posizione : mira;
+                FotoFuga("01-porta-folla", guarda - verso * 4f + Vector3.up * 4.5f, guarda + verso * 16f + Vector3.up * 2f);
+                s.FotoPortaPapa = true;
+                s.TempoFoto = t;
+                return;
+            }
+            switch (gestore.IndiceObiettivo)
+            {
+                case IndiceFollaPapa:
+                    AllaFollaPapa(lucio);
+                    return;
+                case IndiceAccoglienzaPapa:
+                    if (!s.FotoAccoglienzaPapa)
+                    {
+                        if (s.TempoFoto < 0f) s.TempoFoto = t;
+                        else if (t - s.TempoFoto >= AttesaFoto && sassoferri != null)
+                        {
+                            var mira = sassoferri.Posizione + Vector3.up * 1.5f;
+                            FotoFuga("02-accoglienza", mira + sassoferri.transform.forward * 7f + Vector3.up * 2.5f, mira);
+                            s.FotoAccoglienzaPapa = true;
+                            s.TempoFoto = t;
+                            return;
+                        }
+                    }
+                    if (sassoferri != null) Nasconditi(sassoferri.Posizione, lucio);
+                    return;
+                case IndiceSeguiPapa:
+                    if (!s.FotoCorteoPapa)
+                    {
+                        if (s.TempoFoto < 0f) s.TempoFoto = t;
+                        else if (t - s.TempoFoto >= AttesaFoto && papa != null)
+                        {
+                            var mira = papa.transform.position + Vector3.up * 1.8f;
+                            var diLato = papa.transform.right * 12f + Vector3.up * 6f;
+                            FotoFuga("03-corteo-strada", mira + diLato, mira);
+                            s.FotoCorteoPapa = true;
+                            s.TempoFoto = t;
+                            return;
+                        }
+                    }
+                    else if (!s.FotoDallAltoPapa)
+                    {
+                        if (t - s.TempoFoto >= AttesaFoto && papa != null)
+                        {
+                            var mira = papa.transform.position;
+                            FotoFuga("05-corteo-dallalto", mira + Vector3.up * 25f + papa.transform.right * 4f, mira + Vector3.forward * 2f);
+                            s.FotoDallAltoPapa = true;
+                            s.TempoFoto = t;
+                            return;
+                        }
+                    }
+                    if (sassoferri != null) SeguiNascosto(lucio, sassoferri);
+                    return;
+                default:
+                    if (vicoloPapa != null && !s.AlVicoloPapa)
+                    {
+                        s.AlVicoloPapa = true;
+                        Porta(lucio, vicoloPapa.Posizione);
+                    }
+                    return;
+            }
+        }
+
+        /// <summary>Manda avanti i dialoghi della missione 3: E salta le battute, 1 sceglie; a Nerina preme E per cominciare.</summary>
+        static void GuidaDialogoPapa(float t, GestoreMissione gestore)
+        {
+            if (regista == null) return;
+            if (!regista.InCorso)
+            {
+                if (gestore.IndiceObiettivo >= IndiceNerinaPapa) PremiE(t);
+                return;
+            }
+            var corrente = regista.Corrente;
+            if (!corrente.HasValue) return;
+            if (corrente.Value.Scelte.Count > 0) premiUno = true;
+            else PremiE(t);
+        }
+
+        /// <summary>Il primo passo: in mezzo alla folla davanti alla porta (dentro il raggio dell'obiettivo, non in un'ombra fuori).</summary>
+        static void AllaFollaPapa(ControlloreLucio lucio)
+        {
+            s.AllaFollaPapa = true;
+            if (follaPapa == null || InPianta(lucio.transform.position, follaPapa.Posizione) < 1f) return;
+            Porta(lucio, follaPapa.Posizione);
+        }
+
+        /// <summary>Porta Lucio nel nascondiglio più vicino al bersaglio: la folla e le ombre dei portici lo coprono.</summary>
+        static void Nasconditi(Vector3 bersaglio, ControlloreLucio lucio)
+        {
+            var posto = NascondiglioPiuVicino(bersaglio);
+            if (InPianta(lucio.transform.position, posto) < 0.5f) return;
+            Porta(lucio, posto, Imbardata(posto, bersaglio));
+        }
+
+        /// <summary>
+        /// Pedina Sassoferri restando in un nascondiglio dentro il raggio del Segui. Le ombre dei portici sono ogni venti metri:
+        /// quando quella più vicina è troppo lontana o è già la sua, gli va dietro a piedi invece di restare indietro.
+        /// </summary>
+        static void SeguiNascosto(ControlloreLucio lucio, PersonaggioMissione bersaglio)
+        {
+            var punto = bersaglio.Posizione;
+            if (lucio.Nascosto && InPianta(lucio.transform.position, punto) <= DistanzaPedinamentoPapa) return;
+            var ombra = NascondiglioEntro(punto, DistanzaPedinamentoPapa);
+            if (ombra.HasValue && InPianta(ombra.Value, lucio.transform.position) > 1f)
+            {
+                Porta(lucio, ombra.Value, Imbardata(ombra.Value, punto));
+                return;
+            }
+            var avanti = bersaglio.transform.forward;
+            var dietro = punto - new Vector3(avanti.x, 0f, avanti.z) * 6f;
+            dietro.y = 0f;
+            Porta(lucio, dietro, Imbardata(dietro, punto));
+        }
+
+        static Vector3? NascondiglioEntro(Vector3 punto, float raggio)
+        {
+            Nascondiglio migliore = null;
+            var minima = raggio;
+            foreach (var nascondiglio in Nascondiglio.Attivi)
+            {
+                var distanza = InPianta(nascondiglio.transform.position, punto);
+                if (distanza >= minima) continue;
+                minima = distanza;
+                migliore = nascondiglio;
+            }
+            if (migliore == null) return null;
+            var posizione = migliore.transform.position;
+            return new Vector3(posizione.x, 0f, posizione.z);
+        }
+
+        static Vector3 NascondiglioPiuVicino(Vector3 punto)
+        {
+            Nascondiglio migliore = null;
+            var minima = float.MaxValue;
+            foreach (var nascondiglio in Nascondiglio.Attivi)
+            {
+                var distanza = InPianta(nascondiglio.transform.position, punto);
+                if (distanza >= minima) continue;
+                minima = distanza;
+                migliore = nascondiglio;
+            }
+            if (migliore == null) return new Vector3(punto.x, 0f, punto.z);
+            var posizione = migliore.transform.position;
+            return new Vector3(posizione.x, 0f, posizione.z);
+        }
+
+        static void VaiDaNerinaPapa(float t, ControlloreLucio lucio, GestoreMissione gestore)
+        {
+            if (nerinaPapa == null) return;
+            if (!s.DaNerinaPapa)
+            {
+                s.DaNerinaPapa = true;
+                var posto = nerinaPapa.Posizione - nerinaPapa.transform.forward * 1.5f;
+                Porta(lucio, posto, Imbardata(lucio.transform.position, nerinaPapa.Posizione));
+                return;
+            }
+            if (!regista.InCorso) PremiE(t);
         }
 
         /// <summary>Il resto della missione 2 (dal canale a Nerina), uguale per le prove che ci arrivano.</summary>
@@ -1281,6 +1680,39 @@ namespace OmbreDiBologna.Editor
                             $"ordine {s.FotoOrdine}, canale {s.FotoCanale}, vasche {s.FotoVasche}";
                 return gestore.Stato != StatoMissione.InCorso || t >= durata;
             }
+            if (prova == PapaFurtiva)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && !s.AllarmePapa && s.SassoferriUcciso;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, allarme {s.AllarmePapa}, " +
+                            $"Sassoferri colpito {s.SassoferriUcciso}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == PapaCorteo)
+            {
+                ok = gestore.Stato == StatoMissione.Fallita && gestore.Motivo == CondizioneFallimento.CorteoDisturbato;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == PapaRumorosa)
+            {
+                ok = gestore.Stato == StatoMissione.Riuscita && s.AllarmePapa && s.SassoferriUcciso;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, allarme {s.AllarmePapa}, " +
+                            $"Sassoferri colpito {s.SassoferriUcciso}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == PapaPerso)
+            {
+                ok = gestore.Stato == StatoMissione.Fallita && gestore.Motivo == CondizioneFallimento.BersaglioPerso;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == PapaFoto)
+            {
+                ok = s.FotoPortaPapa && s.FotoAccoglienzaPapa && s.FotoCorteoPapa && s.FotoDallAltoPapa && s.FotoVicoloPapa;
+                messaggio = $"missione {gestore.Stato}, foto porta {s.FotoPortaPapa}, accoglienza {s.FotoAccoglienzaPapa}, " +
+                            $"corteo {s.FotoCorteoPapa}, dall'alto {s.FotoDallAltoPapa}, vicolo {s.FotoVicoloPapa}";
+                return ok || t >= durata;
+            }
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";
@@ -1312,6 +1744,11 @@ namespace OmbreDiBologna.Editor
 
         static LuogoMissione Luogo(string id) =>
             Object.FindObjectsByType<LuogoMissione>(FindObjectsSortMode.None).FirstOrDefault(l => l.Id == id);
+
+        /// <summary>Il luogo con quell'id più vicino a un punto: "nerina" esiste in due missioni della stessa scena.</summary>
+        static LuogoMissione LuogoPiuVicino(string id, Vector3 punto) =>
+            Object.FindObjectsByType<LuogoMissione>(FindObjectsSortMode.None).Where(l => l.Id == id)
+                .OrderBy(l => InPianta(l.Posizione, punto)).FirstOrDefault();
 
         static PersonaggioMissione Personaggio(string id) =>
             Object.FindObjectsByType<PersonaggioMissione>(FindObjectsSortMode.None).FirstOrDefault(p => p.Id == id);

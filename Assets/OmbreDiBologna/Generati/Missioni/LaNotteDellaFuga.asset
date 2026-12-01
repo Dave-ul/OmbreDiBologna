@@ -28,6 +28,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 6
     Descrizione: Parla con Ermes alle scuderie
@@ -36,6 +37,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: congedo
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 4
     Descrizione: Ruba il registro dei debiti dello studio
@@ -44,6 +46,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 90
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 1
     Descrizione: Leggi il registro dei debiti
@@ -52,6 +55,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: registro
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 5
     Descrizione: Fuggi verso il Canale delle Moline
@@ -60,6 +64,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 0
     Descrizione: Tuffati e nuota fino alle vasche dei tintori
@@ -68,6 +73,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 6
     Descrizione: Parla con Nerina alle vasche
@@ -76,5 +82,6 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: tuffo
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   Fallimenti: 01000000

@@ -12,6 +12,7 @@ namespace OmbreDiBologna.Editor
         public const string Cartella = AssetGenerati.Radice + "/Missioni";
         public const string PercorsoIlBando = Cartella + "/IlBando.asset";
         public const string PercorsoLaNotteDellaFuga = Cartella + "/LaNotteDellaFuga.asset";
+        public const string PercorsoLIngressoDelPapa = Cartella + "/LIngressoDelPapa.asset";
 
         [MenuItem("Ombre/Rigenera le missioni")]
         public static void Genera()
@@ -20,9 +21,10 @@ namespace OmbreDiBologna.Editor
             AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
             AssetGenerati.Salva(MissioniDelGioco.IlBando(), PercorsoIlBando);
             AssetGenerati.Salva(MissioniDelGioco.LaNotteDellaFuga(), PercorsoLaNotteDellaFuga);
+            AssetGenerati.Salva(MissioniDelGioco.LIngressoDelPapa(), PercorsoLIngressoDelPapa);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"Missioni salvate: {PercorsoIlBando}, {PercorsoLaNotteDellaFuga}");
+            Debug.Log($"Missioni salvate: {PercorsoIlBando}, {PercorsoLaNotteDellaFuga}, {PercorsoLIngressoDelPapa}");
         }
 
         public static void DaRigaDiComando() => Genera();

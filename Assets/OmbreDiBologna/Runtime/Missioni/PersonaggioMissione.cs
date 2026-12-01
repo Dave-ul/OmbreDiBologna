@@ -16,6 +16,8 @@ namespace OmbreDiBologna
         [SerializeField] Transform[] tappe = new Transform[0];
         [Tooltip("Livelli che fermano lo sguardo: tutto tranne Lucio e le persone.")]
         [SerializeField] LayerMask ostacoli = Physics.DefaultRaycastLayers;
+        [Tooltip("Passo in m/s; zero vuol dire il passo d'uomo della configurazione (il corteo va più lento).")]
+        [Min(0f)] [SerializeField] float passo;
 
         NavMeshAgent agente;
         ControlloreLucio lucio;
@@ -48,6 +50,9 @@ namespace OmbreDiBologna
         /// capsula e lo sguardo risulta sempre coperto (difetto del 5.3: ser Anselmo non vedeva mai Lucio).
         /// </summary>
         public void ImpostaOstacoli(LayerMask ostacoli) => this.ostacoli = ostacoli;
+
+        /// <summary>Il passo della figura: il corteo del papa cammina più lento del passo d'uomo.</summary>
+        public void ImpostaPasso(float metriAlSecondo) => passo = Mathf.Max(0f, metriAlSecondo);
 
         public void Imposta(string id, ConfigMissioni config, Transform[] tappe)
         {
@@ -108,7 +113,7 @@ namespace OmbreDiBologna
             if (agente != null && ultimaTappaImpostata != indice)
             {
                 ultimaTappaImpostata = indice;
-                agente.speed = config.Passo;
+                agente.speed = PassoOra;
                 agente.updateRotation = false;
                 usaAgente = agente.isOnNavMesh && agente.SetDestination(tappa.position);
             }
@@ -119,11 +124,13 @@ namespace OmbreDiBologna
                 return;
             }
 
-            var nuova = CamminoPersonaggio.Verso(transform.position, tappa.position, config.Passo, dt, out var raggiunta);
+            var nuova = CamminoPersonaggio.Verso(transform.position, tappa.position, PassoOra, dt, out var raggiunta);
             Orientamento(nuova - transform.position, dt);
             transform.position = nuova;
             if (raggiunta) AvanzaTappa();
         }
+
+        float PassoOra => passo > 0f ? passo : config.Passo;
 
         /// <summary>Torna alla prima tappa e ci resta: la missione non è ancora al Segui.</summary>
         void Attendi()

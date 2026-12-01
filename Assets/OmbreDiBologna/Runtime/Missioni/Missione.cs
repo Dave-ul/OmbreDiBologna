@@ -75,6 +75,8 @@ namespace OmbreDiBologna
             ValidaCondizioni(chi, obiettivo.Fallimenti, errori);
             if (Contiene(obiettivo.Fallimenti, CondizioneFallimento.TempoScaduto) && obiettivo.TempoLimite <= 0f)
                 errori.Add($"{chi}: TempoScaduto senza tempo limite: serve un tempo limite maggiore di zero.");
+            if (Contiene(obiettivo.Fallimenti, CondizioneFallimento.CorteoDisturbato) && obiettivo.RaggioCorteo <= 0f)
+                errori.Add($"{chi}: CorteoDisturbato senza raggio dal papa: serve un raggio maggiore di zero.");
         }
 
         static void ValidaCondizioni(string chi, List<CondizioneFallimento> condizioni, List<string> errori)

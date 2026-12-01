@@ -44,7 +44,17 @@ namespace OmbreDiBologna.Tests
         public void SuccessivaDopoLaPrima_EQuellaDellaFuga()
         {
             Assert.AreEqual(MissioniDelGioco.IdLaNotteDellaFuga, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBando));
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdLaNotteDellaFuga));
+            Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.Successiva(MissioniDelGioco.IdLaNotteDellaFuga));
+            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa));
+        }
+
+        [Test]
+        public void LaFugaRiuscita_PassaAllIngressoDelPapa()
+        {
+            Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa,
+                SceltaMissione.Scegli(null, MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.Ordine));
+            Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa,
+                SceltaMissione.Scegli(MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlBando, MissioniDelGioco.Ordine));
         }
     }
 }

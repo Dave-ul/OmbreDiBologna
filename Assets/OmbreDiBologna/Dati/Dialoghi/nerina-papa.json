@@ -1,0 +1,62 @@
+{
+  "id": "nerina-papa",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "vicolo",
+  "nodi": [
+    {
+      "id": "vicolo",
+      "chi": "nerina",
+      "testo": "Ti ho visto passare in mezzo a quella folla come un'ombra, e non credevo che saresti uscito dal vicolo con le tue gambe.",
+      "secondi": 9,
+      "prossimo": "corteo"
+    },
+    {
+      "id": "corteo",
+      "chi": "nerina",
+      "testo": "Il papa è arrivato in piazza senza accorgersi di niente. Settantamila persone hanno guardato lui, e nessuna ha guardato te.",
+      "secondi": 9,
+      "prossimo": "scelta"
+    },
+    {
+      "id": "scelta",
+      "chi": "nerina",
+      "testo": "Ma domani i suoi uomini cercheranno un uomo con una lama. Dimmi che cosa hai imparato oggi, e non dirmi che sai ammazzare.",
+      "secondi": 9,
+      "scelte": [
+        { "testo": "Che la folla copre chi sa starci dentro.", "prossimo": "folla" },
+        { "testo": "Che si può colpire lontano dal corteo e sparire nei vicoli.", "prossimo": "vicoli" },
+        { "testo": "Che il primo della lista non era il più difficile.", "prossimo": "lista" }
+      ]
+    },
+    {
+      "id": "folla",
+      "chi": "nerina",
+      "testo": "La folla è la sola casa che non ti possono bruciare. Chi cammina al passo degli altri non si distingue, e chi corre si fa vedere.",
+      "secondi": 10,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "vicoli",
+      "chi": "nerina",
+      "testo": "Sì, se il rumore resta lontano da chi conta. Un allarme sotto il naso del papa, e la città si chiude come una trappola.",
+      "secondi": 10,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "lista",
+      "chi": "nerina",
+      "testo": "Il primo è sempre il più facile, perché nessuno crede di doverlo proteggere. Gli altri avranno imparato, e ti aspetteranno.",
+      "secondi": 10,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Dai mò, andiamo. Le vasche mi aspettano, e a te conviene avere le mani macchiate di guado e non di sangue.",
+      "secondi": 8
+    }
+  ]
+}

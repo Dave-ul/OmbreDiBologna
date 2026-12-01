@@ -103,6 +103,8 @@ namespace OmbreDiBologna
             CondizioneFallimento.BersaglioUcciso => !mondo.BersaglioVivo,
             CondizioneFallimento.BersaglioPerso => obiettivo.Tipo == TipoObiettivo.Segui && FuoriDistanza(obiettivo, mondo),
             CondizioneFallimento.TempoScaduto => Missione.HaTempoLimite && Tempo >= Missione.TempoLimite,
+            CondizioneFallimento.CorteoDisturbato => mondo.GuardieInseguono > 0 &&
+                                                      mondo.DistanzaInseguitoriDalPapa <= obiettivo.RaggioCorteo,
             _ => false,
         };
 

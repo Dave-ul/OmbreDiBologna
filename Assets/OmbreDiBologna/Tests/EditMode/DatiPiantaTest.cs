@@ -85,5 +85,29 @@ namespace OmbreDiBologna.Tests
             Assert.IsNotEmpty(rizzoli);
             Assert.That(rizzoli.Select(s => s.Larghezza), Is.All.EqualTo(6f * config.Scala).Within(1e-4f));
         }
+
+        [Test]
+        public void MissioneIngresso_IlCorteoSullaStradaVera_StaDentroLeMuraEDallaPortaAllaPiazza()
+        {
+            var piano = PianoMissioneIngresso.Calcola(pianta);
+            var punti = piano.PercorsoCorteo.Concat(piano.PercorsoSassoferri)
+                .Concat(new[] { piano.PartenzaLucio, piano.FollaAllaPorta, piano.Accoglienza, piano.Vicolo, piano.Nerina });
+            foreach (var punto in punti)
+            {
+                var inPianta = new Vector2(punto.x, punto.z);
+                // Il capo del corteo sta sulla porta, cioè esattamente sul confine: lì "dentro" non basta.
+                Assert.IsTrue(Geometria2D.Contiene(pianta.Confine, inPianta) || Facciate.DistanzaDalBordo(pianta.Confine, inPianta) < 1f,
+                    $"{punto} è fuori dalle mura");
+            }
+
+            var prima = piano.PercorsoCorteo[0];
+            Assert.Less(Facciate.DistanzaDalBordo(pianta.Confine, new Vector2(prima.x, prima.z)), 2f,
+                "il corteo entra dalla porta sulle mura");
+
+            var piazza = pianta.Piazze.First(p => p.Nome == PianoMissioneIngresso.NomePiazza);
+            var ultima = piano.PercorsoCorteo[^1];
+            Assert.IsTrue(Geometria2D.Contiene(piazza.Punti, new Vector2(ultima.x, ultima.z)),
+                "il corteo finisce in Piazza Maggiore");
+        }
     }
 }

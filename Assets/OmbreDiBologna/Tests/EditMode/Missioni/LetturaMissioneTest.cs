@@ -56,6 +56,17 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void DistanzaInseguitoriDalPapa_SiMisuraDalPapaNonDaLucio()
+        {
+            // La missione 3 la riempie così: la stessa distanza dei cercatori, ma dal papa in movimento.
+            var papa = new Vector3(40f, 0f, -10f);
+            var cercatori = new[] { new Vector3(55f, 0f, -10f), new Vector3(40f, 3f, 2f) };
+            Assert.AreEqual(12f, LetturaMissione.DistanzaDaiCercatori(papa, cercatori), Tolleranza);
+            Assert.IsTrue(float.IsPositiveInfinity(LetturaMissione.DistanzaDaiCercatori(papa, Array.Empty<Vector3>())),
+                "senza nessuno che insegue il corteo non è disturbato");
+        }
+
+        [Test]
         public void DistanzaDaiCercatori_ChiEAddossoZero()
         {
             var posizione = new Vector3(2f, 0f, 2f);

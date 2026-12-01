@@ -28,6 +28,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 06000000
   - Tipo: 1
     Descrizione: Ascolta chi affigge i bandi e chi prende i nomi
@@ -36,6 +37,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: bando
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 06000000
   - Tipo: 2
     Descrizione: Segui ser Anselmo Guarnaschi senza farti vedere
@@ -44,6 +46,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 020000000400000006000000
   - Tipo: 5
     Descrizione: Fuggi sui tetti fino ai tetti dei tintori
@@ -52,6 +55,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 0
     Descrizione: Raggiungi Nerina
@@ -60,6 +64,7 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   - Tipo: 6
     Descrizione: Parla con Nerina
@@ -68,5 +73,6 @@ MonoBehaviour:
     Durata: 0
     IdDialogo: nerina
     TempoLimite: 0
+    RaggioCorteo: 0
     Fallimenti: 
   Fallimenti: 01000000

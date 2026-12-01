@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: l-ingresso-del-papa
+  Titolo: L'ingresso del papa
+  Anno: 1506
+  Data: 11 novembre 1506
+  Ora: mattina
+  OraDelGiorno: 10
+  TempoLimite: 0
+  InseguimentoAlFuggi: 0
+  Obiettivi:
+  - Tipo: 0
+    Descrizione: Raggiungi la folla davanti a Porta Maggiore
+    IdBersaglio: folla-alla-porta-maggiore
+    Raggio: 10
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+  - Tipo: 1
+    Descrizione: Ascolta l'accoglienza di messer Sassoferri alla porta
+    IdBersaglio: messer-raimondo-sassoferri
+    Raggio: 10
+    Durata: 0
+    IdDialogo: accoglienza
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+  - Tipo: 2
+    Descrizione: Segui messer Sassoferri lungo Strada Maggiore
+    IdBersaglio: messer-raimondo-sassoferri
+    Raggio: 28
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 25
+    Fallimenti: 07000000
+  - Tipo: 3
+    Descrizione: Elimina messer Sassoferri senza disturbare il corteo
+    IdBersaglio: messer-raimondo-sassoferri
+    Raggio: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 25
+    Fallimenti: 07000000
+  - Tipo: 5
+    Descrizione: Fuggi nel vicolo laterale
+    IdBersaglio: vicolo-della-fuga
+    Raggio: 10
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+  - Tipo: 6
+    Descrizione: Parla con Nerina
+    IdBersaglio: nerina
+    Raggio: 2.5
+    Durata: 0
+    IdDialogo: nerina-papa
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+  Fallimenti: 01000000

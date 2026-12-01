@@ -13,6 +13,7 @@ namespace OmbreDiBologna
             CondizioneFallimento.BersaglioUcciso => "il bersaglio è stato ucciso",
             CondizioneFallimento.TempoScaduto => "il tempo è scaduto",
             CondizioneFallimento.Allarme => "la città è in allarme",
+            CondizioneFallimento.CorteoDisturbato => "il corteo è stato disturbato",
             _ => "",
         };
 

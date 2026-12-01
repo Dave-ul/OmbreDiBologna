@@ -1,0 +1,65 @@
+{
+  "id": "accoglienza",
+  "personaggi": {
+    "sassoferri": "Messer Raimondo Sassoferri",
+    "gentiluomo": "Un gentiluomo dei Sedici"
+  },
+  "iniziale": "corteo",
+  "nodi": [
+    {
+      "id": "corteo",
+      "chi": "gentiluomo",
+      "testo": "Guardate quanta gente. Dicono settantamila, dalla porta fin qui: i portici sono pieni fino alle travi.",
+      "secondi": 8,
+      "prossimo": "risposta"
+    },
+    {
+      "id": "risposta",
+      "chi": "sassoferri",
+      "testo": "Che gridino pure il nome del papa, finché vogliono. Purché nessuno gridi quello dei Bentivoglio: a quest'ora saranno già oltre il confine.",
+      "secondi": 10,
+      "prossimo": "carte"
+    },
+    {
+      "id": "carte",
+      "chi": "gentiluomo",
+      "testo": "E le loro carte? Il palazzo di Strada San Donato è rimasto aperto tutta la notte.",
+      "secondi": 7,
+      "prossimo": "registro"
+    },
+    {
+      "id": "registro",
+      "chi": "sassoferri",
+      "testo": "I miei sono entrati nello studio all'alba e l'hanno trovato vuoto. Il registro dei debiti non c'era più: qualcuno è arrivato prima di noi.",
+      "secondi": 10,
+      "prossimo": "ladro"
+    },
+    {
+      "id": "ladro",
+      "chi": "gentiluomo",
+      "testo": "Allora chi l'ha preso sa leggere quei nomi. E sa chi ha aperto le porte al papa, e quanto è stato pagato per farlo.",
+      "secondi": 10,
+      "prossimo": "piano"
+    },
+    {
+      "id": "piano",
+      "chi": "gentiluomo",
+      "testo": "Parlate piano, messere. In mezzo a questa folla c'è chi ha ancora la casa piena di ritratti dei Bentivoglio.",
+      "secondi": 8,
+      "prossimo": "arrivo"
+    },
+    {
+      "id": "arrivo",
+      "chi": "sassoferri",
+      "testo": "Parlo piano da vent'anni. Ecco, viene: inginocchiatevi, e tenete gli occhi bassi come si conviene.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "gentiluomo",
+      "testo": "Benedicente, sopra la mula bianca. Che il Signore ci conservi quello che abbiamo.",
+      "secondi": 7
+    }
+  ]
+}

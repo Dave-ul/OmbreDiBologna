@@ -154,6 +154,21 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Personaggio_ConPassoLento_AvanzaMeno()
+        {
+            var oggetto = Nuovo("Figura del corteo");
+            var tappa = Nuovo("tappa").transform;
+            tappa.position = new Vector3(20f, 0f, 0f);
+            var personaggio = oggetto.AddComponent<PersonaggioMissione>();
+            personaggio.Imposta("corteo", config, new[] { tappa });
+            personaggio.ImpostaPasso(0.5f);
+
+            personaggio.Passo(1f);
+
+            Assert.AreEqual(0.5f, oggetto.transform.position.x, 0.01f, "il corteo va al passo dato, non a quello d'uomo");
+        }
+
+        [Test]
         public void Personaggio_SenzaTappe_EArrivatoSubito()
         {
             var oggetto = Nuovo("fermo");

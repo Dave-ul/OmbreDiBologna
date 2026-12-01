@@ -13,6 +13,7 @@ namespace OmbreDiBologna
     {
         public const string IdIlBando = "il-bando";
         public const string IdLaNotteDellaFuga = "la-notte-della-fuga";
+        public const string IdLIngressoDelPapa = "l-ingresso-del-papa";
 
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
@@ -28,21 +29,34 @@ namespace OmbreDiBologna
         public const string CanaleMoline = "canale-moline";
         public const string VascheTintori = "vasche-tintori";
 
+        /// <summary>Metri in pianta dal papa: più vicino di così un allarme disturba il corteo.</summary>
+        public const float RaggioCorteo = 25f;
+
+        /// <summary>Luoghi e persone della missione 3 "L'ingresso del papa" (11 novembre 1506, da Porta Maggiore alla piazza).</summary>
+        public const string FollaAllaPorta = "folla-alla-porta-maggiore";
+        public const string Sassoferri = "messer-raimondo-sassoferri";
+        public const string VicoloDellaFuga = "vicolo-della-fuga";
+        /// <summary>Il papa in mezzo al corteo: non è un bersaglio, ma le guardie che inseguono si misurano da lui.</summary>
+        public const string Papa = "papa";
+
         /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
         public const string DialogoCongedo = "congedo";
         public const string DialogoRegistro = "registro";
         public const string DialogoTuffo = "tuffo";
+        public const string DialogoAccoglienza = "accoglienza";
+        public const string DialogoNerinaPapa = "nerina-papa";
 
         /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
-        public static readonly IReadOnlyList<string> Ordine = new[] { IdIlBando, IdLaNotteDellaFuga };
+        public static readonly IReadOnlyList<string> Ordine = new[] { IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
         public static Missione PerId(string id) => id switch
         {
             IdIlBando => IlBando(),
             IdLaNotteDellaFuga => LaNotteDellaFuga(),
+            IdLIngressoDelPapa => LIngressoDelPapa(),
             _ => null,
         };
 
@@ -211,6 +225,88 @@ namespace OmbreDiBologna
                 IdBersaglio = Nerina,
                 Raggio = 2.5f,
                 IdDialogo = DialogoTuffo,
+            });
+            return missione;
+        }
+
+        /// <summary>
+        /// Missione 3 di Docs/design.md: 11 novembre 1506, mattina, da Porta Maggiore a Piazza Maggiore. Settantamila persone in
+        /// strada e il papa che entra: tra chi lo accoglie c'è messer Raimondo Sassoferri, il primo dei traditori del registro.
+        /// Lucio lo segue nella folla e lo elimina senza disturbare il corteo, poi fugge per un vicolo dove l'aspetta Nerina.
+        /// </summary>
+        public static Missione LIngressoDelPapa()
+        {
+            var missione = ScriptableObject.CreateInstance<Missione>();
+            missione.Id = IdLIngressoDelPapa;
+            missione.Titolo = "L'ingresso del papa";
+            missione.Anno = "1506";
+            missione.Data = "11 novembre 1506";
+            missione.Ora = "mattina";
+            missione.OraDelGiorno = 10f;
+            // Chi si è mescolato alla folla non si porta dietro tutta la città: la caccia parte solo se lo vedono.
+            missione.InseguimentoAlFuggi = false;
+
+            missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
+
+            // 1. La folla ammassata davanti alla porta.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi la folla davanti a Porta Maggiore",
+                IdBersaglio = FollaAllaPorta,
+                Raggio = 10f,
+            });
+
+            // 2. L'accoglienza alla porta: dalle voci Lucio capisce chi ha davanti.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ascolta,
+                Descrizione = "Ascolta l'accoglienza di messer Sassoferri alla porta",
+                IdBersaglio = Sassoferri,
+                Raggio = 10f,
+                IdDialogo = DialogoAccoglienza,
+            });
+
+            // 3. Il pedinamento lungo Strada Maggiore, dentro il corteo.
+            var segui = new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Segui,
+                Descrizione = "Segui messer Sassoferri lungo Strada Maggiore",
+                IdBersaglio = Sassoferri,
+                Raggio = 28f,
+                RaggioCorteo = RaggioCorteo,
+            };
+            segui.Fallimenti.Add(CondizioneFallimento.CorteoDisturbato);
+            missione.Obiettivi.Add(segui);
+
+            // 4. L'eliminazione: vale vicino o lontano dal papa, purché il corteo non se ne accorga.
+            var elimina = new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Elimina,
+                Descrizione = "Elimina messer Sassoferri senza disturbare il corteo",
+                IdBersaglio = Sassoferri,
+                RaggioCorteo = RaggioCorteo,
+            };
+            elimina.Fallimenti.Add(CondizioneFallimento.CorteoDisturbato);
+            missione.Obiettivi.Add(elimina);
+
+            // 5. La fuga per il vicolo laterale, lontano dagli occhi del corteo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Fuggi,
+                Descrizione = "Fuggi nel vicolo laterale",
+                IdBersaglio = VicoloDellaFuga,
+                Raggio = 10f,
+            });
+
+            // 6. Nerina aspetta in fondo al vicolo: la lezione della folla e dei nascondigli.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina",
+                IdBersaglio = Nerina,
+                Raggio = 2.5f,
+                IdDialogo = DialogoNerinaPapa,
             });
             return missione;
         }

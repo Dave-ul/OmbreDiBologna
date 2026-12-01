@@ -153,7 +153,24 @@ namespace OmbreDiBologna.Editor
                 lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
                 configAtmosfera, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceFuga);
             radiceFuga.gameObject.SetActive(false);
-            CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, configMissioni);
+
+            // La NavMesh della fuga ricarica gli asset: si rileggono prima di montare l'ingresso del papa.
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            var configFolla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            var postiIngresso = PianoMissioneIngresso.Calcola(pianta);
+            var missioneIngresso = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLIngressoDelPapa)
+                                   ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
+            var resocontoIngresso = MissioneIngresso.Costruisci(radiceComune, postiIngresso, missioneIngresso, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
+                configFolla, livelloGuardie, livelloFolla, ostacoliGuardie, archivio, out var radiceIngresso);
+            radiceIngresso.gameObject.SetActive(false);
+            var imbardataIngresso = ImbardataVerso(postiIngresso.PartenzaLucio, postiIngresso.PercorsoCorteo[0]);
+            CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, postiIngresso.PartenzaLucio,
+                imbardataIngresso, configMissioni);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -165,7 +182,7 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
-                   resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ".";
+                   resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso + ".";
         }
 
         sealed class Conteggio
@@ -304,12 +321,14 @@ namespace OmbreDiBologna.Editor
         }
 
         static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
-            ConfigMissioni config)
+            Vector3 partenzaIngresso, float imbardataIngresso, ConfigMissioni config)
         {
             var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
             var fuga = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLaNotteDellaFuga)
                        ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLaNotteDellaFuga}.");
+            var ingresso = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLIngressoDelPapa)
+                           ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
             var go = new GameObject("Avvio missione");
             go.transform.SetParent(radice, false);
             var avvio = go.AddComponent<AvvioMissione>();
@@ -324,9 +343,17 @@ namespace OmbreDiBologna.Editor
                 {
                     Missione = fuga, Radice = radice.Find("Missione: La notte della fuga"), Partenza = partenzaFuga, Imbardata = 0f,
                 },
+                new AllestimentoMissione
+                {
+                    Missione = ingresso, Radice = radice.Find("Missione: L'ingresso del papa"), Partenza = partenzaIngresso,
+                    Imbardata = imbardataIngresso,
+                },
             }, config);
             if (lucio != null) avvio.transform.position = partenzaBando;
         }
+
+        /// <summary>L'imbardata in gradi (0 = +z) da un punto verso un altro, in pianta.</summary>
+        static float ImbardataVerso(Vector3 da, Vector3 a) => Mathf.Atan2(a.x - da.x, a.z - da.z) * Mathf.Rad2Deg;
 
         static ControlloreLucio CreaLucio(Vector3 partenza, ConfigAttrezzi attrezzi)
         {
