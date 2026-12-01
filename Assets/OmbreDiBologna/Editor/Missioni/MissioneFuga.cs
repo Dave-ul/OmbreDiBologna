@@ -162,6 +162,7 @@ namespace OmbreDiBologna.Editor
             agente.speed = config.Passo;
             agente.updateRotation = false;
             agente.autoBraking = true;
+            agente.enabled = false;
             var personaggio = go.AddComponent<PersonaggioMissione>();
             personaggio.Imposta(MissioniDelGioco.Ermes, config, new[] { tappa.transform });
             personaggio.ImpostaOstacoli(ostacoli);

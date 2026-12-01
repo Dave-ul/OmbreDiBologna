@@ -103,6 +103,8 @@ namespace OmbreDiBologna
         {
             agente = GetComponent<NavMeshAgent>();
             AdattaAgente(agente, config);
+            // L'agente nativo non deve nascere prima che la NavMeshSurface della scena registri i dati (vedi AgenteNavMesh).
+            AgenteNavMesh.Prepara(agente);
             macchina = new MacchinaGuardia(config, seme);
             ronda = new RondaGuardia(tappe, config.DistanzaArrivo);
             if (bersaglio == null) bersaglio = FindAnyObjectByType<ControlloreLucio>();

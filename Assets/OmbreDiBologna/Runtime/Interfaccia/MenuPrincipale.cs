@@ -51,10 +51,22 @@ namespace OmbreDiBologna
             albero.Q<Button>("nuova").clicked += NuovaPartita;
             continua.clicked += Continua;
             albero.Q<Button>("opzioni").clicked += SuOpzioni;
-            albero.Q<Button>("esci").clicked += Esci;
+            var esci = albero.Q<Button>("esci");
+            // Nel browser Application.Quit non fa nulla: la voce sparisce.
+            if (Piattaforma.EsciDisponibile(Application.platform)) esci.clicked += Esci;
+            else esci.style.display = DisplayStyle.None;
             albero.Q<Button>("conferma-si").clicked += Conferma;
             albero.Q<Button>("conferma-no").clicked += AnnullaConferma;
             conferma.style.display = DisplayStyle.None;
+            if (MisuraRichiesta.InCorso)
+            {
+                // Misura delle prestazioni: si parte da soli dalla prima missione, senza conferma e senza toccare il
+                // salvataggio (nessuna nuova partita, nessun .vecchio: la misura non deve rovinare la partita vera).
+                MisuraPrestazioni.AvviaSeRichiesta();
+                AvvioMissione.Richiesta = MissioniDelGioco.IdIlBando;
+                Comincia();
+                return;
+            }
             AggiornaContinua();
         }
 

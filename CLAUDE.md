@@ -5,6 +5,8 @@ dal 1506 al 1512. Il personaggio giocabile è Lucio Bentivoglio (classi `Control
 `TelecameraLucio`, materiali `Lucio_*`); Nerina è la sua mentore. Protagonista, fazioni e grafica sono
 inventati: niente nomi, simboli o storie di altri giochi. Fatti storici con fonte in `Docs/storia-1506.md`,
 design in `Docs/design.md`, prompt di costruzione in `Docs/prompt.md` (uno per sessione, nell'ordine).
+Il gioco è per il contest UNICAM 2026/27: requisiti in `Docs/contest-2027.md` (build giocabile nel browser,
+GDD e video di 2 minuti su itch.io entro il 31 marzo 2027). Le scelte di progetto devono rispettarli.
 
 Unity 6000.3.29f1, URP, Input System, Cinemachine 3, AI Navigation.
 
@@ -337,6 +339,20 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova papa-furtiva|papa-cor
 -missione l-ingresso-del-papa -cartella-dati <temp> -uscita <file>`; `-prova papa-foto -missione l-ingresso-del-papa
 -cartella-dati <temp> -foto /tmp/claude-1000/foto-papa -uscita <file>` (scrive `01-porta-folla`, `02-accoglienza`,
 `03-corteo-strada`, `04-vicolo-nerina`, `05-corteo-dallalto`).
+
+Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
+(`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
+manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice
+(`ImpostazioniBuild`). Il modulo Web dell'Editor si installa con `unity install-modules --editor-version 6000.3.29f1 -m webgl`. In
+`Runtime/Web`: `Piattaforma` (sul Web il pulsante Esci sparisce, `Application.Quit` non fa nulla), `ParametriUrl`/`RichiestaUrl`
+(`?missione=<id>` letto una volta sola al caricamento), `MisuraRichiesta`/`MisuraPrestazioni` (con `?misura=1`, o `-misura`, righe
+`[Misura]` in console ogni 5 s per 60 s con la telecamera che gira), `PersistenzaMisura` e `MemoriaBrowser`; i file di
+`persistentDataPath` stanno in IndexedDB e `SincronizzaFile.jslib` (`SincronizzazioneFile`) chiama `FS.syncfs` dopo ogni scrittura di
+`FileJson`, se no spariscono al ricaricamento della pagina. Nel browser Esc toglie il blocco del puntatore senza che il gioco riceva
+il tasto: `RegoleCursore.ApriPausa` apre la pausa se il blocco cade da solo, e un clic lo riprende. Nella build l'agente nativo
+nasceva prima che la `NavMeshSurface` dell'allestimento registrasse i dati ("Failed to create agent", guardie ferme): i builder
+salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start` (`Prepara` nell'`Awake` è la rete di sicurezza). I
+numeri della misura, i tetti per le prossime missioni e i problemi aperti stanno in `Docs/contest-2027.md` (sezione "Build Web").
 
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>

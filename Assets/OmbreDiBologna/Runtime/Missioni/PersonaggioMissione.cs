@@ -73,7 +73,11 @@ namespace OmbreDiBologna
             if (agente != null && agente.isOnNavMesh) agente.isStopped = true;
         }
 
-        void Awake() => agente = GetComponent<NavMeshAgent>();
+        void Awake()
+        {
+            agente = GetComponent<NavMeshAgent>();
+            AgenteNavMesh.Prepara(agente);
+        }
 
         void Start() => AgenteNavMesh.Riaggancia(agente);
 

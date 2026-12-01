@@ -3,6 +3,7 @@
     "rootNamespace": "OmbreDiBologna.Tests",
     "references": [
         "OmbreDiBologna",
+        "OmbreDiBologna.Editor",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",

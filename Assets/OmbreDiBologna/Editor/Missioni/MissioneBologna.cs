@@ -176,6 +176,7 @@ namespace OmbreDiBologna.Editor
             agente.updateRotation = false;
             agente.autoBraking = false;
             agente.stoppingDistance = 0f;
+            agente.enabled = false;
             var personaggio = go.AddComponent<PersonaggioMissione>();
             personaggio.Imposta(MissioniDelGioco.SerAnselmo, config, tappe);
             personaggio.ImpostaOstacoli(ostacoli);

@@ -77,7 +77,10 @@ namespace OmbreDiBologna.Editor
             collider.radius = config.Raggio;
             collider.height = aspetto.Altezza;
             collider.center = Vector3.up * (aspetto.Altezza * 0.5f);
-            Popolano.AdattaAgente(go.AddComponent<NavMeshAgent>(), config, aspetto.Altezza);
+            var agente = go.AddComponent<NavMeshAgent>();
+            Popolano.AdattaAgente(agente, config, aspetto.Altezza);
+            // Spento nella scena: si accende nello Start, dopo la NavMeshSurface (vedi AgenteNavMesh).
+            agente.enabled = false;
             var popolano = go.AddComponent<Popolano>();
             var perni = CreaFigura(go.transform, aspetto, materiali);
             popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra, aspetto.Fase);

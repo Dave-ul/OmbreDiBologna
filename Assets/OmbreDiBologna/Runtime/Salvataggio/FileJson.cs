@@ -5,7 +5,8 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Scrittura dei file JSON: prima un .tmp, poi la sostituzione, così un'interruzione non lascia un file a metà; un file
-    /// che non si riesce a leggere si sposta accanto a sé come .rotto invece di perderlo.
+    /// che non si riesce a leggere si sposta accanto a sé come .rotto invece di perderlo. Dopo ogni modifica chiede la
+    /// sincronizzazione: nel browser la cartella dei dati sta in IndexedDB e senza quella i file non restano.
     /// </summary>
     public static class FileJson
     {
@@ -22,6 +23,7 @@ namespace OmbreDiBologna
             File.WriteAllText(temporaneo, testo ?? "");
             if (File.Exists(percorso)) File.Replace(temporaneo, percorso, null);
             else File.Move(temporaneo, percorso);
+            SincronizzazioneFile.DopoModifica();
         }
 
         /// <summary>Torna il testo del file, o null se non c'è.</summary>
@@ -38,6 +40,7 @@ namespace OmbreDiBologna
             var rotto = percorso + SuffissoRotto;
             if (File.Exists(rotto)) File.Delete(rotto);
             File.Move(percorso, rotto);
+            SincronizzazioneFile.DopoModifica();
             return rotto;
         }
 
@@ -49,6 +52,7 @@ namespace OmbreDiBologna
             var vecchio = percorso + SuffissoVecchio;
             if (File.Exists(vecchio)) File.Delete(vecchio);
             File.Move(percorso, vecchio);
+            SincronizzazioneFile.DopoModifica();
             return vecchio;
         }
 

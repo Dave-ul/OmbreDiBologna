@@ -1,0 +1,129 @@
+# Contest "Informatica x Gioco = Fantasia + Regole" 2026/27 (UNICAM)
+
+Ombre di Bologna si presenta a questo contest. Le fonti sono i PDF della presentazione e delle lezioni 1-4,
+fuori dal repo in `~/Unity/Progetti/Ombre di Bologna/Contest 2027/` (testo estratto in `testo/*.txt`, da cercare
+con grep). Ogni requisito qui sotto ha la sua fonte tra parentesi.
+
+## Consegna (Presentazione; Lezione 3; Lezione 4)
+
+- Scadenza: **31 marzo 2027 alle 23:59** (ora italiana), sulla jam https://itch.io/jam/informatica-x-gioco-2027.
+- Tre cose da consegnare:
+  1. **build giocabile direttamente nel browser** (Unity "Web", pagina itch.io di tipo HTML/HTML5, non
+     "Downloadable");
+  2. **Game Design Document** completo;
+  3. **video di presentazione di circa 2 minuti**.
+- Passi su itch.io (Lezione 4): build Web → ZIP con `index.html` e le cartelle di Unity alla radice (nessuna
+  cartella in mezzo) → Dashboard, Create new game, tipo HTML, caricare lo ZIP, impostare il gioco nel browser →
+  copertina, descrizione, screenshot, GDD, video (o link al video) → **dichiarare l'uso di contenuti generati
+  da AI** → progetto pubblico (Draft/Private non vale come consegna) → Join jam → dal 1° marzo 2027 "Submit your
+  game". Iscriversi alla jam o avere la pagina pubblica non è un invio.
+- Verifica finale in finestra in incognito: il gioco si avvia, GDD e video si aprono senza chiedere permessi.
+- Fino alla scadenza si aggiorna lo ZIP in Edit game → Uploads, senza ripetere il Submit.
+- Consiglio delle lezioni: build finale almeno 7 giorni prima della scadenza.
+- Gruppi da 3 a 5 partecipanti, un solo progetto per gruppo (Presentazione).
+- Premio social a parte: foto del team con immagini del gioco su Instagram entro il 31 marzo 2027, con
+  @unicamente_informatica e #informaticaxgiocounicam2027 #nomegruppo (Presentazione).
+
+## Criteri di valutazione (Presentazione; Lezione 2)
+
+Un'unica classifica per tutte le aree tematiche:
+
+1. **Originalità**: inventiva e novità rispetto agli esempi, personalizzazioni grafiche e sonore.
+2. **Complessità**: quanto il gioco è articolato e intrigante.
+3. **Correttezza**: nessuna situazione imprevista, stallo o errore.
+4. **Attinenza al tema**: quanto il gioco rappresenta la tematica e i suoi concetti.
+5. **Accuratezza della documentazione**.
+
+Nei giudizi sui vincitori 2025 e 2026 pesano molto pagina itch.io curata, GDD ben strutturato, video pitch chiaro,
+suono e atmosfera (Lezione 2).
+
+## Area tematica
+
+Le tre aree sono: nuove ed emergenti tecnologie; **promozione del territorio e dei beni culturali**; obiettivi
+Agenda ONU 2030 (Presentazione). Ombre di Bologna sta nella seconda. La Lezione 3 dice cosa conta in quest'area:
+ricostruzioni virtuali fedeli che fanno venire voglia di visitare i luoghi veri, storie e tradizioni locali in
+missioni, il giocatore come esploratore e "ambasciatore culturale" del patrimonio. Va quindi reso visibile nel gioco
+e nel GDD cosa è storico (`Docs/storia-1506.md` con fonti) e quali luoghi di Bologna esistono ancora oggi.
+
+## Contenuto del GDD (Lezione 3, domande guida)
+
+Non c'è un modello obbligatorio. Le domande da coprire: tema in una frase; tre pilastri (emozioni); genere;
+pubblico (e classificazione); caratteristiche uniche; meccaniche; obiettivi e progressione dal tutorial alla fine;
+esperienza e punto di vista del giocatore; interfaccia e controlli; stile artistico con riferimenti; musica e suono
+con le emozioni attese; storia; monetizzazione; piattaforme e tecnologie; team e ruoli; piano di sviluppo e rischi;
+titolo. Modello e esempi delle lezioni (Google Drive, link nella Lezione 3) sono facoltativi.
+
+Struttura suggerita per il pitch e quindi per il video (Lezione 3): titolo e slogan; riepilogo (genere, tema,
+stile, piattaforma, pubblico, durata); concetto e trama; gameplay; controlli; aspetti artistici; team; confronto
+con giochi simili. Iniziare da piattaforma, pubblico e genere, non dalla storia; mostrare più che dire.
+
+## Cosa significa per il progetto
+
+- **Build Web obbligatoria.** Oggi c'è solo la build Linux e l'Editor 6000.3.29f1 ha solo
+  `LinuxStandaloneSupport`: va aggiunto il modulo Web Build Support da Unity Hub (le lezioni usano 6000.6.9f1, ma
+  il regolamento chiede solo che il gioco giri nel browser). Rischi da verificare il prima possibile con una build
+  Web di prova:
+  - prestazioni e memoria nel browser di Bologna 1506, della folla di 375 popolani e delle NavMesh;
+  - salvataggi e opzioni con `File` in `FileJson.cs`: sul Web `persistentDataPath` sta in IndexedDB e va
+    controllato che i dati restino dopo aver ricaricato la pagina;
+  - `Application.Quit()` nel menu principale non fa nulla nel browser: il pulsante Esci va nascosto sul Web;
+  - tempi di caricamento e dimensione dello ZIP (compressione della build, texture).
+- **Correttezza** pesa quanto l'originalità: stalli e bug aperti (vedi i limiti in `Docs/prompt.md`) contano
+  contro.
+- **Suono**: oggi il volume non ha sorgenti audio; le personalizzazioni sonore sono nel primo criterio.
+- **AI**: su itch.io va dichiarato l'uso di contenuti generati da AI.
+- Da preparare oltre al gioco: GDD (si può partire da `Docs/design.md`), video di ~2 minuti, pagina itch.io con
+  copertina e screenshot.
+
+## Build Web (prompt 5.6, 1 dicembre 2026)
+
+Il modulo Web non era installato: `unity install-modules --editor-version 6000.3.29f1 -m webgl` lo aggiunge
+all'Editor. La build si fa da `Editor/Build/BuildGioco` (menu "Ombre/Build/Web", o in batchmode:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -nographics -projectPath . -buildTarget WebGL -logFile <log>
+-executeMethod OmbreDiBologna.Editor.BuildGioco.Web`, circa 6 minuti). Compressione Gzip con Decompression
+Fallback: i file diventano `.unityweb` e il fallback serve perché itch.io non manda gli header di compressione. La
+build esce in `Build/Web` e lo ZIP pronto per itch.io è `Build/OmbreDiBologna-Web.zip`, con `index.html` alla radice
+e le cartelle di Unity accanto (nessuna cartella in mezzo).
+
+Adattamenti al browser:
+
+- **Esci**: il pulsante del menu principale e quello della pausa si nascondono sul Web (`Piattaforma.Browser`), dove
+  `Application.Quit` non fa nulla.
+- **Puntatore e pausa**: Esc nel browser toglie il blocco del puntatore senza che il gioco riceva il tasto. Se il
+  blocco cade da solo mentre si gioca la pausa si apre lo stesso (`RegoleCursore.ApriPausa`) e un clic sul gioco lo
+  riprende. La logica è testata in EditMode; la prova a mano nel browser vero resta da fare.
+- **Salvataggi**: in Web `persistentDataPath` sta in IndexedDB e i file ci arrivano solo con `FS.syncfs`. Una piccola
+  `.jslib` (`Runtime/Web/SincronizzaFile.jslib`, `SincronizzazioneFile`) la chiama dopo ogni scrittura di `FileJson`.
+  Verificato: dopo il ricaricamento della pagina il file di prova c'è ancora.
+- **NavMesh**: gli agenti nascevano prima che la `NavMeshSurface` dell'allestimento della missione registrasse la sua
+  NavMesh, e la console dava "Failed to create agent because there is no valid NavMesh" cinque volte per missione,
+  con le guardie ferme. Ora i builder salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start`
+  (`Prepara` nell'`Awake` resta come rete di sicurezza). Dopo la ricostruzione delle scene: zero errori NavMesh.
+- **Misura**: `?misura=1&missione=<id>` nell'indirizzo accende `MisuraPrestazioni`, che per 60 s scrive in console una
+  riga `[Misura]` ogni 5 s (scena, fps medio e minimo, fotogramma peggiore, memoria mono e totale, heap wasm) mentre la
+  telecamera gira piano attorno a Lucio. Il primo avvio scrive anche `[Misura] persistenza precedente=<n>` e riscrive
+  il contatore (`PersistenzaMisura`): due aperture con lo stesso profilo danno `nessuna` e poi `1`.
+  Misura fatta in Brave a 1280x720 su Ryzen 5 5600 e RTX 5060, con la build servita in locale.
+  Script: `Strumenti/misura-web.sh "?misura=1&missione=<id>" 80 <log> [--finestra]` apre Brave con un profilo nuovo
+  e salva la console; `python3 -I Strumenti/riassumi-misura.py <log>...` riassume avvio, fps, heap ed errori.
+
+| Missione | fps medio | fotogramma peggiore | heap wasm | memoria Unity |
+|---|---|---|---|---|
+| 1, Piazza Maggiore | 60 | 41,7 fps | 343,5 MB | 252 MB |
+| 2, fuga dal palazzo | 59,8 | 27,8 fps | 343,5 MB | 252 MB |
+| 3, Strada Maggiore con la folla | 60 | 43,5 fps | 412,3 MB | 254 MB |
+
+ZIP 47,0 MB (cartella 47,7 MB: data 34,2 MB, wasm 15,7 MB). In locale il gioco è pronto 2,6 s dopo l'apertura della
+pagina (2,8 s nella missione 3); su rete vera conta lo scaricamento, e 47 MB a 20 Mbit/s sono circa 20 s. In console
+non c'è nessuna eccezione e nessun errore NavMesh; restano avvisi innocui: shader URP non supportati in WebGL
+(`Hidden/CoreSRP/CoreCopy`, `StencilDitherMaskSeed`, `HDRDebugView`), un "INVALID_ENUM getInternalformatParameter",
+l'AudioContext che parte solo dopo un gesto e l'invito a mandare `Content-Encoding: gzip`. In finestra 3840x2160 la
+missione 3 resta a 60 fps; col solo rendering software (SwiftShader, nessuna GPU) fa circa 3 fps, quindi una GPU serve.
+
+Tetti per le missioni 4-7 (e per la 7.2, che li rimisura): ZIP sotto 100 MB (itch.io accetta giochi HTML fino a 500 MB
+estratti, 1000 file e 200 MB per file, ma il caricamento conta per i giurati); heap wasm sotto 700 MB (massimo
+impostato 2048); fps medio almeno 55 e fotogramma peggiore almeno 25 fps nella misura qui sopra; zero eccezioni e zero
+errori NavMesh in console. Ogni missione nuova si misura con `?misura=1&missione=<id>`.
+
+Problemi aperti: il blocco del puntatore va provato a mano nel browser vero; non c'è nessuna prova su una GPU
+integrata; il caricamento su rete vera non è misurato.

@@ -47,7 +47,11 @@ namespace OmbreDiBologna.Editor
             collider.radius = config.Raggio;
             collider.height = config.Altezza;
             collider.center = Vector3.up * (config.Altezza * 0.5f);
-            Guardia.AdattaAgente(go.AddComponent<NavMeshAgent>(), config);
+            var agente = go.AddComponent<NavMeshAgent>();
+            Guardia.AdattaAgente(agente, config);
+            // Spento nella scena: l'agente nativo deve nascere nello Start, quando la NavMeshSurface ha già i dati
+            // (altrimenti nella build "Failed to create agent because there is no valid NavMesh", vedi AgenteNavMesh).
+            agente.enabled = false;
             var guardia = go.AddComponent<Guardia>();
             guardia.Imposta(config, tappe, lucio, ostacoli, seme);
             guardia.ImpostaCombattimento(combattimento);

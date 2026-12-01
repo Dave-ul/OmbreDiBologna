@@ -72,6 +72,18 @@ namespace OmbreDiBologna
         /// <summary>Vero mentre è aperta un'interfaccia a tutto schermo: il gioco non riprende il cursore da solo.</summary>
         public bool InterfacciaAperta { get; set; }
 
+        CursorLockMode ultimoCursore = CursorLockMode.None;
+        bool toltoDaNoi;
+        bool cursorePerso;
+
+        /// <summary>Vero una volta sola se il browser ha tolto il blocco del puntatore mentre si giocava.</summary>
+        public bool ConsumaCursorePerso()
+        {
+            var valore = cursorePerso;
+            cursorePerso = false;
+            return valore;
+        }
+
         void Awake()
         {
             mappa = MappaGiocatore.Crea();
@@ -220,13 +232,30 @@ namespace OmbreDiBologna
 
         void Update()
         {
+            SorvegliaCursore();
             if (!InterfacciaAperta && catturaCursore.WasPressedThisFrame()) CatturaCursore(true);
         }
 
-        static void CatturaCursore(bool cattura)
+        /// <summary>
+        /// Nel browser Esc toglie il blocco senza che il tasto arrivi al gioco: se il blocco cade da solo lo segnala a
+        /// chi apre la pausa. Sul desktop, e quando il blocco l'abbiamo tolto noi, non succede niente.
+        /// </summary>
+        void SorvegliaCursore()
         {
+            var adesso = Cursor.lockState;
+            if (adesso == ultimoCursore) return;
+            if (RegoleCursore.ApriPausa(ultimoCursore, adesso, toltoDaNoi, InterfacciaAperta, Piattaforma.Browser))
+                cursorePerso = true;
+            ultimoCursore = adesso;
+            toltoDaNoi = false;
+        }
+
+        void CatturaCursore(bool cattura)
+        {
+            toltoDaNoi = !cattura;
             Cursor.lockState = cattura ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !cattura;
+            ultimoCursore = Cursor.lockState;
         }
     }
 }

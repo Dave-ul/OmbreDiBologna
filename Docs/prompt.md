@@ -9,6 +9,22 @@ altri giochi.
 Come usarli: un prompt per sessione di Claude Code, nell'ordine. Lancia il successivo solo
 quando i test del precedente passano e il commit è fatto. Il testo tra `<...>` puoi cambiarlo.
 
+Il gioco va consegnato al contest UNICAM "Informatica x Gioco" 2026/27 (requisiti e fonti in `Docs/contest-2027.md`):
+**build giocabile nel browser**, Game Design Document e video di circa 2 minuti su itch.io entro il **31 marzo 2027
+alle 23:59**. Criteri: originalità (anche grafica e suono), complessità, correttezza (niente stalli né errori),
+attinenza al tema "promozione del territorio e dei beni culturali", cura della documentazione. Ogni prompt da qui in
+poi deve funzionare anche nella build Web e non deve lasciare stalli.
+
+Calendario, sulla roadmap della Lezione 4:
+
+| Periodo | Prompt | Traguardo |
+|---|---|---|
+| inizio dicembre 2026 | 5.6 | prima build Web di prova, rischi del browser misurati |
+| dicembre 2026 - gennaio 2027 | 5.7-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
+| febbraio 2027 | 6.1-7.3 | territorio, audio, prestazioni nel browser, correttezza e playtest esterni |
+| 1-24 marzo 2027 | 7.4-8.3 | build finale almeno 7 giorni prima, GDD, pagina itch.io, video |
+| entro il 31 marzo 2027 | 8.4 | invio alla jam e verifica in incognito |
+
 ---
 
 ## Fase 0: progetto
@@ -521,7 +537,7 @@ che cambiano la risposta e riconvergono. Con i sottotitoli spenti il bando scorr
 un dialogo a metà non si salva (riparte dall'obiettivo); le scelte non cambiano la missione e Nerina non ne tiene ancora il conto;
 niente voci; scelte solo da tastiera, niente clic; ser Anselmo e i popolani non hanno battute fuori dal bando.
 
-### 5.5 Le altre missioni
+### 5.5 Le altre missioni (fatto per le missioni 2 e 3)
 ```
 Leggi Docs/design.md e Docs/storia-1506.md e costruisci le missioni 2-7 e l'epilogo con il sistema esistente. Una per
 prompt se diventa lungo. Per ognuna: quartiere e luoghi di Bologna nell'anno della missione, data e ora, obiettivi, dialoghi,
@@ -549,26 +565,179 @@ per la missione 3 il luogo della folla alla porta sta 5 m fuori dalla strada (fu
 inquadra l'arco, la folla è ferma e pesa circa 27 MB di mesh, le distanze dal papa contano tutti i cercatori e il Segui dura circa
 5 minuti.
 
+Le missioni 4-7 e l'epilogo continuano nei prompt 5.7-5.11, dopo la prova nel browser del 5.6.
+
+### 5.6 Prima build Web di prova
+```
+Leggi Docs/contest-2027.md. Il contest vuole il gioco giocabile nel browser e finora c'è solo la build Linux.
+Restiamo su Unity 6000.3.29f1 (il regolamento non impone la versione). Se manca il modulo Web per questo Editor,
+dammi un unico script per installarlo da Unity Hub e fermati finché non c'è.
+Poi:
+- script di build in Editor/Build (menu "Ombre/Build/Web" e metodo per il batchmode) con tutte le scene della
+  build, compressione Gzip con Decompression Fallback (itch.io non manda gli header di compressione) e uscita
+  in Build/Web, più uno ZIP con index.html alla radice, pronto per itch.io;
+- nel browser il pulsante Esci del menu principale sparisce (Application.Quit non fa nulla);
+- Esc nel browser toglie il blocco del puntatore: la pausa si apre anche quando lo toglie il browser e un clic
+  sul gioco lo riprende;
+- salvataggio.json e opzioni.json devono restare dopo aver ricaricato la pagina (persistentDataPath sta in
+  IndexedDB); se non restano, sincronizza con una piccola .jslib o passa a un altro archivio, con test;
+- servi la build in locale e misurala nel browser: tempo di caricamento, dimensione dello ZIP, memoria, fps in
+  Piazza Maggiore, nella fuga dal palazzo e lungo Strada Maggiore con la folla, errori in console.
+Scrivi i numeri e i problemi in Docs/contest-2027.md (sezione "Build Web") con un tetto per le prossime missioni
+(fps minimi, memoria, MB dello ZIP). Se qualcosa non regge, proponi le correzioni prima di andare avanti.
+```
+
+Fatto il 1° dicembre 2026: numeri, adattamenti al browser, tetti delle prossime missioni e problemi aperti in `Docs/contest-2027.md`
+(sezione "Build Web").
+
+### 5.7 Missione 4: Il lume dell'Asinelli
+```
+Leggi Docs/design.md, Docs/storia-1506.md e i tetti Web in Docs/contest-2027.md. Costruisci la missione 4 col
+sistema esistente: inverno 1506-1507, notte, Due Torri. Mastro Gherardo manda segnali con le lanterne dalla cima
+dell'Asinelli; Lucio scala la torre (appigli sulla torre vera, cupoletta rifatta dopo il 1505, Garisenda mozzata e
+pendente) ed elimina il segnalatore. È la lezione degli attrezzi: Nerina li insegna (coltelli, fumo, rampino) con
+dialoghi e suggerimenti dei tasti alla prima volta. Via furtiva (rampino e tetti, spegnere le lanterne di ronda)
+e via rumorosa (salita dalla scala interna tra le guardie). Nel cortile dietro San Petronio Michelangelo lavora
+alla statua del papa: si vede e si ascolta, non si tocca. Prove `-prova asinelli-*` come per le missioni 2 e 3,
+foto comprese, e verifica che la missione giri nella build Web.
+```
+
+### 5.8 Missione 5: Il Guasto
+```
+Come il 5.7, missione 5: maggio 1507, Strada San Donato. Il ritorno dei fratelli fallisce fuori dalle mura e Lucio
+non può cambiarlo. Ercole Marescotti guida la folla contro il palazzo Bentivoglio; uomini pagati dal capitano
+Ferracane cercano ciò che resta. Lucio salva tre cose a scelta tra cappella, serva e carte (obiettivi facoltativi
+che contano per il conto di Nerina) mentre il palazzo crolla a tratti, poi fugge sui tetti con la notorietà al
+massimo. Ferracane si salva. Riusa la scena del palazzo della missione 2 trasformata (crolli a tempo, fuoco e fumo
+leggeri per il Web), estendi la NavMesh della fuga oltre il cortile. Prove `-prova guasto-*`.
+```
+
+### 5.9 Missione 6: Il banco di Torrani
+```
+Come il 5.7, missione 6: 1510, giorno, Mercato di Mezzo e Piazza Maggiore, con la statua di Giulio II sopra la
+Porta Magna di San Petronio. Lucio ruba le lettere dal banco di Torrani nella folla del mercato (tende come
+nascondigli, distrazioni) e le porta a Bice, cantastorie di Piazza Maggiore, che le canta in piazza: la notorietà
+cala come quando si paga un cantastorie. Bersaglio secondario facoltativo: ser Anselmo Guarnaschi, scoperto.
+I popolani del mercato si muovono (non solo figure ferme) entro i tetti Web. Prove `-prova torrani-*`.
+```
+
+### 5.10 Missione 7: Il ritorno
+```
+Come il 5.7, missione 7, in due parti salvate a parte. Parte A, 27 maggio 1511: la folla distrugge la rocca di
+Galliera e nel caos Lucio affronta il capitano Ferracane tra le rovine, in combattimento aperto: porta in Bologna
+il combattimento delle guardie (oggi in Bologna inseguono e basta) e dai a Ferracane un duello con parate.
+Parte B, 30 dicembre 1511: la statua del papa viene tirata giù dalla facciata davanti alla piazza piena e Lucio
+chiude i conti con Torrani sui ponteggi di San Petronio, scalabili. Torrani ha già cambiato bandiera. Prove
+`-prova ritorno-*`.
+```
+
+### 5.11 Conto di Nerina ed epilogo
+```
+Il conto di Nerina: ogni missione ha almeno un momento "solo il bersaglio o anche la gente attorno" (ostaggio,
+rogo, folla da non mettere in pericolo, obiettivi facoltativi del Guasto, scelte dei dialoghi). Logica pura
+testata, salvata nel salvataggio, detta da Nerina dopo ogni missione. Epilogo, giugno 1512: i Francesi si ritirano,
+i Bentivoglio ripartono, il 13 giugno il duca di Urbino riprende la città per la Chiesa. Lucio sceglie se partire
+con i fratelli o restare con Nerina e la Compagnia; la scena e le battute cambiano col conto. Titoli di coda con
+crediti.md. Prove `-prova epilogo-*` per i due esiti e per un conto alto e uno basso.
+```
+
+### 5.12 Capitoli, comandi e prima ora di gioco
+```
+La giuria gioca nel browser e ha poco tempo. Nel menu principale aggiungi "Capitoli": le missioni già sbloccate si
+scelgono e partono dall'inizio (da Nuova partita si sbloccano in ordine; un'opzione "sblocca tutto" per la giuria,
+spiegata sulla pagina itch.io). Schermata dei comandi in pausa e nel menu, suggerimento dei tasti la prima volta che
+serve un'abilità, nessun tasto in conflitto col browser. Gioca la missione 1 da capo come un giocatore nuovo e
+correggi tutto ciò che blocca o confonde nei primi 10 minuti. Prove `-prova capitoli|comandi`.
+```
+
 ---
 
-## Fase 6: rifinitura
+## Fase 6: territorio e beni culturali
 
-### 6.1 Audio
+### 6.1 Taccuino dei luoghi
 ```
-Audio: campane di San Petronio sulle ore del ciclo giorno-notte, voci della folla, acqua
-del canale, passi diversi su mattone, coppi e legno, musica che cambia con lo stato delle
-guardie. Suoni sintetizzati da codice dove possibile, come in ProvaClaude.
-```
-
-### 6.2 Prestazioni
-```
-Profila le scene di Bologna 1506: misura frame time e draw call, usa LOD, occlusion culling,
-GPU instancing per coppi e comignoli e Graphics.RenderMeshInstanced per la folla lontana.
-Riporta i numeri prima e dopo.
+Attinenza al tema "promozione del territorio e dei beni culturali": un taccuino dei luoghi, nello stile da stampa
+dell'HUD, aperto dalla pausa e dalla pianta (M). Ogni luogo di Docs/design.md ha una scheda che si sblocca quando
+Lucio ci arriva o lo scopre da una torre: com'era nell'anno della missione, cosa è successo lì (solo fatti con fonte
+in Docs/storia-1506.md, citata in fondo alla scheda) e cosa se ne vede oggi a Bologna, con la differenza tra storico
+e inventato detta chiaramente. I luoghi scoperti si segnano sulla pianta. Testi in Dati/Luoghi/*.json validati
+come i dialoghi. Alla fine di ogni missione, una riga "Oggi puoi vedere ..." sul luogo principale. Prove
+`-prova taccuino|taccuino-pianta`, con foto.
 ```
 
-### 6.3 Build
+---
+
+## Fase 7: rifinitura
+
+### 7.1 Audio
 ```
-Build Linux in batchmode della scena di avvio e di Bologna 1506, script di build in
-Editor/Build. Elenca i bug trovati giocando la prima missione da capo a fine.
+Audio, che conta nel criterio dell'originalità: campane di San Petronio sulle ore del ciclo giorno-notte, voci
+della folla, acqua del canale, passi diversi su mattone, coppi e legno, colpi e attrezzi, musica che cambia con lo
+stato delle guardie e un tema per menu ed epilogo. Suoni sintetizzati da codice dove possibile, come in ProvaClaude;
+quelli presi altrove solo con licenza libera, scritti in crediti.md. Collega il volume delle opzioni. Nel browser
+l'audio parte solo dopo un clic: il menu principale lo chiede. Verifica nella build Web.
+```
+
+### 7.2 Prestazioni nel browser
+```
+Profila tutte le missioni nella build Web, con i tetti di Docs/contest-2027.md: frame time, draw call, memoria,
+tempo di caricamento e MB dello ZIP. Usa LOD, occlusion culling, GPU instancing per coppi e comignoli,
+Graphics.RenderMeshInstanced per la folla lontana, texture compresse, un livello di qualità per il Web. Riporta i
+numeri prima e dopo.
+```
+
+### 7.3 Correttezza e playtest
+```
+La correttezza pesa quanto l'originalità. Una prova che gioca tutte le missioni in fila, da Nuova partita
+all'epilogo, nella build Web dove si può e in Play altrimenti, e si ferma al primo stallo (obiettivo che non avanza,
+Lucio bloccato, dialogo senza uscita, salvataggio che riparte male). Rileggi i limiti scritti in questo documento e
+correggi tutti quelli che il giocatore vede o che bloccano. Preparami un modulo di playtest di una pagina per
+persone esterne (cosa provare, cosa annotare) e, con i loro appunti, correggi i bug in ordine di gravità.
+```
+
+### 7.4 Build finale
+```
+Entro il 24 marzo 2027 (7 giorni prima della scadenza): build Web finale e build Linux con lo script di
+Editor/Build, numero di versione nel menu, ZIP per itch.io controllato (index.html alla radice, nessuna cartella in
+mezzo). Riprova nel browser in finestra in incognito: avvio, una missione intera, salvataggio dopo il ricaricamento.
+```
+
+---
+
+## Fase 8: consegna al contest
+
+### 8.1 Game Design Document
+```
+Scrivi Docs/GDD.md (poi esportato in PDF) partendo da Docs/design.md e rispondendo a tutte le domande guida della
+Lezione 3 (elenco in Docs/contest-2027.md): tema in una frase, tre pilastri, genere, pubblico e classificazione,
+caratteristiche uniche, meccaniche, progressione dal tutorial all'epilogo, punto di vista del giocatore, comandi,
+stile artistico con immagini dalle prove foto, suono, storia, monetizzazione (nessuna: gioco gratuito per il
+contest), piattaforme e tecnologie, team e ruoli (il gruppo è di <3-5 persone: nomi e ruoli>), piano di sviluppo
+e rischi, titolo. Aggiungi una sezione sul territorio: luoghi, fonti storiche, cosa è inventato. Dichiara l'uso di
+strumenti di AI (codice e testi) come chiede itch.io.
+```
+
+### 8.2 Pagina itch.io
+```
+Prepara i materiali della pagina itch.io: copertina e 5-6 screenshot dalle prove foto, descrizione breve con
+genere, piattaforma, pubblico e tema, comandi, come usare "Capitoli" e "sblocca tutto", crediti e dichiarazione
+dell'uso di AI. Dammi in un unico elenco i passi da fare a mano su itch.io (tipo HTML, ZIP, gioco nel browser,
+GDD, video, pagina pubblica) secondo la Lezione 4.
+```
+
+### 8.3 Video di presentazione
+```
+Video di circa 2 minuti con la struttura del pitch della Lezione 3: titolo e slogan, poi piattaforma, pubblico e
+genere, concetto, gameplay mostrato (furtività, tetti, una missione), Bologna 1506 e il taccuino dei luoghi, team.
+Mostrare più che dire. Scrivi il copione con i tempi, registra le inquadrature in Play con Unity Recorder e prove
+pilotate, monta con ffmpeg con sottotitoli e musica del gioco. Caricalo dove si apre senza permessi.
+```
+
+### 8.4 Invio
+```
+Dal 1° marzo 2027: Join jam e "Submit your game" su https://itch.io/jam/informatica-x-gioco-2027 col progetto
+pubblico. Controlla in finestra in incognito che gioco, GDD e video si aprano e che il progetto compaia tra le
+submission. Da quel momento si aggiorna solo lo ZIP in Edit game → Uploads, senza un nuovo invio. Facoltativo il
+premio social: foto del team con immagini del gioco su Instagram con @unicamente_informatica e
+#informaticaxgiocounicam2027 #<nomegruppo>, entro il 31 marzo.
 ```

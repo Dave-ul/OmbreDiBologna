@@ -67,6 +67,7 @@ namespace OmbreDiBologna
         void Awake()
         {
             agente = GetComponent<NavMeshAgent>();
+            AgenteNavMesh.Prepara(agente);
             andatura = new Andatura(config, faseIniziale);
             imbardataRiposo = transform.eulerAngles.y;
         }

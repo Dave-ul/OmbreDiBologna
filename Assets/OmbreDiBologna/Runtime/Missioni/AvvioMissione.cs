@@ -16,7 +16,8 @@ namespace OmbreDiBologna
     }
 
     /// <summary>
-    /// All'avvio di Bologna 1506 sceglie la missione (riga di comando, poi menu, poi salvataggio, altrimenti la prima),
+    /// All'avvio di Bologna 1506 sceglie la missione (riga di comando, poi parametro dell'indirizzo nel browser, poi menu,
+    /// poi salvataggio, altrimenti la prima),
     /// accende solo il suo allestimento, porta Lucio al punto di partenza e l'orologio all'ora della missione. A missione
     /// riuscita salva la successiva all'indice zero e ricarica la scena; dopo l'ultima resta lì.
     /// </summary>
@@ -48,7 +49,7 @@ namespace OmbreDiBologna
 
         void Start()
         {
-            id = SceltaMissione.Scegli(RichiestaDaRigaDiComando() ?? Richiesta, DalSalvataggio(), MissioniDelGioco.Ordine);
+            id = SceltaMissione.Scegli(RichiestaIniziale(), DalSalvataggio(), MissioniDelGioco.Ordine);
             foreach (var allestimento in allestimenti)
                 if (allestimento != null && allestimento.Radice != null)
                     allestimento.Radice.gameObject.SetActive(allestimento.Missione != null && allestimento.Missione.Id == id);
@@ -140,6 +141,14 @@ namespace OmbreDiBologna
             }
             return FindAnyObjectByType<GestoreMissione>(FindObjectsInactive.Include);
         }
+
+        /// <summary>
+        /// La missione chiesta da fuori: prima la riga di comando, poi <c>?missione=&lt;id&gt;</c> nell'indirizzo della
+        /// pagina (nel browser non c'è una riga di comando, e vale una volta sola: dopo il passaggio alla successiva la
+        /// scena si ricarica con lo stesso indirizzo), poi quella scelta dal menu.
+        /// </summary>
+        static string RichiestaIniziale()
+            => RichiestaDaRigaDiComando() ?? RichiestaUrl.MissioneIniziale(Application.absoluteURL) ?? Richiesta;
 
         static string RichiestaDaRigaDiComando()
         {

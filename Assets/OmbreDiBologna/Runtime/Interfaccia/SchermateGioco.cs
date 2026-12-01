@@ -45,6 +45,8 @@ namespace OmbreDiBologna
 
         void Start()
         {
+            // Anche entrando direttamente in una scena di gioco (prove con -misura) la misura deve partire.
+            MisuraPrestazioni.AvviaSeRichiesta();
             if (lucio == null) lucio = FindAnyObjectByType<ControlloreLucio>();
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (mappa == null) mappa = FindAnyObjectByType<MappaLucio>();
@@ -63,7 +65,9 @@ namespace OmbreDiBologna
             albero.Q<Button>("opzioni").clicked += ApriOpzioni;
             voceSalva.clicked += SuSalva;
             albero.Q<Button>("menu").clicked += TornaAlMenu;
-            albero.Q<Button>("esci").clicked += Esci;
+            var esci = albero.Q<Button>("esci");
+            if (Piattaforma.EsciDisponibile(Application.platform)) esci.clicked += Esci;
+            else esci.style.display = DisplayStyle.None;
             voceMappa.style.display = mappa != null ? DisplayStyle.Flex : DisplayStyle.None;
             voceSalva.style.display = salvataggio != null ? DisplayStyle.Flex : DisplayStyle.None;
             NascondiPausa();
@@ -73,6 +77,9 @@ namespace OmbreDiBologna
         {
             if (comandi == null) return;
             comandi.InterfacciaAperta = stato.Aperta;
+            // Nel browser Esc toglie il puntatore senza che il tasto arrivi: la pausa si apre lo stesso.
+            // Il blocco c'era prima che il browser lo togliesse: Riprendi lo rimette, col clic che chiude la pausa.
+            if (comandi.ConsumaCursorePerso() && stato.InGioco) ApriPausa(CursorLockMode.Locked);
             var indietro = comandi.ConsumaIndietro();
             var apriMappa = comandi.ConsumaMappa();
             switch (stato.Schermata)
@@ -100,9 +107,15 @@ namespace OmbreDiBologna
         }
 
         /// <summary>Apre la pausa (Esc, o la voce Riprendi allo contrario): la usano anche le prove.</summary>
-        public void ApriPausa()
+        public void ApriPausa() => ApriPausa(Cursore.lockState);
+
+        /// <summary>
+        /// Apre la pausa col cursore da rimettere: quello che c'è ora, oppure Catturato quando a toglierlo è stato il
+        /// browser (così Riprendi lo riprende con il clic che l'ha chiusa).
+        /// </summary>
+        void ApriPausa(CursorLockMode cursoreDaRipristinare)
         {
-            if (!stato.Apri(SchermataGioco.Pausa, Time.timeScale, Cursore.lockState, Cursore.visible)) return;
+            if (!stato.Apri(SchermataGioco.Pausa, Time.timeScale, cursoreDaRipristinare, Cursore.visible)) return;
             if (esito != null) esito.text = "";
             Applica();
         }
