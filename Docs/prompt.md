@@ -19,11 +19,15 @@ Calendario, sulla roadmap della Lezione 4:
 
 | Periodo | Prompt | Traguardo |
 |---|---|---|
-| inizio dicembre 2026 | 5.6 | prima build Web di prova, rischi del browser misurati |
-| dicembre 2026 - gennaio 2027 | 5.7-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
-| febbraio 2027 | 6.1-7.3 | territorio, audio, prestazioni nel browser, correttezza e playtest esterni |
-| 1-24 marzo 2027 | 7.4-8.3 | build finale almeno 7 giorni prima, GDD, pagina itch.io, video |
-| entro il 31 marzo 2027 | 8.4 | invio alla jam e verifica in incognito |
+| inizio dicembre 2026 | 5.6 (fatto), 5.7, 6.1-6.2 | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
+| dicembre 2026 - gennaio 2027 | 5.8-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
+| febbraio 2027 | 7.1-8.5 | dettagli grafici di edifici e personaggi, poi ottimizzazioni misurate |
+| fine febbraio 2027 | 9.1-10.1 | territorio e audio |
+| 1-24 marzo 2027 | 10.2-11.3 | correttezza e playtest esterni, build finale almeno 7 giorni prima, GDD, pagina itch.io, video |
+| entro il 31 marzo 2027 | 11.4 | invio alla jam e verifica in incognito |
+
+L'ordine di esecuzione è quello del calendario, non quello dei numeri: la Fase 6 (altezze) si lancia subito dopo il 5.7
+e prima del 5.8.
 
 ---
 
@@ -604,7 +608,7 @@ foto comprese, e verifica che la missione giri nella build Web.
 
 ### 5.8 Missione 5: Il Guasto
 ```
-Come il 5.7, missione 5: maggio 1507, Strada San Donato. Il ritorno dei fratelli fallisce fuori dalle mura e Lucio
+Come il 5.7, con le altezze di Docs/altezze-1506.md (vale anche per i prompt che seguono), missione 5: maggio 1507, Strada San Donato. Il ritorno dei fratelli fallisce fuori dalle mura e Lucio
 non può cambiarlo. Ercole Marescotti guida la folla contro il palazzo Bentivoglio; uomini pagati dal capitano
 Ferracane cercano ciò che resta. Lucio salva tre cose a scelta tra cappella, serva e carte (obiettivi facoltativi
 che contano per il conto di Nerina) mentre il palazzo crolla a tratti, poi fugge sui tetti con la notorietà al
@@ -652,9 +656,192 @@ correggi tutto ciò che blocca o confonde nei primi 10 minuti. Prove `-prova cap
 
 ---
 
-## Fase 6: territorio e beni culturali
+## Fase 6: altezze degli edifici
 
-### 6.1 Taccuino dei luoghi
+Oggi la pianta è in scala 0,5 (`ConfigPianta.Scala`) ma le altezze sono in metri veri: le strade sono larghe la metà
+mentre case, palazzi e chiese restano alti uguali, e i luoghi in scala "pianta" di `luoghi-1506.tsv` hanno la base
+dimezzata e l'altezza piena (San Petronio: base di circa 33x67 m, 45 m di altezza). Le torri e i campanili hanno
+l'altezza di oggi, non quella del 1506 (lo dice la nota di `torri-1506.tsv`), e le case hanno 2-4 piani da
+`ConfigIsolati` senza fonte. Questa fase va lanciata dopo il 5.7 e prima del 5.8: cambiare le altezze dopo le missioni
+5-7 romperebbe percorsi, appigli e prove di sette missioni invece che di quattro.
+
+### 6.1 Accertamento delle altezze
+```
+Leggi Docs/storia-1506.md, i file Dati/*-1506.tsv, ConfigPianta, ConfigIsolati, ConfigCitta e ConfigLuoghi.
+Questo prompt accerta e propone: non toccare ancora builder e scene.
+Scrivi Dati/altezze-1506.tsv (una riga per luogo, torre, campanile, porta o categoria di edificio, con altezza
+nel 1506, altezza di oggi, piani, fonte e certezza: misurata, da fonte storica o stimata con la ragione) e
+Docs/altezze-1506.md che lo spiega. Cerca su Internet e metti la fonte accanto a ogni numero:
+- luoghi, torri e campanili com'erano nel 1506, non oggi: chi è stato abbassato, mozzato, rialzato o finito
+  dopo (San Petronio: quanto era lunga la chiesa nel 1506 e come era coperta la navata prima delle volte del
+  Seicento; torri gentilizie abbassate o cadute; Asinelli con la cupoletta; torre dei Bentivoglio; campanili
+  e loro celle);
+- case: piani e altezze tipiche nel 1506 per zona (centro, strade maggiori, vicino alle mura, lungo i canali),
+  altezza dei portici dagli statuti (il minimo di 7 piedi bolognesi del 1288 e ciò che si costruiva davvero),
+  altezza di piano terra, piani alti e sottotetti; molte case sono state sopraelevate dopo il Cinquecento,
+  quindi l'altezza di oggi è un massimo, non il valore del 1506;
+- mura, porte, torresotti, casseri, conventi, chiostri, mulini e tintorie;
+- fonti utili: Docs/storia-1506.md, veduta vaticana del 1575 (contando i piani delle case nelle vie note),
+  dati aperti sulle altezze di oggi (OpenStreetMap height e building:levels, Comune di Bologna, DBTR della
+  Regione Emilia-Romagna) se esistono e la licenza lo permette, studi sull'edilizia medievale bolognese.
+Poi il problema della scala: misura nel gioco il rapporto tra altezza delle facciate e larghezza della strada in
+<Strada Maggiore, Strada San Donato, il Mercato di Mezzo, un vicolo stretto> e in Piazza Maggiore, confrontalo con
+quello vero e proponi in una tabella due o tre soluzioni (per esempio pianta a scala più alta, altezze ridotte
+con un minimo umano per piani e portici, scale diverse per strade e isolati), con pro e contro per parkour e
+salti tra tetti, vista delle guardie (30° sopra gli occhi), raggio delle torri di osservazione, resa visiva e
+peso nel Web. Lucio resta alto 1,8 m e gli appigli restano a misura d'uomo. Fermati e chiedimi quale scegliere.
+```
+
+### 6.2 Altezze nel gioco
+```
+Leggi Docs/altezze-1506.md. Soluzione scelta per la scala: <soluzione>. Porta le altezze nel gioco:
+- i builder leggono piani e altezze da Dati/altezze-1506.tsv (per luogo, torre, campanile, porta, categoria e
+  zona) invece che da intervalli senza fonte; validazione del file all'avvio del builder come gli altri .tsv;
+- la scala scelta vale in modo coerente per pianta, luoghi e torri: niente più basi in scala con altezze piene;
+- logica pura testata, più un test che confronta ogni edificio generato con la sua riga e la sua tolleranza.
+Ricostruisci tutte le scene e rifai le prove che dipendono dalle altezze: arrampicata e appigli, corsa sui
+tetti e salti tra case, tuffi e danni da caduta, attacco dall'alto, vista delle guardie, raggio delle torri di
+osservazione e nebbia della pianta, NavMesh, le prove delle missioni 1-4 (missione-*, fuga-*, papa-*, asinelli-*) e la
+misura Web delle quattro missioni. Correggi le posizioni fisse rotte dal cambio (tetti dei tintori, partenze sui colmi,
+nascondigli). Foto prima e dopo dalle stesse inquadrature (Piazza Maggiore, Due Torri, Strada Maggiore, vista
+dall'Asinelli) in Docs/altezze-1506.md, accanto a un ritaglio della veduta del 1575 se la licenza lo permette.
+Aggiorna le note dei prompt già fatti che citano altezze cambiate.
+```
+
+---
+
+## Fase 7: dettagli grafici
+
+L'originalità della grafica conta nel giudizio, e oggi città e persone sono fatte di primitive: case a scatola, figure
+di cilindri e sfere senza animazioni vere (limiti scritti nei prompt 3.2, 4.1, 4.2 e 4.3). La fase arriva dopo l'alpha e
+prima delle ottimizzazioni, che la misurano. Regole per tutti i prompt: stile unico e riconoscibile, niente preso da altri
+giochi; ogni dettaglio storico verificato in Docs/storia-1506.md o con una fonte nuova, quello inventato detto come tale;
+grafica generata da codice dove si può, il resto solo con licenza libera (CC0 o CC-BY) scritta in crediti.md; tetti Web di
+Docs/contest-2027.md rispettati e misurati alla fine di ogni prompt; collider e appigli invariati, salvo quelli nuovi
+aggiunti di proposito.
+
+### 7.1 Guida di stile e materiali
+```
+Scrivi Docs/stile-grafico.md (al massimo 2 pagine, con immagini dalle prove foto): una direzione artistica unica per
+Ombre di Bologna, coerente con l'HUD da stampa del Cinquecento (per esempio low poly con colori pieni e texture
+dipinte, non realismo), palette di mattone, ocra, cotto, macigno, legno e colori delle tinture, resa con la luce del
+ciclo giorno-notte. Fissa un bilancio Web per categoria (triangoli e materiali per casa, luogo e figura, MB di
+texture) partendo dai tetti di Docs/contest-2027.md. Poi crea la base comune: texture generate da codice e salvate
+come asset (mattone a vista con i corsi, intonaco, cotto, coppi, legno, macigno, selciato, terra battuta, acqua),
+un trim sheet per cornici e marcapiani e un atlante per gli edifici, con materiali URP compatibili con lo SRP
+Batcher. Generazione pura, testata e ripetibile con un seme. Foto prima e dopo delle tre missioni.
+```
+
+### 7.2 Dettagli degli edifici
+```
+Leggi Docs/stile-grafico.md, Docs/altezze-1506.md e Docs/storia-1506.md. Arricchisci il generatore di isolati, le
+mura e i luoghi con dettagli del 1506; per ogni tipo di dettaglio una riga in Docs/stile-grafico.md con la fonte o
+"tipico, stimato":
+- facciate: finestre di più tipi (ad arco acuto e ribassato, bifore, con inferriate, scuri di legno), cornici
+  e marcapiani in cotto, davanzali, buche pontaie, porte di bottega col banco, insegne, intonaci scrostati e
+  mattone a vista, case con lo sporto su mensole di legno;
+- portici: colonne di legno, mattone o macigno secondo la via, capitelli semplici, volte o soffitti a travi;
+- tetti: coppi in file irregolari, comignoli di più forme, altane, abbaini, grondaie;
+- palazzi e luoghi: merli, beccatelli, finestre crociate, stemmi dipinti (inventati per l'Ordine e la Compagnia,
+  storici solo con fonte), il cantiere di San Petronio con ponteggi, argani e pietre in attesa;
+- strade e canali: selciato e terra battuta, lavatoi, ponticelli, gradini sull'acqua, vasche e stenditoi dei
+  tintori, panni stesi, botti, carri, pozzi, edicole votive con i lumi del 2.9;
+- varianti per stagione e anno (neve sui tetti d'inverno, macerie del Guasto, statua di Giulio II dal 1508).
+Varietà da semi per isolato, uguale a ogni build. I dettagli piccoli stanno nelle mesh unite d'isolato e solo nel
+LOD vicino. Misura prima e dopo: MB delle scene e dello ZIP, fps e heap con ?misura=1 nelle missioni 1-3.
+```
+
+### 7.3 Personaggi
+```
+Rifai le figure di tutti i personaggi, oggi di primitive, con un unico costruttore di figure, così il cambio vale in
+ogni scena e missione. Modelli low poly con scheletro umanoide, generati da codice o da basi con licenza libera, e
+vesti del 1506-1512 verificate con fonti (per esempio le pale di Lorenzo Costa e Francesco Francia per i Bentivoglio,
+scritte in Docs/stile-grafico.md):
+- Lucio riconoscibile anche da lontano per sagoma e colore, con veste da popolano, mantello corto e berretta:
+  niente cappucci, lame al polso o altri richiami a saghe esistenti;
+- Nerina da tintora, con grembiule e mani macchiati dei colori delle vasche;
+- guardie dell'Ordine del Torrione con divisa e stemma inventati, il capitano Ferracane distinguibile, gli uomini
+  pagati diversi dalle guardie;
+- personaggi storici solo come li descrivono le fonti (Giulio II, Michelangelo, Ercole Marescotti, i Bentivoglio):
+  per esempio controlla da quando Giulio II porta la barba;
+- popolani con varianti di corpo, viso, veste, copricapo e colori da semi: uomini, donne, anziani, mestieri del
+  mercato e dei canali.
+LOD: figura piena vicino, semplice a media distanza, sagoma lontana pronta per le istanze della Fase 8. Test sul
+costruttore (stesso seme, stessa figura; bilancio di triangoli e materiali rispettato) e foto di tutti i tipi.
+```
+
+### 7.4 Animazioni ed effetti
+```
+Animazioni vere per le figure del 7.3: camminata, corsa, accovacciata, arrampicata e salita sui bordi, salti, tuffo
+e nuoto, attacco, parata, schivata, colpito, caduta, attacchi silenziosi, lancio, chinarsi a raccogliere monete,
+gesti dei dialoghi e del cantastorie, guardie accecate che tossiscono e si coprono gli occhi. Animator guidato
+dagli stati delle macchine pure già testate, senza logica dentro l'Animator, con il passo dei piedi legato alla
+velocità. Effetti leggeri per il Web: fumo che si gonfia e si dissolve, corda del rampino che oscilla, schizzi
+nell'acqua, scintille della parata, polvere delle cadute, fuoco e fumo del Guasto. Correggi i limiti scritti nei
+prompt 3.2-4.3 che riguardano l'aspetto. Rifai tutte le prove Play (stessi tempi e stessi esiti) e fai una GIF per
+ogni animazione; misura la memoria delle animazioni e gli fps con la folla.
+```
+
+---
+
+## Fase 8: ottimizzazioni
+
+Dopo i dettagli grafici e prima dei playtest. I tetti sono quelli di Docs/contest-2027.md (sezione "Build Web"), con un
+obiettivo in più: girare su un portatile con GPU integrata, problema aperto del 5.6. Ogni prompt riporta i numeri prima e
+dopo con `?misura=1` nelle stesse missioni e inquadrature, e se un'ottimizzazione cambia ciò che si vede o come si gioca,
+foto e prove lo mostrano.
+
+### 8.1 Profilo e bilancio
+```
+Profila il menu e tutte le missioni nella build Web (development build con il Profiler collegato) e in Play: frame
+time di CPU e GPU, draw call, SetPass, batch dello SRP Batcher, triangoli, luci per oggetto, ombre, GC Alloc per
+fotogramma, memoria per categoria (mesh, texture, audio, animazioni), tempo di caricamento delle scene, MB dello ZIP
+per cartella. Aggiungi a MisuraPrestazioni draw call e triangoli se servono. Scrivi in Docs/contest-2027.md una
+tabella delle dieci cause di costo più grandi, con il guadagno stimato di ognuna, e l'ordine dei prompt 8.2-8.5 che
+ne segue. Aggiungi un tetto per una GPU integrata: misura a risoluzione ridotta e chiedi una prova su un portatile
+vero ai playtest.
+```
+
+### 8.2 Città
+```
+LOD sulle mesh d'isolato e sui luoghi (dettagli fini solo vicino, isolati lontani come blocchi semplici con il colore
+giusto), occlusion culling cotto nelle scene dei quartieri, distanza di vista legata alla nebbia, GPU instancing o
+Graphics.RenderMeshInstanced per coppi, comignoli, lumi votivi, banchi e oggetti ripetuti, ombre con distanza delle
+cascate e proiettori scelti, poche luci vere vicino a Lucio e gli altri lumi come sola emissione. Materiali condivisi
+e compatibili con lo SRP Batcher. Numeri prima e dopo per ogni voce; scarta le voci che non guadagnano.
+```
+
+### 8.3 Personaggi e logica
+```
+Folla lontana in istanze senza Animator (Graphics.RenderMeshInstanced con pose o animazione nel vertex shader),
+Animator con culling fuori vista, LOD delle figure. Logica: raycast di vista delle guardie distribuiti su più
+fotogrammi con un budget, agenti NavMesh fermi lontano da Lucio, zero allocazioni per fotogramma nel gioco normale
+(una prova che misura il GC Alloc), Update raggruppati dove servono. Le prove di guardie, folla e missioni restano
+verdi con gli stessi tempi.
+```
+
+### 8.4 Peso e caricamento
+```
+Riduci lo ZIP e l'avvio: texture compresse per il Web con dimensioni massime per categoria, compressione delle mesh,
+audio Vorbis mono dove basta, shader inutili tolti (anche quelli degli avvisi URP in console), managed stripping e
+IL2CPP ottimizzato per la dimensione, scene caricate solo quando servono, schermata di caricamento con avanzamento.
+Valuta di generare le mesh della città nel browser dai dati invece di scaricarle: misura tempo di generazione,
+memoria e ZIP e scegli coi numeri. Misura il caricamento con la rete limitata del browser a <20> Mbit/s.
+```
+
+### 8.5 Qualità adattiva
+```
+Livelli di qualità Basso, Medio e Alto (ombre, distanza di vista, LOD, densità della folla, post-processing,
+risoluzione di rendering) nelle opzioni, salvati in opzioni.json. Al primo avvio il livello si sceglie da solo con
+una misura breve; in gioco scende di uno se gli fps restano sotto <45> per <5> s, con un avviso nei sottotitoli.
+Logica pura testata. Rimisura tutte le missioni a ogni livello e aggiorna tabella e tetti in Docs/contest-2027.md.
+```
+
+---
+
+## Fase 9: territorio e beni culturali
+
+### 9.1 Taccuino dei luoghi
 ```
 Attinenza al tema "promozione del territorio e dei beni culturali": un taccuino dei luoghi, nello stile da stampa
 dell'HUD, aperto dalla pausa e dalla pianta (M). Ogni luogo di Docs/design.md ha una scheda che si sblocca quando
@@ -667,9 +854,9 @@ come i dialoghi. Alla fine di ogni missione, una riga "Oggi puoi vedere ..." sul
 
 ---
 
-## Fase 7: rifinitura
+## Fase 10: rifinitura
 
-### 7.1 Audio
+### 10.1 Audio
 ```
 Audio, che conta nel criterio dell'originalità: campane di San Petronio sulle ore del ciclo giorno-notte, voci
 della folla, acqua del canale, passi diversi su mattone, coppi e legno, colpi e attrezzi, musica che cambia con lo
@@ -678,15 +865,7 @@ quelli presi altrove solo con licenza libera, scritti in crediti.md. Collega il 
 l'audio parte solo dopo un clic: il menu principale lo chiede. Verifica nella build Web.
 ```
 
-### 7.2 Prestazioni nel browser
-```
-Profila tutte le missioni nella build Web, con i tetti di Docs/contest-2027.md: frame time, draw call, memoria,
-tempo di caricamento e MB dello ZIP. Usa LOD, occlusion culling, GPU instancing per coppi e comignoli,
-Graphics.RenderMeshInstanced per la folla lontana, texture compresse, un livello di qualità per il Web. Riporta i
-numeri prima e dopo.
-```
-
-### 7.3 Correttezza e playtest
+### 10.2 Correttezza e playtest
 ```
 La correttezza pesa quanto l'originalità. Una prova che gioca tutte le missioni in fila, da Nuova partita
 all'epilogo, nella build Web dove si può e in Play altrimenti, e si ferma al primo stallo (obiettivo che non avanza,
@@ -695,7 +874,7 @@ correggi tutti quelli che il giocatore vede o che bloccano. Preparami un modulo 
 persone esterne (cosa provare, cosa annotare) e, con i loro appunti, correggi i bug in ordine di gravità.
 ```
 
-### 7.4 Build finale
+### 10.3 Build finale
 ```
 Entro il 24 marzo 2027 (7 giorni prima della scadenza): build Web finale e build Linux con lo script di
 Editor/Build, numero di versione nel menu, ZIP per itch.io controllato (index.html alla radice, nessuna cartella in
@@ -704,9 +883,9 @@ mezzo). Riprova nel browser in finestra in incognito: avvio, una missione intera
 
 ---
 
-## Fase 8: consegna al contest
+## Fase 11: consegna al contest
 
-### 8.1 Game Design Document
+### 11.1 Game Design Document
 ```
 Scrivi Docs/GDD.md (poi esportato in PDF) partendo da Docs/design.md e rispondendo a tutte le domande guida della
 Lezione 3 (elenco in Docs/contest-2027.md): tema in una frase, tre pilastri, genere, pubblico e classificazione,
@@ -717,7 +896,7 @@ e rischi, titolo. Aggiungi una sezione sul territorio: luoghi, fonti storiche, c
 strumenti di AI (codice e testi) come chiede itch.io.
 ```
 
-### 8.2 Pagina itch.io
+### 11.2 Pagina itch.io
 ```
 Prepara i materiali della pagina itch.io: copertina e 5-6 screenshot dalle prove foto, descrizione breve con
 genere, piattaforma, pubblico e tema, comandi, come usare "Capitoli" e "sblocca tutto", crediti e dichiarazione
@@ -725,7 +904,7 @@ dell'uso di AI. Dammi in un unico elenco i passi da fare a mano su itch.io (tipo
 GDD, video, pagina pubblica) secondo la Lezione 4.
 ```
 
-### 8.3 Video di presentazione
+### 11.3 Video di presentazione
 ```
 Video di circa 2 minuti con la struttura del pitch della Lezione 3: titolo e slogan, poi piattaforma, pubblico e
 genere, concetto, gameplay mostrato (furtività, tetti, una missione), Bologna 1506 e il taccuino dei luoghi, team.
@@ -733,7 +912,7 @@ Mostrare più che dire. Scrivi il copione con i tempi, registra le inquadrature 
 pilotate, monta con ffmpeg con sottotitoli e musica del gioco. Caricalo dove si apre senza permessi.
 ```
 
-### 8.4 Invio
+### 11.4 Invio
 ```
 Dal 1° marzo 2027: Join jam e "Submit your game" su https://itch.io/jam/informatica-x-gioco-2027 col progetto
 pubblico. Controlla in finestra in incognito che gioco, GDD e video si aprano e che il progetto compaia tra le

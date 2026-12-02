@@ -120,7 +120,7 @@ non c'è nessuna eccezione e nessun errore NavMesh; restano avvisi innocui: shad
 l'AudioContext che parte solo dopo un gesto e l'invito a mandare `Content-Encoding: gzip`. In finestra 3840x2160 la
 missione 3 resta a 60 fps; col solo rendering software (SwiftShader, nessuna GPU) fa circa 3 fps, quindi una GPU serve.
 
-Tetti per le missioni 4-7 (e per la 7.2, che li rimisura): ZIP sotto 100 MB (itch.io accetta giochi HTML fino a 500 MB
+Tetti per le missioni 4-7 (e per la Fase 8 di ottimizzazioni, che li rimisura): ZIP sotto 100 MB (itch.io accetta giochi HTML fino a 500 MB
 estratti, 1000 file e 200 MB per file, ma il caricamento conta per i giurati); heap wasm sotto 700 MB (massimo
 impostato 2048); fps medio almeno 55 e fotogramma peggiore almeno 25 fps nella misura qui sopra; zero eccezioni e zero
 errori NavMesh in console. Ogni missione nuova si misura con `?misura=1&missione=<id>`.
