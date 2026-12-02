@@ -44,8 +44,8 @@ MonoBehaviour:
   AltezzaVoltone: 9
   ProfonditaRocchetta: 3
   AltezzaRocchetta: 4.5
-  LatoCupoletta: 4
-  AltezzaCupoletta: 4
+  LatoCupoletta: 2.2
+  AltezzaCupoletta: 1.6
   StrapiomboGarisenda: 3.22
   AzimutPendenzaGarisenda: 112
   Cortili: 5

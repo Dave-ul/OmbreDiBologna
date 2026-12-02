@@ -1,0 +1,51 @@
+{
+  "id": "nerina-asinelli",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "luce",
+  "nodi": [
+    {
+      "id": "luce",
+      "chi": "nerina",
+      "testo": "Ho visto la luce spegnersi lassù. Per un poco la città è stata cieca, e nessuno ha guardato giù.",
+      "secondi": 8,
+      "prossimo": "segnali"
+    },
+    {
+      "id": "segnali",
+      "chi": "lucio",
+      "testo": "Gherardo non manda più segnali. Ma i miei fratelli aspettano fuori dalle mura, e le lanterne non erano per noi.",
+      "secondi": 8,
+      "prossimo": "notte"
+    },
+    {
+      "id": "notte",
+      "chi": "nerina",
+      "testo": "Stanotte nessuno saprà quante lanterne erano accese. Domani lo sapranno, e allora vorranno sapere chi è salito.",
+      "secondi": 9,
+      "prossimo": "michelangelo"
+    },
+    {
+      "id": "michelangelo",
+      "chi": "lucio",
+      "testo": "E Michelangelo? Era dietro la chiesa con la cera calda.",
+      "secondi": 5,
+      "prossimo": "statua"
+    },
+    {
+      "id": "statua",
+      "chi": "nerina",
+      "testo": "Lavora alla statua del papa e non sa niente di noi. Meglio così: chi guarda il papa non guarda i tetti.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Adesso scendi e non farti vedere con un coltello in mano. La neve coprirà le tracce prima che faccia giorno.",
+      "secondi": 8
+    }
+  ]
+}

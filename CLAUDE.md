@@ -340,6 +340,27 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova papa-furtiva|papa-cor
 -cartella-dati <temp> -foto /tmp/claude-1000/foto-papa -uscita <file>` (scrive `01-porta-folla`, `02-accoglienza`,
 `03-corteo-strada`, `04-vicolo-nerina`, `05-corteo-dallalto`).
 
+Missione 4 (prompt 5.7): "Il lume dell'Asinelli" (7 gennaio 1507, notte) sta in `MissioniDelGioco.IlLumeDellAsinelli`;
+`PianoMissioneAsinelli` mette il cortile dietro San Petronio, Michelangelo alla bottega, Nerina oltre la rocchetta e la
+cima a 97,2 m. Otto obiettivi: il cortile (Raggiungi, 5 m), l'ascolto di Michelangelo (Ascolta, 6 m, dialogo
+`michelangelo`), Nerina alle Due Torri (4 m), la lezione degli attrezzi (Parla, dialogo `nerina-attrezzi`), la salita
+(3 m), l'eliminazione di Gherardo, la fuga dalla cima e il dialogo dopo la discesa (`nerina-asinelli`).
+`MissioneAsinelli` monta Michelangelo alla statua del papa abbozzata (materiale `Missione_Cera`, bottega e statua senza
+collider), Nerina con le lanterne, la rocchetta e la salita a tratti: la torre è un blocco pieno, senza vano scala,
+quindi si sale per tratti con la porta della rocchetta e tre pianerottoli fuori dal muro, ognuno aperto con E solo dopo
+le guardie del tratto (`InterazioneScala`). Gherardo è una `Guardia` con `BersaglioGuardia` sulla cima; le lanterne di
+ronda sono `LanternaDiRonda`/`LanternaRonda`/`SpegniLanterna`, con `ConfigLanterne`; i segnali di Gherardo (lanterne
+grosse, raggio 28 m, intensità 5) non si spengono con la ronda. `SuggerimentiLucio` dice una volta sola i tasti degli
+attrezzi (`SuggerimentiAttrezzi`) su `HudLucio`. In `Bologna 1506` Lucio ha `CombattimentoLucio` (F attacca, R para, Alt
+schiva, X cambia arma; la rumorosa è lecita). La notte è più leggibile in `ConfigAtmosfera` (luna 0,9 e lanterne 4,5/12 m,
+vale anche per la missione 2). La NavMesh è `Generati/NavMesh/Bologna1506_Asinelli.asset`. Prove 5.7:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova asinelli-furtiva|asinelli-rumorosa|asinelli-perso -missione
+il-lume-dell-asinelli -cartella-dati <temp> -uscita <file>`; `-prova asinelli-foto -missione il-lume-dell-asinelli
+-cartella-dati <temp> -foto /tmp/claude-1000/foto-asinelli -uscita <file>` (scrive `01-cortile-michelangelo` ...
+`06-dallalto`). I glifi del font si preriscaldano all'avvio (`CaratteriHud`, `HudLucio`) e la misura scrive le righe
+`[Misura] lento`/`gc` (`DatiLento`).
+
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
 manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice

@@ -26,7 +26,7 @@ namespace OmbreDiBologna.Editor
     /// -prova &lt;nome&gt; -uscita &lt;file&gt; [-cartella-dati &lt;cartella&gt;] [-foto &lt;cartella&gt;].
     /// </summary>
     [InitializeOnLoad]
-    public static class ProvaMissione
+    public static partial class ProvaMissione
     {
         const string ChiaveProva = "OmbreDiBologna.ProvaMissione";
         const string ChiaveUscita = "OmbreDiBologna.ProvaMissione.Uscita";
@@ -53,8 +53,13 @@ namespace OmbreDiBologna.Editor
         const string PapaRumorosa = "papa-rumorosa";
         const string PapaPerso = "papa-perso";
         const string PapaFoto = "papa-foto";
+        const string AsinelliFurtiva = "asinelli-furtiva";
+        const string AsinelliRumorosa = "asinelli-rumorosa";
+        const string AsinelliPerso = "asinelli-perso";
+        const string AsinelliFoto = "asinelli-foto";
         const string IdFuga = "la-notte-della-fuga";
         const string IdIngresso = "l-ingresso-del-papa";
+        const string IdAsinelli = "il-lume-dell-asinelli";
         /// <summary>Tempo di gioco per fotogramma nella prova del tempo limite: 90 s passano in pochi secondi.</summary>
         const float PassoTempoRapido = 0.9f;
         const float PassoPapa = 1f / 30f;
@@ -83,6 +88,15 @@ namespace OmbreDiBologna.Editor
         const int IndiceEliminaPapa = 3;
         const int IndiceFuggiPapa = 4;
         const int IndiceNerinaPapa = 5;
+        const int IndiceCortileAsinelli = 0;
+        const int IndiceMichelangeloAsinelli = 1;
+        const int IndiceNerinaAsinelli = 2;
+        const int IndiceParlaAttrezzi = 3;
+        const int IndiceSalitaAsinelli = 4;
+        const int IndiceGherardoAsinelli = 5;
+        const int IndiceFugaAsinelli = 6;
+        const int IndiceParlaFinaleAsinelli = 7;
+        const float RaggioCimaAsinelli = 3f;
         /// <summary>Il pedinamento resta a questa distanza dal bersaglio: dentro i 28 m del Segui della missione 3.</summary>
         const float DistanzaPedinamentoPapa = 20f;
         const float MargineDalPapa = 15f;
@@ -187,6 +201,26 @@ namespace OmbreDiBologna.Editor
                 Durata = 200f,
                 Descrizione = "foto della missione 3: porta con la folla, accoglienza, corteo su Strada Maggiore, corteo dall'alto, vicolo con Nerina",
             },
+            [AsinelliFurtiva] = new Prova
+            {
+                Durata = 240f,
+                Descrizione = "missione 4 dal cortile alla cima col rampino, lanterne spente e Gherardo eliminato senza allarme: deve riuscire",
+            },
+            [AsinelliRumorosa] = new Prova
+            {
+                Durata = 240f,
+                Descrizione = "missione 4 per la scala interna tra le guardie, poi Gherardo e la fuga: deve riuscire",
+            },
+            [AsinelliPerso] = new Prova
+            {
+                Durata = 120f,
+                Descrizione = "sale allo scoperto davanti a una guardia e si lascia abbattere: fallisce con LucioSconfitto",
+            },
+            [AsinelliFoto] = new Prova
+            {
+                Durata = 160f,
+                Descrizione = "foto della missione 4: cortile con Michelangelo, Nerina alle torri, base con rocchetta e Garisenda, salita, cima con Gherardo e lanterne, vista dall'alto",
+            },
         };
 
         sealed class Sessione
@@ -249,6 +283,30 @@ namespace OmbreDiBologna.Editor
             public bool FotoCorteoPapa;
             public bool FotoDallAltoPapa;
             public bool FotoVicoloPapa;
+            public bool SalitaAsinelli;
+            public bool LanterneSpente;
+            public bool RampinoAgganciato;
+            public bool Fumato;
+            public bool FumoPronto;
+            public bool GuardiaCimaUccisa;
+            public bool AttaccoInCorso;
+            public int AttaccoPrima;
+            public bool GherardoUcciso;
+            public bool AllarmeAsinelli;
+            public float TempoFumo = -1f;
+            public float ProssimoAttacco;
+            public bool DaNerinaAsinelli;
+            public bool DaNerinaFinaleAsinelli;
+            public bool FotoCortileAsinelli;
+            public bool FotoNerinaAsinelli;
+            public bool FotoBaseAsinelli;
+            public bool FotoSalitaAsinelli;
+            public bool FotoCimaAsinelli;
+            public bool FotoDallAltoAsinelli;
+            public bool RumorosaAvviata;
+            public int FaseRumorosa;
+            public bool AllarmeVero;
+            public float TempoDopoCombattimento = -1f;
             public float TempoAzionePapa = -1f;
             public float TempoFoto = -1f;
             public string IdRipreso = "";
@@ -279,12 +337,23 @@ namespace OmbreDiBologna.Editor
         static LuogoMissione nerinaPapa;
         static PersonaggioMissione sassoferri;
         static PersonaggioMissione papa;
+        static LuogoMissione cortileAsinelli;
+        static LuogoMissione baseAsinelli;
+        static Vector3 garisendaAsinelli;
+        static Vector3 portaRocchetta;
+        static Vector3[] pianerottoliAsinelli = System.Array.Empty<Vector3>();
+        static LuogoMissione michelangelo;
+        static LuogoMissione nerinaAsinelli;
+        static LuogoMissione cimaAsinelli;
+        static LuogoMissione fugaAsinelli;
+        static BersaglioGuardia gherardo;
         static RegistaDialoghi regista;
         static Keyboard tastiera;
         static bool premiE;
         static bool premiUno;
         static bool premiSalto;
         static bool premiAvanti;
+        static bool premiAttacco;
         static bool fotoDialoghi;
 
         static ProvaMissione()
@@ -312,7 +381,9 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdFuga}");
                 if (EUnaIngresso(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdIngresso)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdIngresso}");
-                if (prova is FugaFoto or PapaFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
+                if (EUnaAsinelli(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdAsinelli)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdAsinelli}");
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
                 if ((prova == Salvataggio || prova == Passaggio) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
@@ -360,6 +431,9 @@ namespace OmbreDiBologna.Editor
         static bool EUnaIngresso(string prova) =>
             prova is PapaFurtiva or PapaCorteo or PapaRumorosa or PapaPerso or PapaFoto;
 
+        static bool EUnaAsinelli(string prova) =>
+            prova is AsinelliFurtiva or AsinelliRumorosa or AsinelliPerso or AsinelliFoto;
+
         static void Aggiorna()
         {
             var prova = SessionState.GetString(ChiaveProva, "");
@@ -401,6 +475,7 @@ namespace OmbreDiBologna.Editor
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
+            NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
             nerina = Luogo(MissioniDelGioco.Nerina);
@@ -422,6 +497,27 @@ namespace OmbreDiBologna.Editor
                 sassoferri = Personaggio(MissioniDelGioco.Sassoferri);
                 papa = Personaggio(MissioniDelGioco.Papa);
             }
+            if (EUnaAsinelli(prova))
+            {
+                cortileAsinelli = Luogo(MissioniDelGioco.CortileSanPetronio);
+                baseAsinelli = Luogo(MissioniDelGioco.BaseAsinelli);
+                michelangelo = Luogo(MissioniDelGioco.Michelangelo);
+                cimaAsinelli = Luogo(MissioniDelGioco.CimaAsinelli);
+                fugaAsinelli = Luogo(MissioniDelGioco.PuntoDiFugaAsinelli);
+                nerinaAsinelli = cimaAsinelli != null
+                    ? LuogoPiuVicino(MissioniDelGioco.Nerina, cimaAsinelli.Posizione)
+                    : Luogo(MissioniDelGioco.Nerina);
+                gherardo = Object.FindObjectsByType<BersaglioGuardia>(FindObjectsSortMode.None)
+                    .FirstOrDefault(b => b.Id == MissioniDelGioco.Gherardo);
+                var garisenda = GameObject.Find("Torre Garisenda");
+                garisendaAsinelli = garisenda != null
+                    ? garisenda.transform.position
+                    : baseAsinelli != null ? baseAsinelli.Posizione + new Vector3(0f, 0f, 19f) : Vector3.zero;
+                var scalinate = Object.FindObjectsByType<InterazioneScala>(FindObjectsSortMode.None)
+                    .OrderBy(s => s.transform.position.y).ToArray();
+                portaRocchetta = scalinate.Length > 0 ? scalinate[0].transform.position : baseAsinelli != null ? baseAsinelli.Posizione : Vector3.zero;
+                pianerottoliAsinelli = scalinate.Skip(1).Select(s => s.transform.position).ToArray();
+            }
             // Ogni prova comincia dalla prima riga della missione: nessuna riprende da un salvataggio dimenticato.
             // Solo la prova del salvataggio legge il file, e la sua seconda fase deve riprenderlo davvero.
             if (prova != Salvataggio && prova != Passaggio) gestore.UsaSalvataggio(new SalvataggioVuoto());
@@ -440,6 +536,7 @@ namespace OmbreDiBologna.Editor
             premiUno = false;
             premiSalto = false;
             premiAvanti = false;
+            premiAttacco = false;
             if (prova == Passaggio) s.FotoFatta = true;
             PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
@@ -464,6 +561,10 @@ namespace OmbreDiBologna.Editor
             else if (prova == PapaRumorosa) EseguiPapaRumorosa(t, lucio, gestore);
             else if (prova == PapaPerso) EseguiPapaPerso(t, lucio, gestore);
             else if (prova == PapaFoto) EseguiPapaFoto(t, lucio, gestore);
+            else if (prova == AsinelliFurtiva) EseguiAsinelliFurtiva(t, lucio, gestore);
+            else if (prova == AsinelliRumorosa) EseguiAsinelliRumorosa(t, lucio, gestore);
+            else if (prova == AsinelliPerso) EseguiAsinelliPerso(t, lucio, gestore);
+            else if (prova == AsinelliFoto) EseguiAsinelliFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -1713,6 +1814,36 @@ namespace OmbreDiBologna.Editor
                             $"corteo {s.FotoCorteoPapa}, dall'alto {s.FotoDallAltoPapa}, vicolo {s.FotoVicoloPapa}";
                 return ok || t >= durata;
             }
+            if (prova == AsinelliFurtiva)
+            {
+                var gherardoCade = s.GherardoUcciso || gherardo != null && !gherardo.Vivo;
+                ok = gestore.Stato == StatoMissione.Riuscita && !s.AllarmeAsinelli && s.LanterneSpente && gherardoCade;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, allarme {s.AllarmeAsinelli}, " +
+                            $"lanterne spente {s.LanterneSpente}, Gherardo {gherardoCade}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == AsinelliRumorosa)
+            {
+                var gherardoCade = s.GherardoUcciso || gherardo != null && !gherardo.Vivo;
+                ok = gestore.Stato == StatoMissione.Riuscita && s.SalitaAsinelli && gherardoCade;
+                messaggio = $"missione {gestore.Stato}, salita {s.SalitaAsinelli}, Gherardo {gherardoCade}, " +
+                            $"allarme {s.AllarmeAsinelli}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == AsinelliPerso)
+            {
+                ok = gestore.Stato == StatoMissione.Fallita && gestore.Motivo == CondizioneFallimento.LucioSconfitto;
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, obiettivo \"{gestore.TestoObiettivo}\"";
+                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+            }
+            if (prova == AsinelliFoto)
+            {
+                ok = s.FotoCortileAsinelli && s.FotoNerinaAsinelli && s.FotoBaseAsinelli && s.FotoSalitaAsinelli &&
+                     s.FotoCimaAsinelli && s.FotoDallAltoAsinelli;
+                messaggio = $"foto cortile {s.FotoCortileAsinelli}, Nerina {s.FotoNerinaAsinelli}, base {s.FotoBaseAsinelli}, " +
+                            $"salita {s.FotoSalitaAsinelli}, cima {s.FotoCimaAsinelli}, dall'alto {s.FotoDallAltoAsinelli}";
+                return ok || t >= durata;
+            }
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";
@@ -1863,6 +1994,11 @@ namespace OmbreDiBologna.Editor
                 premiSalto = false;
             }
             if (premiAvanti) tasti.Add(Key.W);
+            if (premiAttacco)
+            {
+                tasti.Add(Key.F);
+                premiAttacco = false;
+            }
             InputSystem.QueueStateEvent(tastiera, new KeyboardState(tasti.ToArray()));
         }
 

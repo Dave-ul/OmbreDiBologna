@@ -1,0 +1,65 @@
+{
+  "id": "nerina-attrezzi",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "torre",
+  "nodi": [
+    {
+      "id": "torre",
+      "chi": "nerina",
+      "testo": "Guarda in su. In cima alla torre c'è un uomo con una lanterna, e da lì vede mezza città. Da qui non ci arrivi con le mani.",
+      "secondi": 9,
+      "prossimo": "attrezzi"
+    },
+    {
+      "id": "attrezzi",
+      "chi": "lucio",
+      "testo": "Allora che cosa mi hai portato?",
+      "secondi": 4,
+      "prossimo": "lezione"
+    },
+    {
+      "id": "lezione",
+      "chi": "nerina",
+      "testo": "Tre cose. I coltelli, che colpiscono da lontano un uomo o una lanterna. Il fumo, che acceca chi ti sta addosso. E il rampino, che prende un bordo e ti tira su.",
+      "secondi": 10,
+      "prossimo": "due-vie"
+    },
+    {
+      "id": "due-vie",
+      "chi": "nerina",
+      "testo": "Le vie sono due. La furtiva passa dai tetti: col rampino prendi i bordi delle case vicine e sali senza mettere i piedi dove passano le guardie.",
+      "secondi": 10,
+      "prossimo": "rumorosa"
+    },
+    {
+      "id": "rumorosa",
+      "chi": "nerina",
+      "testo": "L'altra è la scala interna: più corta e più diritta, ma la rocchetta è piena di guardie che fanno la ronda. Se ti vedono lassù, non torni giù.",
+      "secondi": 10,
+      "prossimo": "lanterne"
+    },
+    {
+      "id": "lanterne",
+      "chi": "nerina",
+      "testo": "Le lanterne di ronda accese fanno vedere più lontano a chi le porta. Spegnile tutte quelle che trovi sulla via: col coltello se sei lontano, a mano se sei vicino.",
+      "secondi": 9,
+      "prossimo": "scelta"
+    },
+    {
+      "id": "scelta",
+      "chi": "lucio",
+      "testo": "E se una lanterna resta accesa?",
+      "secondi": 4,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Allora quella guardia ti vede prima che tu veda lei. Sali piano, spegni prima di salire, e lassù colpisci e scendi. Io ti aspetto qui.",
+      "secondi": 10
+    }
+  ]
+}

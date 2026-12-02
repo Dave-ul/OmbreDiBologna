@@ -594,7 +594,7 @@ Scrivi i numeri e i problemi in Docs/contest-2027.md (sezione "Build Web") con u
 Fatto il 1° dicembre 2026: numeri, adattamenti al browser, tetti delle prossime missioni e problemi aperti in `Docs/contest-2027.md`
 (sezione "Build Web").
 
-### 5.7 Missione 4: Il lume dell'Asinelli
+### 5.7 Missione 4: Il lume dell'Asinelli (fatto)
 ```
 Leggi Docs/design.md, Docs/storia-1506.md e i tetti Web in Docs/contest-2027.md. Costruisci la missione 4 col
 sistema esistente: inverno 1506-1507, notte, Due Torri. Mastro Gherardo manda segnali con le lanterne dalla cima
@@ -605,6 +605,13 @@ e via rumorosa (salita dalla scala interna tra le guardie). Nel cortile dietro S
 alla statua del papa: si vede e si ascolta, non si tocca. Prove `-prova asinelli-*` come per le missioni 2 e 3,
 foto comprese, e verifica che la missione giri nella build Web.
 ```
+
+Fatto il 2 dicembre 2026: prove `asinelli-furtiva`, `asinelli-rumorosa`, `asinelli-perso` e `asinelli-foto` (sei foto in
+`/tmp/claude-1000/foto-asinelli`), tutte verdi; la missione gira nella build Web al tetto dei fotogrammi. Fuori: la salita è
+la via rumorosa a tratti con E (la torre è un blocco pieno, niente scala percorribile), i pianerottoli stanno fuori dalla torre, le
+prove usano teletrasporti tra punti raggiunti dalla meccanica e la rumorosa richiama le guardie per l'allarme, `asinelli-perso`
+fallisce per `LucioSconfitto` (l'avvistamento non fa più fallire la salita), la Garisenda è poco leggibile nella foto dall'alto, la
+statua di Michelangelo è abbozzata con blocchi e non c'è neve.
 
 ### 5.8 Missione 5: Il Guasto
 ```

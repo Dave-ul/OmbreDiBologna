@@ -1,0 +1,51 @@
+{
+  "id": "michelangelo",
+  "personaggi": {
+    "michelangelo": "Michelangelo",
+    "lucio": "Lucio"
+  },
+  "iniziale": "cera",
+  "nodi": [
+    {
+      "id": "cera",
+      "chi": "michelangelo",
+      "testo": "Piano, non toccare. La cera è ancora calda e le forme del papa non si prendono con le mani sporche.",
+      "secondi": 6,
+      "prossimo": "lucio"
+    },
+    {
+      "id": "lucio",
+      "chi": "lucio",
+      "testo": "Sei Michelangelo? Ho sentito dire che lavori alla statua del papa.",
+      "secondi": 5,
+      "prossimo": "risposta"
+    },
+    {
+      "id": "risposta",
+      "chi": "michelangelo",
+      "testo": "Il papa mi ha voluto qui, e qui resto finché il bronzo non è gettato. E tu che ci fai dietro la chiesa a quest'ora?",
+      "secondi": 7,
+      "prossimo": "ombra"
+    },
+    {
+      "id": "ombra",
+      "chi": "lucio",
+      "testo": "Cerco un uomo che manda segnali dalla torre. Non voglio disturbare il tuo lavoro.",
+      "secondi": 6,
+      "prossimo": "lanterne"
+    },
+    {
+      "id": "lanterne",
+      "chi": "michelangelo",
+      "testo": "Le lanterne lassù le ho viste anch'io. Va' piano: la notte ha più occhi del giorno, e le mie notti non vogliono compagnia.",
+      "secondi": 8,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "michelangelo",
+      "testo": "Se devi salire, sali per dove non passa la ronda. E non dire che ti ho visto, ché non ho visto nessuno.",
+      "secondi": 7
+    }
+  ]
+}

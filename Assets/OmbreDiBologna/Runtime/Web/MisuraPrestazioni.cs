@@ -19,6 +19,8 @@ namespace OmbreDiBologna
         public const float GradiAlSecondo = 20f;
         const double Megabyte = 1024.0 * 1024.0;
         const float AvvioAssente = -1f;
+        /// <summary>I primi secondi sono il caricamento: i loro fotogrammi lunghi non dicono niente del gioco.</summary>
+        const float SecondiMinimiLento = 1f;
 
         static MisuraPrestazioni istanza;
 
@@ -27,6 +29,10 @@ namespace OmbreDiBologna
         float avvio = AvvioAssente;
         bool finita;
         TelecameraLucio telecamera;
+        double ultimaMonoMb;
+        GestoreMissione gestore;
+        RegistaDialoghi regista;
+        SuggerimentiLucio suggerimenti;
 
         /// <summary>Crea il componente una volta sola se la misura è chiesta; null se non serve o c'è già.</summary>
         public static MisuraPrestazioni AvviaSeRichiesta()
@@ -75,8 +81,11 @@ namespace OmbreDiBologna
         void Update()
         {
             var delta = Time.unscaledDeltaTime;
+            var iniziatoA = secondiGioco;
             finestra.Aggiungi(delta);
             if (InScenaGioco) secondiGioco += delta;
+            RiportaSeLento(delta, iniziatoA);
+            RiportaSeRaccolta();
             if (finestra.Secondi >= IntervalloSecondi) Riporta();
             if (finita || secondiGioco < DurataGiocoSecondi) return;
             finita = true;
@@ -90,6 +99,51 @@ namespace OmbreDiBologna
             telecamera ??= FindAnyObjectByType<TelecameraLucio>();
             if (telecamera == null) return;
             telecamera.Orienta(telecamera.Imbardata + GradiAlSecondo * Time.unscaledDeltaTime);
+        }
+
+        /// <summary>
+        /// Un fotogramma oltre la soglia si scrive con quello che fa la missione in quel momento: obiettivo, dialogo e
+        /// ultimo suggerimento dicono se l'intoppo viene da un evento della missione o dall'inquadratura.
+        /// </summary>
+        void RiportaSeLento(float delta, float iniziatoA)
+        {
+            if (!InScenaGioco || iniziatoA < SecondiMinimiLento) return;
+            var millisecondi = delta * 1000f;
+            var monoMb = Profiler.GetMonoUsedSizeLong() / Megabyte;
+            var dati = new DatiLento(secondiGioco, millisecondi, IndiceObiettivo(), Dialogo(), Suggerimento(),
+                telecamera != null ? telecamera.Imbardata : 0f, monoMb);
+            if (!dati.Lento) return;
+            Debug.Log(dati.Riga());
+        }
+
+        /// <summary>La memoria managed che scende di colpo è una raccolta di rifiuti: si scrive per escluderla dagli intoppi.</summary>
+        void RiportaSeRaccolta()
+        {
+            if (!InScenaGioco) return;
+            var monoMb = Profiler.GetMonoUsedSizeLong() / Megabyte;
+            if (ultimaMonoMb > 0.0 && monoMb < ultimaMonoMb - 1.0)
+                Debug.Log(DatiLento.RigaMemoria(secondiGioco, ultimaMonoMb, monoMb));
+            ultimaMonoMb = monoMb;
+        }
+
+        int IndiceObiettivo()
+        {
+            gestore ??= FindAnyObjectByType<GestoreMissione>();
+            return gestore != null ? gestore.IndiceObiettivo : -1;
+        }
+
+        string Dialogo()
+        {
+            regista ??= FindAnyObjectByType<RegistaDialoghi>();
+            return regista != null && regista.InCorso ? regista.IdInCorso : null;
+        }
+
+        string Suggerimento()
+        {
+            suggerimenti ??= FindAnyObjectByType<SuggerimentiLucio>();
+            return suggerimenti != null && suggerimenti.Ultimo != SuggerimentoAttrezzo.Nessuno
+                ? suggerimenti.Ultimo.ToString()
+                : null;
         }
 
         static bool InScenaGioco => SceneManager.GetActiveScene().name == MenuPrincipale.NomeScenaGioco;

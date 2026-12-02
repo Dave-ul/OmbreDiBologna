@@ -70,7 +70,7 @@ namespace OmbreDiBologna.Editor
         /// Lanterna a piede libero (scrittoio, palo nel cortile, riva): corpo di legno, fiamma e luce calda che trema.
         /// Usa lo stesso <see cref="LuceNotturna"/> dei lumi e delle fiaccole, quindi si accende col buio.
         /// </summary>
-        public static void Lanterna(string nome, Transform genitore, Vector3 posizione, ConfigAtmosfera config,
+        public static GameObject Lanterna(string nome, Transform genitore, Vector3 posizione, ConfigAtmosfera config,
             Material legno, Material fiamma)
         {
             var radice = new GameObject(nome).transform;
@@ -80,6 +80,7 @@ namespace OmbreDiBologna.Editor
             var cima = Vector3.up * CimaLanterna;
             var fuoco = Pezzo("Fiamma", radice, cima, Quaternion.identity, FiammaLanterna, fiamma);
             Accendi(radice, cima, fuoco, config.IntensitaLanterna, config.RaggioLanterna, config.TremolioLanterna, config);
+            return radice.gameObject;
         }
 
         static List<(string Nome, PostoLuce Posto)> Fiaccole(Ingressi ingressi, ConfigAtmosfera config)

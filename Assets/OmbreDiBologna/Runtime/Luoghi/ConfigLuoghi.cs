@@ -62,8 +62,8 @@ namespace OmbreDiBologna
         [Min(1f)] public float ProfonditaRocchetta = 3f;
         [Min(2f)] public float AltezzaRocchetta = 4.5f;
         [Tooltip("Cupoletta rifatta sulla cima dopo il 1505, senza le colonne di prima (INGV): misure stimate.")]
-        [Min(1f)] public float LatoCupoletta = 4f;
-        [Min(1f)] public float AltezzaCupoletta = 4f;
+        [Min(1f)] public float LatoCupoletta = 2.2f;
+        [Min(1f)] public float AltezzaCupoletta = 1.6f;
         [Tooltip("Fuori piombo della Garisenda e azimut verso cui pende: est-sud-est (WP-Garisenda).")]
         [Min(0f)] public float StrapiomboGarisenda = 3.22f;
         public float AzimutPendenzaGarisenda = 112f;

@@ -58,6 +58,18 @@ namespace OmbreDiBologna
         /// <summary>Dopo aver lasciato la presa ci si può riaggrappare senza toccare terra (es. a nuoto).</summary>
         public void PermettiPresa() => attendeTerra = false;
 
+        /// <summary>Lascia la presa senza spinta, per un teletrasporto o un cambio di scena.</summary>
+        public void Interrompi()
+        {
+            tragitto = default;
+            presa = default;
+            presaInArrivo = default;
+            tragittoVersoSommita = false;
+            tempoTragitto = 0f;
+            Stato = StatoArrampicata.ATerra;
+            AppenaLiberata = false;
+        }
+
         /// <summary>
         /// Il rampino: porta il corpo alla presa con un tragitto dritto alla velocità data (più alta dei passi a mano) e lo
         /// lascia aggrappato, come se l'avesse presa da solo. Falso se è già appeso.

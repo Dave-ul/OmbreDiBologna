@@ -169,8 +169,36 @@ namespace OmbreDiBologna.Editor
                 configFolla, livelloGuardie, livelloFolla, ostacoliGuardie, archivio, out var radiceIngresso);
             radiceIngresso.gameObject.SetActive(false);
             var imbardataIngresso = ImbardataVerso(postiIngresso.PartenzaLucio, postiIngresso.PercorsoCorteo[0]);
+
+            // La NavMesh dell'ingresso ricarica gli asset: si rileggono anche per la missione 4.
+            citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configAtmosfera = AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera");
+            materiali = new MaterialiCitta(citta);
+            var sanPetronio = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "San Petronio")
+                              ?? throw new InvalidOperationException("Bologna 1506: manca San Petronio fra i luoghi.");
+            var asinelli = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Torre degli Asinelli")
+                           ?? throw new InvalidOperationException("Bologna 1506: manca la Torre degli Asinelli.");
+            var garisenda = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Torre Garisenda")
+                            ?? throw new InvalidOperationException("Bologna 1506: manca la Torre Garisenda.");
+            var configLuoghi = AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi");
+            var postiAsinelli = PianoMissioneAsinelli.Calcola(sanPetronio.Impronta, asinelli.Impronta, asinelli.Dati.Altezza,
+                garisenda.Impronta, disposta, configLuoghi, citta);
+            var missioneAsinelli = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlLumeDellAsinelli)
+                                   ?? throw new InvalidOperationException(
+                                       $"Manca l'asset {CostruttoreMissioni.PercorsoIlLumeDellAsinelli}.");
+            var configLanterne = AssetGenerati.Configurazione<ConfigLanterne>("ConfigLanterne");
+            var resocontoAsinelli = MissioneAsinelli.Costruisci(radiceComune, postiAsinelli, missioneAsinelli, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
+                configAtmosfera, configLanterne, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceAsinelli);
+            radiceAsinelli.gameObject.SetActive(false);
+            var imbardataAsinelli = ImbardataVerso(postiAsinelli.PartenzaLucio, postiAsinelli.BaseAsinelli);
             CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, postiIngresso.PartenzaLucio,
-                imbardataIngresso, configMissioni);
+                imbardataIngresso, postiAsinelli.PartenzaLucio, imbardataAsinelli, configMissioni);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -182,7 +210,8 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
-                   resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso + ".";
+                   resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
+                   ". Asinelli: " + resocontoAsinelli + ".";
         }
 
         sealed class Conteggio
@@ -321,7 +350,8 @@ namespace OmbreDiBologna.Editor
         }
 
         static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
-            Vector3 partenzaIngresso, float imbardataIngresso, ConfigMissioni config)
+            Vector3 partenzaIngresso, float imbardataIngresso, Vector3 partenzaAsinelli, float imbardataAsinelli,
+            ConfigMissioni config)
         {
             var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
@@ -329,6 +359,8 @@ namespace OmbreDiBologna.Editor
                        ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLaNotteDellaFuga}.");
             var ingresso = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLIngressoDelPapa)
                            ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
+            var asinelli = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlLumeDellAsinelli)
+                           ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlLumeDellAsinelli}.");
             var go = new GameObject("Avvio missione");
             go.transform.SetParent(radice, false);
             var avvio = go.AddComponent<AvvioMissione>();
@@ -347,6 +379,11 @@ namespace OmbreDiBologna.Editor
                 {
                     Missione = ingresso, Radice = radice.Find("Missione: L'ingresso del papa"), Partenza = partenzaIngresso,
                     Imbardata = imbardataIngresso,
+                },
+                new AllestimentoMissione
+                {
+                    Missione = asinelli, Radice = radice.Find("Missione: Il lume dell'Asinelli"), Partenza = partenzaAsinelli,
+                    Imbardata = imbardataAsinelli,
                 },
             }, config);
             if (lucio != null) avvio.transform.position = partenzaBando;
@@ -367,6 +404,15 @@ namespace OmbreDiBologna.Editor
                 AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"));
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var ostacoli = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
+            // Anche in città Lucio combatte: la missione dell'Asinelli si chiude con un attacco silenzioso vero, o con un coltello.
+            var combattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            var combattente = controllore.gameObject.AddComponent<CombattimentoLucio>();
+            combattente.Imposta(combattimento, controllore.GetComponent<ComandiGiocatore>());
+            ArmiCombattimento.ArmaLucio(controllore, combattente,
+                AssetGenerati.Configurazione<ConfigMovimento>("ConfigMovimento"),
+                AssetGenerati.Configurazione<ConfigOccultamento>("ConfigOccultamento"),
+                MaterialiPalestra.TintaUnita("Arma_Ferro", MaterialiPalestra.Ferro),
+                MaterialiPalestra.TintaUnita("Arma_Elsa", MaterialiPalestra.Legno));
             AttrezziScena.Monta(controllore, attrezzi, ostacoli);
             // Soldi e notorietà servono anche in città: sono quelli che il salvataggio riporta fra una partita e l'altra.
             controllore.gameObject.AddComponent<NotorietaLucio>()

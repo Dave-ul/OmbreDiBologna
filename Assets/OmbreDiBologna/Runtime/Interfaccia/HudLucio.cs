@@ -16,6 +16,8 @@ namespace OmbreDiBologna
         const int Cardinali = 8;
         const int ScelteMassime = 3;
         const float RiprovaMappa = 1f;
+        /// <summary>Per quanti fotogrammi si tengono le etichette sull'alfabeto di prova: basta perché il font prepari i glifi.</summary>
+        const int FotogrammiPreriscaldamento = 2;
 
         [SerializeField] ControlloreLucio lucio;
         [SerializeField] NotorietaLucio notorieta;
@@ -33,7 +35,9 @@ namespace OmbreDiBologna
         readonly Sottotitoli messaggioMissione = new();
         readonly List<string> testiScelte = new();
         readonly List<Label> scelteBattuta = new();
+        readonly List<Label> daPreriscaldare = new();
 
+        int fotogrammiPreriscaldamento;
         bool battutaVisibile;
         string nomeBattuta = "";
         string testoBattuta = "";
@@ -126,6 +130,7 @@ namespace OmbreDiBologna
         void LateUpdate()
         {
             if (!Prepara()) return;
+            if (Preriscalda()) return;
             AggiornaSalute();
             AggiornaNotorieta();
             AggiornaAttrezzi();
@@ -165,10 +170,52 @@ namespace OmbreDiBologna
                 for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
                 if (livelloPunti == null || livelloIndicatori == null) return false;
                 CreaPoolPunti();
+                PreparaPreriscaldamento();
             }
             if (telecamera == null) telecamera = Camera.main;
             if (lucio == null) lucio = Object.FindAnyObjectByType<ControlloreLucio>();
             return lucio != null && telecamera != null;
+        }
+
+        /// <summary>
+        /// Le etichette che ricevono testo più tardi (sottotitoli, missione, messaggi e scelte) si scaldano all'avvio:
+        /// senza, il font dinamico prepara i glifi alla prima battuta o al primo messaggio e ferma un fotogramma.
+        /// </summary>
+        void PreparaPreriscaldamento()
+        {
+            daPreriscaldare.Clear();
+            AggiungiDaPreriscaldare(missioneTitolo, missioneObiettivo, etichettaMessaggioMissione, etichettaSottotitolo,
+                etichettaNome);
+            foreach (var etichetta in scelteBattuta) AggiungiDaPreriscaldare(etichetta);
+            fotogrammiPreriscaldamento = daPreriscaldare.Count > 0 ? FotogrammiPreriscaldamento : 0;
+        }
+
+        void AggiungiDaPreriscaldare(params Label[] etichette)
+        {
+            foreach (var etichetta in etichette)
+                if (etichetta != null && !daPreriscaldare.Contains(etichetta)) daPreriscaldare.Add(etichetta);
+        }
+
+        /// <summary>
+        /// Per un paio di fotogrammi scrive l'alfabeto intero in quelle etichette, invisibili: i glifi di ogni taglia
+        /// restano nel font e la prima battuta non costa più. Vero finché dura, così gli aggiornamenti normali aspettano.
+        /// </summary>
+        bool Preriscalda()
+        {
+            if (fotogrammiPreriscaldamento <= 0) return false;
+            foreach (var etichetta in daPreriscaldare)
+            {
+                etichetta.style.opacity = 0f;
+                etichetta.style.display = DisplayStyle.Flex;
+                etichetta.text = CaratteriHud.Tutti;
+            }
+            if (--fotogrammiPreriscaldamento > 0) return true;
+            foreach (var etichetta in daPreriscaldare)
+            {
+                etichetta.style.opacity = StyleKeyword.Null;
+                etichetta.text = "";
+            }
+            return false;
         }
 
         /// <summary>Dimentica gli elementi del vecchio albero, così il prossimo giro li rilegge dal documento.</summary>
@@ -186,6 +233,8 @@ namespace OmbreDiBologna
             etichettaNome = null;
             elencoScelte = null;
             scelteBattuta.Clear();
+            daPreriscaldare.Clear();
+            fotogrammiPreriscaldamento = 0;
             battutaVisibile = false;
             testiScelte.Clear();
             pannelloMissione = null;

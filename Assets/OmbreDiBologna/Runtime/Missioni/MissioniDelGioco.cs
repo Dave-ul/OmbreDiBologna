@@ -14,6 +14,7 @@ namespace OmbreDiBologna
         public const string IdIlBando = "il-bando";
         public const string IdLaNotteDellaFuga = "la-notte-della-fuga";
         public const string IdLIngressoDelPapa = "l-ingresso-del-papa";
+        public const string IdIlLumeDellAsinelli = "il-lume-dell-asinelli";
 
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
@@ -39,6 +40,16 @@ namespace OmbreDiBologna
         /// <summary>Il papa in mezzo al corteo: non è un bersaglio, ma le guardie che inseguono si misurano da lui.</summary>
         public const string Papa = "papa";
 
+        /// <summary>Luoghi e persone della missione 4 "Il lume dell'Asinelli" (inverno 1506-1507, notte, Due Torri).</summary>
+        public const string CortileSanPetronio = "cortile-san-petronio";
+        public const string Michelangelo = "michelangelo";
+        public const string BaseAsinelli = "base-asinelli";
+        public const string RocchettaAsinelli = "rocchetta-asinelli";
+        public const string ScalaAsinelli = "scala-asinelli";
+        public const string CimaAsinelli = "cima-asinelli";
+        public const string Gherardo = "mastro-gherardo";
+        public const string PuntoDiFugaAsinelli = "punto-di-fuga-asinelli";
+
         /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
@@ -47,9 +58,15 @@ namespace OmbreDiBologna
         public const string DialogoTuffo = "tuffo";
         public const string DialogoAccoglienza = "accoglienza";
         public const string DialogoNerinaPapa = "nerina-papa";
+        public const string DialogoMichelangelo = "michelangelo";
+        public const string DialogoAttrezzi = "nerina-attrezzi";
+        public const string DialogoAsinelli = "nerina-asinelli";
 
         /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
-        public static readonly IReadOnlyList<string> Ordine = new[] { IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa };
+        public static readonly IReadOnlyList<string> Ordine = new[]
+        {
+            IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli,
+        };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
         public static Missione PerId(string id) => id switch
@@ -57,6 +74,7 @@ namespace OmbreDiBologna
             IdIlBando => IlBando(),
             IdLaNotteDellaFuga => LaNotteDellaFuga(),
             IdLIngressoDelPapa => LIngressoDelPapa(),
+            IdIlLumeDellAsinelli => IlLumeDellAsinelli(),
             _ => null,
         };
 
@@ -307,6 +325,106 @@ namespace OmbreDiBologna
                 IdBersaglio = Nerina,
                 Raggio = 2.5f,
                 IdDialogo = DialogoNerinaPapa,
+            });
+            return missione;
+        }
+
+        /// <summary>
+        /// Missione 4 di Docs/design.md: inverno 1506-1507, notte, Due Torri. Nel cortile dietro San Petronio Michelangelo
+        /// lavora alla statua del papa e si ascolta senza toccarlo; Nerina insegna gli attrezzi alle Due Torri; Lucio sale
+        /// in cima all'Asinelli dai tetti con il rampino o dalla scala interna, spegnendo le lanterne di ronda, ed elimina
+        /// mastro Gherardo; poi fugge e chiude con Nerina.
+        /// </summary>
+        public static Missione IlLumeDellAsinelli()
+        {
+            var missione = ScriptableObject.CreateInstance<Missione>();
+            missione.Id = IdIlLumeDellAsinelli;
+            missione.Titolo = "Il lume dell'Asinelli";
+            missione.Anno = "1507";
+            missione.Data = "7 gennaio 1507";
+            missione.Ora = "notte";
+            missione.OraDelGiorno = 22f;
+            // Nella notte la discesa dai tetti resta silenziosa: la caccia parte solo se una guardia lo vede.
+            missione.InseguimentoAlFuggi = false;
+
+            missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
+
+            // 1. Il cortile dietro San Petronio, dove lavora la bottega di Michelangelo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi il cortile dietro San Petronio",
+                IdBersaglio = CortileSanPetronio,
+                Raggio = 5f,
+            });
+
+            // 2. Michelangelo si vede e si ascolta, non si tocca: è un ascolto, mai un bersaglio.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ascolta,
+                Descrizione = "Ascolta Michelangelo che lavora alla statua del papa",
+                IdBersaglio = Michelangelo,
+                Raggio = 6f,
+                IdDialogo = DialogoMichelangelo,
+            });
+
+            // 3. Nerina aspetta alle Due Torri, dal lato lontano dalla Garisenda.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi Nerina alle Due Torri",
+                IdBersaglio = Nerina,
+                Raggio = 4f,
+            });
+
+            // 4. La lezione degli attrezzi: coltelli, fumo e rampino, e le due vie per salire.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina: la lezione degli attrezzi",
+                IdBersaglio = Nerina,
+                Raggio = 3f,
+                IdDialogo = DialogoAttrezzi,
+            });
+
+            // 5. La salita: via furtiva sui tetti col rampino, o via rumorosa per la scala interna tra le guardie.
+            var salita = new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Sali in cima all'Asinelli, dai tetti o dalla scala interna",
+                IdBersaglio = CimaAsinelli,
+                Raggio = 3f,
+            };
+            // La via rumorosa è lecita: si combatte, la città va in allarme, Gherardo cade con le armi vere.
+            // La via furtiva resta possibile ma la prova la controlla da sé (senza allarme).
+            missione.Obiettivi.Add(salita);
+
+            // 6. Mastro Gherardo manda i segnali con le lanterne fuori dalle mura.
+            var elimina = new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Elimina,
+                Descrizione = "Elimina mastro Gherardo, che segnala con le lanterne dalla cima",
+                IdBersaglio = Gherardo,
+            };
+            missione.Obiettivi.Add(elimina);
+
+            // 7. La fuga giù dalla torre, fino al punto dove Nerina aspetta.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Fuggi,
+                Descrizione = "Fuggi dalla cima fino al punto di fuga",
+                IdBersaglio = PuntoDiFugaAsinelli,
+                Raggio = 8f,
+            });
+
+            // 8. Nerina chiude la missione.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina dopo la discesa",
+                IdBersaglio = Nerina,
+                Raggio = 3f,
+                IdDialogo = DialogoAsinelli,
             });
             return missione;
         }

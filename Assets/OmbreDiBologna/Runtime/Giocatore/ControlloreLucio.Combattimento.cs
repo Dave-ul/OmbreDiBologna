@@ -38,6 +38,9 @@ namespace OmbreDiBologna
             // Lo spostamento non è una caduta: senza interromperla, un salto da un tetto al suolo conterebbe il dislivello
             // come caduta all'atterraggio (e un teletrasporto da 16 m ammazzerebbe Lucio).
             caduta.Interrompi();
+            // Un teletrasporto non può lasciare la macchina dell'arrampicata agganciata: al fotogramma dopo riporterebbe
+            // il corpo sulla presa, lontano da dove lo si è messo.
+            arrampicata.Interrompi();
             // Il CharacterController ha una posizione sua: spostare il transform con il corpo acceso non lo sposta, e al
             // primo Move torna dov'era. Si spegne per un istante, come fa TornaAllaPartenza.
             var corpoAcceso = corpo.enabled;

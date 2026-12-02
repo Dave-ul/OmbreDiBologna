@@ -99,6 +99,14 @@ Adattamenti al browser:
   NavMesh, e la console dava "Failed to create agent because there is no valid NavMesh" cinque volte per missione,
   con le guardie ferme. Ora i builder salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start`
   (`Prepara` nell'`Awake` resta come rete di sicurezza). Dopo la ricostruzione delle scene: zero errori NavMesh.
+- **Intoppo della missione 4 (2 dicembre 2026)**: due fotogrammi lenti, 64 ms a t=7,0 s e 71 ms a t=40,1 s, sempre negli
+  stessi punti della misura. Non erano la raccolta di rifiuti (i cali di memoria cadevano altrove) né l'inquadratura (imbardate
+  diverse, e la missione 3 non ne aveva nessuno): erano i glifi del font dinamico alla prima battuta dei sottotitoli e il primo
+  impaginato del messaggio HUD all'obiettivo completato. `HudLucio` ora scrive l'alfabeto (`CaratteriHud.Tutti`) per due
+  fotogrammi, a opacità 0, in tutte le etichette che ricevono testo più tardi, così i glifi si preparano all'avvio (53 ms una
+  volta, a t=1,4 s). La misura scrive una riga `[Misura] lento t=... ms=... obiettivo=... dialogo=... suggerimento=...
+  imbardata=... monoMB=...` per ogni fotogramma oltre 50 ms dopo il primo secondo, e una riga `[Misura] gc` quando la memoria
+  managed scende di colpo (`DatiLento`).
 - **Misura**: `?misura=1&missione=<id>` nell'indirizzo accende `MisuraPrestazioni`, che per 60 s scrive in console una
   riga `[Misura]` ogni 5 s (scena, fps medio e minimo, fotogramma peggiore, memoria mono e totale, heap wasm) mentre la
   telecamera gira piano attorno a Lucio. Il primo avvio scrive anche `[Misura] persistenza precedente=<n>` e riscrive
@@ -106,14 +114,16 @@ Adattamenti al browser:
   Misura fatta in Brave a 1280x720 su Ryzen 5 5600 e RTX 5060, con la build servita in locale.
   Script: `Strumenti/misura-web.sh "?misura=1&missione=<id>" 80 <log> [--finestra]` apre Brave con un profilo nuovo
   e salva la console; `python3 -I Strumenti/riassumi-misura.py <log>...` riassume avvio, fps, heap ed errori.
+  Vuole un `TMPDIR` corto (il socket di Brave non accetta percorsi lunghi): `/tmp` va bene.
 
 | Missione | fps medio | fotogramma peggiore | heap wasm | memoria Unity |
 |---|---|---|---|---|
 | 1, Piazza Maggiore | 60 | 41,7 fps | 343,5 MB | 252 MB |
 | 2, fuga dal palazzo | 59,8 | 27,8 fps | 343,5 MB | 252 MB |
 | 3, Strada Maggiore con la folla | 60 | 43,5 fps | 412,3 MB | 254 MB |
+| 4, lume dell'Asinelli | 60 | 58,8 fps | 343,5 MB | 254 MB |
 
-ZIP 47,0 MB (cartella 47,7 MB: data 34,2 MB, wasm 15,7 MB). In locale il gioco è pronto 2,6 s dopo l'apertura della
+ZIP 47,1 MB (cartella 47,8 MB: data 34,2 MB, wasm 15,7 MB). In locale il gioco è pronto 2,6 s dopo l'apertura della
 pagina (2,8 s nella missione 3); su rete vera conta lo scaricamento, e 47 MB a 20 Mbit/s sono circa 20 s. In console
 non c'è nessuna eccezione e nessun errore NavMesh; restano avvisi innocui: shader URP non supportati in WebGL
 (`Hidden/CoreSRP/CoreCopy`, `StencilDitherMaskSeed`, `HDRDebugView`), un "INVALID_ENUM getInternalformatParameter",

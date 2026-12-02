@@ -246,12 +246,17 @@ namespace OmbreDiBologna.Tests
         public void Elenco_OrdineESuccessiva()
         {
             CollectionAssert.AreEqual(
-                new[] { MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga, MissioniDelGioco.IdLIngressoDelPapa },
+                new[]
+                {
+                    MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga,
+                    MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
+                },
                 MissioniDelGioco.Ordine.ToArray());
 
             Assert.AreEqual(MissioniDelGioco.IdLaNotteDellaFuga, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBando));
             Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.Successiva(MissioniDelGioco.IdLaNotteDellaFuga));
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa), "dopo l'ultima non c'è nulla");
+            Assert.AreEqual(MissioniDelGioco.IdIlLumeDellAsinelli, MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa));
+            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli), "dopo l'ultima non c'è nulla");
             Assert.IsNull(MissioniDelGioco.Successiva("missione-inventata"));
         }
 

@@ -22,7 +22,7 @@ MonoBehaviour:
   ColoreSoleAlto: {r: 1, g: 0.95, b: 0.86, a: 1}
   ColoreSoleBasso: {r: 1, g: 0.52, b: 0.26, a: 1}
   ElevazioneSoleBianco: 30
-  IntensitaLuna: 0.45
+  IntensitaLuna: 0.9
   ColoreLuna: {r: 0.62, g: 0.7, b: 0.95, a: 1}
   DirezioneLuna: {x: 48, y: 200}
   ElevazioneLunaSpenta: 2
@@ -32,11 +32,11 @@ MonoBehaviour:
   CieloCrepuscolo: {r: 0.4, g: 0.36, b: 0.48, a: 1}
   OrizzonteCrepuscolo: {r: 0.62, g: 0.4, b: 0.3, a: 1}
   SuoloCrepuscolo: {r: 0.22, g: 0.16, b: 0.14, a: 1}
-  CieloNotte: {r: 0.1, g: 0.13, b: 0.22, a: 1}
-  OrizzonteNotte: {r: 0.08, g: 0.09, b: 0.14, a: 1}
-  SuoloNotte: {r: 0.05, g: 0.05, b: 0.06, a: 1}
+  CieloNotte: {r: 0.18, g: 0.22, b: 0.34, a: 1}
+  OrizzonteNotte: {r: 0.13, g: 0.15, b: 0.22, a: 1}
+  SuoloNotte: {r: 0.09, g: 0.09, b: 0.11, a: 1}
   NebbiaGiorno: 0.0012
-  NebbiaNotte: 0.003
+  NebbiaNotte: 0.0018
   NebbiaAlba: 0.009
   AlbaInizio: -6
   AlbaPiena: 1
@@ -66,6 +66,8 @@ MonoBehaviour:
   - Palazzo comunale
   - "Palazzo del Podest\xE0"
   TremolioFiaccola: 0.25
+  IntensitaLanterna: 4.5
+  RaggioLanterna: 12
   ColoreFiamma: {r: 1, g: 0.6, b: 0.26, a: 1}
   EmissioneFiamma: 6
   SogliaBloom: 1
@@ -75,8 +77,8 @@ MonoBehaviour:
   Saturazione: 0
   FiltroColore: {r: 1, g: 0.985, b: 0.96, a: 1}
   Vignettatura: 0.18
-  TemperaturaNotte: -28
+  TemperaturaNotte: -20
   SaturazioneNotte: -35
-  EsposizioneNotte: 0.6
+  EsposizioneNotte: 0.85
   TemperaturaAlba: 14
   ContrastoAlba: -12

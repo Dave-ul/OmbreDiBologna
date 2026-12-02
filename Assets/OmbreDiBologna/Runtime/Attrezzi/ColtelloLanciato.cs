@@ -10,8 +10,12 @@ namespace OmbreDiBologna
     /// </summary>
     public sealed class ColtelloLanciato : MonoBehaviour
     {
+        const float RaggioLanterna = 0.3f;
+
         readonly List<Vector3> centri = new();
         readonly List<Guardia> guardie = new();
+        readonly List<Vector3> centriLanterne = new();
+        readonly List<LanternaRonda> lanterne = new();
 
         ConfigAttrezzi config;
         NotorietaLucio notorieta;
@@ -79,6 +83,15 @@ namespace OmbreDiBologna
                 Colpisci(guardie[indice], dopo);
                 return;
             }
+            var lanterna = LanternaColpita(prima, dopo, Mathf.Min(distanzaMuro, restante));
+            if (lanterna != null)
+            {
+                lanterna.Spegni(TipoSpegnimento.Coltello, partenza);
+                Bersaglio = lanterna.name;
+                transform.position = dopo;
+                Conficca();
+                return;
+            }
             if (muro)
             {
                 transform.position = colpo.point;
@@ -119,6 +132,21 @@ namespace OmbreDiBologna
                 raggio = Mathf.Max(raggio, guardia.Config.Raggio);
             }
             return raggio;
+        }
+
+        /// <summary>La lanterna di ronda più vicina toccata dal segmento, se ce n'è una accesa.</summary>
+        LanternaRonda LanternaColpita(Vector3 prima, Vector3 dopo, float distanzaMassima)
+        {
+            centriLanterne.Clear();
+            lanterne.Clear();
+            foreach (var lanterna in LanternaRonda.Attive)
+            {
+                if (lanterna == null || !lanterna.Accesa) continue;
+                centriLanterne.Add(lanterna.Posizione);
+                lanterne.Add(lanterna);
+            }
+            var indice = BersaglioColtello.Scegli(prima, dopo, centriLanterne, RaggioLanterna, distanzaMassima);
+            return indice >= 0 ? lanterne[indice] : null;
         }
 
         void Colpisci(Guardia guardia, Vector3 dove)
