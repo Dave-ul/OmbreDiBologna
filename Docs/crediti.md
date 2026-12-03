@@ -14,6 +14,9 @@ La pianta della città parte dai dati di **OpenStreetMap**: © contributori di O
   database derivato viene distribuito, va offerto con la stessa licenza ODbL.
 - Anche le coordinate delle torri gentilizie (`Dati/torri-1506.tsv`) e delle chiese dei conventi
   (`Dati/conventi-1506.tsv`) vengono da OpenStreetMap, con Overpass e Nominatim, e sono sotto ODbL.
+- Le altezze di oggi in `Dati/altezze-1506.tsv` vengono in parte da un'interrogazione Overpass del 3 dicembre 2026 ai tag
+  `building:levels` e `height` di OpenStreetMap (mediane per zona): © contributori di OpenStreetMap, ODbL. Sono valori
+  indicativi, non un rilievo, e per le case rappresentano un massimo rispetto al 1506.
 - Nei titoli di coda e nella pagina del gioco va scritto: "Pianta della città basata su dati © contributori di
   OpenStreetMap (ODbL)".
 

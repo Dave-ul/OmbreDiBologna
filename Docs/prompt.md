@@ -672,7 +672,7 @@ l'altezza di oggi, non quella del 1506 (lo dice la nota di `torri-1506.tsv`), e 
 `ConfigIsolati` senza fonte. Questa fase va lanciata dopo il 5.7 e prima del 5.8: cambiare le altezze dopo le missioni
 5-7 romperebbe percorsi, appigli e prove di sette missioni invece che di quattro.
 
-### 6.1 Accertamento delle altezze
+### 6.1 Accertamento delle altezze (fatto)
 ```
 Leggi Docs/storia-1506.md, i file Dati/*-1506.tsv, ConfigPianta, ConfigIsolati, ConfigCitta e ConfigLuoghi.
 Questo prompt accerta e propone: non toccare ancora builder e scene.
@@ -698,6 +698,12 @@ con un minimo umano per piani e portici, scale diverse per strade e isolati), co
 salti tra tetti, vista delle guardie (30° sopra gli occhi), raggio delle torri di osservazione, resa visiva e
 peso nel Web. Lucio resta alto 1,8 m e gli appigli restano a misura d'uomo. Fermati e chiedimi quale scegliere.
 ```
+
+Fatto il 4 dicembre 2026: `Dati/altezze-1506.tsv` (66 righe: 4 misurate, 3 storiche, 59 stimate con la ragione) e
+`Docs/altezze-1506.md`, 15 fonti nuove in `Docs/storia-1506.md`, altezze di oggi da OSM (ODbL) in `Docs/crediti.md`. La misura
+nella scena (`Editor/Altezze/MisuraScala`, logica in `Runtime/Altezze`) dà rapporti altezza/larghezza circa doppi del vero
+(Mercato di Mezzo 3,71 contro 1,83) e Piazza Maggiore esattamente metà. Tre soluzioni con pro e contro in
+`Docs/altezze-1506.md` ("Scala nel gioco"); la scelta spetta all'utente e va scritta nel 6.2.
 
 ### 6.2 Altezze nel gioco
 ```

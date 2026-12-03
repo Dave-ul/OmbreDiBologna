@@ -375,6 +375,11 @@ nasceva prima che la `NavMeshSurface` dell'allestimento registrasse i dati ("Fai
 salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start` (`Prepara` nell'`Awake` è la rete di sicurezza). I
 numeri della misura, i tetti per le prossime missioni e i problemi aperti stanno in `Docs/contest-2027.md` (sezione "Build Web").
 
+Altezze (prompt 6.1): `Dati/altezze-1506.tsv` ha altezza nel 1506 e di oggi, piani, fonte e certezza per luoghi, torri,
+campanili, porte e categorie di edificio (stessi nomi degli altri .tsv); `Docs/altezze-1506.md` spiega fonti, incertezze e la scala.
+`Editor/Altezze/MisuraScala` (`-executeMethod OmbreDiBologna.Editor.MisuraScala.DaRigaDiComando -uscita <file.tsv>`) misura nella
+scena costruita larghezza tra facciate e altezza delle gronde lungo le strade e Piazza Maggiore; logica in `Runtime/Altezze`.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

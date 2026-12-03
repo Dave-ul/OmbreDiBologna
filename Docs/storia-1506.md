@@ -225,8 +225,20 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 
 - **BSA-Quartieri**: [Comitato per Bologna Storica e Artistica, Gli antichi quartieri di Bologna](https://www.comitatobsa.it/gli-antichi-quartieri-bologna/), da G. Guidicini, *Cose notabili*, vol. I, p. 24
 - **BB-PRG**: [Bologna Blog, Piano regolatore del 1889](https://bolognablog.info/2020/09/25/__trashed-2/)
+- **BW-Portici**: [Bologna Welcome, *I portici di Bologna*](https://static.bolognawelcome.com/immagini/1e/65/87/d8/20241219094951.pdf), portico obbligatorio dal 1288,
+  minimo 7 piedi bolognesi (2,66 m), case gotiche a due piani
+- **BW-SanGiacomo**: [Bologna Welcome, Basilica di San Giacomo Maggiore](https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/basilica-di-san-giacomo-maggiore),
+  campanile innalzato nel 1471, circa 55 m
+- **BW-Torri**: [Bologna Welcome, *Le torri di Bologna*](https://static.bolognawelcome.com/immagini/3b/be/36/5c/20250107112908.pdf), Asinelli in origine circa 60 m
+  e alzata a 97,2 m quando passò al Comune; Garisenda da 60 a 47,5 m a metà Trecento
+- **CB-Canali**: [Canali di Bologna, *Il Canale di Reno*](https://www.canalidibologna.it/it/storia-canale-reno.php), mulini da grano delle Moline,
+  case dei mugnai dal 1516, tintorie e filatoi da seta
 - **CB-Rizzoli**: [Cineteca di Bologna, Allargamento via Rizzoli](https://cinetecadibologna.it/luogo/cinema-modernissimo/allargamento-via-rizzoli/)
 - **CDV-Ermes**: [Condottieri di ventura, Ermes Bentivoglio](https://condottieridiventura.it/ermes-bentivoglio/)
+- **CEC-Portico**: [F. Ceccarelli, *Il portico bolognese*](https://www.rmoa.unina.it/4642/1/oa-1-747-ceccarelli-il-portico-bolognese-b49fc8b981574a6584c85dbcd9329f11.pdf),
+  case porticate per lo più a due piani, portici duecenteschi sotto i 3 m, 7 piedi = 2,66 m, 10 piedi dal 1363, campata di 3,8 m
+- **CIS-MuliniSeta**: [*I tesori scientifici di Bologna. I canali, le acque, la seta*](https://web.archive.org/web/20060512093356/http://www.cis.unibo.it/bslc/tesori/canali/home.html),
+  mulini da seta disposti su tre o quattro piani
 - **CUP-Ginevra**: [C. James, *Genevra Sforza and the Bentivoglio*, cap. 5, Cambridge University Press](https://www.cambridge.org/core/books/abs/genevra-sforza-and-the-bentivoglio/wheel-of-fortune/66FF229E2CB5F82C62CF2920FF7FA3BE)
 - **ER-Michelangelo**: [Patrimonio culturale Emilia-Romagna, Michelangelo e Bologna](https://patrimonioculturale.regione.emilia-romagna.it/novita/arte-mostre/michelangelo-e-bologna)
 - **GSLI**: [L. Frati, *I Bentivoglio nella poesia contemporanea*, Giornale storico della letteratura italiana](https://archive.org/stream/giornalestoricod45toriuoft/giornalestoricod45toriuoft_djvu.txt)
@@ -258,15 +270,22 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **SDB-Asinelli**: [Storia di Bologna, Torre degli Asinelli](https://www.storiadibologna.it/edifici-storici-bologna/architettura-romanica-xi-xiii-secolo/torre-degli-asinelli)
 - **SDB-Chiesa**: [Storia di Bologna, Chiesa e potere](https://www.storiadibologna.it/articoli-curiosita-citta-turrita/chiesa-e-potere-nella-storia-di-bologna)
 - **SM-DueTorri**: [Storia e Memoria di Bologna, Due Torri](https://www.storiaememoriadibologna.it/archivio/luoghi/due-torri-asinelli-e-garisenda)
+- **SM-PorticiAntica**: [Storia e Memoria di Bologna, I portici di Bologna antica](https://www.storiaememoriadibologna.it/archivio/eventi/i-portici-di-bologna-antica),
+  case di un piano o due al massimo, minimo di 7 piedi (2,66 m) nel 1249, 10 piedi per le nuove costruzioni nel Trecento, 8 per le esistenti
 - **SM-Alidosi**, **SM-Giulio**, **SM-Guasto**, **SM-Indipendenza**, **SM-Porte**: Storia e Memoria di Bologna,
   [Alidosi Francesco](https://www.storiaememoriadibologna.it/archivio/persone/alidosi-francesco),
   [Giulio II](https://www.storiaememoriadibologna.it/archivio/persone/giulio-ii),
   [Guasto, del](https://www.storiaememoriadibologna.it/archivio/luoghi/guasto-del),
   [Indipendenza, dell'](https://www.storiaememoriadibologna.it/archivio/luoghi/indipendenza-dell),
   [Le porte di Bologna](https://www.storiaememoriadibologna.it/archivio/eventi/le-porte-di-bologna)
+- **OSM-Altezze**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: interrogazione [Overpass API](https://overpass-api.de/)
+  del 3 dicembre 2026 sui tag `building:levels` e `height` in quattro riquadri (centro, Strada Maggiore, mura, canali di Reno e Moline),
+  mediane riportate in `Dati/altezze-1506.tsv`; servono solo come altezze di oggi, un massimo per le case sopraelevate
 - **OSM-Luoghi**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: centri e rettangoli minimi
   delle sagome dei luoghi principali, misurati con `Strumenti/misura_luoghi_osm.py`
 - **OSM-Torri**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL: coordinate delle torri e delle chiese, sagome dei torresotti
+- **PC-SanPetronio**: [Comune di Bologna, Portici, Basilica di San Petronio](https://portici.comune.bologna.it/la-serie/pavaglione-banchi-e-piazza-maggiore/basilica-di-san-petronio),
+  campanile di 65 m costruito fra il 1481 e il 1492
 - **SDB-1288**: [Storia di Bologna, 1288: dai portici privati all'obbligo pubblico](https://www.storiadibologna.it/storia/medioevo/1288-dai-portici-privati-allobbligo-pubblico)
 - **TCI-Levante**: [Touring Club Italiano, Bologna entro la terza cerchia: le aree di levante](https://emiliaromagnaturismo.it/it/tci-itinerari/bologna-entro-la-terza-cerchia-le-aree-di-levante)
 - **TR-Alidosi**: [Treccani DBI, Alidosi Francesco](https://www.treccani.it/enciclopedia/alidosi-francesco-detto-il-cardinal-di-pavia_(Dizionario-Biografico)/)
@@ -287,6 +306,13 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-Mercato**: [Wikipedia, Mercato di Mezzo](https://it.wikipedia.org/wiki/Mercato_di_Mezzo)
 - **WP-Mura**: [Wikipedia, Mura di Bologna](https://it.wikipedia.org/wiki/Mura_di_Bologna)
 - **WP-PortaGalliera**: [Wikipedia, Porta Galliera](https://it.wikipedia.org/wiki/Porta_Galliera)
+- **WP-PortaMaggiore**: [Wikipedia, Porta Maggiore (Bologna)](https://it.wikipedia.org/wiki/Porta_Maggiore_(Bologna)), rifatta nel 1770 e in parte
+  demolita nel 1903-1909
+- **WP-TorreAzzoguidi**, **WP-TorreGalluzzi**, **WP-TorrePrendiparte**: Wikipedia, [Torre degli Azzoguidi](https://it.wikipedia.org/wiki/Torre_degli_Azzoguidi),
+  [Torre dei Galluzzi](https://it.wikipedia.org/wiki/Torre_dei_Galluzzi), [Torre dei Prendiparte](https://it.wikipedia.org/wiki/Torre_dei_Prendiparte),
+  per le mozzature probabili e lo spessore dei muri alla base
+- **WP-TorreOrologio**: [Wikipedia, Torre dell'Orologio (Bologna)](https://it.wikipedia.org/wiki/Torre_dell%27Orologio_(Bologna)), 36,20 m di corpo più
+  10 m di edicola, alzata di circa 10 m nel 1444
 - **WP-Palazzo**: [Wikipedia, Palazzo Bentivoglio](https://it.wikipedia.org/wiki/Palazzo_Bentivoglio)
 - **WP-Podesta**: [Wikipedia, Palazzo del Podestà](https://it.wikipedia.org/wiki/Palazzo_del_Podest%C3%A0_(Bologna)), per la torre dell'Arengo
 - **WP-ReEnzo**: [Wikipedia, Palazzo Re Enzo](https://it.wikipedia.org/wiki/Palazzo_Re_Enzo)

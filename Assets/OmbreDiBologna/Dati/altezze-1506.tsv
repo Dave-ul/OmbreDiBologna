@@ -1,0 +1,83 @@
+nome	tipo	zona	altezza_1506	altezza_oggi	piani	fonte	certezza	nota
+# Altezze degli edifici di Bologna nel 1506, accertate nel prompt 6.1. Campi separati da tabulazioni; le sigle delle fonti sono in Docs/storia-1506.md.
+# tipo: luogo, torre, campanile, porta, torresotto, mura, categoria. zona: centro, strade-maggiori, mura, canali (vuota se non serve).
+# altezza_1506 e altezza_oggi in metri; altezza_oggi vuota se l'edificio del 1506 non c'è più (o è stato rifatto). piani: del 1506, vuoto se non ha senso.
+# certezza: misurata (rilievo o quota pubblicata), storica (data da fonte storica), stimata (con la ragione nella nota).
+# Per le case l'altezza di oggi è un massimo: molte sono state sopraelevate dopo il Cinquecento. Le altezze di oggi vengono da OSM-Altezze (mediana di building:levels e height per zona).
+
+# Luoghi principali (stessi nomi di luoghi-1506.tsv).
+San Petronio	luogo	centro	51	51		WP-Petronio; PC-SanPetronio	stimata	nel 1506 lunga circa 95 m (5 campate da ~19 m; nel 1469 l'altare era a 75 m, nella quarta), non 132 m; navata coperta in legno fino alle volte del 1646 (44,27 m); facciata già a 51 m
+Palazzo comunale	luogo	centro	22	22	3	WP-Accursio	stimata	altezza non pubblicata: 3 piani fuori terra stimati; merlato; torrione aggiunto da Giulio II nel 1508
+Torre dell'Orologio	luogo	centro	46.2	46.2		WP-TorreOrologio	misurata	36,20 m di corpo + 10 m di edicola; alzata di ~10 m nel 1444 per l'orologio (1451): nel 1506 già così
+Palazzo del Podestà	luogo	centro	22	22	3	WP-Podesta	stimata	altezza non pubblicata: 3 piani stimati; facciata rifatta dal 1484-85 al 1494, resta incompiuta
+Torre dell'Arengo	luogo	centro	47	47		WP-Podesta	storica	torre in cotto del 1259, 47 m; campanone del 1453; nel 1506 già così
+Palazzo Re Enzo	luogo	centro	24	24	3	WP-ReEnzo	stimata	altezza non pubblicata: 3 piani stimati; i restauri di Rubbiani (1905) hanno rifatto merli e coperture
+Torre degli Asinelli	luogo	centro	97.2	97.2		SDB-Asinelli; BW-Torri	misurata	in origine ~60 m, alzata a 97,2 m quando passò al Comune (fine XIII secolo); cupoletta rifatta dopo il crollo del 1505, senza le colonne di prima (INGV): nel 1506 già 97,2 m
+Torre Garisenda	luogo	centro	48	48		WP-Garisenda; BW-Torri	storica	in origine ~60 m, mozzata a 48 m nel 1351: nel 1506 già bassa; strapiombo di 3,22 m verso est-sud-est
+Palazzo Bentivoglio	luogo	strade-maggiori	18	0	3	WP-Palazzo	stimata	altezza stimata; demolito nel maggio 1507 (Guasto), oggi non c'è; facciata da rifare dopo il terremoto del 1505
+Scuderie dei Bentivoglio	luogo	strade-maggiori	9	0	2	WP-Palazzo	stimata	altezza stimata; scomparse con il palazzo nel 1507
+San Giacomo Maggiore	luogo	strade-maggiori	26	26		WP-SanGiacomo	stimata	altezza della chiesa non pubblicata: stima; interno voltato nel 1483-1498; campanile 52-55 m
+Santo Stefano, il Crocifisso	luogo	centro	14	14		WP-SantoStefano	stimata	navata unica a capriate dell'VIII secolo; altezza non pubblicata, stima
+Santo Stefano, il Santo Sepolcro	luogo	centro	16	16		WP-SantoStefano	stimata	pianta ottagonale irregolare con tetto a piramide; altezza stimata
+Santo Stefano, Santi Vitale e Agricola	luogo	centro	15	15		WP-SantoStefano	stimata	chiesa del 431-450 rifatta nell'XI secolo; altezza stimata
+Rocca di Galliera	luogo	mura	12	0		SB-Galliera	stimata	nel 1506 ruderi della rocca del 1330-33 (distrutta già nel 1334); Giulio II la rifà nel 1507 con otto torrioni (18 m), la folla la distrugge il 27 maggio 1511: oggi non c'è
+
+# Torri gentilizie (stessi nomi di torri-1506.tsv) più la torre dei Bentivoglio, che nel tsv delle torri non c'è.
+Torre degli Azzoguidi	torre	centro	61	61		WP-Torri; WP-TorreAzzoguidi	stimata	probabilmente più alta: la finestra è mozzata dal tetto attuale e i muri alla base sono spessi 2,28 m; nessuna quota del 1506
+Torre dei Prendiparte	torre	centro	59.5	59.5		WP-Torri; WP-TorrePrendiparte	stimata	forse mozzata o non finita (muri 2,80 m alla base); risega a 50 m; nessuna quota del 1506
+Torre degli Scappi	torre	centro	39	39		WP-Torri	stimata	1219-1220; si assume l'altezza di oggi, già raggiunta nel 1506
+Torre dei Galluzzi	torre	centro	31	31		WP-Torri; WP-TorreGalluzzi	stimata	1257; muri 3,10 m alla base: forse prevista più alta, ma mozzata prima del 1506
+Torre dei Conoscenti	torre	centro	30	30		WP-Torri	stimata	prima metà XIII secolo; casa-torre: la quota di 30 m del tsv non è confermata da una misura
+Torre degli Alberici	torre	centro	27	27		WP-Torri; BW-Torri	stimata	XII secolo; la cima è stata trasformata in altana
+Torre dei Toschi	torre	centro	26	26		WP-Torri	stimata	XII secolo; si assume l'altezza di oggi
+Torre Lambertini	torre	centro	25	25		WP-Torri	stimata	1120-1142; inglobata in Palazzo Re Enzo
+Torre dei Ramponi	torre	centro	25	25		WP-Torri	stimata	1120-1121; base in selenite tolta nel Settecento
+Torre dei Guidozagni	torre	centro	20	20		WP-Torri	stimata	unica superstite delle quattro torri dei Guidozagni
+Torre dei Bertolotti	torre	centro	16	16		WP-Torri	stimata	XII-XIII secolo; nessuna quota del 1506, si assume l'altezza di oggi
+Torre dei Catalani	torre	centro	16	16		WP-Torri; BW-Torri	stimata	casa-torre della prima metà del XIII secolo
+Torre dei Bentivoglio	torre	strade-maggiori	20	0		INGV	stimata	160 piedi (~60 m); abbassata di circa due terzi dal 7 gennaio 1505, quindi ~20 m nel 1506; la torre sopravvive al Guasto del 1507 ma oggi non è identificata con certezza
+
+# Campanili (stessi nomi di campanili-1506.tsv).
+Campanile di San Francesco	campanile	centro	48.5	48.5		WP-SanFrancesco	stimata	1397-1402, Antonio di Vincenzo; la guglia non fu mai eseguita: nel 1506 come oggi
+Campanile di San Domenico	campanile	centro	52	52		WP-SanDomenico	stimata	1313, gotico; 52 m con la guglia, di data non documentata: se la guglia è posteriore al 1506 la torre allora era più bassa
+Campanile dei Servi	campanile	centro	52	52		WP-Servi	stimata	eretto nel 1453; nel 1506 già così
+Campanile di San Giacomo Maggiore	campanile	strade-maggiori	52	52		WP-SanGiacomo; BW-SanGiacomo	stimata	iniziato nel 1336, compiuto nel 1471-72; 55 m per BW-SanGiacomo
+Campanile di San Petronio	campanile	centro	65	65		WP-Petronio; PC-SanPetronio	misurata	Giovanni da Brensa, 1481-1495 (o 1481-1492): nel 1506 già in piedi, poggia sulla cappella delle Reliquie
+
+# Porte della terza cerchia, la Grada e i torresotti (stessi nomi di porte-1506.tsv).
+# Altezza del cassero stimata 15 m: le torri delle porte furono ribassate nel XV secolo per le artiglierie (UNIBO-Mura), il camminamento di ronda è a 7,70 m.
+Porta Maggiore	porta	mura	15	0		WP-Mura; WP-PortaMaggiore; UNIBO-Mura	stimata	cassero medievale stimato 15 m; rifatta nel 1770 e in parte demolita nel 1903-09: la porta del 1506 non c'è più
+Porta Santo Stefano	porta	mura	15	0		WP-Mura; SM-Porte	stimata	la torre è distrutta dalle artiglierie nell'assedio del 1512; porta rifatta nel 1843
+Porta Castiglione	porta	mura	15	15		WP-Mura; UNIBO-Mura	stimata	rimaneggiata nel Quattrocento; torre ancora in piedi, copertura a beccatelli; altezza attuale non rilevata
+Porta San Mamolo	porta	mura	15	0		WP-Mura	stimata	demolita nel 1903
+Porta Saragozza	porta	mura	15	0		WP-Mura	stimata	rifatta nel 1845-1847
+Porta Peradelli	porta	mura	15	0		WP-Mura	stimata	serrata nel 1445 dopo l'uccisione di Annibale I Bentivoglio; sostituita da Porta Sant'Isaia (1568); non c'è più
+Porta San Felice	porta	mura	15	0		WP-Mura	stimata	rimaneggiata nel 1508: la porta del 1506 è stata rifatta subito dopo
+Porta delle Lame	porta	mura	15	0		WP-Mura	stimata	rifatta nel 1677
+Porta Galliera	porta	mura	15	0		WP-PortaGalliera	stimata	cassero quadrangolare del Duecento, riedificato con la rocca nel 1330-1333; rifatta nel 1661-1663
+Porta Mascarella	porta	mura	15	15		UNIBO-Mura	stimata	conserva il cassero medievale, rialzato nel Cinquecento; le mura accanto sono alte 9,6 m fino allo spiccato del camminamento
+Porta San Donato	porta	mura	15	15		UNIBO-Mura	stimata	rimaneggiata nel Quattrocento; le torri delle porte sono ribassate nel XV secolo; altezza attuale non rilevata
+Porta San Vitale	porta	mura	15	15		WP-Mura; UNIBO-Mura	stimata	l'avancorpo esterno è tolto nel 1952; la torre è ancora in piedi
+La Grada	porta	mura	5	5		WP-Canali	stimata	varco d'acqua del canale di Reno sotto le mura, non una porta carraia: altezza del varco stimata
+Torresotto di Strada Castiglione	torresotto	mura	20	20		WP-Mura; UNIBO-Mura	stimata	torresotto della cerchia del Mille; altezza non pubblicata, stima
+Torresotto di San Vitale	torresotto	mura	20	20		WP-Mura; UNIBO-Mura	stimata	la torretta terminale è un'aggiunta quattrocentesca
+Torresotto di Porta Govese	torresotto	mura	20	20		WP-Mura	stimata	detto anche dei Piella; altezza stimata
+Serraglio di Porta Nova	torresotto	mura	20	20		WP-Mura	stimata	torresotto della cerchia del Mille; altezza non pubblicata, stimata 20 m
+Serraglio del Poggiale	torresotto	mura	20	0		MIC-Poggiale	stimata	distrutto dalle bombe nel 1943; lapide al civico 36 di via Nazario Sauro
+
+# Categorie di edifici. Piani del 1506; per le case l'altezza di oggi è un massimo (sopraelevazioni).
+casa centro	categoria	centro	11	14	3	SM-PorticiAntica; CEC-Portico; OSM-Altezze	stimata	case per lo più a due piani, tre i palazzi (SM-PorticiAntica; CEC-Portico); oggi mediana OSM 4 piani e 14 m su 28 edifici nel centro: sopraelevate
+casa strade maggiori	categoria	strade-maggiori	12	14	3	CEC-Portico; OSM-Altezze	stimata	portico più alto (10 piedi dal Trecento) e due piani; oggi mediana OSM del centro 4 piani e 14 m (campione sulla via troppo piccolo)
+casa vicino alle mura	categoria	mura	8	8	2	SM-PorticiAntica; OSM-Altezze	stimata	per lo più un piano o due (SM-PorticiAntica); oggi mediana OSM 3 piani e 8 m su 19 edifici vicino alle mura
+casa lungo i canali	categoria	canali	10	14	3	CB-Canali; CIS-MuliniSeta; OSM-Altezze	stimata	case dei mugnai e mulini da seta su 3-4 piani (CIS-MuliniSeta; CB-Canali); oggi mediana OSM 4 piani e 14 m su 27 edifici
+portico	categoria	centro	3.0	3.8		SM-PorticiAntica; CEC-Portico; BW-Portici	storica	minimo 7 piedi = 2,66 m (statuti 1249 e 1288); la maggior parte dei portici duecenteschi non supera 3 m; 3,80 m (10 piedi) è il minimo per le nuove costruzioni dal Trecento (1363), non un rilievo di oggi
+piano terra	categoria	centro	3.6	3.6		SM-PorticiAntica; CEC-Portico	stimata	portico 2,66-3,80 m più il solaio; nessuna quota d'epoca: 3,60 m stimati
+piano alto	categoria	centro	3.1	3.1		SM-PorticiAntica	stimata	nessuna quota d'epoca: 3,10 m stimati sui solai lignei
+sottotetto	categoria	centro	2.0	2.0		SM-PorticiAntica	stimata	sottotetto praticabile sotto il tetto; altezza stimata
+mura	categoria	mura	8	8.5		UNIBO-Mura; WP-Mura	misurata	sezione di 8,0 m (in genere 6,0-9,0), spessore 0,99 m; 8,0-8,5 m oggi nei tratti superstiti; camminamento a 7,70 m, merli 10 corsi (~0,75 m)
+cassero di porta	categoria	mura	15	15		UNIBO-Mura	stimata	altezza non pubblicata: 15 m stimati; le torri delle porte sono ribassate nel XV secolo, il camminamento di ronda è a 7,70 m
+torresotto	categoria	mura	20	20		UNIBO-Mura; WP-Mura	stimata	torresotto della cerchia del Mille: altezza non pubblicata, stimata 20 m sui serragli superstiti
+convento	categoria	centro	11	11	3	WP-SanDomenico; WP-SanFrancesco	stimata	chiostri su due ordini; altezza non pubblicata: 3 piani e 11 m stimati
+chiostro	categoria	centro	7.5	7.5	2	WP-SantoStefano	stimata	due ordini, quello inferiore romanico (WP-SantoStefano); 7,5 m stimati
+mulino	categoria	canali	7	0	2	CB-Canali; CIS-MuliniSeta	stimata	mulino da grano a due piani, ~7 m; i mulini da seta stavano su 3-4 piani (12-14 m); oggi nessun mulino in funzione
+tintoria	categoria	canali	5	0	1	CB-Canali	stimata	tintorie lungo il Reno (CB-Canali); casotto a un piano, ~5 m stimato; oggi nessuna tintoria in funzione
