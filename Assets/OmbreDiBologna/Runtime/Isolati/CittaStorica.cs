@@ -15,7 +15,7 @@ namespace OmbreDiBologna
         Massa,
     }
 
-    /// <summary>Torre gentilizia dal file dei dati, già sulla pianta: punto in metri di gioco, misure in metri reali.</summary>
+    /// <summary>Torre gentilizia o campanile già sulla pianta: punto in metri di gioco, altezza da altezze-1506.tsv, lato in metri reali.</summary>
     public sealed class TorreSullaPianta
     {
         public string Nome = "";
@@ -39,6 +39,8 @@ namespace OmbreDiBologna
         public int Piani;
         public float AltezzaFacciata;
         public int Tinta;
+        /// <summary>Zona di altezze-1506.tsv da cui vengono i piani.</summary>
+        public ZonaAltezza Zona;
     }
 
     /// <summary>Muro di cinta con la faccia esterna da A a B: lo spessore sta a sinistra, dentro l'isolato.</summary>

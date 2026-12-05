@@ -56,19 +56,22 @@ namespace OmbreDiBologna.Editor
             // Prima di caricare le configurazioni: la generazione fa un Refresh che ricarica gli asset.
             CostruttoreMissioni.Genera();
             var configPianta = StrumentiPianta.Config();
-            var citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            // Le altezze si leggono e si controllano prima di tutto: un errore nel file ferma il builder.
+            var altezze = AltezzeBologna.Carica();
+            var citta = altezze.Citta();
             var isolati = AssetGenerati.Configurazione<ConfigIsolati>("ConfigIsolati");
             var confini = AssetGenerati.Configurazione<ConfigQuartieri>("ConfigQuartieri");
             var errori = confini.Errori();
             if (errori.Count > 0) throw new InvalidOperationException("ConfigQuartieri: " + string.Join(" ", errori));
             var pianta = StrumentiPianta.Costruisci(configPianta);
-            var (torri, conventi, campanili) = Luoghi(configPianta);
-            var configMura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura");
-            var configCanali = AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali");
+            var (torri, conventi, campanili) = Luoghi(configPianta, altezze);
+            var (configMura, configCanali) = altezze.Opere();
             var configAcqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
             var opere = OpereBologna.Calcola(pianta, configPianta, configMura, configCanali);
-            var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"));
-            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, torri, conventi, opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
+            var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"), altezze.Tabella);
+            var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, altezze.Case, altezze.Config, torri, conventi,
+                opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
+            var resocontoAltezze = altezze.Confronta(disposta, configMura, configCanali);
             var podesta = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == PianoMissioneBologna.NomePodesta)
                           ?? throw new InvalidOperationException("Bologna 1506: manca il Palazzo del Podestà fra i luoghi.");
             var guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
@@ -101,7 +104,7 @@ namespace OmbreDiBologna.Editor
             var resocontoAtmosfera = CostruttoreAtmosfera.Costruisci(radiceComune, new CostruttoreAtmosfera.Ingressi
                 {
                     Sole = sole, Latitudine = (float)configPianta.OrigineLatitudine, Case = disposta.Isolati.SelectMany(i => i.Case),
-                    ProfonditaPortico = citta.ProfonditaPortico, Porte = opere.Porte, Mura = AssetGenerati.Configurazione<ConfigMura>("ConfigMura"),
+                    ProfonditaPortico = citta.ProfonditaPortico, Porte = opere.Porte, Mura = configMura,
                     Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
                 }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
             var hud = CostruttoreHud.Costruisci(lucio.gameObject);
@@ -134,13 +137,13 @@ namespace OmbreDiBologna.Editor
             var scuderie = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Scuderie dei Bentivoglio")
                            ?? throw new InvalidOperationException("Bologna 1506: mancano le scuderie dei Bentivoglio.");
             // La NavMesh della missione 1 fa operazioni sugli asset che ricaricano le configurazioni: si rileggono qui.
-            citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            citta = altezze.Citta();
             configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
             configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
             configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
             configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
             guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
-            configCanali = AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali");
+            (_, configCanali) = altezze.Opere();
             configAcqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
             var configAtmosfera = AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera");
             materiali = new MaterialiCitta(citta);
@@ -171,7 +174,7 @@ namespace OmbreDiBologna.Editor
             var imbardataIngresso = ImbardataVerso(postiIngresso.PartenzaLucio, postiIngresso.PercorsoCorteo[0]);
 
             // La NavMesh dell'ingresso ricarica gli asset: si rileggono anche per la missione 4.
-            citta = AssetGenerati.Configurazione<ConfigCitta>("ConfigCitta");
+            citta = altezze.Citta();
             configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
             configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
             configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
@@ -208,7 +211,7 @@ namespace OmbreDiBologna.Editor
             Salva(comune, PercorsoScena);
             AggiornaBuild();
             AssetDatabase.SaveAssets();
-            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
+            return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Altezze: " + resocontoAltezze + ". Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
                    ". Asinelli: " + resocontoAsinelli + ".";
@@ -219,13 +222,13 @@ namespace OmbreDiBologna.Editor
             public int Case, Corpi, Muri, Torri, Vertici, Appigli, Collider, OggettiTolti;
         }
 
-        /// <summary>Torri gentilizie e campanili (posati allo stesso modo), conventi e i nomi dei campanili.</summary>
-        static (List<TorreSullaPianta>, List<ConventoSullaPianta>, HashSet<string>) Luoghi(ConfigPianta config)
+        /// <summary>Torri gentilizie e campanili (posati allo stesso modo, altezza da altezze-1506.tsv), conventi e i nomi dei campanili.</summary>
+        static (List<TorreSullaPianta>, List<ConventoSullaPianta>, HashSet<string>) Luoghi(ConfigPianta config, AltezzeBologna altezze)
         {
             var proiezione = new ProiezioneLocale(config.Origine, config.Scala);
             var campanili = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "campanili-1506.tsv")));
             var torri = LettoreLuoghi.Torri(File.ReadAllText(Path.Combine(CartellaDati, "torri-1506.tsv"))).Concat(campanili)
-                .Select(t => new TorreSullaPianta { Nome = t.Nome, Punto = proiezione.InMetri(t.Punto), Altezza = t.Altezza, Lato = t.Lato ?? 0f })
+                .Select(t => new TorreSullaPianta { Nome = t.Nome, Punto = proiezione.InMetri(t.Punto), Altezza = altezze.Altezza(t.Nome), Lato = t.Lato ?? 0f })
                 .ToList();
             var conventi = LettoreLuoghi.Conventi(File.ReadAllText(Path.Combine(CartellaDati, "conventi-1506.tsv")))
                 .Select(c => new ConventoSullaPianta { Nome = c.Nome, Punto = proiezione.InMetri(c.Punto), Chiostro = c.Chiostro })

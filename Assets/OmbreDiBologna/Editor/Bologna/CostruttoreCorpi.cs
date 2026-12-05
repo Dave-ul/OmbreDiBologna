@@ -63,6 +63,10 @@ namespace OmbreDiBologna.Editor
             for (var piano = 1; piano < corpo.Piani; piano++)
                 Appiglio($"Marcapiano {piano}", radice, A(citta.AltezzaPortico + (piano - 1) * citta.AltezzaPiano), imbardata, larghezza, false,
                     citta, materiali.Pietra);
+            // Il sottotetto alza la gronda sopra l'ultimo piano: la sua cornice resta a portata di salto fra marcapiano e gronda.
+            if (citta.AltezzaSottotetto > 0f)
+                Appiglio("Marcapiano del sottotetto", radice, A(citta.AltezzaPortico + (corpo.Piani - 1) * citta.AltezzaPiano), imbardata, larghezza,
+                    false, citta, materiali.Pietra);
             Appiglio("Gronda", radice, A(corpo.AltezzaFacciata), imbardata, larghezza, true, citta);
         }
 

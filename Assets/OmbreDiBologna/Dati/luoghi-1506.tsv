@@ -1,12 +1,13 @@
 nome	gruppo	ricetta	lat	lon	fronte	larghezza	profondita	altezza	scala	fonte	nota
 # Luoghi principali di Bologna nel 1506, uno per prefab. Campi separati da tabulazioni; le sigle delle fonti sono in Docs/storia-1506.md.
 # ricetta: come il builder costruisce il luogo (RicettaLuogo). fronte: azimut in gradi (0 nord, 90 est) verso cui guarda la facciata.
-# larghezza (lungo la facciata), profondita e altezza: metri reali. scala: pianta = la base si riduce con la città (ConfigPianta.Scala),
-# vera = resta a grandezza vera come le torri gentilizie. Centri e misure delle basi dal rettangolo minimo della sagoma OSM
+# larghezza (lungo la facciata), profondita e altezza: metri reali; l'altezza è quella di altezze-1506.tsv, che i builder leggono (un test
+# controlla che le due coincidano). scala: pianta = la base segue ConfigPianta.Scala, vera = resta a grandezza vera; dal 6.2 la scala della
+# pianta è 1 e le due coincidono. Centri e misure delle basi dal rettangolo minimo della sagoma OSM
 # (Strumenti/misura_luoghi_osm.py, OSM-Luoghi) dove l'edificio c'è ancora; per quelli scomparsi la nota dice da dove vengono.
-San Petronio	Piazza Maggiore	san_petronio	44.492707	11.343013	12	65.9	134.6	45	pianta	WP-Petronio; OSM-Luoghi	sagoma di oggi: il builder tiene solo le campate finite nel 1506 (ConfigLuoghi); altezza della navata, volte a 44,27 m
+San Petronio	Piazza Maggiore	san_petronio	44.492707	11.343013	12	65.9	134.6	51	pianta	WP-Petronio; OSM-Luoghi	sagoma di oggi: il builder tiene solo le campate finite nel 1506 (ConfigLuoghi); altezza della facciata (altezze-1506.tsv): il colmo del tetto provvisorio della navata arriva lì, le volte a 44,27 m sono del Seicento
 Palazzo comunale	Piazza Maggiore	palazzo_comunale	44.493969	11.342191	100	84.5	36.5	22	pianta	WP-Accursio; OSM-Luoghi	altezza stimata; merlato
-Torre dell'Orologio	Piazza Maggiore	torre_orologio	44.493634	11.342204	104	10.7	7.8	40	vera	WP-Accursio; OSM-Luoghi	torre di Accursio, sopraelevata nel 1444, orologio dal 1451; altezza stimata
+Torre dell'Orologio	Piazza Maggiore	torre_orologio	44.493634	11.342204	104	10.7	7.8	46.2	vera	WP-Accursio; WP-TorreOrologio; OSM-Luoghi	torre di Accursio, sopraelevata nel 1444, orologio dal 1451; 36,20 m di corpo e 10 m di edicola (altezze-1506.tsv)
 Palazzo del Podestà	Piazza Maggiore	podesta	44.494103	11.343248	192	64.5	18.4	22	pianta	SB-Podesta; OSM-Luoghi	altezza stimata
 Torre dell'Arengo	Piazza Maggiore	arengo	44.494170	11.343248	193	8.9	7.7	47	vera	WP-Podesta; OSM-Luoghi	sopra il voltone del Podestà, volta a crociera su quattro pilastri
 Palazzo Re Enzo	Piazza Maggiore	re_enzo	44.494388	11.343196	284	30	52.8	24	pianta	WP-ReEnzo; OSM-Luoghi	la sagoma OSM (46,1 m) comprende il cortile verso il Podestà: qui ridotta a 30 m e spostata di 8 m a nord; altezza stimata

@@ -16,6 +16,7 @@ namespace OmbreDiBologna.Tests
         public void Prepara()
         {
             config = ScriptableObject.CreateInstance<ConfigCanali>();
+            config.PassoOpifici = 45f;
             rete = new ReteCanali();
             Pezzo(config.CanaleOpifici, new Vector2(0, 0), new Vector2(300, 0));
             Pezzo("Canale di Reno", new Vector2(0, 100), new Vector2(300, 100));

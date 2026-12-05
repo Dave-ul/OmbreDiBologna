@@ -90,7 +90,7 @@ namespace OmbreDiBologna.Editor
             Appiglio("Architrave del portone", radice, new Vector3(0f, quota, config.SporgenzaCornice), 0f, larghezza, false, config, materiali.Pietra);
         }
 
-        /// <summary>Per ogni piano sopra il portico: marcapiano, finestre con davanzale e architrave.</summary>
+        /// <summary>Per ogni piano sopra il portico: marcapiano, finestre con davanzale e architrave; poi la cornice del sottotetto.</summary>
         void CreaFacciata(Casa casa, Transform radice)
         {
             var sporgenza = config.SporgenzaCornice;
@@ -115,6 +115,10 @@ namespace OmbreDiBologna.Editor
                         config, materiali.Pietra);
                 }
             }
+            // Il sottotetto alza la gronda sopra l'ultimo piano: la sua cornice resta a portata di salto fra architravi e gronda.
+            if (config.AltezzaSottotetto > 0f)
+                Appiglio("Marcapiano del sottotetto", radice, new Vector3(0f, config.AltezzaPortico + (casa.Piani - 1) * config.AltezzaPiano, sporgenza),
+                    0f, larghezzaCornici, false, config, materiali.Pietra);
         }
 
         /// <summary>Tetto a capanna sulla cima della facciata; il bordo delle due gronde è un appiglio da scavalcare.</summary>

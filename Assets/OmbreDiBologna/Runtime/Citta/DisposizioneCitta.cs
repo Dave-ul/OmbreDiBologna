@@ -53,7 +53,7 @@ namespace OmbreDiBologna
                     PrimaDelFronte = i == 0, UltimaDelFronte = i == lotti.Length - 1,
                     Origine = inizio + destra * (percorso + larghezza * 0.5f), Avanti = avanti,
                     Larghezza = larghezza, Profondita = config.ProfonditaCase, Piani = piani[i],
-                    AltezzaFacciata = Piani.AltezzaFacciata(piani[i], config.AltezzaPortico, config.AltezzaPiano),
+                    AltezzaFacciata = Piani.AltezzaFacciata(piani[i], config.AltezzaPortico, config.AltezzaPiano, config.AltezzaSottotetto),
                     Tinta = tinta,
                 };
                 DecoraTetto(casa, config, caso);

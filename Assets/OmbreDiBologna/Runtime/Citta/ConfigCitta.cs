@@ -34,6 +34,8 @@ namespace OmbreDiBologna
         [Min(1f)] public float AltezzaPortico = 4.2f;
         [Tooltip("Altezza dei piani sopra il portico (m).")]
         [Min(1f)] public float AltezzaPiano = 3.2f;
+        [Tooltip("Muro del sottotetto fra l'ultimo piano e la gronda (m): in Bologna 1506 viene da altezze-1506.tsv.")]
+        [Min(0f)] public float AltezzaSottotetto = 0f;
 
         [Header("Portico (m)")]
         [Tooltip("Dalla fila dei pilastri al muro del piano terra.")]

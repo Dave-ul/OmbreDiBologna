@@ -63,7 +63,7 @@ Overpass è saturo riprova da solo su tre server. Le relazioni (Piazza Maggiore)
 `out tags` i membri spariscono. Le correzioni per il 1506 sono righe di `Dati/correzioni-1506.tsv` (`mura`, `togli`,
 `stringi`, `scopri`, `aggiungi_canale`, più nomi separati da `|`) con le sigle di `Docs/storia-1506.md`; `DatiPiantaTest`
 controlla che ogni sigla esista e che ogni correzione trovi qualcosa. Logica in `Runtime/Pianta`: `ProiezioneLocale`
-(x est, y nord, origine in Piazza Maggiore, `Scala` 0,5 in `ConfigPianta`), `ConfineCitta` (lato interno dei viali
+(x est, y nord, origine in Piazza Maggiore, `Scala` in `ConfigPianta`: 1 dal 6.2, prima 0,5), `ConfineCitta` (lato interno dei viali
 segnati `mura`), `GrafoStrade` (aggancio, incroci, ritaglio sul confine, vicoli ciechi, facce antiorarie) e
 `PiantaStorica.Costruisci`. Anche i contorni delle piazze entrano nel grafo: una piazza staccata dalle strade resta un
 buco dell'isolato (`IsolatoPianta.Buchi`). "Ombre/Pianta storica/Controlla e disegna" scrive `Docs/pianta-1506.svg`
@@ -78,7 +78,7 @@ sole, selciato, piazze, orti, Lucio in Piazza Maggiore) e `Scene/Bologna1506/Qua
 delle ugnature, smussa gli spigoli acuti e riempie le tacche), `AnelloIsolato` (file di lotti lungo i lati con le case a
 sinistra del contorno, pezzi d'angolo convessi, rombi dietro gli angoli rientranti; in senso orario fa un chiostro),
 `DisposizioneBologna` + `RecintiETorri` (facciata a mezza strada, profondità che scende fino a `ProfonditaMinima`, se no un
-blocco unico con terrazza; lotti e piani che cambiano dal centro alle mura; orti, conventi con il chiostro, torri che tolgono le
+blocco unico con terrazza; lotti che cambiano dal centro alle mura, piani dalla zona di `altezze-1506.tsv` (6.2); orti, conventi con il chiostro, torri che tolgono le
 case che prendono; case tolte su canali scoperti e piazze chiuse). Costanti in `Generati/Config/ConfigIsolati` (anche le
 strade porticate, con la fonte); torri e conventi in `Dati/torri-1506.tsv` e `Dati/conventi-1506.tsv` (`LettoreLuoghi`).
 Dopo l'unione `CompattaIsolato` porta gli appigli in un `GruppoAppigli` per isolato (registro a griglia `RegistroAppigli`,
@@ -379,6 +379,20 @@ Altezze (prompt 6.1): `Dati/altezze-1506.tsv` ha altezza nel 1506 e di oggi, pia
 campanili, porte e categorie di edificio (stessi nomi degli altri .tsv); `Docs/altezze-1506.md` spiega fonti, incertezze e la scala.
 `Editor/Altezze/MisuraScala` (`-executeMethod OmbreDiBologna.Editor.MisuraScala.DaRigaDiComando -uscita <file.tsv>`) misura nella
 scena costruita larghezza tra facciate e altezza delle gronde lungo le strade e Piazza Maggiore; logica in `Runtime/Altezze`.
+
+Altezze nel gioco (prompt 6.2, solo logica: scene, prove e foto restano da fare con Unity, elenco in `Docs/altezze-1506.md`):
+pianta a grandezza vera (`ConfigPianta.Scala` = 1) e altezze vere. `Dati/altezze-1506.tsv` è l'unica fonte: `LettoreAltezze` lo
+valida, `ControlloAltezze` (`EdificiDaFile`) lo confronta con luoghi, torri, campanili e porte (riga, tipo, stessa altezza dove
+l'altro file la ripete). `AltezzeCase` dà piano terra, piano alto e sottotetto (nuovo `ConfigCitta.AltezzaSottotetto`, con il
+suo marcapiano e appiglio) e i piani per `ZonaAltezza` (canali entro 15 m, strade maggiori di `ConfigAltezze.StradeMaggiori`,
+mura da `SogliaMura`, centro); `ContestoBologna.ZonaDi` la sceglie e `DisposizioneBologna.Disponi` vuole `AltezzeCase` e
+`ConfigAltezze` e rifiuta una `ConfigCitta` senza `Applica`. `AltezzeOpere` (casseri, torresotti, mulini, casotti, mura, Grada),
+`AltezzeLuoghi` (altezza dalla riga; San Petronio ha i muri sotto il colmo) e `ConfrontoAltezze` (ogni casa, angolo e torre
+contro la riga, tolleranza per certezza in `ConfigAltezze`). Nel builder `Editor/Altezze/AltezzeBologna` legge e controlla il file
+all'avvio e dà copie di `ConfigCitta`, `ConfigMura` e `ConfigCanali` con le altezze (gli asset non cambiano); dopo la
+disposizione `Confronta` lancia se un edificio esce dalla tolleranza. Ritarati per la scala 1: `DistanzaMassimaPorta` 100,
+raggi di osservazione 20/300/1200, `DistanzaDalleMura` 8, `MargineCanale` 5, `PassoOpifici` 90. Sulla pianta vera 8167 case
+(prima 2736): lo ZIP Web stimato supera i 100 MB, da misurare (`Docs/contest-2027.md`).
 
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>

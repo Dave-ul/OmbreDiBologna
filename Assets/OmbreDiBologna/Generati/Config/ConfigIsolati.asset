@@ -15,7 +15,7 @@ MonoBehaviour:
   TolleranzaSemplifica: 0.4
   LatoMinimo: 2.5
   MarginePiazza: 0.5
-  DistanzaDalleMura: 4
+  DistanzaDalleMura: 8
   MezzaStradaPredefinita: 2
   SvoltaMassima: 135
   RiduzioneProfondita: 0.85
@@ -23,8 +23,6 @@ MonoBehaviour:
   AreaMassimaMassa: 2500
   LottiCentro: {x: 5, y: 7}
   LottiMura: {x: 7, y: 10}
-  PianiCentro: {x: 3, y: 4}
-  PianiMura: {x: 2, y: 3}
   SogliaOrti: 0.6
   ProbabilitaOrto: 0.6
   QuotaCaseOrto: 0.35
@@ -32,14 +30,12 @@ MonoBehaviour:
   SpessoreMuro: 0.6
   LatoChiostro: 22
   ProfonditaChiostro: 7
-  PianiChiostro: 2
   LatoTorre: 7.5
-  ScalaAltezzaTorri: 1
   PassoAppigliTorre: 2.4
   PrimoAppiglioTorre: 2.4
   MargineAppigliTorre: 0.6
   SpazioAttornoTorre: 0.3
-  MargineCanale: 3
+  MargineCanale: 5
   Orto: {r: 0.36, g: 0.45, b: 0.24, a: 1}
   Muro: {r: 0.66, g: 0.38, b: 0.26, a: 1}
   StradePorticate:

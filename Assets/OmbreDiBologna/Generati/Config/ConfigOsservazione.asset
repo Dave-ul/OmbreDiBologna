@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da0e994bc429fa42591d58d00d301c9b, type: 3}
   m_Name: ConfigOsservazione
   m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigOsservazione
-  RaggioPerMetro: 10
-  RaggioMinimo: 150
-  RaggioMassimo: 600
+  RaggioPerMetro: 20
+  RaggioMinimo: 300
+  RaggioMassimo: 1200
   TolleranzaQuota: 0.5
   MargineCima: 0.3
   AttesaInCima: 0.5

@@ -24,6 +24,8 @@ namespace OmbreDiBologna
         public float Profondita;
         public int Piani;
         public float AltezzaFacciata;
+        /// <summary>Zona di altezze-1506.tsv da cui vengono i piani (in Bologna 1506; nella città di prova resta Nessuna).</summary>
+        public ZonaAltezza Zona;
         public int Tinta;
         /// <summary>Piano terra arretrato dietro gli archi; senza portico la facciata scende fino a terra.</summary>
         public bool Portico = true;

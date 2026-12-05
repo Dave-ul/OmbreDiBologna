@@ -42,7 +42,7 @@ MonoBehaviour:
   MargineVolta: 0.5
   VoltaMassima: 20
   CanaleOpifici: Canale delle Moline
-  PassoOpifici: 45
+  PassoOpifici: 90
   DistanzaLibera: 6
   LunghezzaMulino: 7
   SbalzoMulino: 1

@@ -8,7 +8,8 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Gli isolati della pianta storica diventano case: la facciata sta a mezza strada dal contorno, l'anello delle case è
-    /// profondo quanto ci sta, i lotti si allargano e le case si abbassano verso le mura. Gli isolati dei conventi diventano
+    /// profondo quanto ci sta, i lotti si allargano verso le mura e i piani vengono dalla zona di altezze-1506.tsv (centro,
+    /// strade maggiori, mura, canali; vedi <see cref="AltezzeCase"/>). Gli isolati dei conventi diventano
     /// recinti con il chiostro, quelli più vicini alle mura in parte orti; dove passano canali scoperti, piazze chiuse o
     /// torri, e dove stanno gli ingombri (porte, torresotti, mulini, tintorie), le case si tolgono.
     /// </summary>
@@ -18,12 +19,16 @@ namespace OmbreDiBologna
         public const int PrimoFronteChiostro = 100;
         const string NomeChiostro = "Chiostro";
 
-        public static CittaStorica Disponi(PiantaStorica pianta, ConfigCitta citta, ConfigIsolati config,
-            IReadOnlyList<TorreSullaPianta> torri, IReadOnlyList<ConventoSullaPianta> conventi,
+        /// <summary>
+        /// <paramref name="citta"/> deve avere già le altezze di <paramref name="altezze"/> (<see cref="AltezzeCase.Applica"/>):
+        /// il builder delle case le legge da lì.
+        /// </summary>
+        public static CittaStorica Disponi(PiantaStorica pianta, ConfigCitta citta, ConfigIsolati config, AltezzeCase altezze,
+            ConfigAltezze configAltezze, IReadOnlyList<TorreSullaPianta> torri, IReadOnlyList<ConventoSullaPianta> conventi,
             IReadOnlyList<List<Vector2>> ingombri = null)
         {
-            Valida(citta, config);
-            var contesto = new ContestoBologna(pianta, citta, config);
+            Valida(citta, config, altezze, configAltezze);
+            var contesto = new ContestoBologna(pianta, citta, config, altezze, configAltezze);
             var perIsolato = AssegnaConventi(pianta, conventi);
             var esito = new CittaStorica();
             for (var i = 0; i < pianta.Isolati.Count; i++)
@@ -41,12 +46,18 @@ namespace OmbreDiBologna
             return esito;
         }
 
-        static void Valida(ConfigCitta citta, ConfigIsolati config)
+        static void Valida(ConfigCitta citta, ConfigIsolati config, AltezzeCase altezze, ConfigAltezze configAltezze)
         {
             DisposizioneCitta.Valida(citta);
             DisposizioneCitta.ValidaArchi(citta, Mathf.Min(config.LottiCentro.x, config.LottiMura.x), Mathf.Max(config.LottiCentro.y, config.LottiMura.y));
             var errori = config.Errori();
             if (errori.Count > 0) throw new ArgumentException("Configurazione degli isolati non valida: " + string.Join("; ", errori) + ".");
+            errori = configAltezze.Errori();
+            if (errori.Count > 0) throw new ArgumentException("Configurazione delle altezze non valida: " + string.Join("; ", errori) + ".");
+            if (!Mathf.Approximately(citta.AltezzaPortico, altezze.PianoTerra) || !Mathf.Approximately(citta.AltezzaPiano, altezze.PianoAlto) ||
+                !Mathf.Approximately(citta.AltezzaSottotetto, altezze.Sottotetto))
+                throw new ArgumentException("Le altezze di piano terra, piani e sottotetto della configurazione delle case non sono quelle di " +
+                                            "altezze-1506.tsv: chiama AltezzeCase.Applica prima di disporre la città.");
         }
 
         /// <summary>Ogni convento va all'isolato che contiene il suo punto o, se cade su una piazza, al più vicino.</summary>
@@ -134,8 +145,9 @@ namespace OmbreDiBologna
         {
             if (Geometria2D.Area(isolato.Facciata) > contesto.Config.AreaMassimaMassa) return null;
             isolato.Tipo = TipoIsolato.Massa;
-            var tratti = isolato.Facciata.Select((p, i) => new TrattoFacciata(p, isolato.Facciata[(i + 1) % isolato.Facciata.Count], nomi[i]));
-            isolato.Angoli.Add(Corpo(isolato.Facciata, tratti, contesto.PianiIn(isolato.Centro), contesto.Citta, caso));
+            var tratti = isolato.Facciata.Select((p, i) => new TrattoFacciata(p, isolato.Facciata[(i + 1) % isolato.Facciata.Count], nomi[i])).ToList();
+            var zona = contesto.ZonaDi(isolato.Centro, StradaMaggiore(tratti, contesto));
+            isolato.Angoli.Add(Corpo(isolato.Facciata, tratti, zona, contesto.PianiIn(zona), contesto.Citta, caso));
             isolato.Cortile = new List<Vector2>();
             return isolato;
         }
@@ -152,18 +164,20 @@ namespace OmbreDiBologna
             {
                 var medio = fronte.Inizio + fronte.Direzione * (fronte.Lunghezza * 0.5f);
                 var lotti = DivisioneLotti.Dividi(fronte.Moduli, fronte.ModuliLotto.x, fronte.ModuliLotto.y, caso);
+                var zona = chiostro.HasValue ? ZonaAltezza.Centro : contesto.ZonaDi(medio, fronte.Strada);
                 var piani = chiostro.HasValue
-                    ? Enumerable.Repeat(contesto.Config.PianiChiostro, lotti.Length).ToArray()
-                    : SequenzaPiani(lotti.Length, contesto.PianiIn(medio), citta, caso);
+                    ? Enumerable.Repeat(contesto.Altezze.PianiChiostro, lotti.Length).ToArray()
+                    : SequenzaPiani(lotti.Length, contesto.PianiIn(zona), citta, caso);
                 var portico = chiostro.HasValue || contesto.Config.Porticata(fronte.Strada);
-                AggiungiFronte(isolato, primoFronte + fronte.Lato, fronte, anello.Profondita, lotti, piani, portico, chiostro, citta, caso);
+                AggiungiFronte(isolato, primoFronte + fronte.Lato, fronte, anello.Profondita, lotti, piani, zona, portico, chiostro, citta, caso);
             }
             foreach (var angolo in anello.Angoli)
             {
-                var piani = chiostro.HasValue
-                    ? new Vector2Int(contesto.Config.PianiChiostro, contesto.Config.PianiChiostro)
-                    : contesto.PianiIn(Geometria2D.Baricentro(angolo.Contorno));
-                var corpo = Corpo(angolo.Contorno, angolo.SullaStrada, piani, citta, caso);
+                var zona = chiostro.HasValue
+                    ? ZonaAltezza.Centro
+                    : contesto.ZonaDi(Geometria2D.Baricentro(angolo.Contorno), StradaMaggiore(angolo.SullaStrada, contesto));
+                var piani = chiostro.HasValue ? new Vector2Int(contesto.Altezze.PianiChiostro, contesto.Altezze.PianiChiostro) : contesto.PianiIn(zona);
+                var corpo = Corpo(angolo.Contorno, angolo.SullaStrada, zona, piani, citta, caso);
                 if (chiostro.HasValue) corpo.Tinta = chiostro.Value;
                 isolato.Angoli.Add(corpo);
             }
@@ -172,12 +186,19 @@ namespace OmbreDiBologna
         static int[] SequenzaPiani(int quante, Vector2Int piani, ConfigCitta citta, Random caso) =>
             Piani.Sequenza(quante, piani.x, piani.y, citta.SaltoPianiMassimo, caso);
 
+        /// <summary>La prima strada maggiore fra quelle su cui guarda un pezzo, se c'è.</summary>
+        static string StradaMaggiore(IEnumerable<TrattoFacciata> tratti, ContestoBologna contesto) =>
+            tratti.Select(t => t.Strada).FirstOrDefault(contesto.ConfigAltezze.Maggiore);
+
+        static float Facciata(int piani, ConfigCitta citta) =>
+            Piani.AltezzaFacciata(piani, citta.AltezzaPortico, citta.AltezzaPiano, citta.AltezzaSottotetto);
+
         /// <summary>
         /// Le case vanno lungo la loro destra, che è contraria al verso del fronte: si parte dalla fine del fronte, così il
         /// pilastro tra due case resta della seconda come nella città di prova.
         /// </summary>
         static void AggiungiFronte(IsolatoCostruito isolato, int numeroFronte, FronteAnello fronte, float profondita, int[] lotti, int[] piani,
-            bool portico, int? tintaUnica, ConfigCitta citta, Random caso)
+            ZonaAltezza zona, bool portico, int? tintaUnica, ConfigCitta citta, Random caso)
         {
             var d = fronte.Direzione;
             var fine = fronte.Inizio + d * fronte.Lunghezza;
@@ -193,8 +214,8 @@ namespace OmbreDiBologna
                 {
                     Isolato = isolato.Indice, Fronte = numeroFronte, Indice = i,
                     Origine = new Vector3(centro.x, 0f, centro.y), Avanti = avanti,
-                    Larghezza = larghezza, Profondita = profondita, Piani = piani[i],
-                    AltezzaFacciata = Piani.AltezzaFacciata(piani[i], citta.AltezzaPortico, citta.AltezzaPiano),
+                    Larghezza = larghezza, Profondita = profondita, Piani = piani[i], Zona = zona,
+                    AltezzaFacciata = Facciata(piani[i], citta),
                     Tinta = tinta, Portico = portico,
                 };
                 DisposizioneCitta.DecoraTetto(casa, citta, caso);
@@ -203,13 +224,14 @@ namespace OmbreDiBologna
             }
         }
 
-        public static CorpoAngolo Corpo(List<Vector2> contorno, IEnumerable<TrattoFacciata> sullaStrada, Vector2Int piani, ConfigCitta citta, Random caso)
+        public static CorpoAngolo Corpo(List<Vector2> contorno, IEnumerable<TrattoFacciata> sullaStrada, ZonaAltezza zona, Vector2Int piani,
+            ConfigCitta citta, Random caso)
         {
             var numero = caso.Next(piani.x, piani.y + 1);
             return new CorpoAngolo
             {
-                Contorno = contorno, SullaStrada = sullaStrada.ToList(), Piani = numero,
-                AltezzaFacciata = Piani.AltezzaFacciata(numero, citta.AltezzaPortico, citta.AltezzaPiano),
+                Contorno = contorno, SullaStrada = sullaStrada.ToList(), Piani = numero, Zona = zona,
+                AltezzaFacciata = Facciata(numero, citta),
                 Tinta = caso.Next(citta.Tinte.Length),
             };
         }

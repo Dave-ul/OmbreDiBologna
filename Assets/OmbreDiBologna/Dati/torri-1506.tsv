@@ -1,6 +1,6 @@
 nome	lat	lon	altezza	lato	fonte	nota
 # Torri gentilizie in piedi nel 1506 (tutte superstiti oggi, costruite tra XII e XIII secolo). Campi separati da tabulazioni.
-# altezza: metri reali, quella attuale (WP-Torri); nel 1506 alcune potevano essere più alte. lato: metri reali, vuoto = ConfigIsolati.LatoTorre.
+# altezza: metri reali, ripetuta da altezze-1506.tsv, che è la fonte dei builder (un test controlla che coincidano). lato: metri reali, vuoto = ConfigIsolati.LatoTorre.
 # Coordinate dal centro dell'edificio in OpenStreetMap (OSM-Torri). Le Due Torri, l'Arengo e la torre dell'Orologio sono luoghi del prompt 2.7.
 Torre degli Azzoguidi	44.495199	11.344343	61		WP-Torri	detta Altabella
 Torre dei Prendiparte	44.496002	11.344754	59.5		WP-Torri	detta Coronata
