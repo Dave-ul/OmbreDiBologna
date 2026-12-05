@@ -16,7 +16,8 @@ namespace OmbreDiBologna.Tests
         const float ScartoGrada = 30f;
         const int MuliniMinimi = 3;
         const float DietroLaPorta = 10f;
-        const float DavantiAllaPorta = 20f;
+        /// <summary>Oltre il bordo esterno del fossato, che con la pianta a grandezza vera sta a circa 19 m dalle mura.</summary>
+        const float OltreIlFossato = 5f;
 
         static string Dati(string file) => Path.Combine(Application.dataPath, "OmbreDiBologna", "Dati", file);
 
@@ -105,7 +106,8 @@ namespace OmbreDiBologna.Tests
             foreach (var porta in posate.Where(p => p.Tipo is TipoPorta.Porta or TipoPorta.Murata))
             {
                 Assert.IsTrue(Geometria2D.Contiene(anello.Interno, porta.Centro - porta.Avanti * DietroLaPorta), $"{porta.Nome}: dietro c'è la città");
-                Assert.IsFalse(Geometria2D.Contiene(anello.FossatoFuori, porta.Centro + porta.Avanti * DavantiAllaPorta), $"{porta.Nome}: davanti, oltre il fossato");
+                var davanti = (config.DistanzaFossato + config.LarghezzaFossato) * configPianta.Scala + config.SporgenzaFuori + OltreIlFossato;
+                Assert.IsFalse(Geometria2D.Contiene(anello.FossatoFuori, porta.Centro + porta.Avanti * davanti), $"{porta.Nome}: davanti, oltre il fossato");
             }
         }
 

@@ -36,18 +36,20 @@ namespace OmbreDiBologna.Editor
             var navata = w * c.QuotaNavata;
             var laterale = (w - navata) * 0.25f;
             var fronte = pr * 0.5f;
-            var centrale = p.Corpo("Navata centrale", edificio, Vector3.zero, navata, pr, d.Altezza, p.Mat.MattoneGrezzo, false);
-            p.Facciata(centrale, Vector3.forward * fronte, Vector3.forward, navata, c.AltezzaBasamento, d.Altezza);
-            p.Capanna("Tetto della navata", edificio, Vector3.up * d.Altezza, pr, navata, p.Mat.Coppi);
+            // L'altezza della riga è quella della facciata: il colmo del tetto provvisorio della navata arriva lì.
+            var muri = AltezzeLuoghi.MuriSottoIlColmo(d.Altezza, navata, p.Citta.Gronda, p.Citta.PendenzaFalde);
+            var centrale = p.Corpo("Navata centrale", edificio, Vector3.zero, navata, pr, muri, p.Mat.MattoneGrezzo, false);
+            p.Facciata(centrale, Vector3.forward * fronte, Vector3.forward, navata, c.AltezzaBasamento, muri);
+            p.Capanna("Tetto della navata", edificio, Vector3.up * muri, pr, navata, p.Mat.Coppi);
             foreach (var lato in new[] { -1f, 1f })
             {
                 var x = navata * 0.5f + laterale * 0.5f;
                 var navatella = p.Corpo(lato < 0f ? "Navatella sinistra" : "Navatella destra", edificio, Vector3.right * (lato * x), laterale, pr,
-                    d.Altezza * c.AltezzaNavatelle, p.Mat.MattoneGrezzo, false);
-                p.Facciata(navatella, Vector3.forward * fronte, Vector3.forward, laterale, c.AltezzaBasamento, d.Altezza * c.AltezzaNavatelle);
+                    muri * c.AltezzaNavatelle, p.Mat.MattoneGrezzo, false);
+                p.Facciata(navatella, Vector3.forward * fronte, Vector3.forward, laterale, c.AltezzaBasamento, muri * c.AltezzaNavatelle);
                 var cappelle = p.Corpo(lato < 0f ? "Cappelle a sinistra" : "Cappelle a destra", edificio, Vector3.right * (lato * (x + laterale * 1.5f)),
-                    laterale * 2f, pr, d.Altezza * c.AltezzaCappelle, p.Mat.MattoneGrezzo, false);
-                p.Facciata(cappelle, Vector3.forward * fronte, Vector3.forward, laterale * 2f, c.AltezzaBasamento, d.Altezza * c.AltezzaCappelle);
+                    laterale * 2f, pr, muri * c.AltezzaCappelle, p.Mat.MattoneGrezzo, false);
+                p.Facciata(cappelle, Vector3.forward * fronte, Vector3.forward, laterale * 2f, c.AltezzaBasamento, muri * c.AltezzaCappelle);
             }
             var basamento = p.Blocco("Basamento", edificio, new Vector3(0f, 0f, fronte + SpessoreBasamento * 0.5f),
                 new Vector3(w, c.AltezzaBasamento, SpessoreBasamento), p.Mat.Marmo);

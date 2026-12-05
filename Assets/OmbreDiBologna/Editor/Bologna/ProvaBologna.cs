@@ -117,8 +117,8 @@ namespace OmbreDiBologna.Editor
             }
             if (prova == "porta")
             {
-                var opere = OpereBologna.Calcola(StrumentiPianta.Costruisci(StrumentiPianta.Config()), StrumentiPianta.Config(),
-                    AssetGenerati.Configurazione<ConfigMura>("ConfigMura"), AssetGenerati.Configurazione<ConfigCanali>("ConfigCanali"));
+                var (mura, canali) = AltezzeBologna.Carica().Opere();
+                var opere = OpereBologna.Calcola(StrumentiPianta.Costruisci(StrumentiPianta.Config()), StrumentiPianta.Config(), mura, canali);
                 // La telecamera parte con imbardata zero e W spinge verso nord: si prova la porta che guarda più a nord.
                 var porta = opere.Porte.Where(p => p.Tipo == TipoPorta.Porta).OrderByDescending(p => p.Avanti.y).First();
                 var avanti = new Vector3(porta.Avanti.x, 0f, porta.Avanti.y);

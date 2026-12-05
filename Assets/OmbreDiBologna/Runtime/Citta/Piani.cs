@@ -23,8 +23,8 @@ namespace OmbreDiBologna
             return piani;
         }
 
-        /// <summary>Dal suolo alla gronda: il piano terra con il portico più i piani sopra.</summary>
-        public static float AltezzaFacciata(int piani, float altezzaPortico, float altezzaPiano) =>
-            altezzaPortico + (piani - 1) * altezzaPiano;
+        /// <summary>Dal suolo alla gronda: il piano terra con il portico, i piani sopra e il sottotetto sotto la gronda.</summary>
+        public static float AltezzaFacciata(int piani, float altezzaPortico, float altezzaPiano, float sottotetto = 0f) =>
+            altezzaPortico + (piani - 1) * altezzaPiano + sottotetto;
     }
 }

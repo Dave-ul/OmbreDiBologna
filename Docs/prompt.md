@@ -19,7 +19,7 @@ Calendario, sulla roadmap della Lezione 4:
 
 | Periodo | Prompt | Traguardo |
 |---|---|---|
-| inizio dicembre 2026 | 5.6 (fatto), 5.7, 6.1-6.2 | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
+| inizio dicembre 2026 | 5.6 (fatto), 5.7, 6.1 (fatto), 6.2 (logica fatta, scene da rifare) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
 | dicembre 2026 - gennaio 2027 | 5.8-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
 | febbraio 2027 | 7.1-8.5 | dettagli grafici di edifici e personaggi, poi ottimizzazioni misurate |
 | fine febbraio 2027 | 9.1-10.1 | territorio e audio |
@@ -705,7 +705,7 @@ nella scena (`Editor/Altezze/MisuraScala`, logica in `Runtime/Altezze`) dà rapp
 (Mercato di Mezzo 3,71 contro 1,83) e Piazza Maggiore esattamente metà. Tre soluzioni con pro e contro in
 `Docs/altezze-1506.md` ("Scala nel gioco"); la scelta spetta all'utente e va scritta nel 6.2.
 
-### 6.2 Altezze nel gioco
+### 6.2 Altezze nel gioco (logica fatta; scene, prove e foto da fare con Unity)
 ```
 Leggi Docs/altezze-1506.md. Soluzione scelta per la scala: <soluzione>. Porta le altezze nel gioco:
 - i builder leggono piani e altezze da Dati/altezze-1506.tsv (per luogo, torre, campanile, porta, categoria e
@@ -720,6 +720,14 @@ nascondigli). Foto prima e dopo dalle stesse inquadrature (Piazza Maggiore, Due 
 dall'Asinelli) in Docs/altezze-1506.md, accanto a un ritaglio della veduta del 1575 se la licenza lo permette.
 Aggiorna le note dei prompt già fatti che citano altezze cambiate.
 ```
+
+Fatto in parte il 5 dicembre 2026, in una sessione senza Unity. Soluzione scelta: pianta a 1,0 e altezze vere. Fatti
+lettore e validazione di `Dati/altezze-1506.tsv`, zone e piani delle case, sottotetto con il suo marcapiano, altezze di
+luoghi, torri, campanili, mura e porte dalla tabella, confronto di ogni edificio con la sua riga (8167 case, 9953 confronti,
+tutti dentro la tolleranza), configurazioni ritarate per la scala 1,0 e builder collegati (`AltezzeBologna`). Test EditMode
+eseguiti con un banco .NET, non in Unity. Restano da fare, nell'ordine scritto in `Docs/altezze-1506.md` ("Fatto e da
+fare"): compilazione e test in Unity, ricostruzione delle scene, prove di parkour, tuffi, guardie, torri e missioni 1-4,
+posizioni fisse, misura Web (rischio ZIP oltre 100 MB) e foto prima e dopo.
 
 ---
 

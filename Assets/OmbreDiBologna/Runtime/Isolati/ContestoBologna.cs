@@ -5,22 +5,27 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Quello che serve a ogni isolato della pianta: le mezze larghezze delle vie, i canali scoperti e la posizione tra il
-    /// centro (Piazza Maggiore, l'origine) e le mura, da cui dipendono lotti e piani.
+    /// Quello che serve a ogni isolato della pianta: le mezze larghezze delle vie, i canali scoperti, la posizione tra il
+    /// centro (Piazza Maggiore, l'origine) e le mura, da cui dipendono i lotti, e la zona di altezze-1506.tsv, da cui
+    /// dipendono i piani.
     /// </summary>
     public sealed class ContestoBologna
     {
         public readonly PiantaStorica Pianta;
         public readonly ConfigCitta Citta;
         public readonly ConfigIsolati Config;
+        public readonly AltezzeCase Altezze;
+        public readonly ConfigAltezze ConfigAltezze;
         readonly Dictionary<string, float> mezzeStrade = new();
         readonly List<(Vector2 A, Vector2 B)> canali = new();
 
-        public ContestoBologna(PiantaStorica pianta, ConfigCitta citta, ConfigIsolati config)
+        public ContestoBologna(PiantaStorica pianta, ConfigCitta citta, ConfigIsolati config, AltezzeCase altezze, ConfigAltezze configAltezze)
         {
             Pianta = pianta;
             Citta = citta;
             Config = config;
+            Altezze = altezze;
+            ConfigAltezze = configAltezze;
             foreach (var strada in pianta.Strade)
                 mezzeStrade[strada.Nome] = Mathf.Max(mezzeStrade.GetValueOrDefault(strada.Nome), strada.Larghezza * 0.5f);
             foreach (var canale in pianta.Canali.Where(c => !c.Coperto))
@@ -54,13 +59,28 @@ namespace OmbreDiBologna
             return new Vector2Int(moduloMinimo, Mathf.Max(moduloMinimo, Mathf.FloorToInt(massimo / Citta.Modulo + 1e-3f)));
         }
 
-        /// <summary>Case più alte al centro e più basse verso le mura (minimo, massimo).</summary>
-        public Vector2Int PianiIn(Vector2 punto)
+        /// <summary>
+        /// La zona di una casa: lungo un canale scoperto, su una strada maggiore, vicino alle mura o, se no, al centro.
+        /// <paramref name="strada"/> è la via su cui guarda la facciata, se c'è.
+        /// </summary>
+        public ZonaAltezza ZonaDi(Vector2 punto, string strada)
         {
-            var t = VersoLeMura(punto);
-            var minimo = Mathf.RoundToInt(Mathf.Lerp(Config.PianiCentro.x, Config.PianiMura.x, t));
-            var massimo = Mathf.RoundToInt(Mathf.Lerp(Config.PianiCentro.y, Config.PianiMura.y, t));
-            return new Vector2Int(minimo, Mathf.Max(minimo, massimo));
+            if (VicinoAUnCanale(punto, ConfigAltezze.DistanzaCanale)) return ZonaAltezza.Canali;
+            if (strada != null && ConfigAltezze.Maggiore(strada)) return ZonaAltezza.StradeMaggiori;
+            return VersoLeMura(punto) >= ConfigAltezze.SogliaMura ? ZonaAltezza.Mura : ZonaAltezza.Centro;
+        }
+
+        /// <summary>Piani (minimo, massimo) delle case della zona.</summary>
+        public Vector2Int PianiIn(ZonaAltezza zona) => Altezze.Intervallo(zona);
+
+        bool VicinoAUnCanale(Vector2 punto, float distanza)
+        {
+            foreach (var (a, b) in canali)
+            {
+                Geometria2D.Proiezione(a, b, punto, out var d);
+                if (d < distanza) return true;
+            }
+            return false;
         }
 
         public Vector2Int ModuliLottoCentro => new(

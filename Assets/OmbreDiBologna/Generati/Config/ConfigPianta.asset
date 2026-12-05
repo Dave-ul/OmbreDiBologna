@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigPianta
   OrigineLatitudine: 44.49375
   OrigineLongitudine: 11.3427
-  Scala: 0.5
+  Scala: 1
   TolleranzaAggancio: 0.5
   AreaMinimaIsolato: 150
   QuotaBordoPiazza: 0.75

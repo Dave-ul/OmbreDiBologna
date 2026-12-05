@@ -5,8 +5,8 @@ using UnityEngine;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Costanti degli isolati sulla pianta storica. Le distanze sono in metri di gioco (la pianta è in scala, le case no),
-    /// tranne le misure delle torri, in metri reali. Le misure delle case restano in <see cref="ConfigCitta"/>.
+    /// Costanti degli isolati sulla pianta storica, in metri (dal 6.2 la pianta è a grandezza vera, ConfigPianta.Scala = 1).
+    /// Le misure delle case restano in <see cref="ConfigCitta"/>, piani e altezze vengono da Dati/altezze-1506.tsv.
     /// </summary>
     [CreateAssetMenu(menuName = "Ombre/Config isolati", fileName = "ConfigIsolati")]
     public sealed class ConfigIsolati : ScriptableObject
@@ -28,7 +28,7 @@ namespace OmbreDiBologna
         [Tooltip("Distanza della facciata dal contorno di una piazza.")]
         [Min(0f)] public float MarginePiazza = 0.5f;
         [Tooltip("Distanza delle case dal confine sulle mura: la strada che corre dentro le mura.")]
-        [Min(0f)] public float DistanzaDalleMura = 4f;
+        [Min(0f)] public float DistanzaDalleMura = 8f;
         [Tooltip("Mezza larghezza delle vie che non sono tra le strade della pianta.")]
         [Min(0f)] public float MezzaStradaPredefinita = 2f;
         [Tooltip("Angolo di svolta oltre cui uno spigolo è troppo acuto per l'anello delle case (gradi).")]
@@ -47,10 +47,6 @@ namespace OmbreDiBologna
         public Vector2 LottiCentro = new(5f, 7f);
         [Tooltip("Lotti vicino alle mura, in metri: più larghi.")]
         public Vector2 LottiMura = new(7f, 10f);
-        [Tooltip("Piani al centro, contando il piano terra.")]
-        public Vector2Int PianiCentro = new(3, 4);
-        [Tooltip("Piani vicino alle mura.")]
-        public Vector2Int PianiMura = new(2, 3);
 
         [Header("Orti (veduta del 1575, TCI-Levante)")]
         [Tooltip("Da questa frazione del cammino tra il centro e le mura gli isolati possono essere orti.")]
@@ -66,13 +62,10 @@ namespace OmbreDiBologna
         [Min(8f)] public float LatoChiostro = 22f;
         [Tooltip("Profondità delle ali del chiostro.")]
         [Min(4f)] public float ProfonditaChiostro = 7f;
-        [Min(1)] public int PianiChiostro = 2;
 
         [Header("Torri (metri reali)")]
         [Tooltip("Lato della base quando il file delle torri non lo dice.")]
         [Min(3f)] public float LatoTorre = 7.5f;
-        [Tooltip("Metri di gioco per metro reale in altezza: le case sono a grandezza vera.")]
-        [Range(0.1f, 1f)] public float ScalaAltezzaTorri = 1f;
         [Min(0.5f)] public float PassoAppigliTorre = 2.4f;
         [Min(0.5f)] public float PrimoAppiglioTorre = 2.4f;
         [Min(0f)] public float MargineAppigliTorre = 0.6f;
@@ -80,8 +73,9 @@ namespace OmbreDiBologna
         [Min(0f)] public float SpazioAttornoTorre = 0.3f;
 
         [Header("Canali")]
-        [Tooltip("Le case più vicine di così alla linea di un canale scoperto si tolgono: lì passa l'acqua.")]
-        [Min(0f)] public float MargineCanale = 3f;
+        [Tooltip("Le case più vicine di così alla linea di un canale scoperto si tolgono: lì passa l'acqua (metà del Canale di Reno, " +
+                 "7 m, più la sponda).")]
+        [Min(0f)] public float MargineCanale = 5f;
 
         [Header("Colori")]
         public Color Orto = new(0.36f, 0.45f, 0.24f);
@@ -117,8 +111,6 @@ namespace OmbreDiBologna
         {
             var errori = new List<string>();
             if (LottiCentro.x > LottiCentro.y || LottiMura.x > LottiMura.y) errori.Add("i lotti vanno dal minimo al massimo");
-            if (PianiCentro.x < 1 || PianiCentro.x > PianiCentro.y || PianiMura.x < 1 || PianiMura.x > PianiMura.y)
-                errori.Add("i piani vanno da 1 in su, dal minimo al massimo");
             if (ProfonditaMinima > ProfonditaChiostro) errori.Add("le ali del chiostro sono meno profonde della profondità minima");
             return errori;
         }

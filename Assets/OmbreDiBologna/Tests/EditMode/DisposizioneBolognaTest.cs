@@ -17,6 +17,8 @@ namespace OmbreDiBologna.Tests
 
         ConfigCitta citta;
         ConfigIsolati config;
+        ConfigAltezze configAltezze;
+        AltezzeCase altezze;
         PiantaStorica pianta;
         readonly List<TorreSullaPianta> torri = new();
         readonly List<ConventoSullaPianta> conventi = new();
@@ -34,6 +36,9 @@ namespace OmbreDiBologna.Tests
             citta = ScriptableObject.CreateInstance<ConfigCitta>();
             config = ScriptableObject.CreateInstance<ConfigIsolati>();
             config.SogliaOrti = 1f;
+            configAltezze = AltezzeDiProva.Config();
+            altezze = AltezzeDiProva.Case(configAltezze);
+            altezze.Applica(citta);
             torri.Clear();
             conventi.Clear();
             pianta = new PiantaStorica { Confine = Rettangolo(-MetaCitta, -MetaCitta, MetaCitta, MetaCitta) };
@@ -50,12 +55,13 @@ namespace OmbreDiBologna.Tests
         {
             Object.DestroyImmediate(citta);
             Object.DestroyImmediate(config);
+            Object.DestroyImmediate(configAltezze);
         }
 
         void Isolato(List<Vector2> contorno, params string[] nomi) =>
             pianta.Isolati.Add(new IsolatoPianta { Contorno = contorno, NomiLati = nomi.ToList() });
 
-        CittaStorica Disponi() => DisposizioneBologna.Disponi(pianta, citta, config, torri, conventi);
+        CittaStorica Disponi() => DisposizioneBologna.Disponi(pianta, citta, config, altezze, configAltezze, torri, conventi);
 
         static IsolatoCostruito Di(CittaStorica esito, List<Vector2> contorno) =>
             esito.Isolati.Single(i => Geometria2D.Contiene(contorno, i.Centro));
@@ -98,7 +104,7 @@ namespace OmbreDiBologna.Tests
         {
             var ingombro = Rettangolo(40, 5, 60, 25);
             Assert.IsTrue(Pezzi(Di(Disponi(), Centro)).Any(p => Facciate.SiSovrappongono(p, ingombro)), "senza ingombro lì ci sono case");
-            var esito = DisposizioneBologna.Disponi(pianta, citta, config, torri, conventi, new List<List<Vector2>> { ingombro });
+            var esito = DisposizioneBologna.Disponi(pianta, citta, config, altezze, configAltezze, torri, conventi, new List<List<Vector2>> { ingombro });
             var isolato = Di(esito, Centro);
             Assert.IsFalse(Pezzi(isolato).Any(p => Facciate.SiSovrappongono(p, ingombro)));
             Assert.IsNotEmpty(isolato.Case, "le altre case restano");
@@ -157,7 +163,7 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(TipoIsolato.Convento, isolato.Tipo);
             Assert.AreEqual("San Prova", isolato.Convento);
             Assert.IsNotEmpty(isolato.Case, "il chiostro");
-            Assert.IsTrue(isolato.Case.All(c => c.Portico && c.Piani == config.PianiChiostro));
+            Assert.IsTrue(isolato.Case.All(c => c.Portico && c.Piani == altezze.PianiChiostro));
             var muro = isolato.Muri.Sum(m => Vector2.Distance(m.A, m.B));
             Assert.Greater(muro, 0.8f * 4f * 64f, "il recinto gira attorno a quasi tutto l'isolato");
             NessunaSovrapposizione(isolato);
@@ -197,7 +203,7 @@ namespace OmbreDiBologna.Tests
             var torre = isolato.Torri.Single();
             var resto = Mathf.Repeat(torre.Imbardata, 90f);
             Assert.Less(Mathf.Min(resto, 90f - resto), 1e-3f, "le facce seguono la via");
-            Assert.AreEqual(40f * config.ScalaAltezzaTorri, torre.Altezza, 1e-4f);
+            Assert.AreEqual(40f, torre.Altezza, 1e-4f, "l'altezza della riga, a grandezza vera");
             foreach (var pezzo in Pezzi(isolato)) Assert.IsFalse(Facciate.SiSovrappongono(Ristretto(pezzo), torre.Impronta));
         }
 
@@ -244,10 +250,56 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(4, isolato.Angoli.Count);
             foreach (var angolo in isolato.Angoli)
             {
-                Assert.That(angolo.Piani, Is.InRange(config.PianiMura.x, config.PianiCentro.y), "i piani del punto in cui sta");
-                Assert.AreEqual(Piani.AltezzaFacciata(angolo.Piani, citta.AltezzaPortico, citta.AltezzaPiano), angolo.AltezzaFacciata, 1e-4f);
+                var intervallo = altezze.Intervallo(angolo.Zona);
+                Assert.That(angolo.Piani, Is.InRange(intervallo.x, intervallo.y), "i piani della zona in cui sta");
+                Assert.AreEqual(altezze.Facciata(angolo.Piani), angolo.AltezzaFacciata, 1e-4f);
                 Assert.That(angolo.Tinta, Is.InRange(0, citta.Tinte.Length - 1));
             }
+        }
+
+        [Test]
+        public void LeCaseSullaStradaMaggiore_SonoDellaZonaDelleStradeMaggiori()
+        {
+            var isolato = Di(Disponi(), Centro);
+            var sullaStrada = isolato.Case.Where(c => Mathf.Abs(c.Origine.z - 13f) < 0.01f).ToList();
+            Assert.IsNotEmpty(sullaStrada);
+            Assert.IsTrue(sullaStrada.All(c => c.Zona == ZonaAltezza.StradeMaggiori));
+            Assert.IsTrue(isolato.Case.Except(sullaStrada).All(c => c.Zona == ZonaAltezza.Centro));
+        }
+
+        [Test]
+        public void VicinoAlleMuraECanali_LeZoneCambianoIPiani()
+        {
+            pianta.Canali.Add(new TracciatoPianta { Nome = "Canale", Punti = { new(60, -10), new(60, 100) } });
+            var esito = Disponi();
+            var mura = Di(esito, VersoLeMura).Case.Where(c => c.Origine.x > 180f).ToList();
+            Assert.IsNotEmpty(mura);
+            Assert.IsTrue(mura.All(c => c.Zona == ZonaAltezza.Mura));
+            Assert.IsTrue(mura.All(c => c.Piani == altezze.PianiMassimi(ZonaAltezza.Mura)), "vicino alle mura due piani");
+            var canale = Di(esito, Centro).Case.Where(c => Mathf.Abs(c.Origine.x - 60f) < configAltezze.DistanzaCanale - 1f && c.Origine.z > 20f).ToList();
+            Assert.IsNotEmpty(canale);
+            Assert.IsTrue(canale.All(c => c.Zona == ZonaAltezza.Canali));
+        }
+
+        [Test]
+        public void OgniCasaEAltaComeDiconoIPianiELaTabella()
+        {
+            var case_ = Disponi().Isolati.SelectMany(i => i.Case).ToList();
+            Assert.IsNotEmpty(case_);
+            foreach (var casa in case_)
+            {
+                var intervallo = altezze.Intervallo(casa.Zona);
+                Assert.That(casa.Piani, Is.InRange(intervallo.x, intervallo.y));
+                Assert.AreEqual(altezze.Facciata(casa.Piani), casa.AltezzaFacciata, 1e-4f);
+            }
+        }
+
+        [Test]
+        public void SenzaLeAltezzeNellaConfigurazioneDelleCase_NonDispone()
+        {
+            citta.AltezzaPortico = 4.2f;
+            var errore = Assert.Throws<System.ArgumentException>(() => Disponi());
+            StringAssert.Contains("AltezzeCase.Applica", errore.Message);
         }
     }
 }

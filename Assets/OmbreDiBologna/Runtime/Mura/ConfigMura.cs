@@ -18,8 +18,9 @@ namespace OmbreDiBologna
                  "reali). Il confine dai viali ha spuntoni dove mancano i viali, come davanti a Porta Saragozza (circa 80 m reali); " +
                  "la Circla era quasi convessa.")]
         [Min(0f)] public float RientranzaMassima = 100f;
-        [Tooltip("Una strada indicata per una porta deve arrivare almeno così vicino alle mura (metri di gioco).")]
-        [Min(1f)] public float DistanzaMassimaPorta = 50f;
+        [Tooltip("Una strada indicata per una porta deve arrivare almeno così vicino alle mura (metri di gioco: 100 con la pianta a " +
+                 "grandezza vera, era 50 con la scala 0,5; Via Saragozza arriva a 51 m).")]
+        [Min(1f)] public float DistanzaMassimaPorta = 100f;
 
         [Header("Mura (UNIBO-Mura)")]
         [Tooltip("Muro a sacco, 99 cm.")]

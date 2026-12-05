@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ConfigMura
   m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigMura
   TolleranzaTracciato: 3
-  DistanzaMassimaPorta: 50
+  DistanzaMassimaPorta: 100
   SpessoreMuro: 0.99
   SpessoreCancella: 1.4
   AltezzaCammino: 7.7

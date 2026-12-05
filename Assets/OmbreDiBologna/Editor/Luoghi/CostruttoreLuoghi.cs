@@ -54,10 +54,13 @@ namespace OmbreDiBologna.Editor
             this.config = config;
         }
 
-        public static CostruttoreLuoghi Calcola(ConfigPianta configPianta, ConfigLuoghi config)
+        /// <summary>Le basi sulla pianta; l'altezza di ogni luogo viene da altezze-1506.tsv.</summary>
+        public static CostruttoreLuoghi Calcola(ConfigPianta configPianta, ConfigLuoghi config, TabellaAltezze altezze)
         {
             var proiezione = new ProiezioneLocale(configPianta.Origine, configPianta.Scala);
-            var luoghi = LettoreLuoghi.Principali(File.ReadAllText(Path.Combine(CartellaDati, "luoghi-1506.tsv")))
+            var dati = LettoreLuoghi.Principali(File.ReadAllText(Path.Combine(CartellaDati, "luoghi-1506.tsv")));
+            AltezzeLuoghi.Applica(dati, altezze);
+            var luoghi = dati
                 .Select(d => new Posato { Dati = d, Impronta = Impronta(d, proiezione, config) })
                 .ToList();
             var varianti = LettoreLuoghi.Varianti(File.ReadAllText(Path.Combine(CartellaDati, "varianti-1506.tsv")));
