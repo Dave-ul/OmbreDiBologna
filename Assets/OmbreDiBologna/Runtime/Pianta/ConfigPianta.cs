@@ -21,8 +21,8 @@ namespace OmbreDiBologna
         [Tooltip("Origine del piano di gioco: centro di Piazza Maggiore (gradi WGS84).")]
         public double OrigineLatitudine = 44.49375;
         public double OrigineLongitudine = 11.34270;
-        [Tooltip("Metri di gioco per metro reale: 0,5 dà una città grande la metà.")]
-        [Range(0.05f, 1f)] public float Scala = 0.5f;
+        [Tooltip("Metri di gioco per metro reale. Dal 6.2 è 1: pianta, luoghi e torri a grandezza vera come le altezze (Docs/altezze-1506.md).")]
+        [Range(0.05f, 1f)] public float Scala = 1f;
 
         [Header("Grafo delle strade (metri reali)")]
         [Tooltip("Due punti più vicini di così sono lo stesso incrocio.")]

@@ -1,6 +1,6 @@
 nome	lat	lon	altezza	lato	fonte	nota
 # Campanili in piedi nel 1506, posati come le torri gentilizie (fusto a base quadrata, riseghe, terrazza in cima): la cella
-# campanaria e la cuspide non ci sono. Campi come in torri-1506.tsv; altezza e date dalla fonte, lato e coordinate dalla sagoma
+# campanaria e la cuspide non ci sono. Campi come in torri-1506.tsv; altezza da altezze-1506.tsv (ripetuta qui), date dalla fonte, lato e coordinate dalla sagoma
 # del campanile in OpenStreetMap (OSM-Torri).
 Campanile di San Francesco	44.494461	11.335817	48.5	8	WP-SanFrancesco	campanile grande di Antonio di Vincenzo, 1397-1402; quello piccolo del 1260 accanto al transetto non c'è
 Campanile di San Domenico	44.489272	11.344984	52	7	WP-SanDomenico	del 1313, gotico; 52 m con la guglia

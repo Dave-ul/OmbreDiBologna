@@ -62,8 +62,9 @@ namespace OmbreDiBologna
 
         [Header("Mulini e tintorie (WP-Canali; posizioni a regola, non da fonte)")]
         public string CanaleOpifici = "Canale delle Moline";
-        [Tooltip("Lungo il canale, da un opificio al successivo (metri di gioco): si alternano mulino e tintoria.")]
-        [Min(10f)] public float PassoOpifici = 45f;
+        [Tooltip("Lungo il canale, da un opificio al successivo (metri di gioco: 90 a grandezza vera, quanti erano a 45 con la " +
+                 "scala 0,5): si alternano mulino e tintoria.")]
+        [Min(10f)] public float PassoOpifici = 90f;
         [Tooltip("Gli opifici stanno almeno così lontano da volte e capi del canale.")]
         [Min(0f)] public float DistanzaLibera = 6f;
         [Min(3f)] public float LunghezzaMulino = 7f;

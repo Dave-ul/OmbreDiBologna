@@ -305,3 +305,83 @@ non peggiora il Web (47,1 MB di ZIP) e lascia intatto il parkour, mentre sulle t
 ma richiede il rifacimento completo e rischia il tetto dei 100 MB. La scelta spetta all'utente: nessuna delle tre è
 obbligata dai dati.
 
+
+## Altezze nel gioco (prompt 6.2)
+
+Soluzione scelta dall'utente il 5 dicembre 2026: la **1 con la pianta a 1,0**, cioè pianta a grandezza vera
+(`ConfigPianta.Scala` = 1) e altezze vere. Pianta, basi dei luoghi e torri hanno la stessa scala: le colonne `scala` di
+`luoghi-1506.tsv` e "metri reali" delle torri ora coincidono.
+
+### Da dove vengono le altezze
+
+- `Dati/altezze-1506.tsv` è l'unica fonte. `LettoreAltezze` lo legge e lo valida come gli altri .tsv (intestazione, tipo,
+  zona, certezza, altezza positiva, piani interi, fonte obbligatoria, nota obbligatoria per le stime, nomi unici).
+  `ControlloAltezze` controlla che ogni luogo, torre, campanile, porta e torresotto degli altri file abbia la sua riga, del
+  tipo giusto, e che dove l'altro file ripete l'altezza sia la stessa: San Petronio è passato da 45 a 51 m e la torre
+  dell'Orologio da 40 a 46,2 m in `luoghi-1506.tsv`.
+- Il builder di Bologna 1506 comincia da `AltezzeBologna.Carica()` (`Editor/Altezze`): un errore nel file lo ferma prima di
+  costruire. Le configurazioni di città, mura e canali si copiano e ricevono le altezze della tabella (`AltezzeCase.Applica`,
+  `AltezzeOpere.Applica`): gli asset in `Generati/Config` restano come sono.
+- Luoghi: `AltezzeLuoghi.Applica` dà a ogni luogo l'altezza della sua riga. Per San Petronio i 51 m sono il colmo della
+  capanna: i muri della navata si fermano sotto il tetto (`AltezzeLuoghi.MuriSottoIlColmo`).
+- Torri e campanili: l'altezza della riga, senza più il fattore `ScalaAltezzaTorri`.
+- Mura e porte: cassero, torresotto, mulino e casotto della tintoria dalle righe di categoria; il cammino con i merli e la
+  Grada si confrontano con le loro righe.
+
+### Le case
+
+Facciata = piano terra (3,6 m, il portico) + piani alti da 3,1 m + sottotetto (2,0 m). Il sottotetto è nuovo
+(`ConfigCitta.AltezzaSottotetto`) e ha il suo marcapiano con l'appiglio, così tra l'ultimo marcapiano e la gronda non resta
+un vuoto da arrampicata. I piani vengono dalla zona della casa (`ContestoBologna.ZonaDi`, in quest'ordine):
+
+| Zona | Quando | Piani (riga) | Facciata |
+|---|---|---|---|
+| canali | entro `ConfigAltezze.DistanzaCanale` (15 m) da un canale scoperto | 2-3 | 8,7-11,8 m |
+| strade maggiori | sulla strada di una porta (`ConfigAltezze.StradeMaggiori`, WP-Mura) | 2-3 | 8,7-11,8 m |
+| vicino alle mura | da `SogliaMura` (0,75) del cammino tra centro e mura | 2 | 8,7 m |
+| centro | il resto | 2-3 | 8,7-11,8 m |
+
+Il numero massimo è quello della riga, il minimo scende di `VariazionePiani` (1) fino a `PianiMinimi` (2). Le ali dei
+chiostri prendono i piani della riga "chiostro".
+
+### Tolleranze e confronto
+
+`ConfrontoAltezze` mette ogni casa, corpo d'angolo e torre della città disposta accanto alla sua riga; la tolleranza è la
+più larga fra metri e percentuale secondo la certezza: misurata 0,5 m o 1%, storica 1 m o 3%, stimata 2 m o 15%. Una casa
+con meno piani del massimo si confronta con la riga meno i piani alti che le mancano. Il builder lancia un errore se un
+edificio esce dalla tolleranza e scrive il riassunto nel resoconto ("Altezze: ...").
+
+Sulla pianta vera (test `DatiAltezzeTest`, 5 dicembre 2026): 227 isolati (4 scartati), **8167 case** (prima 2736 a
+scala 0,5), zone centro 3919, strade maggiori 1399, vicino alle mura 2557, canali 292; 9953 confronti, tutti dentro;
+nessuna torre fuori dagli isolati. Le case sono il triplo: la città è quattro volte più grande in area.
+
+### Cosa ha cambiato la scala 1,0
+
+Distanze sulla pianta raddoppiate dove erano tarate su 0,5: `ConfigMura.DistanzaMassimaPorta` 50 → 100 m (Via Saragozza
+arriva a 51 m dalle mura), raggi di osservazione `ConfigOsservazione` 10/150/600 → 20/300/1200 m (con i vecchi la rocca di
+Galliera non la vedeva nessuna torre), `ConfigIsolati.DistanzaDalleMura` 4 → 8 m, `MargineCanale` 3 → 5 m (metà del
+Canale di Reno più la sponda), `ConfigCanali.PassoOpifici` 45 → 90 m. Tolti da `ConfigIsolati` i piani senza fonte
+(`PianiCentro`, `PianiMura`, `PianiChiostro`) e `ScalaAltezzaTorri`.
+
+### Fatto e da fare
+
+Fatto in questa sessione (senza Unity): lettore, validazione, regole di altezza, confronto e test EditMode, eseguiti con un
+banco di prova .NET che compila la logica pura con un `UnityEngine` finto (312 su 313; quello che manca,
+`QuartieriTest.Di_SulConfineVaAlQuartiereCheComincia`, fallisce uguale sul codice di prima: è la precisione dei float del
+banco, non un cambio); collegamento dei builder (`CostruttoreBologna`, `CostruttoreLuoghi`, `ProvaBologna`), che non ho
+potuto compilare con l'API dell'Editor.
+
+Da fare dove c'è Unity, in quest'ordine:
+
+1. compilare, eseguire tutti i test EditMode in Unity e ricostruire Bologna 1506 (crea `Generati/Config/ConfigAltezze.asset`);
+2. le prove che dipendono dalle altezze: arrampicata e appigli, corsa sui tetti e salti tra case, tuffi e danni da caduta,
+   attacco dall'alto, vista delle guardie, raggio delle torri e nebbia della pianta, NavMesh;
+3. le prove delle missioni 1-4 (`missione-*`, `fuga-*`, `papa-*`, `asinelli-*`) e le posizioni fisse (tetti dei tintori,
+   partenze sui colmi, nascondigli): le distanze in `PianoMissione*` erano tarate sulla pianta a metà;
+4. la misura Web delle quattro missioni e lo ZIP: la stima del 6.1 per la scala 1,0 è ~356 MB di mesh e ~188 MB di ZIP,
+   contro il tetto di 100 MB (vedi `Docs/contest-2027.md`); se si conferma servono lo scaricamento per quartiere o
+   isolati più semplici lontano dalle missioni;
+5. foto prima e dopo dalle stesse inquadrature (Piazza Maggiore, Due Torri, Strada Maggiore, vista dall'Asinelli) con
+   `FotografieBologna`, accanto a un ritaglio della veduta del 1575 se la licenza lo permette;
+6. le altre scene (Palestra, piazza delle guardie, città di prova) usano ancora `ConfigCitta` senza la tabella: vanno bene
+   per le prove, ma le loro case non hanno il sottotetto.

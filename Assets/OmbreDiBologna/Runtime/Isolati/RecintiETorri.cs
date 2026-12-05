@@ -117,7 +117,7 @@ namespace OmbreDiBologna
             var verso = VersoLaVia(isolato.Facciata, dati.Punto);
             var torre = new TorrePosata
             {
-                Nome = dati.Nome, Centro = dati.Punto, Lato = lato, Altezza = dati.Altezza * config.ScalaAltezzaTorri,
+                Nome = dati.Nome, Centro = dati.Punto, Lato = lato, Altezza = dati.Altezza,
                 Imbardata = Mathf.Atan2(verso.x, verso.y) * Mathf.Rad2Deg,
                 Impronta = Quadrato(dati.Punto, verso, lato * 0.5f),
             };

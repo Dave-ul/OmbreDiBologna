@@ -137,3 +137,10 @@ errori NavMesh in console. Ogni missione nuova si misura con `?misura=1&missione
 
 Problemi aperti: il blocco del puntatore va provato a mano nel browser vero; non c'è nessuna prova su una GPU
 integrata; il caricamento su rete vera non è misurato.
+
+**Rischio dal 6.2 (5 dicembre 2026, non misurato)**: con la pianta a grandezza vera le case passano da 2736 a 8167 e
+l'area costruita quadruplica. La stima del 6.1 per la scala 1,0 è ~356 MB di mesh unite e ~188 MB di ZIP, quasi il
+doppio del tetto di 100 MB. La scena non è ancora stata ricostruita (sessione senza Unity): la prima build Web dopo la
+ricostruzione deve misurare ZIP, heap e fps delle quattro missioni. Se lo ZIP supera il tetto, le strade possibili sono
+lo scaricamento dei quartieri lontani (`CaricatoreQuartieri`), isolati più semplici fuori dai luoghi delle missioni, o
+mesh comuni per le case uguali.

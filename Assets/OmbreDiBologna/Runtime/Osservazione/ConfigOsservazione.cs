@@ -7,12 +7,12 @@ namespace OmbreDiBologna
     public sealed class ConfigOsservazione : ScriptableObject
     {
         [Header("Scoperta (metri di gioco)")]
-        [Tooltip("Raggio di scoperta per ogni metro di altezza della torre: più è alta, più lontano si vede. Con 10 le sette torri " +
-                 "vedono anche tutte le porte (Porta delle Lame dall'Azzoguidi, 61 m).")]
-        [Min(0f)] public float RaggioPerMetro = 10f;
-        [Min(0f)] public float RaggioMinimo = 150f;
-        [Tooltip("L'Asinelli (97 m) arriva fino a Porta Galliera, a circa 575 m di gioco.")]
-        [Min(0f)] public float RaggioMassimo = 600f;
+        [Tooltip("Raggio di scoperta per ogni metro di altezza della torre: più è alta, più lontano si vede. Con 20 (pianta a " +
+                 "grandezza vera; era 10 con la scala 0,5) le sette torri vedono anche tutte le porte (Porta delle Lame dall'Azzoguidi, 61 m).")]
+        [Min(0f)] public float RaggioPerMetro = 20f;
+        [Min(0f)] public float RaggioMinimo = 300f;
+        [Tooltip("L'Asinelli (97 m) arriva fino a Porta Galliera, a circa 1150 m dalla torre.")]
+        [Min(0f)] public float RaggioMassimo = 1200f;
 
         [Header("Cima")]
         [Tooltip("Quanto sotto la quota della terrazza possono stare i piedi (m).")]
