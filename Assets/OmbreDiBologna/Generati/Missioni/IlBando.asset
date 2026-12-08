@@ -16,12 +16,17 @@ MonoBehaviour:
   Titolo: Il bando
   Anno: 1506
   Data: 20 ottobre 1506
+  Giorno:
+    Anno: 1506
+    Mese: 10
+    Giorno: 20
   Ora: giorno
   OraDelGiorno: 10
   TempoLimite: 0
   InseguimentoAlFuggi: 1
   Obiettivi:
-  - Tipo: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi i bandi affissi sotto i portici di Piazza Maggiore
     IdBersaglio: bandi-piazza-maggiore
     Raggio: 6
@@ -30,7 +35,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 06000000
-  - Tipo: 1
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 1
     Descrizione: Ascolta chi affigge i bandi e chi prende i nomi
     IdBersaglio: bandi-piazza-maggiore
     Raggio: 5
@@ -39,7 +48,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 06000000
-  - Tipo: 2
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 2
     Descrizione: Segui ser Anselmo Guarnaschi senza farti vedere
     IdBersaglio: ser-anselmo-guarnaschi
     Raggio: 20
@@ -48,7 +61,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 020000000400000006000000
-  - Tipo: 5
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 5
     Descrizione: Fuggi sui tetti fino ai tetti dei tintori
     IdBersaglio: tetti-dei-tintori
     Raggio: 8
@@ -57,7 +74,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 0
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi Nerina
     IdBersaglio: nerina
     Raggio: 2.5
@@ -66,7 +87,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: Parla con Nerina
     IdBersaglio: nerina
     Raggio: 0
@@ -75,4 +100,8 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  Facoltativi: []
   Fallimenti: 01000000

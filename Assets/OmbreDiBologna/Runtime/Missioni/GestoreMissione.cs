@@ -34,6 +34,7 @@ namespace OmbreDiBologna
         readonly List<Vector3> cercatori = new();
 
         AvanzamentoMissione avanzamento;
+        FacoltativiMissione facoltativi;
         ISalvataggio salvataggio;
         int sconfitteAllInizio;
         string oggettoRubato = "";
@@ -52,6 +53,9 @@ namespace OmbreDiBologna
 
         /// <summary>L'obiettivo attivo, per chi deve sapere se un'interazione è accesa (vedi <see cref="ParlaCon"/>).</summary>
         public ObiettivoMissione ObiettivoCorrente => avanzamento != null ? avanzamento.ObiettivoCorrente : null;
+
+        /// <summary>Le tappe facoltative della missione, coi compiuti del salvataggio (per l'HUD e il conto di Nerina).</summary>
+        public FacoltativiMissione Facoltativi => facoltativi;
 
         /// <summary>Il regista dei dialoghi della scena; lo assegna il builder, in scena si cerca da sé.</summary>
         public void ImpostaRegista(RegistaDialoghi regista) => this.regista = regista;
@@ -123,13 +127,18 @@ namespace OmbreDiBologna
             sconfitteAllInizio = lucio != null ? lucio.Sconfitte : 0;
             oggettoRubato = "";
             avanzamento = new AvanzamentoMissione(missione);
+            facoltativi = new FacoltativiMissione(missione);
+            facoltativi.Completato += SuFacoltativo;
             avanzamento.ObiettivoCompletato += SuObiettivo;
             avanzamento.MissioneRiuscita += SuRiuscita;
             avanzamento.MissioneFallita += SuFallimento;
 
             if (salvataggio != null && salvataggio.Carica(out var dati) && dati != null &&
-                string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal) && dati.IndiceObiettivo > 0)
-                avanzamento.Riprendi(dati.IndiceObiettivo);
+                string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal))
+            {
+                if (dati.IndiceObiettivo > 0) avanzamento.Riprendi(dati.IndiceObiettivo);
+                facoltativi.Riprendi(FacoltativiSalvati(dati));
+            }
 
             AggiornaTesto();
             if (InFuga()) AvviaInseguimento();
@@ -195,6 +204,14 @@ namespace OmbreDiBologna
                 oggettoRubato = "";
             }
             avanzamento.Aggiorna(dt, passo);
+            if (avanzamento.Stato == StatoMissione.InCorso) facoltativi?.Aggiorna(IndiceObiettivo, passo);
+        }
+
+        /// <summary>I facoltativi della missione in corso, dal salvataggio; vuoto se il file non ne ha.</summary>
+        static IReadOnlyCollection<string> FacoltativiSalvati(DatiSalvataggio dati)
+        {
+            if (dati?.Facoltativi == null || string.IsNullOrWhiteSpace(dati.MissioneId)) return null;
+            return dati.Facoltativi.TryGetValue(dati.MissioneId.Trim(), out var compiuti) ? compiuti : null;
         }
 
         /// <summary>Legge il mondo della scena: bersaglio attivo, guardie, caccia, salute e furti.</summary>
@@ -280,7 +297,10 @@ namespace OmbreDiBologna
             foreach (var guardia in Guardia.Attive)
                 if (guardia != null)
                     guardia.Richiama(punto);
-            if (notorieta != null) notorieta.Commetti(Reato.Avvistato);
+            if (notorieta == null) return;
+            notorieta.Commetti(Reato.Avvistato);
+            var obiettivo = avanzamento != null ? avanzamento.ObiettivoCorrente : null;
+            if (obiettivo != null && obiettivo.NotorietaMassima) notorieta.PortaAlMassimo();
         }
 
         void SuObiettivo(int indice)
@@ -291,6 +311,19 @@ namespace OmbreDiBologna
             if (InFuga()) AvviaInseguimento();
             Salva();
             ObiettivoCambiato?.Invoke(TestoObiettivo);
+        }
+
+        /// <summary>Un facoltativo appena preso: un messaggio e il conto aggiornato nell'HUD.</summary>
+        void SuFacoltativo(string id)
+        {
+            if (missione?.Facoltativi != null)
+                foreach (var facoltativo in missione.Facoltativi)
+                    if (facoltativo != null && string.Equals(facoltativo.Id?.Trim(), id, StringComparison.Ordinal))
+                    {
+                        Mostra(TestiFacoltativi.Preso(facoltativo.Descrizione));
+                        break;
+                    }
+            AggiornaFacoltativi();
         }
 
         void SuRiuscita()
@@ -316,11 +349,25 @@ namespace OmbreDiBologna
         void AggiornaTesto()
         {
             if (missione != null) hud?.ImpostaMissione(missione.Titolo, TestoObiettivo);
+            AggiornaFacoltativi();
+        }
+
+        /// <summary>Il conto "Salvati: x/y" c'è solo mentre l'obiettivo attivo apre la finestra dei facoltativi.</summary>
+        void AggiornaFacoltativi()
+        {
+            if (hud == null) return;
+            if (missione == null || facoltativi == null || !TestiFacoltativi.Mostra(IndiceObiettivo, missione))
+            {
+                hud.ImpostaFacoltativi("");
+                return;
+            }
+            hud.ImpostaFacoltativi(TestiFacoltativi.Riga(facoltativi.Compiuti.Count, missione.Facoltativi.Count));
         }
 
         void Sgancia()
         {
             if (avanzamento == null) return;
+            if (facoltativi != null) facoltativi.Completato -= SuFacoltativo;
             avanzamento.ObiettivoCompletato -= SuObiettivo;
             avanzamento.MissioneRiuscita -= SuRiuscita;
             avanzamento.MissioneFallita -= SuFallimento;
@@ -331,7 +378,11 @@ namespace OmbreDiBologna
             if (salvataggio == null || missione == null || avanzamento == null) return;
             try
             {
-                salvataggio.Salva(new DatiSalvataggio { MissioneId = missione.Id, IndiceObiettivo = avanzamento.IndiceObiettivo });
+                var dati = new DatiSalvataggio { MissioneId = missione.Id, IndiceObiettivo = avanzamento.IndiceObiettivo };
+                // Solo quello che c'è davvero: la fusione del file tiene gli altri già salvati.
+                if (facoltativi != null && facoltativi.Compiuti.Count > 0)
+                    dati.Facoltativi[missione.Id] = new List<string>(facoltativi.Compiuti);
+                salvataggio.Salva(dati);
             }
             catch (Exception errore)
             {

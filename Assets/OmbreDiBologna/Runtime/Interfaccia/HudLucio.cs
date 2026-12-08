@@ -45,6 +45,7 @@ namespace OmbreDiBologna
         bool missioneVisibile;
         string testoMissioneTitolo = "";
         string testoMissioneObiettivo = "";
+        string testoFacoltativi = "";
 
         VisualElement livelloPunti;
         VisualElement livelloIndicatori;
@@ -60,6 +61,7 @@ namespace OmbreDiBologna
         VisualElement pannelloMissione;
         Label missioneTitolo;
         Label missioneObiettivo;
+        Label missioneFacoltativi;
         Label etichettaMessaggioMissione;
         MappaCitta mappa;
         float prossimaRicercaMappa;
@@ -106,6 +108,9 @@ namespace OmbreDiBologna
         }
 
         public void NascondiMissione() => missioneVisibile = false;
+
+        /// <summary>La riga dei facoltativi sotto l'obiettivo ("Salvati: 1/3"); testo vuoto la nasconde.</summary>
+        public void ImpostaFacoltativi(string testo) => testoFacoltativi = testo ?? "";
 
         /// <summary>Un messaggio delle missioni (obiettivo completato, riuscita, fallita) per i secondi dati.</summary>
         public void MostraMessaggioMissione(string testo, float secondi) => messaggioMissione.Mostra(testo, secondi, true);
@@ -165,6 +170,7 @@ namespace OmbreDiBologna
                 pannelloMissione = albero.Q("missione");
                 missioneTitolo = albero.Q<Label>("missione-titolo");
                 missioneObiettivo = albero.Q<Label>("missione-obiettivo");
+                missioneFacoltativi = albero.Q<Label>("missione-facoltativi");
                 etichettaMessaggioMissione = albero.Q<Label>("missione-messaggio");
                 for (var i = 0; i < Cardinali; i++) cardinali.Add(albero.Q<Label>($"cardinale-{i}"));
                 for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
@@ -424,6 +430,13 @@ namespace OmbreDiBologna
             if (missioneTitolo != null && missioneTitolo.text != testoMissioneTitolo) missioneTitolo.text = testoMissioneTitolo;
             if (missioneObiettivo != null && missioneObiettivo.text != testoMissioneObiettivo)
                 missioneObiettivo.text = testoMissioneObiettivo;
+            if (missioneFacoltativi != null)
+            {
+                var mostraFacoltativi = !string.IsNullOrEmpty(testoFacoltativi);
+                missioneFacoltativi.style.display = mostraFacoltativi ? DisplayStyle.Flex : DisplayStyle.None;
+                if (mostraFacoltativi && missioneFacoltativi.text != testoFacoltativi)
+                    missioneFacoltativi.text = testoFacoltativi;
+            }
             messaggioMissione.Aggiorna(Time.unscaledDeltaTime);
             if (etichettaMessaggioMissione == null) return;
             var visibile = messaggioMissione.Visibile;

@@ -36,6 +36,9 @@ namespace OmbreDiBologna
         /// <summary>Per le prove: la borsa parte con tanti soldi.</summary>
         public void ImpostaSoldi(int soldi) => borsa = new Borsa(soldi);
 
+        /// <summary>La città intera lo sa: la notorietà va al massimo (la fuga del Guasto).</summary>
+        public void PortaAlMassimo() => notorieta.PortaAlMassimo();
+
         /// <summary>Vero se una guardia lo vede abbastanza da fare da testimone.</summary>
         public bool Visto() => Notorieta.Visto(Guardia.Attive.Select(g => g.UltimaVisibilita), config.VisibilitaTestimone);
 

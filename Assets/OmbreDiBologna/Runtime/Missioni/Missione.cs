@@ -18,6 +18,8 @@ namespace OmbreDiBologna
         public string Anno;
         [Tooltip("Testuale: \"20 ottobre 1506\".")]
         public string Data;
+        [Tooltip("La stessa data in forma numerica: la usa il cielo per il sole e le varianti dei luoghi.")]
+        public DataStorica Giorno;
         [Tooltip("Testuale: \"giorno\", \"notte\", \"alba\".")]
         public string Ora;
         [Tooltip("Ora del giorno dell'inizio, da 0 a 24 (12 è mezzogiorno): la usa l'orologio.")]
@@ -30,6 +32,8 @@ namespace OmbreDiBologna
         public bool InseguimentoAlFuggi = true;
 
         public List<ObiettivoMissione> Obiettivi = new();
+        [Tooltip("Tappe che contano solo mentre un obiettivo principale preciso è attivo; non fanno mai fallire.")]
+        public List<ObiettivoMissione> Facoltativi = new();
         [Tooltip("Valgono dalla prima all'ultima tappa.")]
         public List<CondizioneFallimento> Fallimenti = new();
 
@@ -49,10 +53,41 @@ namespace OmbreDiBologna
                 for (var i = 0; i < Obiettivi.Count; i++)
                     ValidaObiettivo(i + 1, Obiettivi[i], errori);
 
+            ValidaFacoltativi(errori);
             ValidaCondizioni("Missione", Fallimenti, errori);
             if (Contiene(Fallimenti, CondizioneFallimento.TempoScaduto) && !HaTempoLimite)
                 errori.Add("TempoScaduto senza tempo limite: serve un tempo limite maggiore di zero.");
             return errori;
+        }
+
+        /// <summary>
+        /// I facoltativi hanno un id stabile e unico (è la chiave del salvataggio) e un intervallo di obiettivi principali
+        /// che esiste davvero; niente di più, perché non fanno mai fallire la missione.
+        /// </summary>
+        void ValidaFacoltativi(List<string> errori)
+        {
+            if (Facoltativi == null) return;
+            var visti = new HashSet<string>();
+            for (var i = 0; i < Facoltativi.Count; i++)
+            {
+                var facoltativo = Facoltativi[i];
+                var chi = $"Facoltativo {i + 1}";
+                if (facoltativo == null)
+                {
+                    errori.Add($"{chi}: manca.");
+                    continue;
+                }
+                if (string.IsNullOrWhiteSpace(facoltativo.Id))
+                    errori.Add($"{chi}: manca l'id stabile.");
+                else if (!visti.Add(facoltativo.Id.Trim()))
+                    errori.Add($"{chi}: l'id \"{facoltativo.Id}\" è doppio.");
+                var totale = Obiettivi != null ? Obiettivi.Count : 0;
+                if (facoltativo.DaObiettivo < 0 || facoltativo.AObiettivo < facoltativo.DaObiettivo ||
+                    facoltativo.AObiettivo >= totale)
+                    errori.Add($"{chi}: l'intervallo degli obiettivi ({facoltativo.DaObiettivo}..{facoltativo.AObiettivo}) " +
+                               $"non sta fra 0 e {totale - 1}.");
+                ValidaObiettivo(i + 1, facoltativo, errori);
+            }
         }
 
         static void ValidaObiettivo(int numero, ObiettivoMissione obiettivo, List<string> errori)

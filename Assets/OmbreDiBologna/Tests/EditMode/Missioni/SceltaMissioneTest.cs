@@ -46,7 +46,7 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(MissioniDelGioco.IdLaNotteDellaFuga, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBando));
             Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.Successiva(MissioniDelGioco.IdLaNotteDellaFuga));
             Assert.AreEqual(MissioniDelGioco.IdIlLumeDellAsinelli, MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa));
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli));
+            Assert.AreEqual(MissioniDelGioco.IdIlGuasto, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli));
         }
 
         [Test]

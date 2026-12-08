@@ -9,6 +9,7 @@ namespace OmbreDiBologna.Editor
     {
         const string ShaderLit = "Universal Render Pipeline/Lit";
         const string ShaderUnlit = "Universal Render Pipeline/Unlit";
+        const string ShaderParticelle = "Universal Render Pipeline/Particles/Unlit";
         const string ColoreBase = "_BaseColor";
         const string TextureBase = "_BaseMap";
         const string Levigatezza = "_Smoothness";
@@ -89,6 +90,27 @@ namespace OmbreDiBologna.Editor
             salvato.EnableKeyword(ParolaEmissione);
             EditorUtility.SetDirty(salvato);
             return salvato;
+        }
+
+        /// <summary>
+        /// Particelle: shader Unlit delle particelle URP, trasparente (o additivo per le fiamme), senza scrittura nel buffer di
+        /// profondità. Il colore del vertex color delle particelle si moltiplica al colore di base, quindi il fumo può sfumare.
+        /// </summary>
+        public static Material Particellare(string nome, Color colore, bool additivo = false)
+        {
+            var materiale = new Material(Shader.Find(ShaderParticelle)) { name = nome };
+            materiale.SetColor(ColoreBase, colore);
+            materiale.SetFloat(TipoSuperficie, SuperficieTrasparente);
+            materiale.SetFloat(ModoFusione, additivo ? 2f : FusioneAlfa);
+            materiale.SetFloat(FusioneSorgente, (float)BlendMode.SrcAlpha);
+            materiale.SetFloat(FusioneDestinazione, additivo ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+            materiale.SetFloat(FusioneSorgenteAlfa, (float)BlendMode.One);
+            materiale.SetFloat(FusioneDestinazioneAlfa, additivo ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
+            materiale.SetFloat(ScritturaProfondita, 0f);
+            materiale.SetOverrideTag("RenderType", "Transparent");
+            materiale.EnableKeyword(ParolaTrasparente);
+            materiale.renderQueue = (int)RenderQueue.Transparent;
+            return AssetGenerati.Salva(materiale, Percorso(nome));
         }
 
         /// <summary>Acqua: Lit trasparente con fusione alfa, lucida e senza scrittura nel buffer di profondità.</summary>

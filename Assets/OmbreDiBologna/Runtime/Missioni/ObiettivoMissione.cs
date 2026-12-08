@@ -12,6 +12,8 @@ namespace OmbreDiBologna
     [Serializable]
     public sealed class ObiettivoMissione
     {
+        [Tooltip("Id stabile, per i facoltativi: resta lo stesso nel salvataggio e nel conto di Nerina.")]
+        public string Id;
         public TipoObiettivo Tipo;
         [Tooltip("La riga per l'HUD, in italiano.")]
         [TextArea(1, 3)] public string Descrizione;
@@ -29,6 +31,16 @@ namespace OmbreDiBologna
         [Min(0f)] public float RaggioCorteo;
         [Tooltip("Falliscono solo mentre questo obiettivo è quello attivo.")]
         public List<CondizioneFallimento> Fallimenti = new();
+
+        [Header("Solo facoltativi")]
+        [Tooltip("Primo indice dell'obiettivo principale in cui la tappa è attiva (0 = primo).")]
+        [Min(0)] public int DaObiettivo;
+        [Tooltip("Ultimo indice dell'obiettivo principale in cui la tappa è attiva, compreso.")]
+        [Min(0)] public int AObiettivo;
+
+        [Header("Notorietà")]
+        [Tooltip("Entrando in questo obiettivo la notorietà va al massimo (la fuga del Guasto).")]
+        public bool NotorietaMassima;
 
         /// <summary>Fuggi può non avere un luogo e Parla ha il suo dialogo: nessuno dei due chiede un bersaglio.</summary>
         public bool VuoleBersaglio => Tipo is not (TipoObiettivo.Fuggi or TipoObiettivo.Parla);

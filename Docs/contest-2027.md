@@ -141,6 +141,28 @@ errori NavMesh in console. Ogni missione nuova si misura con `?misura=1&missione
 Problemi aperti: il blocco del puntatore va provato a mano nel browser vero; non c'è nessuna prova su una GPU
 integrata; il caricamento su rete vera non è misurato.
 
+### Build Web dopo il 5.8 (8 dicembre 2026)
+
+Con la missione 5 e il palazzo del Guasto la build resta sotto i tetti:
+
+| | dopo il 5.8 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 91.329.560 byte (91,3 MB) | 100 MB, sotto |
+| `Web.data.unityweb` | 76.416.129 byte (76,4 MB) | |
+| `Web.wasm.unityweb` | 15.724.387 byte (15,7 MB) | |
+| `Web.framework.js.unityweb` | 92.600 byte | |
+| fps medio / fotogramma peggiore | da misurare con l'utente | 55 / 25 fps |
+| heap wasm / memoria Unity | 590,8 / circa 420 MB | 700 MB, sotto |
+| avvio della scena | 3,2 s | |
+
+La cartella `Build/Web` è 92 MB. La misura della missione 5 (`?missione=il-guasto&misura=1`) si fa con `Strumenti/misura-web.sh ... --finestra` e
+`brave` che punta a `brave-origin` (il comando `brave` non c'è più): heap wasm 590,8 MB e memoria Unity circa 420 MB,
+come la missione 4 misurata nello stesso modo, quindi la crescita rispetto ai 343 MB del 5.7 viene dalla città a grandezza
+vera del 6.2, non dal Guasto. In console solo i tre avvisi noti degli shader nascosti di URP (CoreCopy,
+StencilDitherMaskSeed, HDRDebugView). Gli fps non si misurano senza l'utente: con la finestra non visibile il browser
+dà un fotogramma al secondo esatto (1000 ms) anche alla missione 4, quindi è il rallentamento delle finestre nascoste,
+non il gioco. Restano da misurare con l'utente presente fps medio e fotogramma peggiore delle missioni 1-5.
+
 ### Build Web dopo il 6.2 (8 dicembre 2026)
 
 Con la pianta a grandezza vera e le altezze vere la scena si ricostruisce in 63 s: 227 isolati, **8079 case** (prima

@@ -224,6 +224,38 @@ namespace OmbreDiBologna.Editor
                 Durata = 160f,
                 Descrizione = "foto della missione 4: cortile con Michelangelo, Nerina alle torri, base con rocchetta e Garisenda, salita, cima con Gherardo e lanterne, vista dall'alto",
             },
+            [GuastoTutto] = new Prova
+            {
+                Durata = 180f,
+                Descrizione = "missione 5: folla, Marescotti, cortile, i tre facoltativi, salita vera sui pioli, fuga sui tetti e Nerina: deve riuscire col salvataggio a 3",
+            },
+            [GuastoNessuno] = new Prova
+            {
+                Durata = 160f,
+                Descrizione = "missione 5 senza prendere niente: salita vera sui pioli, fuga sui tetti, Nerina e salvataggio a 0",
+            },
+            [GuastoCrollo] = new Prova
+            {
+                Durata = 60f,
+                Descrizione = "Lucio fermo sotto la facciata col crollo addosso e la salute bassa: muore e la missione fallisce per LucioSconfitto",
+            },
+            [GuastoTempo] = new Prova
+            {
+                // 150 s di gioco dall'inizio dell'obiettivo 4, che comincia dopo i primi tre.
+                Durata = 200f,
+                Descrizione = "Lucio resta nel cortile: allo scadere dei 150 s la missione fallisce per TempoScaduto",
+            },
+            [PassaggioGuasto] = new Prova
+            {
+                Durata = 320f,
+                Descrizione = "missione 4 riuscita: salva il Guasto a indice 0 e la scena ricaricata parte dalla missione 5 alle 18",
+            },
+            [GuastoFoto] = new Prova
+            {
+                // La foto del crollo aspetta la volta della cappella, che chiude il varco (115 s di gioco).
+                Durata = 140f,
+                Descrizione = "foto della missione 5: facciata e folla, cortile col fuoco, cappella, crollo, inseguimento sui tetti e Nerina",
+            },
         };
 
         sealed class Sessione
@@ -386,15 +418,22 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdIngresso}");
                 if (EUnaAsinelli(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdAsinelli)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdAsinelli}");
-                if (prova is FugaFoto or PapaFoto or AsinelliFoto && string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
+                if (EUnaGuasto(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdGuasto)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdGuasto}");
+                if (EUnaPassaggioGuasto(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdAsinelli)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdAsinelli}");
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto &&
+                    string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
-                if ((prova == Salvataggio || prova == Passaggio) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
+                if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto) &&
+                    !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
                 if (!argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
-                if (prova == Salvataggio || prova == Passaggio) EliminaSalvataggio();
+                if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova))
+                    EliminaSalvataggio();
                 ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
@@ -474,10 +513,13 @@ namespace OmbreDiBologna.Editor
 
         static void Inizia(string prova, GestoreMissione gestore)
         {
-            Time.captureDeltaTime = prova == FugaTempo ? PassoTempoRapido : EUnaIngresso(prova) ? PassoPapa : PassoFotogramma;
+            Time.captureDeltaTime = prova == FugaTempo ? PassoTempoRapido :
+                prova is GuastoCrollo or GuastoTempo ? PassoTempoCrollo :
+                EUnaIngresso(prova) ? PassoPapa : PassoFotogramma;
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
+            if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova)) AzzeraGuasto();
             NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
@@ -500,7 +542,7 @@ namespace OmbreDiBologna.Editor
                 sassoferri = Personaggio(MissioniDelGioco.Sassoferri);
                 papa = Personaggio(MissioniDelGioco.Papa);
             }
-            if (EUnaAsinelli(prova))
+            if (EUnaAsinelli(prova) || EUnaPassaggioGuasto(prova))
             {
                 cortileAsinelli = Luogo(MissioniDelGioco.CortileSanPetronio);
                 baseAsinelli = Luogo(MissioniDelGioco.BaseAsinelli);
@@ -523,7 +565,9 @@ namespace OmbreDiBologna.Editor
             }
             // Ogni prova comincia dalla prima riga della missione: nessuna riprende da un salvataggio dimenticato.
             // Solo la prova del salvataggio legge il file, e la sua seconda fase deve riprenderlo davvero.
-            if (prova != Salvataggio && prova != Passaggio) gestore.UsaSalvataggio(new SalvataggioVuoto());
+            // Il Guasto deve leggere il proprio salvataggio (facoltativi compresi): scrive nella cartella dati della prova.
+            if (prova != Salvataggio && prova != Passaggio && !EUnaGuasto(prova) && !EUnaPassaggioGuasto(prova))
+                gestore.UsaSalvataggio(new SalvataggioVuoto());
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
                 PercorsiDati.Cartella));
@@ -543,6 +587,7 @@ namespace OmbreDiBologna.Editor
             if (prova == Passaggio) s.FotoFatta = true;
             PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
+            if (EUnaGuasto(prova)) PreparaGuasto();
         }
 
         static void Esegui(string prova, float t, ControlloreLucio lucio, GestoreMissione gestore)
@@ -568,6 +613,12 @@ namespace OmbreDiBologna.Editor
             else if (prova == AsinelliRumorosa) EseguiAsinelliRumorosa(t, lucio, gestore);
             else if (prova == AsinelliPerso) EseguiAsinelliPerso(t, lucio, gestore);
             else if (prova == AsinelliFoto) EseguiAsinelliFoto(t, lucio, gestore);
+            else if (prova == GuastoTutto) EseguiGuastoConFacoltativi(t, lucio, gestore, true);
+            else if (prova == GuastoNessuno) EseguiGuastoConFacoltativi(t, lucio, gestore, false);
+            else if (prova == GuastoCrollo) EseguiGuastoFermo(t, lucio, gestore, true);
+            else if (prova == GuastoTempo) EseguiGuastoFermo(t, lucio, gestore, false, true);
+            else if (prova == PassaggioGuasto) EseguiGuastoPassaggio(t, lucio, gestore);
+            else if (prova == GuastoFoto) EseguiGuastoFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -1850,6 +1901,7 @@ namespace OmbreDiBologna.Editor
                             $"salita {s.FotoSalitaAsinelli}, cima {s.FotoCimaAsinelli}, dall'alto {s.FotoDallAltoAsinelli}";
                 return ok || t >= durata;
             }
+            if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova)) return FineGuasto(prova, t, gestore, out ok, out messaggio);
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";

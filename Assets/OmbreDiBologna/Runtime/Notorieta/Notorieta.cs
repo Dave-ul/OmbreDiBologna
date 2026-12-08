@@ -51,6 +51,9 @@ namespace OmbreDiBologna
 
         public void Commetti(Reato reato) => Punti = Mathf.Min(config.Massimo, Punti + config.Punti(reato));
 
+        /// <summary>La città intera lo sa (la fuga del Guasto): si sale al massimo, a qualunque punto si fosse.</summary>
+        public void PortaAlMassimo() => Punti = config.Massimo;
+
         /// <summary>Senza testimoni abbassa la notorietà e restituisce vero; visto, è un reato.</summary>
         public bool StrappaBando(bool visto)
         {

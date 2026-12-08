@@ -28,6 +28,8 @@ namespace OmbreDiBologna.Editor
         const float QuotaPiazze = 0.02f;
         const float QuotaOrti = 0.03f;
         const float ByteInMegabyte = 1024f * 1024f;
+        /// <summary>Il tetto delle case accanto al palazzo, dove aspetta Nerina, è più basso delle ali del palazzo.</summary>
+        const float RapportoAltezzaTetti = 2f / 3f;
 
         [MenuItem(Menu)]
         public static void DaMenu() => Debug.Log(Costruisci());
@@ -207,8 +209,31 @@ namespace OmbreDiBologna.Editor
                 configAtmosfera, configLanterne, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceAsinelli);
             radiceAsinelli.gameObject.SetActive(false);
             var imbardataAsinelli = ImbardataVerso(postiAsinelli.PartenzaLucio, postiAsinelli.BaseAsinelli);
+
+            // La NavMesh delle Due Torri ricarica gli asset: si rileggono anche per il Guasto.
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configAtmosfera = AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera");
+            // configFolla è già quella letta per l'ingresso del papa, più su.
+            var configGuasto = AssetGenerati.Configurazione<ConfigGuasto>("ConfigGuasto");
+            materiali = new MaterialiCitta(citta);
+            var postiGuasto = PianoMissioneGuasto.Calcola(palazzo.Impronta, palazzo.Dati.Altezza,
+                palazzo.Dati.Altezza * RapportoAltezzaTetti);
+            var missioneGuasto = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlGuasto)
+                                 ?? throw new InvalidOperationException(
+                                     $"Manca l'asset {CostruttoreMissioni.PercorsoIlGuasto}.");
+            var resocontoGuasto = MissioneGuasto.Costruisci(radiceComune, postiGuasto, palazzo.Impronta, palazzo.Dati.Altezza,
+                missioneGuasto, lucio, hud, lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi,
+                guardie, configCombattimento, configAtmosfera, configFolla, configGuasto, materiali, livelloGuardie, livelloFolla,
+                ostacoliGuardie, archivio, out var radiceGuasto);
+            radiceGuasto.gameObject.SetActive(false);
+            var imbardataGuasto = ImbardataVerso(postiGuasto.PartenzaLucio, postiGuasto.Folla);
             CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, postiIngresso.PartenzaLucio,
-                imbardataIngresso, postiAsinelli.PartenzaLucio, imbardataAsinelli, configMissioni);
+                imbardataIngresso, postiAsinelli.PartenzaLucio, imbardataAsinelli, postiGuasto.PartenzaLucio, imbardataGuasto,
+                configMissioni);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -221,7 +246,7 @@ namespace OmbreDiBologna.Editor
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Altezze: " + resocontoAltezze + ". Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
-                   ". Asinelli: " + resocontoAsinelli + ".";
+                   ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ".";
         }
 
         /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>
@@ -366,7 +391,7 @@ namespace OmbreDiBologna.Editor
 
         static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
             Vector3 partenzaIngresso, float imbardataIngresso, Vector3 partenzaAsinelli, float imbardataAsinelli,
-            ConfigMissioni config)
+            Vector3 partenzaGuasto, float imbardataGuasto, ConfigMissioni config)
         {
             var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
@@ -376,6 +401,8 @@ namespace OmbreDiBologna.Editor
                            ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
             var asinelli = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlLumeDellAsinelli)
                            ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlLumeDellAsinelli}.");
+            var guasto = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlGuasto)
+                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlGuasto}.");
             var go = new GameObject("Avvio missione");
             go.transform.SetParent(radice, false);
             var avvio = go.AddComponent<AvvioMissione>();
@@ -399,6 +426,11 @@ namespace OmbreDiBologna.Editor
                 {
                     Missione = asinelli, Radice = radice.Find("Missione: Il lume dell'Asinelli"), Partenza = partenzaAsinelli,
                     Imbardata = imbardataAsinelli,
+                },
+                new AllestimentoMissione
+                {
+                    Missione = guasto, Radice = radice.Find("Missione: Il Guasto"), Partenza = partenzaGuasto,
+                    Imbardata = imbardataGuasto,
                 },
             }, config);
             if (lucio != null) avvio.transform.position = partenzaBando;

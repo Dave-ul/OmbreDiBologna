@@ -16,12 +16,17 @@ MonoBehaviour:
   Titolo: La notte della fuga
   Anno: 1506
   Data: 1 novembre 1506
+  Giorno:
+    Anno: 1506
+    Mese: 11
+    Giorno: 1
   Ora: notte
   OraDelGiorno: 23
   TempoLimite: 0
   InseguimentoAlFuggi: 0
   Obiettivi:
-  - Tipo: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi il cortile del palazzo Bentivoglio
     IdBersaglio: cortile-bentivoglio
     Raggio: 15
@@ -30,7 +35,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: Parla con Ermes alle scuderie
     IdBersaglio: ermes
     Raggio: 3
@@ -39,7 +48,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 4
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 4
     Descrizione: Ruba il registro dei debiti dello studio
     IdBersaglio: registro-debiti
     Raggio: 0
@@ -48,7 +61,11 @@ MonoBehaviour:
     TempoLimite: 90
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 1
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 1
     Descrizione: Leggi il registro dei debiti
     IdBersaglio: registro-debiti
     Raggio: 5
@@ -57,7 +74,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 5
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 5
     Descrizione: Fuggi verso il Canale delle Moline
     IdBersaglio: canale-moline
     Raggio: 25
@@ -66,7 +87,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 0
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Tuffati e nuota fino alle vasche dei tintori
     IdBersaglio: vasche-tintori
     Raggio: 8
@@ -75,7 +100,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: Parla con Nerina alle vasche
     IdBersaglio: nerina
     Raggio: 2.5
@@ -84,4 +113,8 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  Facoltativi: []
   Fallimenti: 01000000

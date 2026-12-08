@@ -16,12 +16,17 @@ MonoBehaviour:
   Titolo: L'ingresso del papa
   Anno: 1506
   Data: 11 novembre 1506
+  Giorno:
+    Anno: 1506
+    Mese: 11
+    Giorno: 11
   Ora: mattina
   OraDelGiorno: 10
   TempoLimite: 0
   InseguimentoAlFuggi: 0
   Obiettivi:
-  - Tipo: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi la folla davanti a Porta Maggiore
     IdBersaglio: folla-alla-porta-maggiore
     Raggio: 10
@@ -30,7 +35,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 1
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 1
     Descrizione: Ascolta l'accoglienza di messer Sassoferri alla porta
     IdBersaglio: messer-raimondo-sassoferri
     Raggio: 10
@@ -39,7 +48,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 2
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 2
     Descrizione: Segui messer Sassoferri lungo Strada Maggiore
     IdBersaglio: messer-raimondo-sassoferri
     Raggio: 28
@@ -48,7 +61,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 25
     Fallimenti: 07000000
-  - Tipo: 3
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 3
     Descrizione: Elimina messer Sassoferri senza disturbare il corteo
     IdBersaglio: messer-raimondo-sassoferri
     Raggio: 0
@@ -57,7 +74,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 25
     Fallimenti: 07000000
-  - Tipo: 5
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 5
     Descrizione: Fuggi nel vicolo laterale
     IdBersaglio: vicolo-della-fuga
     Raggio: 10
@@ -66,7 +87,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: Parla con Nerina
     IdBersaglio: nerina
     Raggio: 2.5
@@ -75,4 +100,8 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  Facoltativi: []
   Fallimenti: 01000000

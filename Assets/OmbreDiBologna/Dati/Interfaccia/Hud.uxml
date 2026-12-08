@@ -55,6 +55,7 @@
             </ui:VisualElement>
             <ui:Label name="missione-titolo" text="" class="titolo-missione" picking-mode="Ignore" />
             <ui:Label name="missione-obiettivo" text="" class="obiettivo" picking-mode="Ignore" />
+            <ui:Label name="missione-facoltativi" text="" class="facoltativi-missione" picking-mode="Ignore" />
             <ui:Label name="missione-messaggio" text="" class="messaggio-missione" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="sottotitolo-blocco" class="sottotitolo-blocco" picking-mode="Ignore">

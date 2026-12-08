@@ -28,7 +28,7 @@ namespace OmbreDiBologna
     [Serializable]
     public sealed class DatiSalvataggio
     {
-        public const int VersioneAttuale = 3;
+        public const int VersioneAttuale = 4;
 
         public int Versione = VersioneAttuale;
         public List<string> TorriScoperte = new();
@@ -39,6 +39,11 @@ namespace OmbreDiBologna
         public int IndiceObiettivo;
         /// <summary>Null quando chi salva dichiara solo le scoperte: al salvataggio restano quelli del file.</summary>
         public ProgressiPartita Progressi;
+        /// <summary>
+        /// I facoltativi compiuti, per id di missione e per id stabile di facoltativo (il conto di Nerina del 5.11). Chi non
+        /// ne dichiara non azzera quelli del file.
+        /// </summary>
+        public Dictionary<string, List<string>> Facoltativi = new();
 
         /// <summary>Copia profonda: le liste mancanti diventano vuote.</summary>
         public DatiSalvataggio Copia() => new()
@@ -49,7 +54,17 @@ namespace OmbreDiBologna
             MissioneId = MissioneId ?? "",
             IndiceObiettivo = IndiceObiettivo,
             Progressi = Progressi?.Copia(),
+            Facoltativi = CopiaFacoltativi(Facoltativi),
         };
+
+        static Dictionary<string, List<string>> CopiaFacoltativi(Dictionary<string, List<string>> facoltativi)
+        {
+            var copia = new Dictionary<string, List<string>>();
+            if (facoltativi == null) return copia;
+            foreach (var coppia in facoltativi)
+                copia[coppia.Key] = coppia.Value != null ? new List<string>(coppia.Value) : new List<string>();
+            return copia;
+        }
     }
 
     /// <summary>Dove finisce il salvataggio: su disco, nel cloud o, per ora, da nessuna parte.</summary>

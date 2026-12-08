@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: il-guasto
+  Titolo: Il Guasto
+  Anno: 1507
+  Data: 5 maggio 1507
+  Giorno:
+    Anno: 1507
+    Mese: 5
+    Giorno: 5
+  Ora: sera
+  OraDelGiorno: 18
+  TempoLimite: 0
+  InseguimentoAlFuggi: 1
+  Obiettivi:
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi la folla in Strada San Donato, davanti al palazzo
+    IdBersaglio: folla-san-donato
+    Raggio: 10
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 1
+    Descrizione: Ascolta Ercole Marescotti che arringa la folla
+    IdBersaglio: ercole-marescotti
+    Raggio: 8
+    Durata: 0
+    IdDialogo: marescotti
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi il cortile del palazzo
+    IdBersaglio: cortile-bentivoglio
+    Raggio: 15
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
+    Descrizione: "Salva ci\xF2 che puoi: raggiungi l'uscita sui tetti"
+    IdBersaglio: uscita-sui-tetti
+    Raggio: 6
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 150
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 5
+    Descrizione: "Fuggi sui tetti con la notoriet\xE0 al massimo"
+    IdBersaglio: punto-di-fuga-guasto
+    Raggio: 8
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 1
+  - Id: 
+    Tipo: 6
+    Descrizione: Parla con Nerina di quello che hai salvato
+    IdBersaglio: nerina
+    Raggio: 3
+    Durata: 0
+    IdDialogo: nerina-guasto
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  Facoltativi:
+  - Id: cappella
+    Tipo: 4
+    Descrizione: Prendi il reliquiario dall'altare della cappella
+    IdBersaglio: reliquiario-della-cappella
+    Raggio: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 3
+    AObiettivo: 3
+    NotorietaMassima: 0
+  - Id: serva
+    Tipo: 4
+    Descrizione: Raggiungi la serva e liberala
+    IdBersaglio: serva-del-palazzo
+    Raggio: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 3
+    AObiettivo: 3
+    NotorietaMassima: 0
+  - Id: carte
+    Tipo: 4
+    Descrizione: Prendi le carte dal forziere dello studio
+    IdBersaglio: carte-dello-studio
+    Raggio: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 3
+    AObiettivo: 3
+    NotorietaMassima: 0
+  Fallimenti: 01000000

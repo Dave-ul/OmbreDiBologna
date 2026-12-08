@@ -33,6 +33,12 @@ namespace OmbreDiBologna
         /// <summary>L'id chiesto dal menu (nuova partita o continua); resta fra un caricamento e l'altro.</summary>
         public static string Richiesta;
 
+        /// <summary>
+        /// La missione della riga di comando vale solo per il primo caricamento: dopo il passaggio alla successiva la scena
+        /// si ricarica, e quell'argomento non deve riportare indietro alla missione appena finita.
+        /// </summary>
+        static bool rigaDiComandoUsata;
+
         string id;
         GestoreMissione gestore;
         bool passaggio;
@@ -63,6 +69,9 @@ namespace OmbreDiBologna
             }
             if (attivo != null && attivo.Missione != null)
             {
+                // Il cielo deve stare nel giorno della missione, non in quello della prima: il 5 maggio alle 18 il sole è ancora alto.
+                if (!attivo.Missione.Giorno.Vuota && CalendarioCitta.Corrente != null)
+                    CalendarioCitta.Corrente.Imposta(attivo.Missione.Giorno);
                 var ciclo = FindAnyObjectByType<CicloGiornoNotte>();
                 if (ciclo != null) ciclo.PortaAllOra(attivo.Missione.OraDelGiorno);
             }
@@ -148,7 +157,15 @@ namespace OmbreDiBologna
         /// scena si ricarica con lo stesso indirizzo), poi quella scelta dal menu.
         /// </summary>
         static string RichiestaIniziale()
-            => RichiestaDaRigaDiComando() ?? RichiestaUrl.MissioneIniziale(Application.absoluteURL) ?? Richiesta;
+        {
+            if (!rigaDiComandoUsata)
+            {
+                rigaDiComandoUsata = true;
+                var daRiga = RichiestaDaRigaDiComando();
+                if (!string.IsNullOrWhiteSpace(daRiga)) return daRiga;
+            }
+            return RichiestaUrl.MissioneIniziale(Application.absoluteURL) ?? Richiesta;
+        }
 
         static string RichiestaDaRigaDiComando()
         {

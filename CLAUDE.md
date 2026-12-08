@@ -268,7 +268,7 @@ restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 Missioni (prompt 5.3): logica pura in `Runtime/Missioni`. `Missione` e `ObiettivoMissione` sono ScriptableObject (tipo Raggiungi,
 Ascolta, Segui, Fuggi, Elimina, Ruba; bersaglio per id, raggio, durata, fallimenti); `AvanzamentoMissione` fa scorrere un obiettivo
 alla volta e nel Segui perdere il bersaglio è `BersaglioPerso`; `GestoreMissione` legge il mondo (`Guardia`, `GestoreCaccia`,
-`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v3, con `Riprova`/`Riprendi` torna
+`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v4, con `Riprova`/`Riprendi` torna
 all'obiettivo e all'inizio del Fuggi chiama `AvviaInseguimento` (tutte le guardie `Richiama`). `LuogoMissione` è un bersaglio fermo;
 `PersonaggioMissione` è ser Anselmo (tappe, NavMeshAgent, sguardo); `RegolePercorso` dice che cammina solo dall'obiettivo Segui in poi,
 quindi ai bandi aspetta anche dopo un Riprova o una ripresa; `LetturaMissione` con `ConfigMissioni.VisibilitaVisto` 0,25 decide
@@ -300,7 +300,7 @@ sottotitoli spenti le battute senza scelte avanzano senza mostrarsi, le scelte e
 `TipoObiettivo.Parla` finisce quando si conclude `IdDialogo`; un `Ascolta` con `IdDialogo` ignora la durata e finisce col dialogo,
 che `GestoreMissione` avvia con Lucio nel raggio e interrompe quando esce (al rientro ricomincia); i conclusi arrivano in
 `StatoMondoMissione.DialoghiConclusi` per un fotogramma (`RaccoltaDialoghi`). `ParlaCon` (E) sta su Nerina ed è attiva solo
-sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio resta v3: un dialogo a metà ricomincia dall'obiettivo. Per
+sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio è v4 (facoltativi compresi): un dialogo a metà ricomincia dall'obiettivo. Per
 aggiungere un dialogo: il file `.json` in `Dati/Dialoghi`, l'`IdDialogo` nell'obiettivo, poi si ricostruiscono l'asset della missione e
 la scena. Prova in più: `-prova dialogo-sottotitoli-spenti` (il bando scorre nascosto, le scelte di Nerina si vedono, missione riuscita).
 Nel 5.4 `PersonaggioMissione.ImpostaOstacoli` riceve dal builder la maschera delle guardie (senza Lucio e le persone): con il default
@@ -360,6 +360,32 @@ il-lume-dell-asinelli -cartella-dati <temp> -uscita <file>`; `-prova asinelli-fo
 -cartella-dati <temp> -foto /tmp/claude-1000/foto-asinelli -uscita <file>` (scrive `01-cortile-michelangelo` ...
 `06-dallalto`). I glifi del font si preriscaldano all'avvio (`CaratteriHud`, `HudLucio`) e la misura scrive le righe
 `[Misura] lento`/`gc` (`DatiLento`).
+
+Missione 5 (prompt 5.8): "Il Guasto" (5 maggio 1507, sera, ore 18) sta in `MissioniDelGioco.IlGuasto`;
+`PianoMissioneGuasto` mette la folla e Marescotti in Strada San Donato davanti alla facciata (4 e 3 m), la partenza
+10 m fuori e 6 m di lato, il cortile e lo studio della missione 2, cappella e serva a ±7 m nel cortile, le carte nello
+studio, l'uscita sui tetti in fondo al palazzo e Nerina 8 m oltre, sul tetto della casa dopo; Ferracane esce 60 m dal
+lato opposto. Sei obiettivi: la folla (Raggiungi, 10 m), l'arringa di Marescotti (Ascolta, 8 m, dialogo `marescotti`),
+il cortile (15 m), "Salva ciò che puoi" (Raggiungi l'uscita, 6 m, `TempoLimite` 150 s), il Fuggi con
+`NotorietaMassima` e Nerina (Parla, 3 m, `nerina-guasto`). I tre facoltativi (`cappella`, `serva`, `carte`, tipo
+Ruba) valgono solo durante l'obiettivo del salvataggio e finiscono in `DatiSalvataggio.Facoltativi` (v4, per il conto
+di Nerina del 5.11). `CrolliPalazzo` (puro) dà i quattro tratti: facciata 35 s, cortile 80, cappella 115, finale
+150, con `Preavviso` 5 s e `DannoDaCrollo` 45; `ConfigGuasto` tiene anche polvere, fuoco e fumo leggeri per il Web,
+che `CrolliPalazzoScena` accende in scena. `MissioneGuasto` (+ `.Aspetto`) monta folla (224 figure in una mesh sola),
+Marescotti sul rialzo, i demolitori, i tre uomini di Ferracane, fuochi e fumo, le macerie della cappella, il
+reliquiario dorato, la serva, il forziere, la salita con i pioli e il cammino dei tetti; la NavMesh è
+`Generati/NavMesh/Bologna1506_Guasto.asset` (82×82 m). Trappole: il palazzo generato dalla città è un blocco pieno,
+senza stanze, quindi cappella, serva e carte stanno nel cortile e non dentro il corpo del palazzo; `CalendarioCitta`
+restava al 20 ottobre 1506 (la prima missione) e alle 18 di ottobre il sole era già sotto l'orizzonte, per cui ora
+`Missione.Giorno` lo imposta `AvvioMissione` e la prova foto ferma l'orologio alle 18 (con `MinutiPerSecondo` 1
+arrivava alle 19:55); `AvvioMissione` consuma `-missione` al primo caricamento, quindi `passaggio-guasto` lo passa
+una volta sola e deve vedere la scena ricaricata partire dal salvataggio; la prova della salita mette Lucio a 0,55 m
+dal primo piolo, dentro `RaggioPresa` (0,6 m), altrimenti il salto non prende. Prove 5.8:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova guasto-tutto|guasto-nessuno|guasto-crollo|guasto-tempo
+-missione il-guasto -cartella-dati <temp> -uscita <file>`; `-prova passaggio-guasto -missione il-lume-dell-asinelli
+-cartella-dati <temp> -uscita <file>`; `-prova guasto-foto -missione il-guasto -cartella-dati <temp> -foto
+/tmp/claude-1000/foto-guasto -uscita <file>` (sette foto, `00-facciata` ... `06-nerina`).
 
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non

@@ -46,12 +46,15 @@ namespace OmbreDiBologna.Tests
                 {
                     MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga,
                     MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
+                    MissioniDelGioco.IdIlGuasto,
                 },
                 MissioniDelGioco.Ordine.ToArray());
             Assert.AreEqual(MissioniDelGioco.IdIlLumeDellAsinelli,
                 MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa));
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli),
-                "dopo il lume non c'è ancora nulla");
+            Assert.AreEqual(MissioniDelGioco.IdIlGuasto, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli),
+                "dopo il lume c'è il guasto");
+            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlGuasto),
+                "dopo il guasto non c'è ancora nulla");
 
             var missione = MissioniDelGioco.PerId(MissioniDelGioco.IdIlLumeDellAsinelli);
             try

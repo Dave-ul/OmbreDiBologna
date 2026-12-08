@@ -16,12 +16,17 @@ MonoBehaviour:
   Titolo: Il lume dell'Asinelli
   Anno: 1507
   Data: 7 gennaio 1507
+  Giorno:
+    Anno: 1507
+    Mese: 1
+    Giorno: 7
   Ora: notte
   OraDelGiorno: 22
   TempoLimite: 0
   InseguimentoAlFuggi: 0
   Obiettivi:
-  - Tipo: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi il cortile dietro San Petronio
     IdBersaglio: cortile-san-petronio
     Raggio: 5
@@ -30,7 +35,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 1
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 1
     Descrizione: Ascolta Michelangelo che lavora alla statua del papa
     IdBersaglio: michelangelo
     Raggio: 6
@@ -39,7 +48,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 0
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Raggiungi Nerina alle Due Torri
     IdBersaglio: nerina
     Raggio: 4
@@ -48,7 +61,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: 'Parla con Nerina: la lezione degli attrezzi'
     IdBersaglio: nerina
     Raggio: 3
@@ -57,7 +74,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 0
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 0
     Descrizione: Sali in cima all'Asinelli, dai tetti o dalla scala interna
     IdBersaglio: cima-asinelli
     Raggio: 3
@@ -66,7 +87,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 3
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 3
     Descrizione: Elimina mastro Gherardo, che segnala con le lanterne dalla cima
     IdBersaglio: mastro-gherardo
     Raggio: 0
@@ -75,7 +100,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 5
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 5
     Descrizione: Fuggi dalla cima fino al punto di fuga
     IdBersaglio: punto-di-fuga-asinelli
     Raggio: 8
@@ -84,7 +113,11 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
-  - Tipo: 6
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  - Id: 
+    Tipo: 6
     Descrizione: Parla con Nerina dopo la discesa
     IdBersaglio: nerina
     Raggio: 3
@@ -93,4 +126,8 @@ MonoBehaviour:
     TempoLimite: 0
     RaggioCorteo: 0
     Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+  Facoltativi: []
   Fallimenti: 01000000

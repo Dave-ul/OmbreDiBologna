@@ -1,0 +1,59 @@
+{
+  "id": "marescotti",
+  "personaggi": {
+    "marescotti": "Ercole Marescotti",
+    "lucio": "Lucio",
+    "popolano": "Popolano"
+  },
+  "iniziale": "arringa",
+  "nodi": [
+    {
+      "id": "arringa",
+      "chi": "marescotti",
+      "testo": "Bolognesi! I Bentivoglio hanno preso Bazzano, Crespellano e Monteveglio, e a Casalecchio i pontifici li hanno rimandati di là dal fiume. Chi ha tradito Bologna non torna.",
+      "secondi": 9,
+      "prossimo": "palazzo"
+    },
+    {
+      "id": "palazzo",
+      "chi": "popolano",
+      "testo": "E il palazzo? Lo teniamo in piedi per quando tornano a prendersi quello che gli abbiamo lasciato?",
+      "secondi": 6,
+      "prossimo": "pietre"
+    },
+    {
+      "id": "pietre",
+      "chi": "marescotti",
+      "testo": "Il palazzo si spacca pietra per pietra, con l'assenso del papa. Facciata, volte, cortile: non resta che il nome. Da stasera si chiamerà il Guasto.",
+      "secondi": 9,
+      "prossimo": "dentro"
+    },
+    {
+      "id": "dentro",
+      "chi": "lucio",
+      "testo": "Hanno ragione a odiarlo. Ma dentro non c'è soltanto chi ha tradito: c'è la cappella di famiglia, c'è chi serviva a tavola.",
+      "secondi": 8,
+      "prossimo": "ferracane"
+    },
+    {
+      "id": "ferracane",
+      "chi": "marescotti",
+      "testo": "Gli uomini del capitano Ferracane sono già dentro. Pagati per portare via quello che resta: carte, argenti, reliquie. Non lasciategli niente.",
+      "secondi": 9,
+      "prossimo": "serva"
+    },
+    {
+      "id": "serva",
+      "chi": "popolano",
+      "testo": "E quelli che stanno sotto? La serva del palazzo, i vecchi delle cucine?",
+      "secondi": 6,
+      "prossimo": "tetti"
+    },
+    {
+      "id": "tetti",
+      "chi": "marescotti",
+      "testo": "Chi può salvi quello che può. Il resto lo porta il fumo. Forestiero, se hai gambe buone i tetti sono l'unica strada: giù non si passa più.",
+      "secondi": 9
+    }
+  ]
+}

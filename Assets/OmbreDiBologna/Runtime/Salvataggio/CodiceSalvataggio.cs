@@ -68,6 +68,7 @@ namespace OmbreDiBologna
             dati.TorriScoperte = Pulisci(dati.TorriScoperte, ref scartati);
             dati.PuntiScoperti = Pulisci(dati.PuntiScoperti, ref scartati);
             RipulisciMissione(dati);
+            RipulisciFacoltativi(dati, ref scartati);
             if (dati.Progressi != null) RiportaNeiLimiti(dati.Progressi, attrezzi);
             var note = new List<string>();
             if (versione < DatiSalvataggio.VersioneAttuale)
@@ -92,7 +93,75 @@ namespace OmbreDiBologna
                 MissioneId = MissioneUnita(salvato, nuovi),
                 IndiceObiettivo = ObiettivoUnito(salvato, nuovi),
                 Progressi = (nuovi.Progressi ?? salvato?.Progressi)?.Copia(),
+                Facoltativi = FacoltativiUniti(salvato?.Facoltativi, nuovi.Facoltativi),
             };
+        }
+
+        /// <summary>
+        /// I facoltativi delle due partite si sommano missione per missione: chi salva solo l'indice non cancella quelli
+        /// già presi prima del checkpoint.
+        /// </summary>
+        static Dictionary<string, List<string>> FacoltativiUniti(Dictionary<string, List<string>> salvati,
+            Dictionary<string, List<string>> nuovi)
+        {
+            var uniti = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var fonte in new[] { salvati, nuovi })
+            {
+                if (fonte == null) continue;
+                foreach (var coppia in fonte)
+                {
+                    var missione = coppia.Key?.Trim();
+                    if (string.IsNullOrEmpty(missione)) continue;
+                    if (!uniti.TryGetValue(missione, out var lista))
+                    {
+                        lista = new List<string>();
+                        uniti[missione] = lista;
+                    }
+                    foreach (var id in coppia.Value ?? new List<string>())
+                    {
+                        var pulito = id?.Trim();
+                        if (string.IsNullOrEmpty(pulito) || lista.Contains(pulito)) continue;
+                        lista.Add(pulito);
+                    }
+                }
+            }
+            return uniti;
+        }
+
+        /// <summary>Missioni senza id, id vuoti o doppi si scartano: lo stesso stato dà sempre lo stesso file.</summary>
+        static void RipulisciFacoltativi(DatiSalvataggio dati, ref int scartati)
+        {
+            var puliti = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            if (dati.Facoltativi == null)
+            {
+                dati.Facoltativi = puliti;
+                return;
+            }
+            foreach (var coppia in dati.Facoltativi)
+            {
+                var missione = coppia.Key?.Trim();
+                if (string.IsNullOrEmpty(missione))
+                {
+                    scartati++;
+                    continue;
+                }
+                if (!puliti.TryGetValue(missione, out var lista))
+                {
+                    lista = new List<string>();
+                    puliti[missione] = lista;
+                }
+                foreach (var id in coppia.Value ?? new List<string>())
+                {
+                    var pulito = id?.Trim();
+                    if (string.IsNullOrEmpty(pulito) || lista.Contains(pulito))
+                    {
+                        scartati++;
+                        continue;
+                    }
+                    lista.Add(pulito);
+                }
+            }
+            dati.Facoltativi = puliti;
         }
 
         /// <summary>Chi salva solo le scoperte non tocca la missione; chi ne dichiara una la sostituisce.</summary>

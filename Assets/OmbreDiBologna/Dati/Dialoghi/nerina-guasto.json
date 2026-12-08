@@ -1,0 +1,93 @@
+{
+  "id": "nerina-guasto",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "fumo",
+  "nodi": [
+    {
+      "id": "fumo",
+      "chi": "nerina",
+      "testo": "Hai il fumo addosso e la cenere nei capelli. Da quassù non si vede, ma il Guasto si sente in tutta la città.",
+      "secondi": 8,
+      "prossimo": "fratelli"
+    },
+    {
+      "id": "fratelli",
+      "chi": "lucio",
+      "testo": "I miei fratelli? Sono arrivati?",
+      "secondi": 4,
+      "prossimo": "casalecchio"
+    },
+    {
+      "id": "casalecchio",
+      "chi": "nerina",
+      "testo": "A Casalecchio, fuori dalle mura. I pontifici li hanno respinti e non hanno passato il fiume. Non potevi fare niente, Lucio: non era una notte da eroi.",
+      "secondi": 9,
+      "prossimo": "ferracane"
+    },
+    {
+      "id": "ferracane",
+      "chi": "lucio",
+      "testo": "E Ferracane? Era dentro con i suoi quando la facciata è venuta giù.",
+      "secondi": 6,
+      "prossimo": "carro"
+    },
+    {
+      "id": "carro",
+      "chi": "nerina",
+      "testo": "È passato col suo carro prima che le volte cadessero. Ha preso quello che voleva e non ha aspettato nessuno: chi è pagato per portare via non muore sotto il tetto.",
+      "secondi": 10,
+      "prossimo": "salvato"
+    },
+    {
+      "id": "salvato",
+      "chi": "lucio",
+      "testo": "Ho salvato quello che ho potuto. Dimmi tu cosa valeva di più.",
+      "secondi": 4,
+      "prossimo": "",
+      "scelte": [
+        {
+          "testo": "Il reliquiario della cappella.",
+          "prossimo": "reliquiario"
+        },
+        {
+          "testo": "La serva del palazzo.",
+          "prossimo": "serva"
+        },
+        {
+          "testo": "Le carte dello studio.",
+          "prossimo": "carte"
+        }
+      ]
+    },
+    {
+      "id": "reliquiario",
+      "chi": "nerina",
+      "testo": "Il reliquiario della cappella. I Marescotti bruceranno gli stemmi, ma non questo. Se l'hai, tienilo tu: io non ho più casa dove metterlo.",
+      "secondi": 8,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "serva",
+      "chi": "nerina",
+      "testo": "La serva. Una serva non fa una signoria, e proprio per questo vale più di un reliquiario. Darle il tempo di uscire era l'unica cosa che contava.",
+      "secondi": 9,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "carte",
+      "chi": "nerina",
+      "testo": "Le carte dello studio. I debiti, i nomi, i traditori del registro: senza carte un casato non si ricorda di chi lo ha servito. Le carte sono memoria, non metallo.",
+      "secondi": 10,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Una cosa, o tre, o nessuna: quello che hai salvato lo terrai tu. Il resto è cenere, e la cenere non si conta. Adesso scendiamo prima che il fumo ci trovi.",
+      "secondi": 9
+    }
+  ]
+}

@@ -15,6 +15,7 @@ namespace OmbreDiBologna
         public const string IdLaNotteDellaFuga = "la-notte-della-fuga";
         public const string IdLIngressoDelPapa = "l-ingresso-del-papa";
         public const string IdIlLumeDellAsinelli = "il-lume-dell-asinelli";
+        public const string IdIlGuasto = "il-guasto";
 
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
@@ -50,6 +51,18 @@ namespace OmbreDiBologna
         public const string Gherardo = "mastro-gherardo";
         public const string PuntoDiFugaAsinelli = "punto-di-fuga-asinelli";
 
+        /// <summary>Luoghi e persone della missione 5 "Il Guasto" (5 maggio 1507, sera, Strada San Donato).</summary>
+        public const string FollaSanDonato = "folla-san-donato";
+        public const string Marescotti = "ercole-marescotti";
+        public const string UscitaTetti = "uscita-sui-tetti";
+        public const string PuntoFugaGuasto = "punto-di-fuga-guasto";
+        public const string Reliquiario = "reliquiario-della-cappella";
+        public const string ServaPalazzo = "serva-del-palazzo";
+        public const string CarteStudio = "carte-dello-studio";
+
+        /// <summary>Secondi del crollo finale: lo stesso tempo dell'obiettivo del salvataggio (ConfigGuasto.CrolloFinale).</summary>
+        public const float SecondiDelCrollo = 150f;
+
         /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
@@ -61,11 +74,13 @@ namespace OmbreDiBologna
         public const string DialogoMichelangelo = "michelangelo";
         public const string DialogoAttrezzi = "nerina-attrezzi";
         public const string DialogoAsinelli = "nerina-asinelli";
+        public const string DialogoMarescotti = "marescotti";
+        public const string DialogoNerinaGuasto = "nerina-guasto";
 
         /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
         public static readonly IReadOnlyList<string> Ordine = new[]
         {
-            IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli,
+            IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli, IdIlGuasto,
         };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
@@ -75,6 +90,7 @@ namespace OmbreDiBologna
             IdLaNotteDellaFuga => LaNotteDellaFuga(),
             IdLIngressoDelPapa => LIngressoDelPapa(),
             IdIlLumeDellAsinelli => IlLumeDellAsinelli(),
+            IdIlGuasto => IlGuasto(),
             _ => null,
         };
 
@@ -99,6 +115,7 @@ namespace OmbreDiBologna
             missione.Titolo = "Il bando";
             missione.Anno = "1506";
             missione.Data = "20 ottobre 1506";
+            missione.Giorno = new DataStorica(1506, 10, 20);
             missione.Ora = "giorno";
             missione.OraDelGiorno = 10f;
 
@@ -172,6 +189,7 @@ namespace OmbreDiBologna
             missione.Titolo = "La notte della fuga";
             missione.Anno = "1506";
             missione.Data = "1 novembre 1506";
+            missione.Giorno = new DataStorica(1506, 11, 1);
             missione.Ora = "notte";
             missione.OraDelGiorno = 23f;
             // La fuga notturna può restare silenziosa: la caccia parte solo se una guardia lo vede.
@@ -259,6 +277,7 @@ namespace OmbreDiBologna
             missione.Titolo = "L'ingresso del papa";
             missione.Anno = "1506";
             missione.Data = "11 novembre 1506";
+            missione.Giorno = new DataStorica(1506, 11, 11);
             missione.Ora = "mattina";
             missione.OraDelGiorno = 10f;
             // Chi si è mescolato alla folla non si porta dietro tutta la città: la caccia parte solo se lo vedono.
@@ -342,6 +361,7 @@ namespace OmbreDiBologna
             missione.Titolo = "Il lume dell'Asinelli";
             missione.Anno = "1507";
             missione.Data = "7 gennaio 1507";
+            missione.Giorno = new DataStorica(1507, 1, 7);
             missione.Ora = "notte";
             missione.OraDelGiorno = 22f;
             // Nella notte la discesa dai tetti resta silenziosa: la caccia parte solo se una guardia lo vede.
@@ -425,6 +445,114 @@ namespace OmbreDiBologna
                 IdBersaglio = Nerina,
                 Raggio = 3f,
                 IdDialogo = DialogoAsinelli,
+            });
+            return missione;
+        }
+
+        /// <summary>
+        /// Missione 5 di Docs/design.md: 5 maggio 1507, sera, Strada San Donato. Il ritorno dei fratelli è fallito a
+        /// Casalecchio e non si può cambiare: Ercole Marescotti guida la folla contro il palazzo Bentivoglio mentre gli
+        /// uomini di Ferracane portano via quello che resta. Lucio salva cappella, serva o carte mentre il palazzo crolla a
+        /// tratti, Fugge sui tetti con la notorietà al massimo e chiude con Nerina.
+        /// </summary>
+        public static Missione IlGuasto()
+        {
+            var missione = ScriptableObject.CreateInstance<Missione>();
+            missione.Id = IdIlGuasto;
+            missione.Titolo = "Il Guasto";
+            missione.Anno = "1507";
+            missione.Data = "5 maggio 1507";
+            missione.Giorno = new DataStorica(1507, 5, 5);
+            missione.Ora = "sera";
+            missione.OraDelGiorno = 18f;
+
+            missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
+
+            // 1. La folla in Strada San Donato, davanti al palazzo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi la folla in Strada San Donato, davanti al palazzo",
+                IdBersaglio = FollaSanDonato,
+                Raggio = 10f,
+            });
+
+            // 2. L'arringa di Ercole Marescotti: la folla vuole il palazzo, e Lucio non può cambiarlo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ascolta,
+                Descrizione = "Ascolta Ercole Marescotti che arringa la folla",
+                IdBersaglio = Marescotti,
+                Raggio = 8f,
+                IdDialogo = DialogoMarescotti,
+            });
+
+            // 3. Il cortile del palazzo, come nella notte della fuga.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi il cortile del palazzo",
+                IdBersaglio = CortileBentivoglio,
+                Raggio = 15f,
+            });
+
+            // 4. Il crollo finale: da qui scatta il tempo per salvarsi sui tetti.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Salva ciò che puoi: raggiungi l'uscita sui tetti",
+                IdBersaglio = UscitaTetti,
+                Raggio = 6f,
+                TempoLimite = SecondiDelCrollo,
+            });
+
+            // 5. La fuga sui tetti: la città sa chi è, e la notorietà va al massimo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Fuggi,
+                Descrizione = "Fuggi sui tetti con la notorietà al massimo",
+                IdBersaglio = PuntoFugaGuasto,
+                Raggio = 8f,
+                NotorietaMassima = true,
+            });
+
+            // 6. Nerina aspetta sul tetto della casa accanto: cosa ha salvato Lucio conta.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina di quello che hai salvato",
+                IdBersaglio = Nerina,
+                Raggio = 3f,
+                IdDialogo = DialogoNerinaGuasto,
+            });
+
+            // I facoltativi: si possono prendere solo durante il crollo, in qualsiasi ordine, senza far fallire niente.
+            missione.Facoltativi.Add(new ObiettivoMissione
+            {
+                Id = "cappella",
+                Tipo = TipoObiettivo.Ruba,
+                Descrizione = "Prendi il reliquiario dall'altare della cappella",
+                IdBersaglio = Reliquiario,
+                DaObiettivo = 3,
+                AObiettivo = 3,
+            });
+            missione.Facoltativi.Add(new ObiettivoMissione
+            {
+                Id = "serva",
+                Tipo = TipoObiettivo.Ruba,
+                Descrizione = "Raggiungi la serva e liberala",
+                IdBersaglio = ServaPalazzo,
+                DaObiettivo = 3,
+                AObiettivo = 3,
+            });
+            missione.Facoltativi.Add(new ObiettivoMissione
+            {
+                Id = "carte",
+                Tipo = TipoObiettivo.Ruba,
+                Descrizione = "Prendi le carte dal forziere dello studio",
+                IdBersaglio = CarteStudio,
+                DaObiettivo = 3,
+                AObiettivo = 3,
             });
             return missione;
         }

@@ -19,7 +19,7 @@ Calendario, sulla roadmap della Lezione 4:
 
 | Periodo | Prompt | Traguardo |
 |---|---|---|
-| inizio dicembre 2026 | 5.6 (fatto), 5.7, 6.1 (fatto), 6.2 (fatto l'8 dicembre, resta la misura Web) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
+| inizio dicembre 2026 | 5.6 (fatto), 5.7 (fatto), 5.8 (fatto l'8 dicembre), 6.1 (fatto), 6.2 (fatto, resta la misura Web delle missioni 4-5) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
 | dicembre 2026 - gennaio 2027 | 5.8-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
 | febbraio 2027 | 7.1-8.5 | dettagli grafici di edifici e personaggi, poi ottimizzazioni misurate |
 | fine febbraio 2027 | 9.1-10.1 | territorio e audio |
@@ -622,6 +622,19 @@ che contano per il conto di Nerina) mentre il palazzo crolla a tratti, poi fugge
 massimo. Ferracane si salva. Riusa la scena del palazzo della missione 2 trasformata (crolli a tempo, fuoco e fumo
 leggeri per il Web), estendi la NavMesh della fuga oltre il cortile. Prove `-prova guasto-*`.
 ```
+
+Fatto l'8 dicembre 2026: `MissioniDelGioco.IlGuasto` (5 maggio 1507, sera, ore 18) con sei obiettivi (folla, arringa di
+Marescotti, cortile, salvataggio a tempo, Fuggi con notorietà al massimo, Nerina) e tre facoltativi (cappella, serva, carte) che
+finiscono nel salvataggio v4; `PianoMissioneGuasto` sistema tutto sulla pianta vera del palazzo,
+`CrolliPalazzo`/`CrolliPalazzoScena` fanno crollare facciata, cortile, cappella e uscita a 35/80/115/150 s, `MissioneGuasto`
+(+ `.Aspetto`) monta 224 figure, fuochi e fumo leggeri, il reliquiario dorato, la salita sui pioli e la NavMesh
+`Bologna1506_Guasto`. Prove `guasto-tutto` (3/3, salvataggio), `guasto-nessuno` (0), `guasto-crollo` (`LucioSconfitto`),
+`guasto-tempo` (`TempoScaduto`), `passaggio-guasto` e `guasto-foto` (sette foto in `/tmp/claude-1000/foto-guasto`): tutte
+verdi. Il cielo nero delle foto era la data: `CalendarioCitta` restava al 20 ottobre 1506 e ora `Missione.Giorno` lo imposta
+`AvvioMissione` (la prova foto ferma l'orologio alle 18). Build Web rifatta: ZIP 91,3 MB, sotto il tetto di 100 MB; nel browser heap 590,8 MB come la missione 4,
+nessun errore nuovo, fps da misurare con l'utente presente. Fuori: il conto di Nerina (5.11), i facoltativi contano ma non cambiano il dialogo, il palazzo non si
+gira dentro (cappella, serva e carte stanno nel cortile), Ferracane si salva senza un incontro, fuoco e fumo sono leggeri per
+il Web, la folla è ferma e i tetti hanno un solo inseguitore sul cammino.
 
 ### 5.9 Missione 6: Il banco di Torrani
 ```
