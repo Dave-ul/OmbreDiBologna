@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46cd809fc51848dfabe5766c8bd85fdc, type: 3}
+  m_Name: ConfigAltezze
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigAltezze
+  VariazionePiani: 1
+  PianiMinimi: 2
+  SogliaMura: 0.75
+  DistanzaCanale: 15
+  StradeMaggiori:
+  - Nome: Strada Maggiore
+    Fonte: WP-Mura
+  - Nome: Via San Vitale
+    Fonte: WP-Mura
+  - Nome: Via Zamboni
+    Fonte: WP-Palazzo
+  - Nome: Via Mascarella
+    Fonte: WP-Mura
+  - Nome: Via Santo Stefano
+    Fonte: WP-Mura
+  - Nome: Via Castiglione
+    Fonte: WP-Mura
+  - Nome: Via San Mamolo
+    Fonte: WP-Mura
+  - Nome: Via Saragozza
+    Fonte: WP-Mura
+  - Nome: Via Sant'Isaia
+    Fonte: WP-Mura
+  - Nome: Via San Felice
+    Fonte: WP-Mura
+  - Nome: Via Ugo Bassi
+    Fonte: WP-Mura
+  - Nome: Via delle Lame
+    Fonte: WP-Mura
+  - Nome: Via Galliera
+    Fonte: WP-Mura
+  MisurataMetri: 0.5
+  MisurataQuota: 0.01
+  StoricaMetri: 1
+  StoricaQuota: 0.03
+  StimataMetri: 2
+  StimataQuota: 0.15

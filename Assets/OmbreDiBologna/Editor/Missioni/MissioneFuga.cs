@@ -50,6 +50,11 @@ namespace OmbreDiBologna.Editor
             var errori = missione.Valida();
             if (errori.Count > 0) throw new InvalidOperationException("Missione 2: " + string.Join(" ", errori));
             if (posti.Vasche == Vector3.zero) throw new InvalidOperationException("Missione 2: non c'è una tintoria con le vasche.");
+            // Le ronde del cortile devono restare fuori dalla vista di Ermes: se no il primo passo della missione è impossibile.
+            var daErmes = PianoMissioneFuga.DistanzaMinimaRondeDaErmes(posti);
+            if (daErmes < PianoMissioneFuga.DistanzaMinimaDaErmes)
+                throw new InvalidOperationException(
+                    $"Missione 2: una ronda del cortile passa a {daErmes:0.#} m da Ermes (servono {PianoMissioneFuga.DistanzaMinimaDaErmes:0.#} m).");
 
             var materialiFigure = new FigureMissione.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
@@ -81,7 +86,8 @@ namespace OmbreDiBologna.Editor
             return $"missione 2: cortile ({posti.Cortile.x:0.#}, {posti.Cortile.z:0.#}), Ermes ({posti.Ermes.x:0.#}, " +
                    $"{posti.Ermes.z:0.#}), registro ({posti.Registro.x:0.#}, {posti.Registro.z:0.#}), canale " +
                    $"({posti.Canale.x:0.#}, {posti.Canale.z:0.#}), vasche ({posti.Vasche.x:0.#}, {posti.Vasche.z:0.#}), " +
-                   $"{ordine} guardie (3 dell'Ordine spente fino al furto), NavMesh {vertici} vertici";
+                   $"{ordine} guardie (3 dell'Ordine spente fino al furto, ronde del cortile a {daErmes:0.#} m da Ermes), " +
+                   $"NavMesh {vertici} vertici";
         }
 
         static void CreaCortile(Transform genitore, PostiMissioneFuga posti, ImprontaLuogo palazzo, Missione missione,

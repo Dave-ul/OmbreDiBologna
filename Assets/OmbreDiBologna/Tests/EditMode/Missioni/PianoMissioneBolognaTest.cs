@@ -178,6 +178,26 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void AreaNavMesh_CopreTutteLeRondeELCammino()
+        {
+            // A scala 1 la piazza è grande il doppio: un lato fisso lasciava le ronde fuori dalla NavMesh, ferme.
+            var piano = Piano();
+            var (centro, lato) = PianoMissioneBologna.AreaNavMesh(piano);
+            var mezzo = lato * 0.5f;
+            foreach (var punto in piano.TappeSerAnselmo)
+            {
+                Assert.That(Mathf.Abs(punto.x - centro.x), Is.LessThanOrEqualTo(mezzo), "ser Anselmo cammina dentro l'area");
+                Assert.That(Mathf.Abs(punto.z - centro.z), Is.LessThanOrEqualTo(mezzo), "ser Anselmo cammina dentro l'area");
+            }
+            foreach (var ronda in piano.Ronde)
+                foreach (var tappa in ronda)
+                {
+                    Assert.That(Mathf.Abs(tappa.Posizione.x - centro.x), Is.LessThanOrEqualTo(mezzo), "la ronda gira dentro l'area");
+                    Assert.That(Mathf.Abs(tappa.Posizione.z - centro.z), Is.LessThanOrEqualTo(mezzo), "la ronda gira dentro l'area");
+                }
+        }
+
+        [Test]
         public void SenzaTintorie_ITettiSonoComunqueSullaPianta()
         {
             var piano = Piano(new Opifici());

@@ -36,6 +36,8 @@ namespace OmbreDiBologna
 
         /// <summary>Le ronde stanno almeno la distanza di vista delle guardie più questo margine da bandi e cammino di ser Anselmo.</summary>
         public const float MargineRonde = 2f;
+        /// <summary>Margine attorno ai posti della missione per l'area della NavMesh: lo spazio che serve alle guardie per girare (m).</summary>
+        public const float MargineAreaNavMesh = 10f;
 
         const float ScostamentoNotaio = 1.6f;
         const float DistanzaArrivoDalCentro = 20f;
@@ -93,6 +95,35 @@ namespace OmbreDiBologna
                 max = Vector2.Max(max, punto);
             }
             return (min, max);
+        }
+
+        /// <summary>
+        /// L'area della NavMesh che copre tutti i posti dove camminano ser Anselmo e le guardie: bandi, cammino, arrivo, partenza
+        /// di Lucio e ronde, più <see cref="MargineAreaNavMesh"/>. A scala 1 la piazza è grande il doppio e un lato fisso lasciava
+        /// le ronde fuori dalla NavMesh, ferme.
+        /// </summary>
+        public static (Vector3 Centro, float Lato) AreaNavMesh(PostiMissioneBologna piano)
+        {
+            if (piano == null) return (Vector3.zero, 0f);
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            void Segna(Vector3 punto)
+            {
+                var p = new Vector2(punto.x, punto.z);
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+            Segna(piano.Bandi);
+            Segna(piano.SerAnselmoPartenza);
+            Segna(piano.ArrivoSerAnselmo);
+            Segna(piano.PartenzaLucio);
+            Segna(piano.CentroPiazza);
+            foreach (var tappa in piano.TappeSerAnselmo) Segna(tappa);
+            foreach (var ronda in piano.Ronde)
+                foreach (var tappa in ronda) Segna(tappa.Posizione);
+            var centro = (min + max) * 0.5f;
+            var lato = Mathf.Max(max.x - min.x, max.y - min.y) + MargineAreaNavMesh * 2f;
+            return (new Vector3(centro.x, 0f, centro.y), lato);
         }
 
         /// <summary>Gli errori dei dati della missione per Bologna: vuoto se ogni bersaglio ha un posto in città.</summary>

@@ -24,7 +24,6 @@ namespace OmbreDiBologna.Editor
         const string NomeRadice = "Missione: Il bando";
         const int SemeGuardie = 1506;
 
-        const float LatoAreaNavMesh = 120f;
         const float SpessoreAreaNavMesh = 1f;
         const float RaggioAgente = 0.3f;
         const float AltezzaAgente = 1.7f;
@@ -67,7 +66,7 @@ namespace OmbreDiBologna.Editor
             gestore.ImpostaRegista(regista);
             CreaNerina(radiceMissione, piano, missione, materiali, livelloFolla, gestore, regista);
 
-            var vertici = CreaNavMesh(radiceMissione, piano.CentroPiazza);
+            var vertici = CreaNavMesh(radiceMissione, piano);
             CreaGuardie(radiceMissione, piano, materiali, guardie, combattimento, attrezzi, lucio, ostacoli, livelloGuardie);
             // Ser Anselmo aspetta ai bandi finché la missione non arriva al Segui, anche dopo un Riprova o una ripresa.
             serAnselmo.AspettaIlSegui(gestore, IndiceSegui(missione));
@@ -76,7 +75,8 @@ namespace OmbreDiBologna.Editor
                    $"bandi a ({piano.Bandi.x:0.#}, {piano.Bandi.z:0.#}), ser Anselmo fino a " +
                    $"({piano.ArrivoSerAnselmo.x:0.#}, {piano.ArrivoSerAnselmo.z:0.#}), tetti a ({piano.TettiTintori.x:0.#}, " +
                    $"{piano.TettiTintori.z:0.#}) a {piano.TettiTintori.y:0.#} m, {piano.Ronde.Length} guardie " +
-                   $"(ronde a {PianoMissioneBologna.DistanzaMinimaRonde(piano):0.#} m da bandi e cammino), NavMesh {vertici} vertici";
+                   $"(ronde a {PianoMissioneBologna.DistanzaMinimaRonde(piano):0.#} m da bandi e cammino), " +
+                   $"NavMesh {vertici} vertici su {PianoMissioneBologna.AreaNavMesh(piano).Lato:0} m";
         }
 
         static Missione Missione()
@@ -220,12 +220,13 @@ namespace OmbreDiBologna.Editor
         /// NavMesh della sola area della missione: un piano invisibile figlio della superficie, così la cottura non prende tutta
         /// la città. Le guardie e ser Anselmo stanno dentro il quadrato e i loro agenti la trovano sotto i piedi.
         /// </summary>
-        static int CreaNavMesh(Transform genitore, Vector3 centro)
+        static int CreaNavMesh(Transform genitore, PostiMissioneBologna piano)
         {
+            var (centro, lato) = PianoMissioneBologna.AreaNavMesh(piano);
             var gruppo = Gruppo("NavMesh della missione", genitore);
             var area = Gruppo("Area", gruppo);
             area.position = new Vector3(centro.x, -SpessoreAreaNavMesh * 0.5f, centro.z);
-            area.gameObject.AddComponent<BoxCollider>().size = new Vector3(LatoAreaNavMesh, SpessoreAreaNavMesh, LatoAreaNavMesh);
+            area.gameObject.AddComponent<BoxCollider>().size = new Vector3(lato, SpessoreAreaNavMesh, lato);
             var superficie = gruppo.gameObject.AddComponent<NavMeshSurface>();
             superficie.collectObjects = CollectObjects.Children;
             superficie.useGeometry = NavMeshCollectGeometry.PhysicsColliders;

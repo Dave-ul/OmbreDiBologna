@@ -39,7 +39,24 @@ namespace OmbreDiBologna
         /// <summary>Distanza in pianta fra il tuffo e le vasche: più del raggio dell'obiettivo, così si nuota davvero.</summary>
         public const float DistanzaVascheDalTuffo = 20f;
         public const float DistanzaNerinaDallaRiva = 1f;
-        const float RaggioRonda = 6f;
+        /// <summary>
+        /// Da dove arrivano gli uomini dell'Ordine: dalla strada, fuori dalla vista dello studio (22 m). Se partissero dal
+        /// varco vedevano il registro dal primo fotogramma e la missione non si poteva fare senza allarme.
+        /// </summary>
+        public const float DistanzaIngressoOrdine = 17f;
+        /// <summary>
+        /// Le ronde del cortile corrono lungo i muri laterali: devono restare fuori dalla vista periferica delle guardie
+        /// (7 m) da Ermes, che a scala 1 aspetta alle scuderie dentro il cortile. Con la ronda in mezzo al cortile lo
+        /// vedevano subito e la missione non si poteva fare senza allarme.
+        /// </summary>
+        public const float DistanzaMinimaDaErmes = 8f;
+        /// <summary>Distanza delle ronde dai muri laterali del cortile (m).</summary>
+        const float MargineRondeDaiMuri = 1f;
+        /// <summary>
+        /// Mezza lunghezza del tratto che percorre una ronda: corto, così il tratto resta di traverso a Ermes e le guardie,
+        /// guardando avanti, non lo hanno nel cono (con il tratto lungo lo vedevano dal capo opposto).
+        /// </summary>
+        const float MezzaLunghezzaRonda = 2f;
         const float ScostamentoOrdine = 1.2f;
 
         public static PostiMissioneFuga Calcola(ImprontaLuogo palazzo, ImprontaLuogo scuderie, Tintoria tintoria,
@@ -50,16 +67,17 @@ namespace OmbreDiBologna
             var cortile = palazzo.Facciata + palazzo.Avanti * DistanzaCortileDallaFacciata;
             var studio = cortile - palazzo.Avanti * (LatoCortile * 0.5f - ProfonditaStudio * 0.5f);
             var uscitaStudio = studio + palazzo.Avanti * (ProfonditaStudio * 0.5f + 1f);
-            var ingresso = cortile + palazzo.Avanti * (LatoCortile * 0.5f + 2f);
+            var ingresso = cortile + palazzo.Avanti * (LatoCortile * 0.5f + DistanzaIngressoOrdine);
+            var ermes = scuderie.Facciata + scuderie.Avanti * DistanzaErmesDallaFacciata;
             var posti = new PostiMissioneFuga
             {
                 PartenzaLucio = A3(cortile + palazzo.Avanti * (LatoCortile * 0.5f + DistanzaPartenza)),
                 Cortile = A3(cortile),
-                Ermes = A3(scuderie.Facciata + scuderie.Avanti * DistanzaErmesDallaFacciata),
+                Ermes = A3(ermes),
                 Studio = A3(studio),
                 Registro = A3(studio),
                 IngressoOrdine = A3(ingresso),
-                RondeCortile = RondeCortile(cortile, palazzo),
+                RondeCortile = RondeCortile(cortile, ermes, palazzo),
                 PercorsoOrdine = PercorsoOrdine(ingresso, uscitaStudio, palazzo.Destra),
             };
             if (tintoria != null)
@@ -76,6 +94,24 @@ namespace OmbreDiBologna
             return posti;
         }
 
+        /// <summary>
+        /// La distanza minima in pianta fra una tappa di ronda del cortile ed Ermes: deve avanzare a
+        /// <see cref="DistanzaMinimaDaErmes"/>, se no le guardie lo vedono e la missione non si fa senza allarme.
+        /// </summary>
+        public static float DistanzaMinimaRondeDaErmes(PostiMissioneFuga posti)
+        {
+            if (posti == null) return 0f;
+            var ermes = new Vector2(posti.Ermes.x, posti.Ermes.z);
+            var minima = float.PositiveInfinity;
+            foreach (var ronda in posti.RondeCortile)
+                foreach (var tappa in ronda)
+                {
+                    var punto = new Vector2(tappa.Posizione.x, tappa.Posizione.z);
+                    minima = Mathf.Min(minima, Vector2.Distance(punto, ermes));
+                }
+            return float.IsInfinity(minima) ? 0f : minima;
+        }
+
         /// <summary>Il centro dell'acqua davanti alla tintoria, ricavato dall'impronta del cortile dei tintori.</summary>
         public static Vector2 Canale(Tintoria tintoria, ConfigCanali canali, float scalaPianta)
         {
@@ -84,15 +120,26 @@ namespace OmbreDiBologna
             return tintoria.Centro - tintoria.Lato * (filo + canali.ProfonditaTintoria * 0.5f);
         }
 
-        /// <summary>Due ronde corte nel cortile, una per lato, con le spalle allo studio.</summary>
-        static TappaRonda[][] RondeCortile(Vector2 cortile, ImprontaLuogo palazzo)
+        /// <summary>
+        /// Due ronde lungo i muri laterali del cortile, una per lato, con le spalle ai muri: la distanza laterale le tiene
+        /// fuori dalla vista di Ermes. Se un lato passa troppo vicino a lui la ronda si sposta in fondo, verso lo studio.
+        /// </summary>
+        static TappaRonda[][] RondeCortile(Vector2 cortile, Vector2 ermes, ImprontaLuogo palazzo)
         {
+            var destra = palazzo.Destra.normalized;
+            var avanti = palazzo.Avanti.normalized;
+            var scostamento = LatoCortile * 0.5f - MargineRondeDaiMuri;
             var ronde = new TappaRonda[2][];
             for (var i = 0; i < ronde.Length; i++)
             {
                 var lato = i == 0 ? -1f : 1f;
-                var a = cortile + palazzo.Destra * (lato * RaggioRonda) + palazzo.Avanti * 3f;
-                var b = cortile + palazzo.Destra * (lato * RaggioRonda) - palazzo.Avanti * 3f;
+                var fila = cortile + destra * (lato * scostamento);
+                // Il tratto sta di traverso a Ermes: la ronda lo guarda di fianco, non in faccia.
+                var lungo = Mathf.Clamp(Vector2.Dot(ermes - cortile, avanti),
+                    -(scostamento - MezzaLunghezzaRonda), scostamento - MezzaLunghezzaRonda);
+                var centro = fila + avanti * lungo;
+                var a = centro + avanti * MezzaLunghezzaRonda;
+                var b = centro - avanti * MezzaLunghezzaRonda;
                 ronde[i] = new[] { Tappa(a, Imbardata(a, b)), Tappa(b, Imbardata(b, a)) };
             }
             return ronde;

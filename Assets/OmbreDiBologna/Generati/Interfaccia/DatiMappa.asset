@@ -15,8 +15,8 @@ MonoBehaviour:
   pianta: {fileID: 2800000, guid: d15ffea3acd91ecc2b62b3e65ace88b4, type: 3}
   mondo:
     serializedVersion: 2
-    x: -756.94275
-    y: -677.67017
-    width: 1501.6008
-    height: 1501.6008
+    x: -1373.8855
+    y: -1215.3403
+    width: 2723.2017
+    height: 2723.2017
   margine: 0

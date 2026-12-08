@@ -365,23 +365,33 @@ Canale di Reno più la sponda), `ConfigCanali.PassoOpifici` 45 → 90 m. Tolti d
 
 ### Fatto e da fare
 
-Fatto in questa sessione (senza Unity): lettore, validazione, regole di altezza, confronto e test EditMode, eseguiti con un
-banco di prova .NET che compila la logica pura con un `UnityEngine` finto (312 su 313; quello che manca,
-`QuartieriTest.Di_SulConfineVaAlQuartiereCheComincia`, fallisce uguale sul codice di prima: è la precisione dei float del
-banco, non un cambio); collegamento dei builder (`CostruttoreBologna`, `CostruttoreLuoghi`, `ProvaBologna`), che non ho
-potuto compilare con l'API dell'Editor.
+Fatto l'8 dicembre 2026, con Unity: compilazione, **1417 test EditMode tutti passati**, ricostruzione di Bologna 1506
+(`Generati/Config/ConfigAltezze.asset` compreso: 227 isolati, 8079 case, 397,63 MB di mesh unite, 9868 altezze nella
+tolleranza, scarto massimo 1,80 m), le **18 prove di missione** delle quattro missioni (`missione-*`, `fuga-*`, `papa-*`,
+`asinelli-*`, `passaggio`, `dialogo-sottotitoli-spenti`, tutte con `ESITO ok`), la build Web (**ZIP 82,2 MB**, sotto il
+tetto di 100 MB) e le **foto "dopo"** dalle stesse inquadrature delle "prima".
 
-Da fare dove c'è Unity, in quest'ordine:
+Resta da fare:
 
-1. compilare, eseguire tutti i test EditMode in Unity e ricostruire Bologna 1506 (crea `Generati/Config/ConfigAltezze.asset`);
-2. le prove che dipendono dalle altezze: arrampicata e appigli, corsa sui tetti e salti tra case, tuffi e danni da caduta,
-   attacco dall'alto, vista delle guardie, raggio delle torri e nebbia della pianta, NavMesh;
-3. le prove delle missioni 1-4 (`missione-*`, `fuga-*`, `papa-*`, `asinelli-*`) e le posizioni fisse (tetti dei tintori,
-   partenze sui colmi, nascondigli): le distanze in `PianoMissione*` erano tarate sulla pianta a metà;
-4. la misura Web delle quattro missioni e lo ZIP: la stima del 6.1 per la scala 1,0 è ~356 MB di mesh e ~188 MB di ZIP,
-   contro il tetto di 100 MB (vedi `Docs/contest-2027.md`); se si conferma servono lo scaricamento per quartiere o
-   isolati più semplici lontano dalle missioni;
-5. foto prima e dopo dalle stesse inquadrature (Piazza Maggiore, Due Torri, Strada Maggiore, vista dall'Asinelli) con
-   `FotografieBologna`, accanto a un ritaglio della veduta del 1575 se la licenza lo permette;
-6. le altre scene (Palestra, piazza delle guardie, città di prova) usano ancora `ConfigCitta` senza la tabella: vanno bene
-   per le prove, ma le loro case non hanno il sottotetto.
+1. la **misura Web** delle quattro missioni: la build c'è, ma heap wasm, memoria Unity, fps medio e fotogramma peggiore
+   vanno misurati con l'utente presente (headless non disegna); tetti in `Docs/contest-2027.md`;
+2. le prove di parkour, tuffi e torri in `ProvaBologna` (`-prova fossato|mulino|vasca|porta|torre|ciclo`), non rifatte
+   in questa sessione;
+3. le altre scene (Palestra, piazza delle guardie) usano ancora `ConfigCitta` senza la tabella: vanno bene per le prove,
+   ma le loro case non hanno il sottotetto;
+4. l'ottimizzazione solo se la misura Web supera i tetti: scaricamento dei quartieri lontani, isolati più semplici fuori
+   dai luoghi delle missioni, mesh comuni per le case uguali.
+
+### Prima e dopo
+
+Le stesse quattro inquadrature (`Docs/altezze/inquadrature.tsv`), prima e dopo la pianta a scala 1 e le altezze vere:
+
+| Inquadratura | Prima (scala 0,5) | Dopo (scala 1,0) |
+|---|---|---|
+| Piazza Maggiore | ![prima](altezze/prima-piazza-maggiore.jpg) | ![dopo](altezze/dopo-piazza-maggiore.jpg) |
+| Due Torri | ![prima](altezze/prima-due-torri.jpg) | ![dopo](altezze/dopo-due-torri.jpg) |
+| Strada Maggiore | ![prima](altezze/prima-strada-maggiore.jpg) | ![dopo](altezze/dopo-strada-maggiore.jpg) |
+| Dall'Asinelli | ![prima](altezze/prima-dall-asinelli.jpg) | ![dopo](altezze/dopo-dall-asinelli.jpg) |
+
+Nella vista dall'Asinelli il parapetto occupa la fascia centrale e lascia vedere la città solo in una striscia sopra e
+sotto: l'inquadratura è la stessa delle "prima" e non è stata cambiata, ma per il confronto delle altezze servono poco.

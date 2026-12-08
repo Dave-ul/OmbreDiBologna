@@ -118,7 +118,8 @@ namespace OmbreDiBologna.Editor
         {
             [Bando] = new Prova
             {
-                Durata = 120f, FotoHud = true,
+                // A scala 1 il cammino di ser Anselmo è lungo il doppio: 118 s solo per arrivare a Nerina.
+                Durata = 260f, FotoHud = true,
                 Descrizione = "ai bandi, ascolto, pedinamento nascosto di ser Anselmo, tetti dei tintori e Nerina: deve riuscire",
             },
             [Avvistato] = new Prova
@@ -143,7 +144,7 @@ namespace OmbreDiBologna.Editor
             },
                     [SottotitoliSpenti] = new Prova
             {
-                Durata = 120f, FotoHud = true,
+                Durata = 260f, FotoHud = true,
                 Descrizione = "sottotitoli spenti: il bando avanza senza mostrarsi, scelte di Nerina visibili, missione riuscita",
             },
             [FugaFurtiva] = new Prova
@@ -168,7 +169,8 @@ namespace OmbreDiBologna.Editor
             },
             [Passaggio] = new Prova
             {
-                Durata = 120f,
+                // La missione 1 intera più il riavvio della scena sulla missione 2.
+                Durata = 320f,
                 Descrizione = "missione 1 riuscita: salva la notte della fuga a indice 0 e la scena ricaricata parte dalla missione 2 alle 23",
             },
             [FugaFoto] = new Prova
@@ -178,7 +180,8 @@ namespace OmbreDiBologna.Editor
             },
             [PapaFurtiva] = new Prova
             {
-                Durata = 400f,
+                // A scala 1 il corteo cammina per più di un chilometro da Porta Maggiore alla piazza: 850 s al passo lento.
+                Durata = 1100f,
                 Descrizione = "missione 3 per intero: folla alla porta, accoglienza, pedinamento nascosto di Sassoferri, eliminazione non visto, vicolo e Nerina",
             },
             [PapaCorteo] = new Prova
@@ -188,7 +191,7 @@ namespace OmbreDiBologna.Editor
             },
             [PapaRumorosa] = new Prova
             {
-                Durata = 400f,
+                Durata = 1100f,
                 Descrizione = "Sassoferri colpito lontano dal papa, una guardia lo insegue: la missione non fallisce e la fuga al vicolo riesce",
             },
             [PapaPerso] = new Prova
@@ -780,6 +783,9 @@ namespace OmbreDiBologna.Editor
                     if (registroFuga == null) return;
                     if (!s.ARegistroFuga)
                     {
+                        // Gli uomini dell'Ordine entrano dal varco e guardano dritto nello studio aperto: a scala 1 il varco
+                        // sta a 21 m dal registro, dentro la vista delle guardie. Si legge mentre tornano verso la strada.
+                        if (VisibilitaPrevista(registroFuga.Posizione, lucio) >= VisibilitaSicura) return;
                         s.ARegistroFuga = true;
                         Porta(lucio, registroFuga.Posizione);
                         return;
