@@ -1,0 +1,10 @@
+nome	lat	lon	quota_occhio_m	azimut_gradi	beccheggio_gradi	campo_gradi
+# Inquadrature per le foto "prima" e "dopo" del prompt 6.2. Punti in gradi WGS84, convertiti con la proiezione e la
+# ConfigPianta del gioco: cambiando ConfigPianta.Scala le foto puntano allo stesso posto. Azimut da nord verso est,
+# beccheggio positivo verso l'alto, campo visivo verticale. La quota è sopra il terreno trovato con un raggio verso il
+# basso; con "assoluta" in fondo è invece la quota della scena (cima dell'Asinelli 97,2 m + 1,7).
+# lat/lon da Dati/luoghi-1506.tsv (San Petronio, Asinelli) e da Dati/pianta-osm.geojson (piazza e Strada Maggiore).
+piazza-maggiore	44.494000	11.343000	1.7	180	0	70
+due-torri	44.494426	11.345300	1.7	103	28	70
+strada-maggiore	44.493469	11.348350	1.7	118	2	70
+dall-asinelli	44.494186	11.346760	98.9	255	-25	75	assoluta

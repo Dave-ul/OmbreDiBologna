@@ -17,11 +17,14 @@ namespace OmbreDiBologna.Editor
     /// [-data AAAA-MM-GG] (le varianti dei luoghi di quel giorno; senza, quelle della prima missione)
     /// [-da &lt;gradi&gt;] (azimut da cui si guarda ogni opera, 0 nord e 90 est; senza, da sud-ovest)
     /// [-vicino] (ogni opera da 12 m davanti, ad altezza d'occhi: per lumi e fiaccole)
-    /// [-ora &lt;ore&gt;] (ora solare del ciclo giorno-notte, per esempio 6.5 o 22; senza, quella iniziale della ConfigAtmosfera).
+    /// [-ora &lt;ore&gt;] (ora solare del ciclo giorno-notte, per esempio 6.5 o 22; senza, quella iniziale della ConfigAtmosfera)
+    /// [-inquadrature &lt;file.tsv&gt;] (invece delle opere: una foto per riga, con punto geografico, sguardo e campo, così le
+    /// stesse inquadrature restano valide dopo un cambio di scala della pianta).
     /// </summary>
     public static class FotografieBologna
     {
         const string ArgomentoUscita = "-uscita";
+        const string ArgomentoInquadrature = "-inquadrature";
         const string ArgomentoSoggetti = "-soggetti";
         const string ArgomentoDallAlto = "-dallalto";
         const string ArgomentoData = "-data";
@@ -43,6 +46,9 @@ namespace OmbreDiBologna.Editor
         const float AltezzaOpera = 1.6f;
         /// <summary>Azimut predefinito da cui si guarda un'opera: sud-ovest.</summary>
         const float AzimutPredefinito = 225f;
+        /// <summary>Da dove si cerca il terreno sotto l'occhio: sopra ogni opera, compresa la cima dell'Asinelli.</summary>
+        const float QuotaMassimaSuolo = 300f;
+        const float LunghezzaRaggioSuolo = QuotaMassimaSuolo * 2f;
 
         static readonly string[] Predefiniti =
         {
@@ -56,10 +62,16 @@ namespace OmbreDiBologna.Editor
             {
                 var argomenti = Environment.GetCommandLineArgs();
                 var uscita = Valore(argomenti, ArgomentoUscita) ?? throw new ArgumentException($"manca {ArgomentoUscita} <cartella>");
-                var soggetti = Valore(argomenti, ArgomentoSoggetti)?.Split('|') ?? Predefiniti;
                 var data = Valore(argomenti, ArgomentoData) is { } testo ? DataStorica.Leggi(testo, false) : Missioni.Di(1).Data;
-                var azimut = Valore(argomenti, ArgomentoDa) is { } gradi ? float.Parse(gradi, System.Globalization.CultureInfo.InvariantCulture) : AzimutPredefinito;
                 float? ora = Valore(argomenti, ArgomentoOra) is { } ore ? float.Parse(ore, System.Globalization.CultureInfo.InvariantCulture) : null;
+                if (Valore(argomenti, ArgomentoInquadrature) is { } file)
+                {
+                    Debug.Log(Inquadra(uscita, LettoreInquadrature.Leggi(File.ReadAllText(Percorso(file))), data, ora));
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                var soggetti = Valore(argomenti, ArgomentoSoggetti)?.Split('|') ?? Predefiniti;
+                var azimut = Valore(argomenti, ArgomentoDa) is { } gradi ? float.Parse(gradi, System.Globalization.CultureInfo.InvariantCulture) : AzimutPredefinito;
                 vicino = Array.IndexOf(argomenti, ArgomentoVicino) >= 0;
                 Debug.Log(Fotografa(uscita, soggetti, Array.IndexOf(argomenti, ArgomentoDallAlto) >= 0, data, azimut, ora));
                 EditorApplication.Exit(0);
@@ -77,21 +89,16 @@ namespace OmbreDiBologna.Editor
             return i >= 0 && i + 1 < argomenti.Length ? argomenti[i + 1] : null;
         }
 
+        /// <summary>I percorsi passati in batchmode sono relativi alla cartella del progetto, che non è sempre quella corrente.</summary>
+        static string Percorso(string percorso) =>
+            Path.IsPathRooted(percorso) || File.Exists(percorso)
+                ? percorso
+                : Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? ".", percorso);
+
         public static string Fotografa(string cartella, IEnumerable<string> soggetti, bool dallAlto, DataStorica data,
             float azimut = AzimutPredefinito, float? ora = null)
         {
-            Directory.CreateDirectory(cartella);
-            EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
-            foreach (var quartiere in Quartieri.Tutti)
-                EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoQuartiere(quartiere), OpenSceneMode.Additive);
-            foreach (var luogo in Object.FindObjectsByType<VariantiLuogo>(FindObjectsInactive.Include, FindObjectsSortMode.None)) luogo.Applica(data);
-            var ciclo = Object.FindFirstObjectByType<CicloGiornoNotte>();
-            if (ciclo != null) ciclo.PortaAl(data, ora ?? AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera").OraIniziale, true);
-            suffisso = ora is { } h ? $"_ore_{h:0.#}".Replace(',', '.') : "";
-            var camera = new GameObject("Fotografo").AddComponent<Camera>();
-            camera.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
-            camera.fieldOfView = CampoVisivo;
-            camera.farClipPlane = LontanoMassimo;
+            var camera = Prepara(cartella, data, ora);
             var fatte = new List<string> { Veduta(camera, cartella) };
             foreach (var soggetto in soggetti)
             {
@@ -105,6 +112,56 @@ namespace OmbreDiBologna.Editor
             }
             Object.DestroyImmediate(camera.gameObject);
             return "Fotografie: " + string.Join("; ", fatte);
+        }
+
+        /// <summary>
+        /// Apre la scena con i quartieri, applica le varianti e l'ora, poi scatta un PNG per ogni inquadratura. Il punto geografico
+        /// passa dalla stessa proiezione e dalla stessa ConfigPianta delle case, quindi cambiare <c>ConfigPianta.Scala</c> non cambia
+        /// dove si guarda (le distanze sì); la quota dell'occhio si misura dal terreno con un raggio verso il basso, salvo le
+        /// inquadrature assolute.
+        /// </summary>
+        public static string Inquadra(string cartella, IEnumerable<Inquadratura> inquadrature, DataStorica data, float? ora = null)
+        {
+            var camera = Prepara(cartella, data, ora);
+            var pianta = AssetGenerati.Configurazione<ConfigPianta>("ConfigPianta");
+            var proiezione = new ProiezioneLocale(pianta.Origine, pianta.Scala);
+            var fatte = new List<string>();
+            foreach (var inquadratura in inquadrature)
+            {
+                camera.fieldOfView = inquadratura.Campo;
+                camera.transform.SetPositionAndRotation(inquadratura.Posizione(proiezione, Suolo(inquadratura, proiezione)), inquadratura.Rotazione);
+                fatte.Add(Scatta(camera, Path.Combine(cartella, inquadratura.Nome + ".png")));
+            }
+            Object.DestroyImmediate(camera.gameObject);
+            return "Inquadrature: " + string.Join("; ", fatte);
+        }
+
+        static Camera Prepara(string cartella, DataStorica data, float? ora)
+        {
+            Directory.CreateDirectory(cartella);
+            EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
+            foreach (var quartiere in Quartieri.Tutti)
+                EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoQuartiere(quartiere), OpenSceneMode.Additive);
+            foreach (var luogo in Object.FindObjectsByType<VariantiLuogo>(FindObjectsInactive.Include, FindObjectsSortMode.None)) luogo.Applica(data);
+            var ciclo = Object.FindFirstObjectByType<CicloGiornoNotte>();
+            if (ciclo != null) ciclo.PortaAl(data, ora ?? AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera").OraIniziale, true);
+            suffisso = ora is { } h ? $"_ore_{h:0.#}".Replace(',', '.') : "";
+            var camera = new GameObject("Fotografo").AddComponent<Camera>();
+            camera.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+            camera.fieldOfView = CampoVisivo;
+            camera.farClipPlane = LontanoMassimo;
+            return camera;
+        }
+
+        /// <summary>Quota del terreno sotto l'occhio, con un raggio verso il basso dall'alto.</summary>
+        static float Suolo(Inquadratura inquadratura, ProiezioneLocale proiezione)
+        {
+            if (inquadratura.Assoluta) return 0f;
+            var sopra = inquadratura.Posizione(proiezione, 0f) + Vector3.up * QuotaMassimaSuolo;
+            if (Physics.Raycast(sopra, Vector3.down, out var urto, LunghezzaRaggioSuolo, ~0, QueryTriggerInteraction.Ignore))
+                return urto.point.y;
+            Debug.LogWarning($"Inquadratura {inquadratura.Nome}: nessun terreno sotto il punto, l'occhio va a quota {inquadratura.QuotaOcchio}");
+            return 0f;
         }
 
         /// <summary>Aggiunto al nome dei file quando si sceglie l'ora.</summary>
