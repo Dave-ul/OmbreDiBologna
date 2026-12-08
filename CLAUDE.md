@@ -380,8 +380,10 @@ campanili, porte e categorie di edificio (stessi nomi degli altri .tsv); `Docs/a
 `Editor/Altezze/MisuraScala` (`-executeMethod OmbreDiBologna.Editor.MisuraScala.DaRigaDiComando -uscita <file.tsv>`) misura nella
 scena costruita larghezza tra facciate e altezza delle gronde lungo le strade e Piazza Maggiore; logica in `Runtime/Altezze`.
 
-Altezze nel gioco (prompt 6.2, solo logica: scene, prove e foto restano da fare con Unity, elenco in `Docs/altezze-1506.md`):
-pianta a grandezza vera (`ConfigPianta.Scala` = 1) e altezze vere. `Dati/altezze-1506.tsv` è l'unica fonte: `LettoreAltezze` lo
+Altezze nel gioco (prompt 6.2, fatto l'8 dicembre 2026: scene ricostruite, 1417 test, 18 prove di missione con `ESITO ok`,
+foto prima/dopo; restano la misura Web nel browser con l'utente presente, le prove di parkour/tuffi/torri in `ProvaBologna`
+e il sottotetto nelle scene di prova, elenco in `Docs/altezze-1506.md`): pianta a grandezza vera (`ConfigPianta.Scala` = 1)
+e altezze vere. `Dati/altezze-1506.tsv` è l'unica fonte: `LettoreAltezze` lo
 valida, `ControlloAltezze` (`EdificiDaFile`) lo confronta con luoghi, torri, campanili e porte (riga, tipo, stessa altezza dove
 l'altro file la ripete). `AltezzeCase` dà piano terra, piano alto e sottotetto (nuovo `ConfigCitta.AltezzaSottotetto`, con il
 suo marcapiano e appiglio) e i piani per `ZonaAltezza` (canali entro 15 m, strade maggiori di `ConfigAltezze.StradeMaggiori`,
@@ -391,8 +393,20 @@ mura da `SogliaMura`, centro); `ContestoBologna.ZonaDi` la sceglie e `Disposizio
 contro la riga, tolleranza per certezza in `ConfigAltezze`). Nel builder `Editor/Altezze/AltezzeBologna` legge e controlla il file
 all'avvio e dà copie di `ConfigCitta`, `ConfigMura` e `ConfigCanali` con le altezze (gli asset non cambiano); dopo la
 disposizione `Confronta` lancia se un edificio esce dalla tolleranza. Ritarati per la scala 1: `DistanzaMassimaPorta` 100,
-raggi di osservazione 20/300/1200, `DistanzaDalleMura` 8, `MargineCanale` 5, `PassoOpifici` 90. Sulla pianta vera 8167 case
-(prima 2736): lo ZIP Web stimato supera i 100 MB, da misurare (`Docs/contest-2027.md`).
+raggi di osservazione 20/300/1200, `DistanzaDalleMura` 8, `MargineCanale` 5, `PassoOpifici` 90. Sulla pianta vera 8079 case
+(prima 2736), 397,63 MB di mesh unite (401 MB su disco) e ZIP Web 82,2 MB, sotto il tetto di 100 MB; la misura nel browser
+dopo il 6.2 resta da rifare con l'utente (`Docs/contest-2027.md`).
+
+Audio (anticipo del 10.1, 8 dicembre 2026): 49 file OGG (4,9 MB) in `Assets/OmbreDiBologna/Audio` (Effetti, Ambienti,
+Musica), importati mono 44,1 kHz da `ImportazioneAudio`; logica in `Runtime/Audio`: `BancaAudio` (i clip), `ConfigAudio`
+(volumi, raggi, distanze dei passi), `AudioLucio` (passi su pietra e terra, atterraggi, colpi, spade, coltelli, corda,
+fumo, monete), `CampaneCitta`/`RintocchiCampane` (Campana_Ora e Campana_Lontana sulle ore del `CicloGiornoNotte`, uno
+ogni `RitardoTraRintocchi`), `AmbientiCitta`/`MiscelaAmbienti` (folla, acqua dei canali, mulini, grilli di notte) e
+`MusicaGioco`/`MusicaPerStato` (menu, esplorazione giorno e notte, caccia, con isteresi e dissolvenza).
+`Editor/Audio/CostruttoreAudio` (`Prepara` per gli import, `PerLucio`, `PerMenu`) lo monta e i builder lo chiamano prima
+del salvataggio. Il volume generale resta sull'`AudioListener` da `GestoreOpzioni`; fonti e licenze (Freesound e Kenney
+CC0, Mutopia e GeneralUser GS) in `Docs/crediti.md`. Suoni importati ma senza evento: porte, piccioni, taglio della
+corda, `Tuffo_2`, `Fruscio_Mantello_2`.
 
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>

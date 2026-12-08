@@ -37,6 +37,7 @@ namespace OmbreDiBologna.Editor
         public static string Costruisci()
         {
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaScene);
+            CostruttoreAudio.Prepara();
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreaTelecamera();
             var dati = AssetDatabase.LoadAssetAtPath<DatiMappa>(CostruttoreMappa.PercorsoDati)
@@ -49,6 +50,7 @@ namespace OmbreDiBologna.Editor
             var documento = CostruttoreSchermate.CreaDocumento("Menu", PercorsoMenu);
             var menu = documento.gameObject.AddComponent<MenuPrincipale>();
             menu.Imposta(dati, AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"), opzioni);
+            CostruttoreAudio.PerMenu(new GameObject("Audio").transform);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

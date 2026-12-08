@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d2d6cd326aa6721682f680e470c1e90, type: 3}
+  m_Name: ConfigAudio
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigAudio
+  VolumeEffetti: 0.85
+  VolumeAmbienti: 0.55
+  VolumeMusica: 0.55
+  VolumeCampane: 0.75
+  VolumeMusicaGiorno: 0.5
+  VolumeMusicaNotte: 0.5
+  VolumeMusicaCaccia: 0.65
+  VolumeMusicaMenu: 0.5
+  SogliaNotteMusica: 0.5
+  IsteresiMusica: 2.5
+  DissolvenzaMusica: 3
+  RitardoTraRintocchi: 2.6
+  RaggioCampane: 240
+  RaggioFolla: 18
+  PopolaniPieni: 6
+  RaggioAcqua: 25
+  RaggioMulino: 45
+  SogliaUdibile: 0.02
+  VolumeFolla: 0.7
+  VolumeAcqua: 0.6
+  VolumeMulino: 0.5
+  VolumeGrilli: 0.45
+  DissolvenzaAmbienti: 2
+  DistanzaPasso: 0.9
+  DistanzaPassoCorsa: 1.15
+  VoloMinimoAtterraggio: 0.2
+  DistanzaMinima: 3
+  DistanzaMassima: 60

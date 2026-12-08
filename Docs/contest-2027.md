@@ -1,6 +1,8 @@
 # Contest "Informatica x Gioco = Fantasia + Regole" 2026/27 (UNICAM)
 
 Ombre di Bologna si presenta a questo contest. Le fonti sono i PDF della presentazione e delle lezioni 1-4,
+più le due lezioni introduttive di Niccolò Lucozzi (Introduzione alla programmazione, Introduzione a Unity lezione 1:
+basi di C#, GameObject, componenti, game loop, Input System, Rigidbody; nessun requisito nuovo per la consegna),
 fuori dal repo in `~/Unity/Progetti/Ombre di Bologna/Contest 2027/` (testo estratto in `testo/*.txt`, da cercare
 con grep). Ogni requisito qui sotto ha la sua fonte tra parentesi.
 
@@ -70,7 +72,8 @@ con giochi simili. Iniziare da piattaforma, pubblico e genere, non dalla storia;
   - tempi di caricamento e dimensione dello ZIP (compressione della build, texture).
 - **Correttezza** pesa quanto l'originalità: stalli e bug aperti (vedi i limiti in `Docs/prompt.md`) contano
   contro.
-- **Suono**: oggi il volume non ha sorgenti audio; le personalizzazioni sonore sono nel primo criterio.
+- **Suono**: il volume ha le prime sorgenti audio (8 dicembre 2026: passi, colpi, campane, ambienti, musica); le
+  personalizzazioni sonore sono nel primo criterio e restano da sentire nella build Web.
 - **AI**: su itch.io va dichiarato l'uso di contenuti generati da AI.
 - Da preparare oltre al gioco: GDD (si può partire da `Docs/design.md`), video di ~2 minuti, pagina itch.io con
   copertina e screenshot.
@@ -138,9 +141,25 @@ errori NavMesh in console. Ogni missione nuova si misura con `?misura=1&missione
 Problemi aperti: il blocco del puntatore va provato a mano nel browser vero; non c'è nessuna prova su una GPU
 integrata; il caricamento su rete vera non è misurato.
 
-**Rischio dal 6.2 (5 dicembre 2026, non misurato)**: con la pianta a grandezza vera le case passano da 2736 a 8167 e
-l'area costruita quadruplica. La stima del 6.1 per la scala 1,0 è ~356 MB di mesh unite e ~188 MB di ZIP, quasi il
-doppio del tetto di 100 MB. La scena non è ancora stata ricostruita (sessione senza Unity): la prima build Web dopo la
-ricostruzione deve misurare ZIP, heap e fps delle quattro missioni. Se lo ZIP supera il tetto, le strade possibili sono
-lo scaricamento dei quartieri lontani (`CaricatoreQuartieri`), isolati più semplici fuori dai luoghi delle missioni, o
-mesh comuni per le case uguali.
+### Build Web dopo il 6.2 (8 dicembre 2026)
+
+Con la pianta a grandezza vera e le altezze vere la scena si ricostruisce in 63 s: 227 isolati, **8079 case** (prima
+2736), 4162125 vertici uniti, **397,63 MB di mesh unite** (401 MB su disco), 9868 altezze nella tolleranza (scarto
+massimo 1,80 m). La build si è fatta con il comando di sopra.
+
+| | dopo il 6.2 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 82.219.078 byte (82,2 MB) | 100 MB, **sotto** |
+| `Web.data.unityweb` | 67.326.342 byte (67,3 MB) | |
+| `Web.wasm.unityweb` | 15.712.076 byte (15,7 MB) | |
+| `Web.framework.js.unityweb` | 92.597 byte | |
+| fps medio / fotogramma peggiore | da misurare | 55 / 25 fps |
+| heap wasm / memoria Unity | da misurare | 700 MB |
+
+Lo ZIP resta **sotto il tetto di 100 MB**; la stima del 6.1 (~188 MB) era troppo alta di più del doppio. Le quattro
+misure nel browser (`?misura=1&missione=<id>`) dopo il 6.2 sono **da rifare con l'utente presente**: Brave headless
+non disegna il gioco (console vuota) e la finestra vera non si apre senza qualcuno al PC. Heap wasm, memoria Unity,
+fps medio e fotogramma peggiore delle quattro missioni restano quindi da verificare contro i tetti, e non ci sono
+numeri nuovi da mettere al posto della tabella del 5.6. Se la misura li supererà, le strade sono lo scaricamento dei
+quartieri lontani (`CaricatoreQuartieri`), isolati più semplici fuori dai luoghi delle missioni, o mesh comuni per le
+case uguali.

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &164553834
+--- !u!1 &49044064
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,88 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 164553836}
-  - component: {fileID: 164553835}
+  - component: {fileID: 49044065}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &49044065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49044064}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 888419317}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &79853590
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 79853592}
+  - component: {fileID: 79853591}
+  m_Layer: 0
+  m_Name: Opzioni di gioco
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &79853591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79853590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faffed197a8071abfb293d50026a614d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.GestoreOpzioni
+  config: {fileID: 11400000, guid: bce75e627edb8f378be2290da7a1bb35, type: 2}
+  lucio: {fileID: 0}
+  hud: {fileID: 0}
+--- !u!4 &79853592
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79853590}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &297570537
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 297570540}
+  - component: {fileID: 297570539}
+  - component: {fileID: 297570538}
   m_Layer: 0
   m_Name: Telecamera
   m_TagString: MainCamera
@@ -136,13 +216,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &164553835
+--- !u!81 &297570538
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 297570537}
+  m_Enabled: 1
+--- !u!20 &297570539
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 164553834}
+  m_GameObject: {fileID: 297570537}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -187,13 +275,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &164553836
+--- !u!4 &297570540
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 164553834}
+  m_GameObject: {fileID: 297570537}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.7, z: -10}
@@ -202,7 +290,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &366160075
+--- !u!1 &888419316
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -210,68 +298,93 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 366160078}
-  - component: {fileID: 366160077}
-  - component: {fileID: 366160076}
+  - component: {fileID: 888419317}
+  - component: {fileID: 888419318}
   m_Layer: 0
-  m_Name: Opzioni
+  m_Name: Musica
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &366160076
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 366160075}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e22012269ebbbe9c69ab8423c4baddc9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.PannelloOpzioni
-  gestore: {fileID: 1649124357}
---- !u!114 &366160077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 366160075}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 1de849321715331f6b003cdd7533a767, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: a1b8c720c1a0c91e7be0fc5496db1eda, type: 3}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &366160078
+--- !u!4 &888419317
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 366160075}
+  m_GameObject: {fileID: 888419316}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 49044065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &975711503
+--- !u!114 &888419318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888419316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072c24f064565e5b69345d53b3b6f21e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.MusicaGioco
+  config: {fileID: 11400000, guid: b15f155fac2549ee39a52b987b84d8ad, type: 2}
+  banca:
+    PassiPietra:
+    - {fileID: 8300000, guid: f528c7fe693dbf7f79645aa570f1728e, type: 3}
+    - {fileID: 8300000, guid: 6261243ebbe0c0ac3987deabee792ea6, type: 3}
+    - {fileID: 8300000, guid: 2bf42e993e3f13336bc39c2e6aa9aec9, type: 3}
+    - {fileID: 8300000, guid: 659cef711ae8ceba6a9396007acae98c, type: 3}
+    - {fileID: 8300000, guid: b987bc925826d96e9b3d07fa429a6b29, type: 3}
+    - {fileID: 8300000, guid: 9441bc0ef9bcf4de4922984c8ec4153e, type: 3}
+    - {fileID: 8300000, guid: 795608b5b4e4008cd9a42154b587d4c2, type: 3}
+    - {fileID: 8300000, guid: 89c09b47256610ebda1949964e3bc5e2, type: 3}
+    - {fileID: 8300000, guid: b77ad3298907bb72bb09b6ae18dd3612, type: 3}
+    - {fileID: 8300000, guid: 9a0aa1e524429d2aaa691841e2ec13b2, type: 3}
+    PassiTerra:
+    - {fileID: 8300000, guid: 90c35a0ab67e53bc1ae0b13d2daeef67, type: 3}
+    - {fileID: 8300000, guid: 075d23ff24b785b9e84093091a4c0111, type: 3}
+    Atterraggio: {fileID: 8300000, guid: ce12d8474ccaa4bb38e0f202321f8569, type: 3}
+    Tuffo: {fileID: 8300000, guid: 8f3634e72dc2ffe0ea73b3aef3a138da, type: 3}
+    CadutaCorpo: {fileID: 8300000, guid: 54027cb857195056086d00d3ae9e08c6, type: 3}
+    Colpi:
+    - {fileID: 8300000, guid: 996254e40fae67d9a9d419f3d2960133, type: 3}
+    - {fileID: 8300000, guid: 830f6045221bd0e74aad14bc02b98ab7, type: 3}
+    Spade:
+    - {fileID: 8300000, guid: df8430ec57614b2d2b771cf22ce4a224, type: 3}
+    - {fileID: 8300000, guid: ad2aab696c90fc4ea888190c4429dd0d, type: 3}
+    - {fileID: 8300000, guid: 7f652339e6cff2f0992f4b3491707cf7, type: 3}
+    ColtelloEstratto:
+    - {fileID: 8300000, guid: 0d28cb3fb663a52f9b5b48e5fe9f74cf, type: 3}
+    - {fileID: 8300000, guid: 5be4afbefc4d038cd8b9063bf448b207, type: 3}
+    - {fileID: 8300000, guid: 913ed994940d5470f999840b5aa7d6c9, type: 3}
+    ColtelloColpo:
+    - {fileID: 8300000, guid: d532c4817d50bdb02bc6c8ec85f92c1f, type: 3}
+    - {fileID: 8300000, guid: 6fc1de881854bcb56bf5b86f0e626531, type: 3}
+    FruscioMantello: {fileID: 8300000, guid: 6cc932091edcb5a8d888d94712b79ed5, type: 3}
+    Fumo: {fileID: 8300000, guid: a785d1add16d8c850b2e38b66c1adcc7, type: 3}
+    Rampino: {fileID: 8300000, guid: 31e180a64acceca62a3e59252fa21d4e, type: 3}
+    Monete:
+    - {fileID: 8300000, guid: da8f32c4a07b542509b45a6235d17773, type: 3}
+    - {fileID: 8300000, guid: 08d62c465fb704b168847b716a255a89, type: 3}
+    CampanaOra: {fileID: 8300000, guid: 491a2c0a4850cc3b5b95880eb66fe3bf, type: 3}
+    CampanaLontana: {fileID: 8300000, guid: 73927fed5a580379595ffbca1d69b17c, type: 3}
+    FollaMercato: {fileID: 8300000, guid: fd6376f32daa56908913fa931330063b, type: 3}
+    AcquaFiume: {fileID: 8300000, guid: ef5eb0ade4fdec046805e72cc6016cab, type: 3}
+    MulinoRuota: {fileID: 8300000, guid: a2ab5ef614a3c7ef8a5cad11fc1561a1, type: 3}
+    GrilliNotte: {fileID: 8300000, guid: c4a07b5b21510a19f81d7c1dd493d026, type: 3}
+    MusicaMenu: {fileID: 8300000, guid: eb2af1bd3c03441f1840cdb030fd2d90, type: 3}
+    MusicaEsplorazione: {fileID: 8300000, guid: 93f8f2846e8c63c92a853a0ef2ead7fe, type: 3}
+    MusicaNotte: {fileID: 8300000, guid: 5d68eff21c96ceff1b28ff41aed6a4b8, type: 3}
+    MusicaCaccia: {fileID: 8300000, guid: 6cc374f395b479e68aa28bdb22b288e4, type: 3}
+  menu: 1
+--- !u!1 &913123626
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,9 +392,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 975711506}
-  - component: {fileID: 975711505}
-  - component: {fileID: 975711504}
+  - component: {fileID: 913123629}
+  - component: {fileID: 913123628}
+  - component: {fileID: 913123627}
   m_Layer: 0
   m_Name: Menu
   m_TagString: Untagged
@@ -289,13 +402,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &975711504
+--- !u!114 &913123627
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 975711503}
+  m_GameObject: {fileID: 913123626}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a881352b75c6300b2805ad92ff4dc984, type: 3}
@@ -303,14 +416,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.MenuPrincipale
   dati: {fileID: 11400000, guid: c10dcf5d681e060c285c56e51e175290, type: 2}
   attrezzi: {fileID: 11400000, guid: 6fba9f12e7f058c028513c8ff177228a, type: 2}
-  opzioni: {fileID: 366160076}
---- !u!114 &975711505
+  opzioni: {fileID: 1679626672}
+--- !u!114 &913123628
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 975711503}
+  m_GameObject: {fileID: 913123626}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -327,13 +440,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &975711506
+--- !u!4 &913123629
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 975711503}
+  m_GameObject: {fileID: 913123626}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -342,7 +455,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1649124356
+--- !u!1 &1679626671
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -350,37 +463,59 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1649124358}
-  - component: {fileID: 1649124357}
+  - component: {fileID: 1679626674}
+  - component: {fileID: 1679626673}
+  - component: {fileID: 1679626672}
   m_Layer: 0
-  m_Name: Opzioni di gioco
+  m_Name: Opzioni
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1649124357
+--- !u!114 &1679626672
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1649124356}
+  m_GameObject: {fileID: 1679626671}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: faffed197a8071abfb293d50026a614d, type: 3}
+  m_Script: {fileID: 11500000, guid: e22012269ebbbe9c69ab8423c4baddc9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.GestoreOpzioni
-  config: {fileID: 11400000, guid: bce75e627edb8f378be2290da7a1bb35, type: 2}
-  lucio: {fileID: 0}
-  hud: {fileID: 0}
---- !u!4 &1649124358
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.PannelloOpzioni
+  gestore: {fileID: 79853591}
+--- !u!114 &1679626673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679626671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 1de849321715331f6b003cdd7533a767, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a1b8c720c1a0c91e7be0fc5496db1eda, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1679626674
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1649124356}
+  m_GameObject: {fileID: 1679626671}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -393,7 +528,8 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 164553836}
-  - {fileID: 1649124358}
-  - {fileID: 366160078}
-  - {fileID: 975711506}
+  - {fileID: 297570540}
+  - {fileID: 79853592}
+  - {fileID: 1679626674}
+  - {fileID: 913123629}
+  - {fileID: 49044065}

@@ -19,6 +19,9 @@ namespace OmbreDiBologna
         public SpecchioAcqua Specchio =>
             new(transform.position, transform.lossyScale, transform.eulerAngles.y, nasconde);
 
+        /// <summary>Gli specchi d'acqua della scena accesi, per chi cerca il più vicino (gli ambienti).</summary>
+        public static System.Collections.Generic.IReadOnlyList<Acqua> Attive => attive;
+
         public void Imposta(bool nasconde) => this.nasconde = nasconde;
 
         /// <summary>Lo specchio d'acqua che contiene il punto; falso se il punto è all'asciutto.</summary>

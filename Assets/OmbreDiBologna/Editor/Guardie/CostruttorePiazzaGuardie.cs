@@ -59,6 +59,7 @@ namespace OmbreDiBologna.Editor
         public static string Costruisci()
         {
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaScene);
+            CostruttoreAudio.Prepara();
             var guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
             var folla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
             var distrazioni = AssetGenerati.Configurazione<ConfigDistrazioni>("ConfigDistrazioni");
@@ -94,6 +95,8 @@ namespace OmbreDiBologna.Editor
             var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
             CostruttoreHud.Costruisci(lucio.gameObject);
             CostruttoreSchermate.Costruisci(lucio, false);
+            // Nella piazza non c'è una torre: le campane stanno sopra le case a nord-est, fuori dalla vista.
+            CostruttoreAudio.PerLucio(radice, lucio.gameObject, new Vector3(22f, 20f, 26f), System.Array.Empty<Vector3>());
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))
                 throw new InvalidOperationException($"Salvataggio di {PercorsoScena} non riuscito.");

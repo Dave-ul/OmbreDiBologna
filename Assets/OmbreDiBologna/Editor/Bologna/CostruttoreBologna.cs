@@ -53,6 +53,8 @@ namespace OmbreDiBologna.Editor
         {
             var orologio = System.Diagnostics.Stopwatch.StartNew();
             AssetGenerati.AssicuraCartella(CartellaQuartieri);
+            // Le impostazioni di import dei suoni si riapplicano prima di leggere le configurazioni.
+            CostruttoreAudio.Prepara();
             // Prima di caricare le configurazioni: la generazione fa un Refresh che ricarica gli asset.
             CostruttoreMissioni.Genera();
             var configPianta = StrumentiPianta.Config();
@@ -110,6 +112,11 @@ namespace OmbreDiBologna.Editor
             var hud = CostruttoreHud.Costruisci(lucio.gameObject);
             var resocontoMappa = CostruttoreMappa.Costruisci(lucio);
             CostruttoreSchermate.Costruisci(lucio, true);
+            var petronio = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "San Petronio");
+            CostruttoreAudio.PerLucio(radiceComune, lucio.gameObject,
+                petronio != null
+                    ? new Vector3(petronio.Impronta.Centro.x, petronio.Dati.Altezza, petronio.Impronta.Centro.y)
+                    : new Vector3(0f, 60f, 0f), CentriMulini(opere.Opifici));
 
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();
@@ -216,6 +223,11 @@ namespace OmbreDiBologna.Editor
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
                    ". Asinelli: " + resocontoAsinelli + ".";
         }
+
+        /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>
+        static Vector3[] CentriMulini(Opifici opifici) => opifici.Mulini.Where(m => m.Impronta.Count > 0)
+            .Select(m => new Vector3(m.Impronta.Average(p => p.x), 0f, m.Impronta.Average(p => p.y)))
+            .ToArray();
 
         sealed class Conteggio
         {
