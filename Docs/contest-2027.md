@@ -185,3 +185,25 @@ fps medio e fotogramma peggiore delle quattro missioni restano quindi da verific
 numeri nuovi da mettere al posto della tabella del 5.6. Se la misura li supererà, le strade sono lo scaricamento dei
 quartieri lontani (`CaricatoreQuartieri`), isolati più semplici fuori dai luoghi delle missioni, o mesh comuni per le
 case uguali.
+
+### Build Web dopo il 5.9 (9 dicembre 2026)
+
+Con la missione 6 (mercato di mezzo, banco di Torrani, canto di Bice) la build resta sotto i tetti:
+
+| | dopo il 5.9 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 92.344.853 byte (92,3 MB) | 100 MB, sotto |
+| `Web.data.unityweb` | 77.438.767 byte (77,4 MB) | |
+| `Web.wasm.unityweb` | 15.727.430 byte (15,7 MB) | |
+| `Web.framework.js.unityweb` | 92.600 byte | |
+| fps medio / minimo / fotogramma peggiore (missione 6) | 60,0 / 58,8 / 17 ms | 55 / 25 fps, sopra |
+| heap wasm / memoria Unity | 590,9 / 424 MB | 700 MB, sotto |
+| avvio della scena | 3,0 s | |
+
+Prima misura con l'utente presente e la finestra visibile (`Strumenti/misura-web.sh "?missione=il-banco-di-torrani&misura=1" 95
+<log> --finestra`, che ora chiama `brave-origin`; senza finestra brave-origin non carica nemmeno una pagina vuota). Il primo
+fotogramma lento (2,1 s) è il caricamento; dopo, a regime, 60 fps con la telecamera che gira. In console solo i tre avvisi noti
+degli shader nascosti di URP. Le missioni 2-5 misurate subito dopo hanno dato 1 fps con fotogrammi da 1000 ms esatti: la finestra
+non era in primo piano, quindi è il rallentamento del browser e non il gioco. Heap wasm 590,9 MB in tutte e cinque. Restano da
+rifare con la finestra in primo piano gli fps delle missioni 1-5. Lo ZIP cresce di 1 MB rispetto al 5.8 (dati della scena): restano
+7,7 MB per le missioni 7 ed epilogo.
