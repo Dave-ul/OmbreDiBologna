@@ -131,11 +131,39 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Raggiungi_SenzaInseguitori_AspettaCheNonCiSianoPiu()
+        {
+            var obiettivo = Raggiungi(3f);
+            obiettivo.Descrizione = "Porta le lettere a Bice";
+            obiettivo.SenzaInseguitori = true;
+            var av = Avvio(obiettivo);
+            var stato = Mondo(Vector3.zero, Vector3.zero);
+            stato.GuardieInseguono = 2;
+
+            av.Aggiorna(Dt, stato);
+            Assert.AreEqual(StatoMissione.InCorso, av.Stato, "con le guardie addosso non finisce, anche arrivato");
+
+            stato.GuardieInseguono = 0;
+            av.Aggiorna(Dt, stato);
+            Assert.AreEqual(StatoMissione.Riuscita, av.Stato);
+        }
+
+        [Test]
         public void Raggiungi_IlRaggioSiMisuraInPianta()
         {
             var av = Avvio(Raggiungi(3f));
             av.Aggiorna(Dt, Mondo(new Vector3(0f, 40f, 0f), Vector3.zero));
             Assert.AreEqual(StatoMissione.Riuscita, av.Stato, "stesso punto in pianta: sopra o sotto non conta");
+        }
+
+        [Test]
+        public void Raggiungi_IlFlagSpentoNonGuardaGliInseguitori()
+        {
+            var av = Avvio(Raggiungi(3f));
+            var stato = Mondo(Vector3.zero, Vector3.zero);
+            stato.GuardieInseguono = 3;
+            av.Aggiorna(Dt, stato);
+            Assert.AreEqual(StatoMissione.Riuscita, av.Stato);
         }
 
         // --- Ascolta ---

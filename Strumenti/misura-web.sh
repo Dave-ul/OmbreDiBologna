@@ -2,7 +2,10 @@
 # Uso: Strumenti/misura-web.sh <query> <secondi> <file-log> [--finestra]
 # Profilo: $PROFILO se impostato (per provare la persistenza), altrimenti uno nuovo e vuoto a ogni prova.
 # Apre la build Web servita su localhost:8765 (cd Build/Web && python3 -m http.server 8765 --bind 127.0.0.1) in Brave con un profilo separato e salva la console.
+# Dal dicembre 2026 il browser si chiama brave-origin (il comando brave non c'è più); BRAVE_BIN lo scavalca.
 set -u
+BIN="${BRAVE_BIN:-$(command -v brave-origin || command -v brave)}"
+if [ -z "$BIN" ]; then echo "misura-web.sh: brave-origin non trovato" >&2; exit 1; fi
 S="${TMPDIR:-/tmp}"
 QUERY="$1"; SECONDI="$2"; LOG="$3"; MODO="${4:-}"
 PROF="${PROFILO:-$(mktemp -d "$S/profilo-XXXX")}"
@@ -10,7 +13,7 @@ OPZ=(--user-data-dir="$PROF" --disable-session-crashed-bubble --hide-crash-resto
      --ignore-gpu-blocklist --enable-gpu-rasterization --disable-background-timer-throttling
      --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --window-size=1280,720)
 if [ "$MODO" != "--finestra" ]; then OPZ+=(--headless=new --use-angle=vulkan --enable-features=Vulkan); fi
-brave "${OPZ[@]}" "http://localhost:8765/$QUERY" 2> "$LOG" &
+"$BIN" "${OPZ[@]}" "http://localhost:8765/$QUERY" 2> "$LOG" &
 PID=$!
 sleep "$SECONDI"
 kill "$PID" 2>/dev/null; sleep 2; kill -9 "$PID" 2>/dev/null

@@ -51,6 +51,9 @@ namespace OmbreDiBologna
 
         public void Commetti(Reato reato) => Punti = Mathf.Min(config.Massimo, Punti + config.Punti(reato));
 
+        /// <summary>Per le prove: riporta i punti a un valore, dentro i limiti.</summary>
+        public void ImpostaPunti(float punti) => Punti = Mathf.Clamp(punti, 0f, config.Massimo);
+
         /// <summary>La città intera lo sa (la fuga del Guasto): si sale al massimo, a qualunque punto si fosse.</summary>
         public void PortaAlMassimo() => Punti = config.Massimo;
 
@@ -63,6 +66,17 @@ namespace OmbreDiBologna
                 return false;
             }
             Riduci(config.RiduzioneBando);
+            return true;
+        }
+
+        /// <summary>
+        /// Il canto di Bice in piazza: come un cantastorie pagato, ma senza borsa. Chi non è noto non canta e non si tocca
+        /// niente; restituisce vero se la notorietà è scesa.
+        /// </summary>
+        public bool CantoDiBice()
+        {
+            if (Punti <= 0f) return false;
+            Riduci(config.RiduzioneCantastorie);
             return true;
         }
 

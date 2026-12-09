@@ -38,6 +38,18 @@ namespace OmbreDiBologna.Tests
         // --- Notorietà ---
 
         [Test]
+        public void Notorieta_ImpostaPunti_RestaDentroILimiti()
+        {
+            var notorieta = new Notorieta(config);
+            notorieta.ImpostaPunti(60f);
+            Assert.AreEqual(60f, notorieta.Punti, Tolleranza);
+            notorieta.ImpostaPunti(-10f);
+            Assert.AreEqual(0f, notorieta.Punti, Tolleranza);
+            notorieta.ImpostaPunti(config.Massimo + 100f);
+            Assert.AreEqual(config.Massimo, notorieta.Punti, Tolleranza);
+        }
+
+        [Test]
         public void Notorieta_ParteSconosciuto()
         {
             var notorieta = new Notorieta(config);
@@ -133,6 +145,27 @@ namespace OmbreDiBologna.Tests
             var borsa = new Borsa(config.SoldiIniziali);
             Assert.IsFalse(new Notorieta(config).PagaCantastorie(borsa));
             Assert.AreEqual(config.SoldiIniziali, borsa.Soldi);
+        }
+
+        [Test]
+        public void Cantastorie_IlCantoDiBiceAbbassaLaNotorietaSenzaSoldi()
+        {
+            // Bice canta le lettere in piazza: come un cantastorie pagato, ma la borsa non si tocca.
+            var notorieta = new Notorieta(config, 60f);
+
+            Assert.IsTrue(notorieta.CantoDiBice());
+            Assert.AreEqual(60f - config.RiduzioneCantastorie, notorieta.Punti, Tolleranza);
+        }
+
+        [Test]
+        public void Cantastorie_IlCantoDiBiceNonVaSottoZero()
+        {
+            Assert.IsFalse(new Notorieta(config).CantoDiBice(), "chi non è noto non canta");
+
+            var notorieta = new Notorieta(config, 4f);
+            Assert.IsTrue(notorieta.CantoDiBice());
+            Assert.AreEqual(0f, notorieta.Punti, Tolleranza, "non va sotto zero");
+            Assert.IsFalse(notorieta.CantoDiBice(), "a zero non fa più nulla");
         }
 
         [Test]

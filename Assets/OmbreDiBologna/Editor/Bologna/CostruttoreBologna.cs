@@ -231,9 +231,30 @@ namespace OmbreDiBologna.Editor
                 ostacoliGuardie, archivio, out var radiceGuasto);
             radiceGuasto.gameObject.SetActive(false);
             var imbardataGuasto = ImbardataVerso(postiGuasto.PartenzaLucio, postiGuasto.Folla);
+
+            // La NavMesh del Guasto ricarica gli asset: si rileggono anche per il banco di Torrani.
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configFolla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            var configDistrazioni = AssetGenerati.Configurazione<ConfigDistrazioni>("ConfigDistrazioni");
+            var configTorrani = AssetGenerati.Configurazione<ConfigTorrani>("ConfigTorrani");
+            var configLuoghiTorrani = AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi");
+            var postiTorrani = PianoMissioneTorrani.Calcola(pianta, sanPetronio.Impronta, disposta, citta, configLuoghiTorrani);
+            var missioneTorrani = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBancoDiTorrani)
+                                  ?? throw new InvalidOperationException(
+                                      $"Manca l'asset {CostruttoreMissioni.PercorsoIlBancoDiTorrani}.");
+            var resocontoTorrani = MissioneTorrani.Costruisci(radiceComune, postiTorrani, missioneTorrani, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
+                configFolla, configDistrazioni, configTorrani, configLuoghiTorrani, materiali, livelloGuardie, livelloFolla,
+                ostacoliGuardie, archivio, out var radiceTorrani);
+            radiceTorrani.gameObject.SetActive(false);
+            var imbardataTorrani = ImbardataVerso(postiTorrani.PartenzaLucio, postiTorrani.Banco);
             CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, postiIngresso.PartenzaLucio,
                 imbardataIngresso, postiAsinelli.PartenzaLucio, imbardataAsinelli, postiGuasto.PartenzaLucio, imbardataGuasto,
-                configMissioni);
+                postiTorrani.PartenzaLucio, imbardataTorrani, configMissioni);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -246,7 +267,7 @@ namespace OmbreDiBologna.Editor
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Altezze: " + resocontoAltezze + ". Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
-                   ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ".";
+                   ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani + ".";
         }
 
         /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>
@@ -391,7 +412,8 @@ namespace OmbreDiBologna.Editor
 
         static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
             Vector3 partenzaIngresso, float imbardataIngresso, Vector3 partenzaAsinelli, float imbardataAsinelli,
-            Vector3 partenzaGuasto, float imbardataGuasto, ConfigMissioni config)
+            Vector3 partenzaGuasto, float imbardataGuasto, Vector3 partenzaTorrani, float imbardataTorrani,
+            ConfigMissioni config)
         {
             var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
@@ -403,6 +425,8 @@ namespace OmbreDiBologna.Editor
                            ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlLumeDellAsinelli}.");
             var guasto = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlGuasto)
                          ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlGuasto}.");
+            var torrani = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBancoDiTorrani)
+                          ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBancoDiTorrani}.");
             var go = new GameObject("Avvio missione");
             go.transform.SetParent(radice, false);
             var avvio = go.AddComponent<AvvioMissione>();
@@ -431,6 +455,11 @@ namespace OmbreDiBologna.Editor
                 {
                     Missione = guasto, Radice = radice.Find("Missione: Il Guasto"), Partenza = partenzaGuasto,
                     Imbardata = imbardataGuasto,
+                },
+                new AllestimentoMissione
+                {
+                    Missione = torrani, Radice = radice.Find("Missione: Il banco di Torrani"), Partenza = partenzaTorrani,
+                    Imbardata = imbardataTorrani,
                 },
             }, config);
             if (lucio != null) avvio.transform.position = partenzaBando;

@@ -38,6 +38,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 1
     Descrizione: Ascolta Michelangelo che lavora alla statua del papa
@@ -51,6 +53,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 0
     Descrizione: Raggiungi Nerina alle Due Torri
@@ -64,6 +68,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 6
     Descrizione: 'Parla con Nerina: la lezione degli attrezzi'
@@ -77,6 +83,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 0
     Descrizione: Sali in cima all'Asinelli, dai tetti o dalla scala interna
@@ -90,6 +98,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 3
     Descrizione: Elimina mastro Gherardo, che segnala con le lanterne dalla cima
@@ -103,6 +113,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 5
     Descrizione: Fuggi dalla cima fino al punto di fuga
@@ -116,6 +128,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 6
     Descrizione: Parla con Nerina dopo la discesa
@@ -129,5 +143,7 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   Facoltativi: []
   Fallimenti: 01000000

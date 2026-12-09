@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dd5f55abec32f1c8a2adf5c0a017529, type: 3}
+  m_Name: ConfigTorrani
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigTorrani
+  Gruppi: 4
+  PopolaniPerGruppo: 4
+  PopolaniMassimiPerGruppo: 6
+  PassoTappe: 8
+  SostaTappe: 2.5
+  FigureFerme: 120
+  PassoFigure: 2.2
+  ScostamentoFigure: 1.1
+  ScostamentoGruppi: 0.9
+  VariazioneFigure: 0.8
+  SemeFolla: 1510
+  SemeGuardie: 1511
+  ProfonditaRetro: 1.1
+  AltezzaNascondiglio: 2.2
+  RientroNascondiglio: 0.1
+  RialzoLettere: 0.02
+  NumeroGuardie: 4
+  DistanzaGuardiaDalBanco: 2.5
+  PassoTappeGuardia: 7
+  SostaGuardia: 2.5
+  MargineNavMeshVia: 3.2
+  LunghezzaAreaNavMesh: 14
+  MargineNavMeshPiazza: 8
+  RaggioParla: 3

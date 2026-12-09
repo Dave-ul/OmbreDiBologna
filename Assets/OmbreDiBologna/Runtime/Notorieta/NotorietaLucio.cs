@@ -15,6 +15,16 @@ namespace OmbreDiBologna
         Borsa borsa;
 
         public ConfigNotorieta Config => config;
+
+        /// <summary>La notorietà pura, per chi deve seguirla da fuori (il canto di Bice in scena).</summary>
+        public Notorieta Notorieta
+        {
+            get
+            {
+                if (notorieta == null) notorieta = new Notorieta(config);
+                return notorieta;
+            }
+        }
         public float Punti => notorieta.Punti;
         public int Livello => notorieta.Livello;
         public int BandiDaAffiggere => notorieta.BandiDaAffiggere;
@@ -30,8 +40,12 @@ namespace OmbreDiBologna
             borsa = new Borsa(config.SoldiIniziali);
         }
 
-        /// <summary>Per le prove: parte con tanti punti.</summary>
-        public void ImpostaPunti(float punti) => notorieta = new Notorieta(config, punti);
+        /// <summary>Per le prove: parte con tanti punti, senza cambiare la notorietà che altri stanno seguendo (il canto di Bice).</summary>
+        public void ImpostaPunti(float punti)
+        {
+            if (notorieta == null) notorieta = new Notorieta(config);
+            notorieta.ImpostaPunti(punti);
+        }
 
         /// <summary>Per le prove: la borsa parte con tanti soldi.</summary>
         public void ImpostaSoldi(int soldi) => borsa = new Borsa(soldi);
@@ -68,6 +82,13 @@ namespace OmbreDiBologna
         {
             AssicuraBorsa();
             return notorieta.PagaCantastorie(borsa);
+        }
+
+        /// <summary>Il canto di Bice in piazza, senza soldi: abbassa la notorietà come un cantastorie pagato.</summary>
+        public bool CantoDiBice()
+        {
+            if (notorieta == null) notorieta = new Notorieta(config);
+            return notorieta.CantoDiBice();
         }
 
         /// <summary>Spende i soldi al mercante; falso se non bastano o la cifra non vale.</summary>

@@ -32,12 +32,18 @@ namespace OmbreDiBologna
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
         readonly List<Vector3> cercatori = new();
+        readonly List<string> abbattuti = new();
 
         AvanzamentoMissione avanzamento;
         FacoltativiMissione facoltativi;
+        CantoDiBice canto;
         ISalvataggio salvataggio;
         int sconfitteAllInizio;
         string oggettoRubato = "";
+        /// <summary>La missione ha facoltativi che si segnano abbattendo qualcuno: solo allora si legge il registro.</summary>
+        bool vuoleAbbattuti;
+        /// <summary>L'obiettivo attivo è un Raggiungi bloccato dagli inseguitori: l'HUD lo dice al posto della riga.</summary>
+        bool avvisoInseguitori;
         /// <summary>Il dialogo che ha avviato il gestore: solo quello si interrompe quando Lucio esce dal raggio.</summary>
         string dialogoAvviato = "";
 
@@ -49,7 +55,11 @@ namespace OmbreDiBologna
         public StatoMissione Stato => avanzamento != null ? avanzamento.Stato : StatoMissione.InCorso;
         public int IndiceObiettivo => avanzamento != null ? avanzamento.IndiceObiettivo : 0;
         public CondizioneFallimento Motivo => avanzamento != null ? avanzamento.Motivo : CondizioneFallimento.Nessuna;
-        public string TestoObiettivo => avanzamento?.ObiettivoCorrente != null ? avanzamento.ObiettivoCorrente.Descrizione : "";
+        public string TestoObiettivo => avanzamento?.ObiettivoCorrente == null
+            ? ""
+            : avvisoInseguitori
+                ? TestoMissione.SeminaGliInseguitori
+                : avanzamento.ObiettivoCorrente.Descrizione;
 
         /// <summary>L'obiettivo attivo, per chi deve sapere se un'interazione è accesa (vedi <see cref="ParlaCon"/>).</summary>
         public ObiettivoMissione ObiettivoCorrente => avanzamento != null ? avanzamento.ObiettivoCorrente : null;
@@ -126,12 +136,16 @@ namespace OmbreDiBologna
             }
             sconfitteAllInizio = lucio != null ? lucio.Sconfitte : 0;
             oggettoRubato = "";
+            avvisoInseguitori = false;
             avanzamento = new AvanzamentoMissione(missione);
             facoltativi = new FacoltativiMissione(missione);
             facoltativi.Completato += SuFacoltativo;
             avanzamento.ObiettivoCompletato += SuObiettivo;
             avanzamento.MissioneRiuscita += SuRiuscita;
             avanzamento.MissioneFallita += SuFallimento;
+            canto = notorieta != null ? new CantoDiBice(avanzamento, notorieta.Notorieta) : null;
+            vuoleAbbattuti = missione.Facoltativi != null &&
+                             missione.Facoltativi.Exists(facoltativo => facoltativo != null && facoltativo.Tipo == TipoObiettivo.Elimina);
 
             if (salvataggio != null && salvataggio.Carica(out var dati) && dati != null &&
                 string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal))
@@ -204,7 +218,21 @@ namespace OmbreDiBologna
                 oggettoRubato = "";
             }
             avanzamento.Aggiorna(dt, passo);
+            AggiornaAvvisoInseguitori(passo.GuardieInseguono);
             if (avanzamento.Stato == StatoMissione.InCorso) facoltativi?.Aggiorna(IndiceObiettivo, passo);
+        }
+
+        /// <summary>
+        /// Il Raggiungi con <see cref="ObiettivoMissione.SenzaInseguitori"/> aspetta che le guardie smettano: finché inseguono
+        /// l'HUD mostra l'avviso al posto della riga dell'obiettivo.
+        /// </summary>
+        void AggiornaAvvisoInseguitori(int guardieInseguono)
+        {
+            var obiettivo = avanzamento != null ? avanzamento.ObiettivoCorrente : null;
+            var inseguono = obiettivo != null && obiettivo.SenzaInseguitori && guardieInseguono > 0;
+            if (inseguono == avvisoInseguitori) return;
+            avvisoInseguitori = inseguono;
+            AggiornaTesto();
         }
 
         /// <summary>I facoltativi della missione in corso, dal salvataggio; vuoto se il file non ne ha.</summary>
@@ -221,6 +249,13 @@ namespace OmbreDiBologna
             var bersaglio = obiettivo != null ? RegistroBersagli.Trova(obiettivo.IdBersaglio) : null;
             var posizioneLucio = lucio != null ? lucio.transform.position : transform.position;
             RaccogliGuardie();
+            if (vuoleAbbattuti)
+            {
+                abbattuti.Clear();
+                foreach (var candidato in RegistroBersagli.Tutti)
+                    if (candidato != null && !candidato.Vivo && !string.IsNullOrWhiteSpace(candidato.Id))
+                        abbattuti.Add(candidato.Id.Trim());
+            }
             return new StatoMondoMissione
             {
                 PosizioneLucio = posizioneLucio,
@@ -237,6 +272,7 @@ namespace OmbreDiBologna
                 DistanzaInseguitoriDalPapa = papa != null
                     ? LetturaMissione.DistanzaDaiCercatori(papa.position, cercatori)
                     : float.PositiveInfinity,
+                BersagliAbbattuti = vuoleAbbattuti ? abbattuti : null,
             };
         }
 
@@ -305,6 +341,7 @@ namespace OmbreDiBologna
 
         void SuObiettivo(int indice)
         {
+            avvisoInseguitori = false;
             var completato = missione.Obiettivi[indice];
             Mostra(TestoMissione.Completato(completato != null ? completato.Descrizione : ""));
             AggiornaTesto();
@@ -366,6 +403,8 @@ namespace OmbreDiBologna
 
         void Sgancia()
         {
+            canto?.Stacca();
+            canto = null;
             if (avanzamento == null) return;
             if (facoltativi != null) facoltativi.Completato -= SuFacoltativo;
             avanzamento.ObiettivoCompletato -= SuObiettivo;

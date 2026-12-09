@@ -104,6 +104,64 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Avviso_Inseguitori_AlPostoDelTestoFincheInseguono()
+        {
+            var obiettivo = Raggiungi();
+            obiettivo.Descrizione = "Porta le lettere a Bice";
+            obiettivo.SenzaInseguitori = true;
+            PreparaGestore(obiettivo, Ruba()).Avvia();
+            var mondo = Mondo(Vector3.zero, Vector3.zero);
+            mondo.GuardieInseguono = 1;
+
+            gestore.Avanza(Dt, mondo);
+            Assert.AreEqual(0, gestore.IndiceObiettivo);
+            Assert.AreEqual(TestoMissione.SeminaGliInseguitori, gestore.TestoObiettivo);
+
+            mondo.GuardieInseguono = 0;
+            gestore.Avanza(Dt, mondo);
+            Assert.AreEqual(1, gestore.IndiceObiettivo, "seminate le guardie l'obiettivo si chiude");
+            Assert.AreEqual("Ruba le lettere", gestore.TestoObiettivo);
+        }
+
+        [Test]
+        public void LeggiMondo_IbersagliAbbattutiSonoQuelliNonPiuVivi()
+        {
+            RegistroBersagli.Registra(new BersaglioFinto("ser-anselmo", vivo: false));
+            RegistroBersagli.Registra(new BersaglioFinto("torrani", vivo: true));
+            PreparaGestore(Raggiungi());
+            missione.Facoltativi.Add(new ObiettivoMissione
+            {
+                Id = "guarnaschi",
+                Tipo = TipoObiettivo.Elimina,
+                Descrizione = "Elimina Guarnaschi",
+                IdBersaglio = "ser-anselmo",
+            });
+            gestore.Avvia();
+
+            var mondo = gestore.LeggiMondo();
+            CollectionAssert.Contains(mondo.BersagliAbbattuti, "ser-anselmo");
+            CollectionAssert.DoesNotContain(mondo.BersagliAbbattuti, "torrani");
+        }
+
+        sealed class BersaglioFinto : IBersaglioMissione
+        {
+            readonly string id;
+            readonly bool vivo;
+
+            public BersaglioFinto(string id, bool vivo)
+            {
+                this.id = id;
+                this.vivo = vivo;
+            }
+
+            public string Id => id;
+            public Vector3 Posizione => Vector3.zero;
+            public bool Vivo => vivo;
+            public bool Arrivato => true;
+            public bool VedeLucio => false;
+        }
+
+        [Test]
         public void Avanza_IlFurtoGiustoChiudeLaMissione()
         {
             PreparaGestore(Raggiungi(), Ruba()).Avvia();

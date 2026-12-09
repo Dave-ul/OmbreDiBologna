@@ -19,7 +19,7 @@ Calendario, sulla roadmap della Lezione 4:
 
 | Periodo | Prompt | Traguardo |
 |---|---|---|
-| inizio dicembre 2026 | 5.6 (fatto), 5.7 (fatto), 5.8 (fatto l'8 dicembre), 6.1 (fatto), 6.2 (fatto, resta la misura Web delle missioni 4-5) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
+| inizio dicembre 2026 | 5.6 (fatto), 5.7 (fatto), 5.8 (fatto l'8 dicembre), 5.9 (fatto il 9 dicembre), 6.1 (fatto), 6.2 (fatto, resta la misura Web delle missioni 1-6) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
 | dicembre 2026 - gennaio 2027 | 5.8-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
 | febbraio 2027 | 7.1-8.5 | dettagli grafici di edifici e personaggi, poi ottimizzazioni misurate |
 | fine febbraio 2027 | 9.1-10.1 | territorio e audio |
@@ -644,6 +644,25 @@ nascondigli, distrazioni) e le porta a Bice, cantastorie di Piazza Maggiore, che
 cala come quando si paga un cantastorie. Bersaglio secondario facoltativo: ser Anselmo Guarnaschi, scoperto.
 I popolani del mercato si muovono (non solo figure ferme) entro i tetti Web. Prove `-prova torrani-*`.
 ```
+
+Fatto il 9 dicembre 2026: `MissioniDelGioco.IlBancoDiTorrani` (15 giugno 1510, mattina, ore 10) con sei obiettivi — Bice davanti
+a San Petronio (`bice-lettere`), la folla del mercato (8 m), il furto delle lettere dal banco di Torrani, il ritorno da Bice (4 m,
+`SenzaInseguitori`), il canto (Ascolta 6 m, `bice-canto`, `CantoDiBice`) e Nerina sul tetto (`nerina-torrani`) — e il facoltativo
+Guarnaschi (Elimina, dal secondo al terzo obiettivo, conta in `BersagliAbbattuti`). `PianoMissioneTorrani` mette Bice 6,5 m davanti
+alla facciata, il canto 3 m di lato, il banco a metà del Mercato di Mezzo (al massimo 12 m dalla metà), la partenza in piazza ad
+almeno 20 m, Guarnaschi due banchi più avanti e Nerina sul colmo della casa più vicina. `MissioneTorrani` monta Bice e il gradino
+del canto, il banco con le tende e il nascondiglio dietro il piano, Torrani, Guarnaschi come guardia, 19 popolani mobili in gruppi,
+22 figure ferme in 10 mesh, quattro guardie (una al banco, tre di ronda), Nerina e la NavMesh `Bologna1506_Torrani` (116 vertici).
+`CantoDiBice` abbassa la notorietà una volta sola per obiettivo, anche dopo un Riprova o una ripresa; `SenzaInseguitori` aspetta
+che nessuna guardia insegua. Prove del passo C tutte verdi: `torrani-furtiva` (Guarnaschi True, notorietà 50 dopo il canto da 100,
+salvataggio), `torrani-rumorosa` (visto, avviso, Bice bloccata, nella folla), `torrani-sconfitta` (`LucioSconfitto`),
+`torrani-salvataggio` (ripreso all'obiettivo 4, notorietà 10), `passaggio-torrani` (id `il-banco-di-torrani`, ore 10) e
+`torrani-foto` (7/7 in `/tmp/claude-1000/foto-torrani`); le prove complete delle missioni 1-4 rifatte dopo le modifiche a
+`GestoreMissione` e `ProvaMissione.cs`: `missione-bando`, `fuga-furtiva`, `papa-furtiva`, `asinelli-furtiva`, tutte `ESITO ok`.
+Build Web: ZIP 92,3 MB (era 91,3 MB dopo il 5.8), sotto il tetto di 100 MB; heap, console e fps delle sei missioni misurati
+con l'utente presente e la finestra visibile (`Strumenti/misura-web.sh ... --finestra`: brave-origin senza finestra non carica
+nemmeno una pagina vuota), numeri in `Docs/contest-2027.md`. Limiti noti: personaggi a capsule fino alla fase 7, inquadrature di `01-piazza-bice` e `03-banco-tenda` migliorabili,
+Guarnaschi solo facoltativo e senza effetto sul dialogo fino al 5.11, `ProvaMissione.cs` oltre le 800 righe già prima del 5.9.
 
 ### 5.10 Missione 7: Il ritorno
 ```

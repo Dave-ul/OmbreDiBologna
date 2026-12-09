@@ -16,6 +16,7 @@ namespace OmbreDiBologna
         public const string IdLIngressoDelPapa = "l-ingresso-del-papa";
         public const string IdIlLumeDellAsinelli = "il-lume-dell-asinelli";
         public const string IdIlGuasto = "il-guasto";
+        public const string IdIlBancoDiTorrani = "il-banco-di-torrani";
 
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
@@ -63,6 +64,13 @@ namespace OmbreDiBologna
         /// <summary>Secondi del crollo finale: lo stesso tempo dell'obiettivo del salvataggio (ConfigGuasto.CrolloFinale).</summary>
         public const float SecondiDelCrollo = 150f;
 
+        /// <summary>Luoghi e persone della missione 6 "Il banco di Torrani" (15 giugno 1510, Mercato di Mezzo e piazza).</summary>
+        public const string Bice = "bice";
+        public const string CantoDiBice = "canto-di-bice";
+        public const string MercatoDiMezzo = "mercato-di-mezzo";
+        public const string LettereTorrani = "lettere-torrani";
+        public const string Torrani = "messer-ludovico-torrani";
+
         /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
@@ -76,11 +84,14 @@ namespace OmbreDiBologna
         public const string DialogoAsinelli = "nerina-asinelli";
         public const string DialogoMarescotti = "marescotti";
         public const string DialogoNerinaGuasto = "nerina-guasto";
+        public const string DialogoBiceLettere = "bice-lettere";
+        public const string DialogoBiceCanto = "bice-canto";
+        public const string DialogoNerinaTorrani = "nerina-torrani";
 
         /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
         public static readonly IReadOnlyList<string> Ordine = new[]
         {
-            IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli, IdIlGuasto,
+            IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli, IdIlGuasto, IdIlBancoDiTorrani,
         };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
@@ -91,6 +102,7 @@ namespace OmbreDiBologna
             IdLIngressoDelPapa => LIngressoDelPapa(),
             IdIlLumeDellAsinelli => IlLumeDellAsinelli(),
             IdIlGuasto => IlGuasto(),
+            IdIlBancoDiTorrani => IlBancoDiTorrani(),
             _ => null,
         };
 
@@ -552,6 +564,95 @@ namespace OmbreDiBologna
                 Descrizione = "Prendi le carte dal forziere dello studio",
                 IdBersaglio = CarteStudio,
                 DaObiettivo = 3,
+                AObiettivo = 3,
+            });
+            return missione;
+        }
+
+        /// <summary>
+        /// Missione 6 di Docs/design.md: 15 giugno 1510, mattina, Mercato di Mezzo e Piazza Maggiore. Sulla facciata di San
+        /// Petronio c'è la statua di Giulio II; Bice spiega le lettere che provano chi ha venduto la città e a quanto. Lucio le
+        /// ruba dal banco di Torrani nella folla del mercato, le porta a Bice e ascolta il canto che lo fa dimenticare, poi chiude
+        /// con Nerina. Ser Anselmo Guarnaschi, che prende nota di chi compra, è il bersaglio facoltativo dal mercato alla consegna.
+        /// </summary>
+        public static Missione IlBancoDiTorrani()
+        {
+            var missione = ScriptableObject.CreateInstance<Missione>();
+            missione.Id = IdIlBancoDiTorrani;
+            missione.Titolo = "Il banco di Torrani";
+            missione.Anno = "1510";
+            missione.Data = "15 giugno 1510";
+            missione.Giorno = new DataStorica(1510, 6, 15);
+            missione.Ora = "mattina";
+            missione.OraDelGiorno = 10f;
+
+            missione.Fallimenti.Add(CondizioneFallimento.LucioSconfitto);
+
+            // 1. Bice in piazza, davanti a San Petronio: le lettere provano chi ha venduto la città e a quanto.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Bice davanti a San Petronio",
+                IdBersaglio = Bice,
+                IdDialogo = DialogoBiceLettere,
+            });
+
+            // 2. La folla del Mercato di Mezzo.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Raggiungi la folla del Mercato di Mezzo",
+                IdBersaglio = MercatoDiMezzo,
+                Raggio = 8f,
+            });
+
+            // 3. Le lettere sul banco di Torrani: tende e distrazioni sono gli strumenti, non gli obiettivi.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ruba,
+                Descrizione = "Ruba le lettere dal banco di messer Ludovico Torrani",
+                IdBersaglio = LettereTorrani,
+            });
+
+            // 4. Il ritorno da Bice, dall'altra parte della piazza: solo con le guardie seminate, se no Bice non conta.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Raggiungi,
+                Descrizione = "Porta le lettere a Bice",
+                IdBersaglio = Bice,
+                Raggio = 4f,
+                SenzaInseguitori = true,
+            });
+
+            // 5. Il canto in piazza: la notorietà cala come pagando un cantastorie, ma Bice non prende soldi.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Ascolta,
+                Descrizione = "Ascolta il canto di Bice in piazza",
+                IdBersaglio = CantoDiBice,
+                Raggio = 6f,
+                IdDialogo = DialogoBiceCanto,
+                CantoDiBice = true,
+            });
+
+            // 6. Nerina aspetta su un tetto vicino alla piazza.
+            missione.Obiettivi.Add(new ObiettivoMissione
+            {
+                Tipo = TipoObiettivo.Parla,
+                Descrizione = "Parla con Nerina sul tetto",
+                IdBersaglio = Nerina,
+                Raggio = 3f,
+                IdDialogo = DialogoNerinaTorrani,
+            });
+
+            // Il facoltativo: Guarnaschi, scoperto mentre prende nota di chi compra al mercato.
+            missione.Facoltativi.Add(new ObiettivoMissione
+            {
+                Id = "guarnaschi",
+                Tipo = TipoObiettivo.Elimina,
+                Descrizione = "Elimina ser Anselmo Guarnaschi, che prende nota di chi compra",
+                IdBersaglio = SerAnselmo,
+                DaObiettivo = 1,
                 AObiettivo = 3,
             });
             return missione;

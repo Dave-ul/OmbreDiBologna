@@ -113,7 +113,8 @@ namespace OmbreDiBologna
             switch (obiettivo.Tipo)
             {
                 case TipoObiettivo.Raggiungi:
-                    return DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) <= obiettivo.Raggio;
+                    return (!obiettivo.SenzaInseguitori || mondo.GuardieInseguono <= 0) &&
+                           DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) <= obiettivo.Raggio;
 
                 case TipoObiettivo.Ascolta:
                     if (FuoriDistanza(obiettivo, mondo))

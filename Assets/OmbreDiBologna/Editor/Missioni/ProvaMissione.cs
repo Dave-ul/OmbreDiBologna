@@ -256,6 +256,36 @@ namespace OmbreDiBologna.Editor
                 Durata = 140f,
                 Descrizione = "foto della missione 5: facciata e folla, cortile col fuoco, cappella, crollo, inseguimento sui tetti e Nerina",
             },
+            [TorraniFurtiva] = new Prova
+            {
+                Durata = 160f,
+                Descrizione = "missione 6 per intero senza allarme: Guarnaschi eliminato, lettere rubate dietro la tenda, Bice, canto e Nerina",
+            },
+            [TorraniRumorosa] = new Prova
+            {
+                Durata = 200f,
+                Descrizione = "lettere rubate viste dalla guardia: Bice non conta con le guardie addosso, poi si semina nella folla e la missione riesce",
+            },
+            [TorraniSconfitta] = new Prova
+            {
+                Durata = 60f,
+                Descrizione = "si fa vedere dalle guardie e si lascia abbattere: fallisce con LucioSconfitto",
+            },
+            [TorraniSalvataggio] = new Prova
+            {
+                Durata = 160f,
+                Descrizione = "il salvataggio si ferma prima del canto; rientrando in Play si riprende dall'obiettivo giusto e il canto toglie i punti una volta sola",
+            },
+            [PassaggioTorrani] = new Prova
+            {
+                Durata = 400f,
+                Descrizione = "missione 5 riuscita: salva il banco di Torrani a indice 0 e la scena ricaricata parte dalla missione 6 alle 10",
+            },
+            [TorraniFoto] = new Prova
+            {
+                Durata = 120f,
+                Descrizione = "foto della missione 6: piazza con Bice e la statua, mercato, banco, Guarnaschi, canto, Nerina e dall'alto",
+            },
         };
 
         sealed class Sessione
@@ -385,10 +415,16 @@ namespace OmbreDiBologna.Editor
         static RegistaDialoghi regista;
         static Keyboard tastiera;
         static bool premiE;
+        /// <summary>Oltre la durata dichiarata la prova si chiude da sola: meglio un ESITO no che un Editor appeso.</summary>
+        const int OltreLaDurata = 180;
+        const string ChiaveScadenza = "prova-scadenza";
+        static DateTime scadenzaProva;
+
         static bool premiUno;
         static bool premiSalto;
         static bool premiAvanti;
         static bool premiAttacco;
+        static bool premiAccovacciata;
         static bool fotoDialoghi;
 
         static ProvaMissione()
@@ -399,6 +435,8 @@ namespace OmbreDiBologna.Editor
                 EditorApplication.delayCall += () => EditorApplication.Exit(codice);
                 return;
             }
+            if (long.TryParse(SessionState.GetString(ChiaveScadenza, ""), out var ticks))
+                scadenzaProva = new DateTime(ticks, DateTimeKind.Utc);
             if (string.IsNullOrEmpty(SessionState.GetString(ChiaveProva, ""))) return;
             EditorApplication.update += Aggiorna;
         }
@@ -412,6 +450,8 @@ namespace OmbreDiBologna.Editor
                 var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
                 if (!Programmi.TryGetValue(prova, out var programma))
                     throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
+                scadenzaProva = DateTime.UtcNow.AddSeconds(programma.Durata + OltreLaDurata);
+                SessionState.SetString(ChiaveScadenza, scadenzaProva.Ticks.ToString(CultureInfo.InvariantCulture));
                 if (EUnaFuga(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdFuga)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdFuga}");
                 if (EUnaIngresso(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdIngresso)
@@ -422,17 +462,24 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdGuasto}");
                 if (EUnaPassaggioGuasto(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdAsinelli)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdAsinelli}");
-                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto &&
+                if ((EUnaTorrani(prova) || EUnSalvataggioTorrani(prova)) &&
+                    Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdTorrani)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdTorrani}");
+                if (EUnPassaggioTorrani(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdGuasto)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdGuasto}");
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto &&
                     string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
-                if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto) &&
+                if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto ||
+                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova)) &&
                     !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
                 if (!argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
-                if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova))
+                if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova) ||
+                    EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova))
                     EliminaSalvataggio();
                 ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
@@ -480,6 +527,11 @@ namespace OmbreDiBologna.Editor
         {
             var prova = SessionState.GetString(ChiaveProva, "");
             if (string.IsNullOrEmpty(prova)) return;
+            if (scadenzaProva != default && DateTime.UtcNow > scadenzaProva)
+            {
+                ConcludiErrore($"tempo massimo superato ({Programmi[prova].Durata + OltreLaDurata} s)");
+                return;
+            }
             if (!EditorApplication.isPlaying)
             {
                 RiavviaSeServe(prova);
@@ -506,7 +558,8 @@ namespace OmbreDiBologna.Editor
         /// <summary>Dopo l'Ascolta la prova del salvataggio esce dal Play e ci rientra: la missione deve riprendere dal file.</summary>
         static void RiavviaSeServe(string prova)
         {
-            if (prova != Salvataggio || SessionState.GetInt(ChiaveFase, 0) != 2 || SessionState.GetBool(ChiaveRiavviato, false)) return;
+            if (prova is not (Salvataggio or TorraniSalvataggio) || SessionState.GetInt(ChiaveFase, 0) != 2 ||
+                SessionState.GetBool(ChiaveRiavviato, false)) return;
             SessionState.SetBool(ChiaveRiavviato, true);
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -519,7 +572,8 @@ namespace OmbreDiBologna.Editor
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
-            if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova)) AzzeraGuasto();
+            if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova) || EUnPassaggioTorrani(prova)) AzzeraGuasto();
+            if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova)) AzzeraTorrani();
             NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
@@ -566,7 +620,9 @@ namespace OmbreDiBologna.Editor
             // Ogni prova comincia dalla prima riga della missione: nessuna riprende da un salvataggio dimenticato.
             // Solo la prova del salvataggio legge il file, e la sua seconda fase deve riprenderlo davvero.
             // Il Guasto deve leggere il proprio salvataggio (facoltativi compresi): scrive nella cartella dati della prova.
-            if (prova != Salvataggio && prova != Passaggio && !EUnaGuasto(prova) && !EUnaPassaggioGuasto(prova))
+            // La missione 6 si salva come il Guasto: la prova del salvataggio e il passaggio leggono il file davvero.
+            if (prova != Salvataggio && prova != Passaggio && !EUnaGuasto(prova) && !EUnaPassaggioGuasto(prova) &&
+                !EUnaTorrani(prova) && !EUnSalvataggioTorrani(prova) && !EUnPassaggioTorrani(prova))
                 gestore.UsaSalvataggio(new SalvataggioVuoto());
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
@@ -587,7 +643,7 @@ namespace OmbreDiBologna.Editor
             if (prova == Passaggio) s.FotoFatta = true;
             PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
-            if (EUnaGuasto(prova)) PreparaGuasto();
+            if (EUnaGuasto(prova) || EUnPassaggioTorrani(prova)) PreparaGuasto();
         }
 
         static void Esegui(string prova, float t, ControlloreLucio lucio, GestoreMissione gestore)
@@ -619,6 +675,12 @@ namespace OmbreDiBologna.Editor
             else if (prova == GuastoTempo) EseguiGuastoFermo(t, lucio, gestore, false, true);
             else if (prova == PassaggioGuasto) EseguiGuastoPassaggio(t, lucio, gestore);
             else if (prova == GuastoFoto) EseguiGuastoFoto(t, lucio, gestore);
+            else if (prova == TorraniFurtiva) EseguiTorraniFurtiva(t, lucio, gestore);
+            else if (prova == TorraniRumorosa) EseguiTorraniRumorosa(t, lucio, gestore);
+            else if (prova == TorraniSconfitta) EseguiTorraniSconfitta(t, lucio, gestore);
+            else if (prova == TorraniSalvataggio) EseguiTorraniSalvataggio(t, lucio, gestore);
+            else if (prova == PassaggioTorrani) EseguiTorraniPassaggio(t, lucio, gestore);
+            else if (prova == TorraniFoto) EseguiTorraniFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -1902,6 +1964,8 @@ namespace OmbreDiBologna.Editor
                 return ok || t >= durata;
             }
             if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova)) return FineGuasto(prova, t, gestore, out ok, out messaggio);
+            if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova))
+                return FineTorrani(prova, t, gestore, out ok, out messaggio);
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";
@@ -1955,7 +2019,40 @@ namespace OmbreDiBologna.Editor
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
             righe.Clear();
             EditorApplication.update -= Aggiorna;
+            // Se il dominio non si ricarica, Aggiorna resta staccato e il rientro non parte mai: si riaggancia qui.
+            EditorApplication.playModeStateChanged -= SuUscitaPlay;
+            EditorApplication.playModeStateChanged += SuUscitaPlay;
             EditorApplication.isPlaying = false;
+        }
+
+        /// <summary>Usciti dal Play per la seconda fase, si rientra subito anche senza ricarica del dominio.</summary>
+        static void SuUscitaPlay(PlayModeStateChange stato)
+        {
+            if (stato != PlayModeStateChange.EnteredEditMode) return;
+            EditorApplication.playModeStateChanged -= SuUscitaPlay;
+            SessionState.SetBool(ChiaveRiavviato, true);
+            EditorApplication.update -= Aggiorna;
+            EditorApplication.update += Aggiorna;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+
+        /// <summary>Una prova non può restare appesa: oltre il tempo massimo si chiude con ESITO no ed esce.</summary>
+        static void ConcludiErrore(string messaggio)
+        {
+            InputSystem.onBeforeUpdate -= PremiTasti;
+            EditorApplication.playModeStateChanged -= SuUscitaPlay;
+            righe.Add($"ESITO no: {messaggio}");
+            File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
+            righe.Clear();
+            ProvaGuardie.ChiudiHudProva();
+            EditorApplication.update -= Aggiorna;
+            SessionState.EraseString(ChiaveProva);
+            SessionState.EraseInt(ChiaveFase);
+            SessionState.EraseBool(ChiaveRiavviato);
+            SessionState.SetBool(ChiaveFine, true);
+            SessionState.SetInt(ChiaveEsito, 1);
+            EditorApplication.isPlaying = false;
+            EditorApplication.delayCall += () => EditorApplication.Exit(1);
         }
 
         static void Concludi(bool ok, string messaggio)
@@ -2056,6 +2153,11 @@ namespace OmbreDiBologna.Editor
             {
                 tasti.Add(Key.F);
                 premiAttacco = false;
+            }
+            if (premiAccovacciata)
+            {
+                tasti.Add(Key.C);
+                premiAccovacciata = false;
             }
             InputSystem.QueueStateEvent(tastiera, new KeyboardState(tasti.ToArray()));
         }

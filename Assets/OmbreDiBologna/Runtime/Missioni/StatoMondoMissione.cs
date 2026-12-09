@@ -29,6 +29,8 @@ namespace OmbreDiBologna
         public bool LucioSconfitto;
         [Tooltip("L'id dell'oggetto rubato in questo fotogramma; vuoto o diverso se non c'è stato nessun furto.")]
         public string OggettoRubato;
+        [Tooltip("Gli id dei bersagli abbattuti (per i facoltativi Elimina); null o vuoto se nessuno.")]
+        public IReadOnlyCollection<string> BersagliAbbattuti;
         [Tooltip("Quante guardie stanno inseguendo Lucio.")]
         public int GuardieInseguono;
         [Tooltip("Distanza in pianta dalla più vicina guardia che lo cerca ancora.")]

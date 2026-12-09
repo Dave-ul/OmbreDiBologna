@@ -387,6 +387,28 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova guasto-tutto|guasto-n
 -cartella-dati <temp> -uscita <file>`; `-prova guasto-foto -missione il-guasto -cartella-dati <temp> -foto
 /tmp/claude-1000/foto-guasto -uscita <file>` (sette foto, `00-facciata` ... `06-nerina`).
 
+Missione 6 (prompt 5.9): "Il banco di Torrani" (15 giugno 1510, mattina, ore 10) sta in `MissioniDelGioco.IlBancoDiTorrani`;
+`PianoMissioneTorrani` mette Bice 6,5 m davanti alla facciata di San Petronio (il canto 3 m di lato), il banco a metà del Mercato
+di Mezzo (al massimo 12 m dalla metà), Lucio in piazza ad almeno 20 m, Guarnaschi due banchi più avanti e Nerina sul colmo della
+casa più vicina. Sei obiettivi: parlare a Bice (`bice-lettere`), la folla (Raggiungi, 8 m), rubare le lettere, portarle a Bice
+(Raggiungi, 4 m, `SenzaInseguitori`: aspetta che nessuna guardia insegua e l'HUD mostra l'avviso), il canto (Ascolta, 6 m,
+`bice-canto`, `CantoDiBice`) e Nerina sul tetto (`nerina-torrani`). Il facoltativo `guarnaschi` (Elimina, dal secondo al terzo
+obiettivo) conta in `StatoMondoMissione.BersagliAbbattuti`, che `FacoltativiMissione` legge. `MissioneTorrani` monta Bice e il
+gradino del canto, il banco con le tende e il nascondiglio dietro il piano, Torrani, Guarnaschi come `Guardia` con
+`BersaglioGuardia`, 19 popolani mobili in gruppi e 22 figure ferme in 10 mesh, quattro guardie (una al banco, tre di ronda),
+Nerina, le distrazioni e la NavMesh `Generati/NavMesh/Bologna1506_Torrani.asset` (116 vertici). `CantoDiBice` lega
+`AvanzamentoMissione` e `Notorieta`: a obiettivo concluso cala i punti una volta sola, anche dopo un Riprova o una ripresa.
+Trappole: il banco della città lì è contro la casa e non ha il retro, quindi `MissioneTorrani` toglie lo stallo e mette il suo
+un metro più avanti nella strada; la guardia del banco sta di lato (di faccia coprirebbe Torrani); le figure ferme restano
+`Popolano` perché è contando quei componenti che Lucio si confonde nella folla; senza `GestoreCombattimento` le guardie in
+caccia non attaccano; le prove stanno ad almeno 6 m dal banco perché le lettere non si prendano da fuori. Rilanciate dopo le
+modifiche a `GestoreMissione` e `ProvaMissione.cs`: `missione-bando`, `fuga-furtiva`, `papa-furtiva` e `asinelli-furtiva`,
+tutte `ESITO ok`. Prove 5.9: `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log>
+-executeMethod OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova torrani-furtiva|torrani-rumorosa|torrani-sconfitta
+|torrani-salvataggio -missione il-banco-di-torrani -cartella-dati <temp> -uscita <file>`; `-prova passaggio-torrani -missione
+il-guasto -cartella-dati <temp> -uscita <file>`; `-prova torrani-foto -missione il-banco-di-torrani -cartella-dati <temp>
+-foto /tmp/claude-1000/foto-torrani -uscita <file>` (sette foto, `01-piazza-bice` ... `07-dallalto`).
+
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
 manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice

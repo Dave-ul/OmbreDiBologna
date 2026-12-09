@@ -41,6 +41,10 @@ namespace OmbreDiBologna
         [Header("Notorietà")]
         [Tooltip("Entrando in questo obiettivo la notorietà va al massimo (la fuga del Guasto).")]
         public bool NotorietaMassima;
+        [Tooltip("Alla fine dell'obiettivo il canto di Bice abbassa la notorietà come un cantastorie pagato, ma senza soldi, una volta sola.")]
+        public bool CantoDiBice;
+        [Tooltip("Un Raggiungi con questo flag non si chiude finché una guardia insegue Lucio: prima bisogna seminarle.")]
+        public bool SenzaInseguitori;
 
         /// <summary>Fuggi può non avere un luogo e Parla ha il suo dialogo: nessuno dei due chiede un bersaglio.</summary>
         public bool VuoleBersaglio => Tipo is not (TipoObiettivo.Fuggi or TipoObiettivo.Parla);

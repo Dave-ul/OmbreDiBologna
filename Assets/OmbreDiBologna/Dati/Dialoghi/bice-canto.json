@@ -1,0 +1,45 @@
+{
+  "id": "bice-canto",
+  "personaggi": {
+    "bice": "Bice",
+    "lucio": "Lucio",
+    "popolano": "Popolano"
+  },
+  "iniziale": "chiama",
+  "nodi": [
+    {
+      "id": "chiama",
+      "chi": "bice",
+      "testo": "Bolognesi, fermatevi un momento! Non chiedo denari, non vendo frottole: ho qui le lettere di messer Torrani, e le canto come stanno scritte.",
+      "secondi": 9,
+      "prossimo": "strofa"
+    },
+    {
+      "id": "strofa",
+      "chi": "bice",
+      "testo": "Chi ha venduto la piazza e il portico, chi ha segnato i nomi sul libretto, chi ha contato i ducati a uno a uno: il conto è scritto, e il conto non è più segreto.",
+      "secondi": 11,
+      "prossimo": "torrani"
+    },
+    {
+      "id": "torrani",
+      "chi": "popolano",
+      "testo": "Torrani? Il banchiere del mercato? E chi gli ha dato il diritto di venderci come bestiame alla fiera?",
+      "secondi": 7,
+      "prossimo": "risposta"
+    },
+    {
+      "id": "risposta",
+      "chi": "bice",
+      "testo": "Nessuno gliel'ha dato: se l'è preso. Ma Bologna ascolta, e chi ascolta ricorda. Le lettere restano qui, in piazza, perché le legga chi passa.",
+      "secondi": 10,
+      "prossimo": "lucio"
+    },
+    {
+      "id": "lucio",
+      "chi": "lucio",
+      "testo": "Canta forte, Bice. Al banco stanotte non dormiranno.",
+      "secondi": 4
+    }
+  ]
+}

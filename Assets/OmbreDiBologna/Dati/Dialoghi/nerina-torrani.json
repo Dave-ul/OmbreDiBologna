@@ -1,0 +1,51 @@
+{
+  "id": "nerina-torrani",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "tetto",
+  "nodi": [
+    {
+      "id": "tetto",
+      "chi": "nerina",
+      "testo": "Da quassù si sente tutto. Bice ha cantato le lettere due volte, e la seconda volta la piazza le ha cantate con lei.",
+      "secondi": 9,
+      "prossimo": "torrani"
+    },
+    {
+      "id": "torrani",
+      "chi": "lucio",
+      "testo": "Torrani ha perso la faccia davanti a tutta Bologna. Ma un banchiere senza faccia trova ancora chi gli presta i denari.",
+      "secondi": 8,
+      "prossimo": "protettori"
+    },
+    {
+      "id": "protettori",
+      "chi": "nerina",
+      "testo": "I denari no: i protettori. Chi lo teneva in piedi ha letto le sue lettere e ora si tiene lontano. Torrani è solo, e chi è solo all'Ordine non serve più a niente.",
+      "secondi": 11,
+      "prossimo": "ferracane"
+    },
+    {
+      "id": "ferracane",
+      "chi": "lucio",
+      "testo": "E Ferracane? Lui le lettere non le ha mai firmate.",
+      "secondi": 4,
+      "prossimo": "spada"
+    },
+    {
+      "id": "spada",
+      "chi": "nerina",
+      "testo": "Ferracane non perde niente: ha la spada e i suoi uomini, e chi ha la spada non ha bisogno di protettori. Quello resta, Lucio. E prima o poi lo troverai davanti.",
+      "secondi": 11,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Per oggi basta così. Scendiamo prima che il capitano del quartiere mandi qualcuno a contare le tegole.",
+      "secondi": 7
+    }
+  ]
+}

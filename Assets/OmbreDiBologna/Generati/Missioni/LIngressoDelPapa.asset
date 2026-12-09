@@ -38,6 +38,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 1
     Descrizione: Ascolta l'accoglienza di messer Sassoferri alla porta
@@ -51,6 +53,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 2
     Descrizione: Segui messer Sassoferri lungo Strada Maggiore
@@ -64,6 +68,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 3
     Descrizione: Elimina messer Sassoferri senza disturbare il corteo
@@ -77,6 +83,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 5
     Descrizione: Fuggi nel vicolo laterale
@@ -90,6 +98,8 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   - Id: 
     Tipo: 6
     Descrizione: Parla con Nerina
@@ -103,5 +113,7 @@ MonoBehaviour:
     DaObiettivo: 0
     AObiettivo: 0
     NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
   Facoltativi: []
   Fallimenti: 01000000

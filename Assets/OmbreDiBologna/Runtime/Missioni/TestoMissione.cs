@@ -4,6 +4,8 @@ namespace OmbreDiBologna
     public static class TestoMissione
     {
         public const string Riuscita = "Missione riuscita";
+        /// <summary>Al posto dell'obiettivo Raggiungi con <see cref="ObiettivoMissione.SenzaInseguitori"/> finché inseguono.</summary>
+        public const string SeminaGliInseguitori = "Semina le guardie prima di raggiungere Bice";
 
         public static string Motivo(CondizioneFallimento motivo) => motivo switch
         {

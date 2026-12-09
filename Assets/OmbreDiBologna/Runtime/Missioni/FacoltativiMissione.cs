@@ -67,8 +67,17 @@ namespace OmbreDiBologna
         {
             TipoObiettivo.Ruba => string.Equals(mondo.OggettoRubato, facoltativo.IdBersaglio, StringComparison.Ordinal),
             TipoObiettivo.Raggiungi => DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) <= facoltativo.Raggio,
+            TipoObiettivo.Elimina => Abbattuto(mondo.BersagliAbbattuti, facoltativo.IdBersaglio),
             _ => false,
         };
+
+        static bool Abbattuto(IReadOnlyCollection<string> abbattuti, string id)
+        {
+            if (abbattuti == null || string.IsNullOrWhiteSpace(id)) return false;
+            foreach (var altro in abbattuti)
+                if (string.Equals(altro, id, StringComparison.Ordinal)) return true;
+            return false;
+        }
 
         ObiettivoMissione Cerca(string id)
         {

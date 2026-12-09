@@ -1,0 +1,51 @@
+{
+  "id": "bice-lettere",
+  "personaggi": {
+    "bice": "Bice",
+    "lucio": "Lucio"
+  },
+  "iniziale": "cerca",
+  "nodi": [
+    {
+      "id": "cerca",
+      "chi": "bice",
+      "testo": "Sei tu, Lucio. Ti cercavo da stamattina: sotto i portici nessuno parla d'altro che del mercato e delle carte che Torrani tiene al banco.",
+      "secondi": 8,
+      "prossimo": "lettere"
+    },
+    {
+      "id": "lettere",
+      "chi": "lucio",
+      "testo": "Che carte? Al banco vendono stoffe e cambiano denari, non scrivono lettere.",
+      "secondi": 5,
+      "prossimo": "prove"
+    },
+    {
+      "id": "prove",
+      "chi": "bice",
+      "testo": "Le scrivono eccome. Sono lettere di chi ha venduto la città: chi le ha mandate, chi le ha ricevute, a quanto le hanno pattuite. Con quelle in mano la città sa chi l'ha tradita e per quanti ducati.",
+      "secondi": 11,
+      "prossimo": "ordine"
+    },
+    {
+      "id": "ordine",
+      "chi": "lucio",
+      "testo": "E perché le tiene lui? Un banchiere custodisce i conti degli altri, non i propri peccati.",
+      "secondi": 6,
+      "prossimo": "capo"
+    },
+    {
+      "id": "capo",
+      "chi": "bice",
+      "testo": "Perché Torrani è il capo dell'Ordine del Torrione. Tiene le lettere come un mercante tiene i campioni della merce: per mostrare ai suoi che il prezzo è stato pagato. Se gliele porti via, il conto salta.",
+      "secondi": 12,
+      "prossimo": "folla"
+    },
+    {
+      "id": "folla",
+      "chi": "bice",
+      "testo": "Il banco è in mezzo alla folla del Mercato di Mezzo. Tienti nelle tende, confonditi tra chi compra e non farti vedere da chi prende nota. Poi torna qui: le canterò io, queste lettere, davanti a San Petronio.",
+      "secondi": 12
+    }
+  ]
+}
