@@ -30,6 +30,7 @@ MonoBehaviour:
     Descrizione: Raggiungi il cortile del palazzo Bentivoglio
     IdBersaglio: cortile-bentivoglio
     Raggio: 15
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -45,6 +46,7 @@ MonoBehaviour:
     Descrizione: Parla con Ermes alle scuderie
     IdBersaglio: ermes
     Raggio: 3
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: congedo
     TempoLimite: 0
@@ -60,6 +62,7 @@ MonoBehaviour:
     Descrizione: Ruba il registro dei debiti dello studio
     IdBersaglio: registro-debiti
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 90
@@ -75,6 +78,7 @@ MonoBehaviour:
     Descrizione: Leggi il registro dei debiti
     IdBersaglio: registro-debiti
     Raggio: 5
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: registro
     TempoLimite: 0
@@ -90,6 +94,7 @@ MonoBehaviour:
     Descrizione: Fuggi verso il Canale delle Moline
     IdBersaglio: canale-moline
     Raggio: 25
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -105,6 +110,7 @@ MonoBehaviour:
     Descrizione: Tuffati e nuota fino alle vasche dei tintori
     IdBersaglio: vasche-tintori
     Raggio: 8
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -120,6 +126,7 @@ MonoBehaviour:
     Descrizione: Parla con Nerina alle vasche
     IdBersaglio: nerina
     Raggio: 2.5
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: tuffo
     TempoLimite: 0

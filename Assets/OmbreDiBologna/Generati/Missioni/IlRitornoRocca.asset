@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: il-ritorno-rocca
+  Titolo: 'Il ritorno: la rocca'
+  Anno: 1511
+  Data: 27 maggio 1511
+  Giorno:
+    Anno: 1511
+    Mese: 5
+    Giorno: 27
+  Ora: pomeriggio
+  OraDelGiorno: 15
+  TempoLimite: 0
+  InseguimentoAlFuggi: 1
+  Obiettivi:
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi la folla alle rovine della rocca di Galliera
+    IdBersaglio: folla-alla-rocca
+    Raggio: 10
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 1
+    Descrizione: Ascolta il capopopolo davanti ai ruderi
+    IdBersaglio: capopopolo-della-rocca
+    Raggio: 6
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: ritorno-rocca
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 3
+    Descrizione: Affronta Ferracane in duello aperto tra le rovine
+    IdBersaglio: ferracane
+    Raggio: 0
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 5
+    Descrizione: Fuggi o semina gli uomini rimasti alla rocca
+    IdBersaglio: punto-di-fuga-rocca
+    Raggio: 10
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 6
+    Descrizione: Parla con Nerina dopo il duello
+    IdBersaglio: nerina
+    Raggio: 3
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: nerina-ritorno-rocca
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  Facoltativi: []
+  Fallimenti: 01000000

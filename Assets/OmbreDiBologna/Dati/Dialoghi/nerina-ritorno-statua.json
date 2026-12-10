@@ -1,0 +1,52 @@
+{
+  "id": "nerina-ritorno-statua",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "polvere",
+  "nodi": [
+    {
+      "id": "polvere",
+      "chi": "nerina",
+      "testo": "La statua è a terra, la piazza canta e i ponteggi restano lì come un patibolo vuoto. Da quassù sembra che la città abbia vinto qualcosa. Non è vero.",
+      "secondi": 10,
+      "prossimo": "torrani"
+    },
+    {
+      "id": "torrani",
+      "chi": "lucio",
+      "testo": "Torrani era in cima ai ponteggi. Non tirava la corda: aspettava. Voleva vedere chi restava padrone della piazza e mettersi dalla parte giusta.",
+      "secondi": 8,
+      "prossimo": "bandiera"
+    },
+    {
+      "id": "bandiera",
+      "chi": "nerina",
+      "testo": "Ha cambiato bandiera, come ti avevo detto alla rocca. Con i Bentivoglio tornati si è messo a servire i Bentivoglio, e ieri sera vendeva già la sua protezione a chi ha aperto le porte. Un uomo così non è mai finito finché ha un padrone.",
+      "secondi": 12,
+      "prossimo": "conto"
+    },
+    {
+      "id": "conto",
+      "chi": "lucio",
+      "testo": "Ora non ne ha più. L'Ordine del Torrione è senza capitano e senza banchiere.",
+      "secondi": 5,
+      "prossimo": "guerra"
+    },
+    {
+      "id": "guerra",
+      "chi": "nerina",
+      "testo": "Non cantare vittoria. Fuori Bologna i Francesi ripiegano e il papa non ha dimenticato. Questa città ha cambiato signore tre volte in cinque anni, e noi siamo rimasti in mezzo ogni volta.",
+      "secondi": 11,
+      "prossimo": "scendere"
+    },
+    {
+      "id": "scendere",
+      "chi": "nerina",
+      "testo": "Scendiamo dai ponteggi prima che li smontino. Il prossimo inverno decideremo se restare o partire, e non sarà una statua a dirci cosa fare.",
+      "secondi": 9,
+      "prossimo": ""
+    }
+  ]
+}

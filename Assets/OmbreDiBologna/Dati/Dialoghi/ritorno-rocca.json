@@ -1,0 +1,45 @@
+{
+  "id": "ritorno-rocca",
+  "personaggi": {
+    "capopopolo": "Capopopolo",
+    "lucio": "Lucio"
+  },
+  "iniziale": "mura",
+  "nodi": [
+    {
+      "id": "mura",
+      "chi": "capopopolo",
+      "testo": "Guardala, la rocca. Giulio l'ha fatta rialzare nel 1507 per tenerci sotto, e oggi la tiriamo giù pietra per pietra. Le porte le abbiamo aperte ai Bentivoglio, ma questa resta del papa.",
+      "secondi": 12,
+      "prossimo": "dentro"
+    },
+    {
+      "id": "dentro",
+      "chi": "lucio",
+      "testo": "Dentro chi c'è? Il legato è fuggito a Castel del Rio, me l'hanno detto in piazza.",
+      "secondi": 6,
+      "prossimo": "ferracane"
+    },
+    {
+      "id": "ferracane",
+      "chi": "capopopolo",
+      "testo": "Il legato sì. Ma Ferracane è rimasto con i suoi uomini, e finché c'è lui la rocca non cade. È un capitano, non un mercante: la spada la sa tenere.",
+      "secondi": 11,
+      "prossimo": "duello"
+    },
+    {
+      "id": "duello",
+      "chi": "lucio",
+      "testo": "Allora non lo prendo alle spalle come un ladro. Lo affronto davanti a tutti, e la rocca cade con lui.",
+      "secondi": 7,
+      "prossimo": "macerie"
+    },
+    {
+      "id": "macerie",
+      "chi": "capopopolo",
+      "testo": "Fai presto, ragazzo. La folla non aspetta nessuno, e chi resta sotto le volte quando vengono giù non racconta com'è andata.",
+      "secondi": 9,
+      "prossimo": ""
+    }
+  ]
+}

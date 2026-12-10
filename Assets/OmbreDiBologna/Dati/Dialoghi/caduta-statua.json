@@ -1,0 +1,53 @@
+{
+  "id": "caduta-statua",
+  "personaggi": {
+    "popolano": "Popolano",
+    "donna": "Donna",
+    "lucio": "Lucio"
+  },
+  "iniziale": "corda",
+  "nodi": [
+    {
+      "id": "corda",
+      "chi": "popolano",
+      "testo": "Piglia la corda! Un altro giro e la statua viene giù. Il papa l'ha messa lì perché la vedessimo ogni mattina: adesso la guarda la piazza, da sotto.",
+      "secondi": 11,
+      "prossimo": "donna"
+    },
+    {
+      "id": "donna",
+      "chi": "donna",
+      "testo": "Tirate, tirate! Mio marito è morto a Ravenna per questa gente, e loro ci avevano messo un santo di cera sopra la porta.",
+      "secondi": 9,
+      "prossimo": "lucio"
+    },
+    {
+      "id": "lucio",
+      "chi": "lucio",
+      "testo": "Statemi indietro dalla facciata. Quando si stacca non cade dritta: va presa di fianco.",
+      "secondi": 6,
+      "prossimo": "scricchiolio"
+    },
+    {
+      "id": "scricchiolio",
+      "chi": "popolano",
+      "testo": "La senti? Scricchiola la cera. Cinquanta ducati di Michelangelo, e adesso è solo un pezzo di pietra che pencola sopra la piazza.",
+      "secondi": 10,
+      "prossimo": "giu"
+    },
+    {
+      "id": "giu",
+      "chi": "donna",
+      "testo": "Eccola! Viene giù! Fuori dalla folla, che schiaccia chi resta sotto!",
+      "secondi": 6,
+      "prossimo": "polvere"
+    },
+    {
+      "id": "polvere",
+      "chi": "popolano",
+      "testo": "È a terra. La testa del papa è nella polvere di Piazza Maggiore. Ora la città può guardarsi in faccia.",
+      "secondi": 8,
+      "prossimo": ""
+    }
+  ]
+}

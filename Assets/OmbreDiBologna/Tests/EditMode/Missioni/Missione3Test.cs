@@ -58,6 +58,7 @@ namespace OmbreDiBologna.Tests
                     MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga,
                     MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
                     MissioniDelGioco.IdIlGuasto, MissioniDelGioco.IdIlBancoDiTorrani,
+                    MissioniDelGioco.IdIlRitornoRocca, MissioniDelGioco.IdIlRitornoStatua,
                 },
                 MissioniDelGioco.Ordine.ToArray());
             Assert.AreEqual(MissioniDelGioco.IdLIngressoDelPapa,

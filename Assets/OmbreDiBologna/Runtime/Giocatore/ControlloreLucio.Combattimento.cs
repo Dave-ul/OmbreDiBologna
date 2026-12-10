@@ -42,8 +42,10 @@ namespace OmbreDiBologna
             // il corpo sulla presa, lontano da dove lo si è messo.
             arrampicata.Interrompi();
             // Il CharacterController ha una posizione sua: spostare il transform con il corpo acceso non lo sposta, e al
-            // primo Move torna dov'era. Si spegne per un istante, come fa TornaAllaPartenza.
-            var corpoAcceso = corpo.enabled;
+            // primo Move torna dov'era. Si spegne per un istante, come fa TornaAllaPartenza. Il corpo però era spento
+            // anche mentre si era appesi (lo spegne ProvaAdAggrapparti): dopo il teletrasporto va riacceso, o Lucio resta
+            // sospeso in aria. Durante l'attacco silenzioso resta spento apposta.
+            var corpoAcceso = !InAttaccoFurtivo;
             corpo.enabled = false;
             transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
             corpo.enabled = corpoAcceso;

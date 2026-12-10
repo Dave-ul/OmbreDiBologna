@@ -19,7 +19,12 @@ namespace OmbreDiBologna
         /// <summary>Id stabile della guardia, per i turni d'attacco.</summary>
         public int Id { get; private set; }
         public CombattenteGuardia Combattente => combattente;
-        public bool Abbattuta => combattente != null && combattente.Abbattuta;
+        // Nel duello la salute la tiene il duellante: anche l'abbattimento è il suo.
+        public bool Abbattuta => (combattente != null && combattente.Abbattuta) ||
+                                 (Duellante != null && Duellante.Abbattuto);
+        /// <summary>Chi la sfida a duello (Ferracane): para al posto suo e rifiuta l'attacco silenzioso.</summary>
+        public IDuellante Duellante { get; set; }
+        public bool RifiutaFurtivo => Duellante != null && Duellante.RifiutaFurtivo;
         public bool GiaFerita => combattente != null && combattente.GiaFerita;
         /// <summary>Dal caricamento alla fine del recupero.</summary>
         public bool Attacca => combattente != null && combattente.Attacca;
@@ -113,18 +118,41 @@ namespace OmbreDiBologna
             if (!Colpo.Raggiunge(transform.position, transform.eulerAngles.y, lucio, arma.Portata, arma.Angolo,
                     configCombattimento.DislivelloMassimo)) return;
             var esito = avversario.Subisci(this, arma.Danno);
-            if (esito == EsitoDifesa.Parato) combattente.Parata();
+            if (esito == EsitoDifesa.Parato)
+            {
+                combattente.Parata();
+                // La parata di Lucio apre il duello: Ferracane si sbilancia e resta scoperto per poco.
+                Duellante?.ParataDiLucio();
+            }
             else if (esito == EsitoDifesa.Colpito) ColpiInferti++;
         }
 
         /// <summary>Un colpo di Lucio: lo passa alla macchina, abbatte la guardia o la manda a caccia di chi l'ha colpita.</summary>
         public EsitoColpo RiceviColpo(float danno, bool contrattacco, bool frontale, Vector3 daDove)
         {
+            // Nel duello la salute la tiene il duellante: fuori dall'apertura ogni colpo è parato.
+            if (Duellante != null) return RiceviColpoDaDuello(contrattacco);
             if (combattente == null) return EsitoColpo.Nessuno;
             var esito = combattente.RiceviColpo(danno, contrattacco, RegoleAccecamento.Frontale(frontale, Accecata));
             if (esito == EsitoColpo.Abbattuta) Abbatti();
             else if (esito != EsitoColpo.Nessuno && macchina.Stato != StatoGuardia.InCaccia) Richiama(daDove);
             return esito;
+        }
+
+        EsitoColpo RiceviColpoDaDuello(bool contrattacco)
+        {
+            switch (Duellante.RiceviColpo(contrattacco))
+            {
+                case EsitoDuello.Parato:
+                    return EsitoColpo.Bloccato;
+                case EsitoDuello.Colpito:
+                    return EsitoColpo.Ferita;
+                case EsitoDuello.Abbattuto:
+                    Abbatti();
+                    return EsitoColpo.Abbattuta;
+                default:
+                    return EsitoColpo.Nessuno;
+            }
         }
 
         /// <summary>Fuori combattimento: ferma l'agente, spegne il collider e si disattiva (esce dalle guardie attive).</summary>

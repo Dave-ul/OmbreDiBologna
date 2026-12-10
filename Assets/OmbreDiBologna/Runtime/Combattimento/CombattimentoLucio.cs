@@ -301,7 +301,8 @@ namespace OmbreDiBologna
             for (var i = 0; i < attive.Count; i++)
             {
                 var guardia = attive[i];
-                if (guardia.Abbattuta || guardia.Afferrata) continue;
+                // Chi rifiuta l'attacco silenzioso (Ferracane) non si coglie alle spalle: niente sequenza, si va al duello.
+                if (guardia.Abbattuta || guardia.Afferrata || guardia.RifiutaFurtivo) continue;
                 vittime.Add(new VittimaFurtiva
                 {
                     Piedi = guardia.transform.position,

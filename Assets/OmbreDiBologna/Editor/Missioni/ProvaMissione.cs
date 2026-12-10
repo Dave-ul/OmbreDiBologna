@@ -286,6 +286,41 @@ namespace OmbreDiBologna.Editor
                 Durata = 120f,
                 Descrizione = "foto della missione 6: piazza con Bice e la statua, mercato, banco, Guarnaschi, canto, Nerina e dall'alto",
             },
+            [RitornoRocca] = new Prova
+            {
+                Durata = 240f,
+                Descrizione = "missione 7A: folla, capopopolo, duello di Ferracane con parate e contrattacchi, fuga e Nerina",
+            },
+            [RitornoFurtivoRifiutato] = new Prova
+            {
+                Durata = 90f,
+                Descrizione = "F alle spalle di Ferracane non lo abbatte; le guardie papali combattono davvero",
+            },
+            [RitornoSconfitta] = new Prova
+            {
+                Durata = 90f,
+                Descrizione = "Lucio fermo nel duello: le guardie lo abbattono e la missione fallisce per LucioSconfitto",
+            },
+            [RitornoStatua] = new Prova
+            {
+                Durata = 240f,
+                Descrizione = "missione 7B: piazza, dialogo e caduta della statua, salita sui ponteggi, Torrani, fuga e Nerina",
+            },
+            [RitornoSalvataggio] = new Prova
+            {
+                Durata = 200f,
+                Descrizione = "il salvataggio all'obiettivo dei ponteggi si riprende ricaricando la scena, poi la missione finisce",
+            },
+            [PassaggioRitorno] = new Prova
+            {
+                Durata = 520f,
+                Descrizione = "missione 6 riuscita: la scena ricaricata parte dalla 7A, che a sua volta passa alla 7B",
+            },
+            [RitornoFoto] = new Prova
+            {
+                Durata = 160f, FotoHud = true,
+                Descrizione = "foto della missione 7: rovine e folla, duello, piazza piena, statua che cade, ponteggi, cima, Nerina, dall'alto",
+            },
         };
 
         sealed class Sessione
@@ -424,6 +459,7 @@ namespace OmbreDiBologna.Editor
         static bool premiSalto;
         static bool premiAvanti;
         static bool premiAttacco;
+        static bool premiParata;
         static bool premiAccovacciata;
         static bool fotoDialoghi;
 
@@ -467,11 +503,20 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdTorrani}");
                 if (EUnPassaggioTorrani(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdGuasto)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdGuasto}");
-                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto &&
+                if (EUnaRitornoRocca(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdRitornoRocca)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoRocca}");
+                if (EUnaRitornoStatua(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdRitornoStatua)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoStatua}");
+                // Le prime due foto sono della rocca: la prova passa poi da sola alla 7B.
+                if (prova == RitornoFoto && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdRitornoRocca)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoRocca}");
+                if (EUnPassaggioRitorno(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdTorrani)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdTorrani}");
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto or RitornoFoto &&
                     string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
                 if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto ||
-                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova)) &&
+                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova)) &&
                     !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
@@ -479,7 +524,7 @@ namespace OmbreDiBologna.Editor
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
                 if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova) ||
-                    EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova))
+                    EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova))
                     EliminaSalvataggio();
                 ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
@@ -573,7 +618,9 @@ namespace OmbreDiBologna.Editor
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
             if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova) || EUnPassaggioTorrani(prova)) AzzeraGuasto();
-            if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova)) AzzeraTorrani();
+            if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) ||
+                EUnPassaggioRitorno(prova)) AzzeraTorrani();
+            if (EUnaRitorno(prova) || EUnPassaggioRitorno(prova)) AzzeraRitorno();
             NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
@@ -622,7 +669,8 @@ namespace OmbreDiBologna.Editor
             // Il Guasto deve leggere il proprio salvataggio (facoltativi compresi): scrive nella cartella dati della prova.
             // La missione 6 si salva come il Guasto: la prova del salvataggio e il passaggio leggono il file davvero.
             if (prova != Salvataggio && prova != Passaggio && !EUnaGuasto(prova) && !EUnaPassaggioGuasto(prova) &&
-                !EUnaTorrani(prova) && !EUnSalvataggioTorrani(prova) && !EUnPassaggioTorrani(prova))
+                !EUnaTorrani(prova) && !EUnSalvataggioTorrani(prova) && !EUnPassaggioTorrani(prova) &&
+                !EUnSalvataggioRitorno(prova))
                 gestore.UsaSalvataggio(new SalvataggioVuoto());
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
@@ -640,6 +688,7 @@ namespace OmbreDiBologna.Editor
             premiSalto = false;
             premiAvanti = false;
             premiAttacco = false;
+            premiParata = false;
             if (prova == Passaggio) s.FotoFatta = true;
             PreparaTastiera();
             if (Programmi[prova].FotoHud) ProvaGuardie.PreparaHudProva();
@@ -681,6 +730,13 @@ namespace OmbreDiBologna.Editor
             else if (prova == TorraniSalvataggio) EseguiTorraniSalvataggio(t, lucio, gestore);
             else if (prova == PassaggioTorrani) EseguiTorraniPassaggio(t, lucio, gestore);
             else if (prova == TorraniFoto) EseguiTorraniFoto(t, lucio, gestore);
+            else if (prova == RitornoRocca) EseguiRitornoRocca(t, lucio, gestore);
+            else if (prova == RitornoFurtivoRifiutato) EseguiRitornoFurtivoRifiutato(t, lucio, gestore);
+            else if (prova == RitornoSconfitta) EseguiRitornoSconfitta(t, lucio, gestore);
+            else if (prova == RitornoStatua) EseguiRitornoStatua(t, lucio, gestore);
+            else if (prova == RitornoSalvataggio) EseguiRitornoSalvataggio(t, lucio, gestore);
+            else if (prova == PassaggioRitorno) EseguiRitornoPassaggio(t, lucio, gestore);
+            else if (prova == RitornoFoto) EseguiRitornoFoto(t, lucio, gestore);
         }
 
         /// <summary>
@@ -1966,6 +2022,8 @@ namespace OmbreDiBologna.Editor
             if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova)) return FineGuasto(prova, t, gestore, out ok, out messaggio);
             if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova))
                 return FineTorrani(prova, t, gestore, out ok, out messaggio);
+            if (EUnaRitorno(prova) || EUnPassaggioRitorno(prova))
+                return FineRitorno(prova, t, gestore, out ok, out messaggio);
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";
@@ -2153,6 +2211,11 @@ namespace OmbreDiBologna.Editor
             {
                 tasti.Add(Key.F);
                 premiAttacco = false;
+            }
+            if (premiParata)
+            {
+                tasti.Add(Key.R);
+                premiParata = false;
             }
             if (premiAccovacciata)
             {

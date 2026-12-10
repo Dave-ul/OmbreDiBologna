@@ -21,6 +21,8 @@ namespace OmbreDiBologna
         public string IdBersaglio;
         [Tooltip("Metri in pianta. Non serve a Elimina e Ruba.")]
         [Min(0f)] public float Raggio;
+        [Tooltip("Per Raggiungi: quanto Lucio può stare sotto il bersaglio, in metri (0 = nessun controllo).")]
+        [Min(0f)] public float DislivelloMassimo;
         [Tooltip("Secondi da restare nel raggio, solo per Ascolta senza dialogo.")]
         [Min(0f)] public float Durata;
         [Tooltip("L'id del dialogo in Dati/Dialoghi: per Parla, e per l'Ascolta che finisce col dialogo.")]

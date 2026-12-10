@@ -131,6 +131,23 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Raggiungi_ConDislivelloMassimo_NonSiChiudeSottoIlBersaglio()
+        {
+            var obiettivo = Raggiungi(3f);
+            obiettivo.DislivelloMassimo = 1f;
+            var av = Avvio(obiettivo);
+            var bersaglio = new Vector3(0f, 15f, 0f);
+            var stato = Mondo(new Vector3(1f, 0f, 0f), bersaglio);
+
+            av.Aggiorna(Dt, stato);
+            Assert.AreEqual(StatoMissione.InCorso, av.Stato);
+
+            stato.PosizioneLucio = new Vector3(1f, 14.6f, 0f);
+            av.Aggiorna(Dt, stato);
+            Assert.AreEqual(StatoMissione.Riuscita, av.Stato);
+        }
+
+        [Test]
         public void Raggiungi_SenzaInseguitori_AspettaCheNonCiSianoPiu()
         {
             var obiettivo = Raggiungi(3f);

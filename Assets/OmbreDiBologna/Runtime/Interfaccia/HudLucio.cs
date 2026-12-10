@@ -109,6 +109,20 @@ namespace OmbreDiBologna
 
         public void NascondiMissione() => missioneVisibile = false;
 
+        /// <summary>Il testo scritto nel riquadro della missione: lo leggono le prove delle foto.</summary>
+        public string MissioneMostrata => $"{testoMissioneTitolo} / {testoMissioneObiettivo}";
+
+        /// <summary>Quello che le etichette del riquadro hanno davvero: per capire se il difetto è del disegno.</summary>
+        public string MissioneDisegnata =>
+            $"{missioneTitolo?.text} | {missioneObiettivo?.text} | {pannelloMissione?.resolvedStyle.display} | " +
+            $"opacità {missioneTitolo?.resolvedStyle.opacity}";
+
+        /// <summary>Riscrive subito il riquadro, senza aspettare il LateUpdate (cambio missione nelle prove).</summary>
+        public void RinfrescaMissione()
+        {
+            if (Prepara() && !Preriscalda()) AggiornaMissione();
+        }
+
         /// <summary>La riga dei facoltativi sotto l'obiettivo ("Salvati: 1/3"); testo vuoto la nasconde.</summary>
         public void ImpostaFacoltativi(string testo) => testoFacoltativi = testo ?? "";
 
@@ -218,7 +232,8 @@ namespace OmbreDiBologna
             if (--fotogrammiPreriscaldamento > 0) return true;
             foreach (var etichetta in daPreriscaldare)
             {
-                etichetta.style.opacity = StyleKeyword.Null;
+                // Esplicito: StyleKeyword.Null lasciava l'opacità a zero e il riquadro Missione restava vuoto.
+                etichetta.style.opacity = 1f;
                 etichetta.text = "";
             }
             return false;

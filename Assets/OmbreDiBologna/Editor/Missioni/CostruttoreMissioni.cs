@@ -16,6 +16,8 @@ namespace OmbreDiBologna.Editor
         public const string PercorsoIlLumeDellAsinelli = Cartella + "/IlLumeDellAsinelli.asset";
         public const string PercorsoIlGuasto = Cartella + "/IlGuasto.asset";
         public const string PercorsoIlBancoDiTorrani = Cartella + "/IlBancoDiTorrani.asset";
+        public const string PercorsoIlRitornoRocca = Cartella + "/IlRitornoRocca.asset";
+        public const string PercorsoIlRitornoStatua = Cartella + "/IlRitornoStatua.asset";
 
         [MenuItem("Ombre/Rigenera le missioni")]
         public static void Genera()
@@ -28,10 +30,13 @@ namespace OmbreDiBologna.Editor
             AssetGenerati.Salva(MissioniDelGioco.IlLumeDellAsinelli(), PercorsoIlLumeDellAsinelli);
             AssetGenerati.Salva(MissioniDelGioco.IlGuasto(), PercorsoIlGuasto);
             AssetGenerati.Salva(MissioniDelGioco.IlBancoDiTorrani(), PercorsoIlBancoDiTorrani);
+            AssetGenerati.Salva(MissioniDelGioco.IlRitornoRocca(), PercorsoIlRitornoRocca);
+            AssetGenerati.Salva(MissioniDelGioco.IlRitornoStatua(), PercorsoIlRitornoStatua);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"Missioni salvate: {PercorsoIlBando}, {PercorsoLaNotteDellaFuga}, {PercorsoLIngressoDelPapa}, " +
-                      $"{PercorsoIlLumeDellAsinelli}, {PercorsoIlGuasto}, {PercorsoIlBancoDiTorrani}");
+                      $"{PercorsoIlLumeDellAsinelli}, {PercorsoIlGuasto}, {PercorsoIlBancoDiTorrani}, " +
+                      $"{PercorsoIlRitornoRocca}, {PercorsoIlRitornoStatua}");
         }
 
         public static void DaRigaDiComando() => Genera();

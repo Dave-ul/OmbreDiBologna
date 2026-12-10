@@ -30,6 +30,7 @@ MonoBehaviour:
     Descrizione: Parla con Bice davanti a San Petronio
     IdBersaglio: bice
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: bice-lettere
     TempoLimite: 0
@@ -45,6 +46,7 @@ MonoBehaviour:
     Descrizione: Raggiungi la folla del Mercato di Mezzo
     IdBersaglio: mercato-di-mezzo
     Raggio: 8
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -60,6 +62,7 @@ MonoBehaviour:
     Descrizione: Ruba le lettere dal banco di messer Ludovico Torrani
     IdBersaglio: lettere-torrani
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -75,6 +78,7 @@ MonoBehaviour:
     Descrizione: Porta le lettere a Bice
     IdBersaglio: bice
     Raggio: 4
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -90,6 +94,7 @@ MonoBehaviour:
     Descrizione: Ascolta il canto di Bice in piazza
     IdBersaglio: canto-di-bice
     Raggio: 6
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: bice-canto
     TempoLimite: 0
@@ -105,6 +110,7 @@ MonoBehaviour:
     Descrizione: Parla con Nerina sul tetto
     IdBersaglio: nerina
     Raggio: 3
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: nerina-torrani
     TempoLimite: 0
@@ -121,6 +127,7 @@ MonoBehaviour:
     Descrizione: Elimina ser Anselmo Guarnaschi, che prende nota di chi compra
     IdBersaglio: ser-anselmo-guarnaschi
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0

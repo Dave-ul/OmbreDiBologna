@@ -113,7 +113,10 @@ namespace OmbreDiBologna
             switch (obiettivo.Tipo)
             {
                 case TipoObiettivo.Raggiungi:
-                    return (!obiettivo.SenzaInseguitori || mondo.GuardieInseguono <= 0) &&
+                    // Il bersaglio in cima a una torre non si raggiunge restando in strada sotto di esso.
+                    var inQuota = obiettivo.DislivelloMassimo <= 0f ||
+                                  mondo.PosizioneLucio.y >= mondo.PosizioneBersaglio.y - obiettivo.DislivelloMassimo;
+                    return inQuota && (!obiettivo.SenzaInseguitori || mondo.GuardieInseguono <= 0) &&
                            DistanzaInPianta(mondo.PosizioneLucio, mondo.PosizioneBersaglio) <= obiettivo.Raggio;
 
                 case TipoObiettivo.Ascolta:

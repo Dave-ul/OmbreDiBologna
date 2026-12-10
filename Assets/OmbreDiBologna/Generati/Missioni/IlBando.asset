@@ -30,6 +30,7 @@ MonoBehaviour:
     Descrizione: Raggiungi i bandi affissi sotto i portici di Piazza Maggiore
     IdBersaglio: bandi-piazza-maggiore
     Raggio: 6
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -45,6 +46,7 @@ MonoBehaviour:
     Descrizione: Ascolta chi affigge i bandi e chi prende i nomi
     IdBersaglio: bandi-piazza-maggiore
     Raggio: 5
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: bando
     TempoLimite: 0
@@ -60,6 +62,7 @@ MonoBehaviour:
     Descrizione: Segui ser Anselmo Guarnaschi senza farti vedere
     IdBersaglio: ser-anselmo-guarnaschi
     Raggio: 20
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -75,6 +78,7 @@ MonoBehaviour:
     Descrizione: Fuggi sui tetti fino ai tetti dei tintori
     IdBersaglio: tetti-dei-tintori
     Raggio: 8
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -90,6 +94,7 @@ MonoBehaviour:
     Descrizione: Raggiungi Nerina
     IdBersaglio: nerina
     Raggio: 2.5
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -105,6 +110,7 @@ MonoBehaviour:
     Descrizione: Parla con Nerina
     IdBersaglio: nerina
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: nerina
     TempoLimite: 0

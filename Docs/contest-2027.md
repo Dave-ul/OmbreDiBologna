@@ -207,3 +207,21 @@ degli shader nascosti di URP. Le missioni 2-5 misurate subito dopo hanno dato 1 
 non era in primo piano, quindi è il rallentamento del browser e non il gioco. Heap wasm 590,9 MB in tutte e cinque. Restano da
 rifare con la finestra in primo piano gli fps delle missioni 1-5. Lo ZIP cresce di 1 MB rispetto al 5.8 (dati della scena): restano
 7,7 MB per le missioni 7 ed epilogo.
+
+### Build Web dopo il 5.10 (10 dicembre 2026)
+
+Con la missione 7 (rocca di Galliera, ponteggi di San Petronio, duello di Ferracane, caduta della statua) la build sforava il
+tetto: la prima, con 80 figure ferme alla rocca e 100 in piazza, faceva uno ZIP di 100.396.606 byte (100,4 MB). Ridotte le
+figure di `ConfigRitorno` a 48 e 60 e ricostruite le scene, la build torna sotto:
+
+| | dopo il 5.10 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 97.436.939 byte (97,4 MB) | 100 MB, sotto |
+| `Web.data.unityweb` | 82.514.225 byte (82,5 MB) | |
+| `Web.wasm.unityweb` | 15.747.398 byte (15,7 MB) | |
+| `Web.framework.js.unityweb` | 92.637 byte | |
+
+La differenza con il 5.9 (92,3 MB) sono le due scene della missione 7, le due NavMesh e le mesh unite delle folle ferme: sono
+quelle che pesavano di più, e dimezzare le figure (da 180 a 108 in tutto) ha portato lo ZIP sotto il tetto con circa 2,6 MB di
+margine. Heap, fps e console delle missioni 1-7 restano da misurare nel browser con l'utente presente e la finestra in primo
+piano, come dopo il 5.9: i numeri del 5.6 valgono ancora come tetti.

@@ -251,6 +251,7 @@ namespace OmbreDiBologna.Tests
                     MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga,
                     MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
                     MissioniDelGioco.IdIlGuasto, MissioniDelGioco.IdIlBancoDiTorrani,
+                    MissioniDelGioco.IdIlRitornoRocca, MissioniDelGioco.IdIlRitornoStatua,
                 },
                 MissioniDelGioco.Ordine.ToArray());
 
@@ -259,7 +260,9 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(MissioniDelGioco.IdIlLumeDellAsinelli, MissioniDelGioco.Successiva(MissioniDelGioco.IdLIngressoDelPapa));
             Assert.AreEqual(MissioniDelGioco.IdIlGuasto, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlLumeDellAsinelli));
             Assert.AreEqual(MissioniDelGioco.IdIlBancoDiTorrani, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlGuasto));
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBancoDiTorrani), "dopo l'ultima non c'è nulla");
+            Assert.AreEqual(MissioniDelGioco.IdIlRitornoRocca, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBancoDiTorrani));
+            Assert.AreEqual(MissioniDelGioco.IdIlRitornoStatua, MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoRocca));
+            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoStatua), "dopo l'ultima non c'è nulla");
             Assert.IsNull(MissioniDelGioco.Successiva("missione-inventata"));
         }
 

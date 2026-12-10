@@ -252,9 +252,73 @@ namespace OmbreDiBologna.Editor
                 ostacoliGuardie, archivio, out var radiceTorrani);
             radiceTorrani.gameObject.SetActive(false);
             var imbardataTorrani = ImbardataVerso(postiTorrani.PartenzaLucio, postiTorrani.Banco);
-            CreaAvvioMissione(radiceComune, lucio, pianoMissione.PartenzaLucio, postiFuga.PartenzaLucio, postiIngresso.PartenzaLucio,
-                imbardataIngresso, postiAsinelli.PartenzaLucio, imbardataAsinelli, postiGuasto.PartenzaLucio, imbardataGuasto,
-                postiTorrani.PartenzaLucio, imbardataTorrani, configMissioni);
+
+            // Le due parti del ritorno (missione 7): la NavMesh del banco ricarica gli asset, si rileggono qui.
+            citta = altezze.Citta();
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configFolla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            configLuoghi = AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi");
+            var configRitorno = AssetGenerati.Configurazione<ConfigRitorno>("ConfigRitorno");
+            materiali = new MaterialiCitta(citta);
+            var rocca = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "Rocca di Galliera")
+                        ?? throw new InvalidOperationException("Bologna 1506: manca la Rocca di Galliera fra i luoghi.");
+            var postiRocca = PianoMissioneRitorno.CalcolaRocca(rocca.Impronta, disposta, citta, configRitorno);
+            var missioneRocca = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlRitornoRocca)
+                                ?? throw new InvalidOperationException(
+                                    $"Manca l'asset {CostruttoreMissioni.PercorsoIlRitornoRocca}.");
+            var resocontoRocca = MissioneRitornoRocca.Costruisci(radiceComune, postiRocca, rocca.Impronta, missioneRocca, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
+                configFolla, configRitorno, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, archivio, out var radiceRocca);
+            radiceRocca.gameObject.SetActive(false);
+            var imbardataRocca = ImbardataVerso(postiRocca.PartenzaLucio, postiRocca.Folla);
+
+            // La NavMesh della rocca ricarica gli asset: si rileggono per la statua.
+            citta = altezze.Citta();
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configNotorieta = AssetGenerati.Configurazione<ConfigNotorieta>("ConfigNotorieta");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            guardie = AssetGenerati.Configurazione<ConfigGuardie>("ConfigGuardie");
+            configCombattimento = AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento");
+            configFolla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            configLuoghi = AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi");
+            configRitorno = AssetGenerati.Configurazione<ConfigRitorno>("ConfigRitorno");
+            materiali = new MaterialiCitta(citta);
+            var postiStatua = PianoMissioneRitorno.CalcolaStatua(sanPetronio.Impronta, pianta, disposta, citta, configRitorno,
+                configLuoghi.QuotaStatua, configLuoghi.AltezzaStatua);
+            var missioneStatua = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlRitornoStatua)
+                                 ?? throw new InvalidOperationException(
+                                     $"Manca l'asset {CostruttoreMissioni.PercorsoIlRitornoStatua}.");
+            var resocontoStatua = MissioneRitornoStatua.Costruisci(radiceComune, postiStatua, sanPetronio.Impronta, missioneStatua,
+                lucio, hud, lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie,
+                configCombattimento, configFolla, configRitorno, configLuoghi, materiali, livelloGuardie, livelloFolla,
+                ostacoliGuardie, archivio, out var radiceStatua);
+            radiceStatua.gameObject.SetActive(false);
+            var imbardataStatua = ImbardataVerso(postiStatua.PartenzaLucio, postiStatua.PiazzaPiena);
+
+            var allestimenti = new List<AllestimentoMissione>
+            {
+                Allestimento(CostruttoreMissioni.PercorsoIlBando, radiceComune.Find("Missione: Il bando"),
+                    pianoMissione.PartenzaLucio, lucio != null ? lucio.transform.eulerAngles.y : 0f),
+                Allestimento(CostruttoreMissioni.PercorsoLaNotteDellaFuga, radiceComune.Find("Missione: La notte della fuga"),
+                    postiFuga.PartenzaLucio, 0f),
+                Allestimento(CostruttoreMissioni.PercorsoLIngressoDelPapa, radiceComune.Find("Missione: L'ingresso del papa"),
+                    postiIngresso.PartenzaLucio, imbardataIngresso),
+                Allestimento(CostruttoreMissioni.PercorsoIlLumeDellAsinelli, radiceComune.Find("Missione: Il lume dell'Asinelli"),
+                    postiAsinelli.PartenzaLucio, imbardataAsinelli),
+                Allestimento(CostruttoreMissioni.PercorsoIlGuasto, radiceComune.Find("Missione: Il Guasto"),
+                    postiGuasto.PartenzaLucio, imbardataGuasto),
+                Allestimento(CostruttoreMissioni.PercorsoIlBancoDiTorrani, radiceComune.Find("Missione: Il banco di Torrani"),
+                    postiTorrani.PartenzaLucio, imbardataTorrani),
+                Allestimento(CostruttoreMissioni.PercorsoIlRitornoRocca, radiceComune.Find("Missione: Il ritorno, la rocca"),
+                    postiRocca.PartenzaLucio, imbardataRocca),
+                Allestimento(CostruttoreMissioni.PercorsoIlRitornoStatua, radiceComune.Find("Missione: Il ritorno, la statua"),
+                    postiStatua.PartenzaLucio, imbardataStatua),
+            };
+            CreaAvvioMissione(radiceComune, lucio, allestimenti, configMissioni, pianoMissione.PartenzaLucio);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
             // Una scena additiva nuova si crea solo con le altre già salvate su disco.
@@ -267,7 +331,8 @@ namespace OmbreDiBologna.Editor
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Altezze: " + resocontoAltezze + ". Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
-                   ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani + ".";
+                   ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani +
+                   ". Ritorno A: " + resocontoRocca + ". Ritorno B: " + resocontoStatua + ".";
         }
 
         /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>
@@ -410,60 +475,26 @@ namespace OmbreDiBologna.Editor
             return migliore;
         }
 
-        static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, Vector3 partenzaBando, Vector3 partenzaFuga,
-            Vector3 partenzaIngresso, float imbardataIngresso, Vector3 partenzaAsinelli, float imbardataAsinelli,
-            Vector3 partenzaGuasto, float imbardataGuasto, Vector3 partenzaTorrani, float imbardataTorrani,
-            ConfigMissioni config)
+        static void CreaAvvioMissione(Transform radice, ControlloreLucio lucio, List<AllestimentoMissione> allestimenti,
+            ConfigMissioni config, Vector3 partenzaBando)
         {
-            var bando = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBando)
-                        ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBando}.");
-            var fuga = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLaNotteDellaFuga)
-                       ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLaNotteDellaFuga}.");
-            var ingresso = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoLIngressoDelPapa)
-                           ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
-            var asinelli = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlLumeDellAsinelli)
-                           ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlLumeDellAsinelli}.");
-            var guasto = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlGuasto)
-                         ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlGuasto}.");
-            var torrani = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoIlBancoDiTorrani)
-                          ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoIlBancoDiTorrani}.");
             var go = new GameObject("Avvio missione");
             go.transform.SetParent(radice, false);
             var avvio = go.AddComponent<AvvioMissione>();
-            avvio.Imposta(new[]
-            {
-                new AllestimentoMissione
-                {
-                    Missione = bando, Radice = radice.Find("Missione: Il bando"), Partenza = partenzaBando,
-                    Imbardata = lucio != null ? lucio.transform.eulerAngles.y : 0f,
-                },
-                new AllestimentoMissione
-                {
-                    Missione = fuga, Radice = radice.Find("Missione: La notte della fuga"), Partenza = partenzaFuga, Imbardata = 0f,
-                },
-                new AllestimentoMissione
-                {
-                    Missione = ingresso, Radice = radice.Find("Missione: L'ingresso del papa"), Partenza = partenzaIngresso,
-                    Imbardata = imbardataIngresso,
-                },
-                new AllestimentoMissione
-                {
-                    Missione = asinelli, Radice = radice.Find("Missione: Il lume dell'Asinelli"), Partenza = partenzaAsinelli,
-                    Imbardata = imbardataAsinelli,
-                },
-                new AllestimentoMissione
-                {
-                    Missione = guasto, Radice = radice.Find("Missione: Il Guasto"), Partenza = partenzaGuasto,
-                    Imbardata = imbardataGuasto,
-                },
-                new AllestimentoMissione
-                {
-                    Missione = torrani, Radice = radice.Find("Missione: Il banco di Torrani"), Partenza = partenzaTorrani,
-                    Imbardata = imbardataTorrani,
-                },
-            }, config);
+            avvio.Imposta(allestimenti, config);
             if (lucio != null) avvio.transform.position = partenzaBando;
         }
+
+        /// <summary>Un allestimento: l'asset della missione, la sua radice in scena, dove parte Lucio e con che imbardata.</summary>
+        static AllestimentoMissione Allestimento(string percorso, Transform radice, Vector3 partenza, float imbardata) =>
+            new()
+            {
+                Missione = AssetDatabase.LoadAssetAtPath<Missione>(percorso) ??
+                           throw new InvalidOperationException($"Manca l'asset {percorso}."),
+                Radice = radice,
+                Partenza = partenza,
+                Imbardata = imbardata,
+            };
 
         /// <summary>L'imbardata in gradi (0 = +z) da un punto verso un altro, in pianta.</summary>
         static float ImbardataVerso(Vector3 da, Vector3 a) => Mathf.Atan2(a.x - da.x, a.z - da.z) * Mathf.Rad2Deg;

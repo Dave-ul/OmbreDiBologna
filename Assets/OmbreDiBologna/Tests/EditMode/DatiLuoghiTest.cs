@@ -141,7 +141,7 @@ namespace OmbreDiBologna.Tests
         {
             for (var m = 1; m <= 5; m++) Assert.IsFalse(Attiva("San Petronio", "Statua di Giulio II", m), $"missione {m}");
             Assert.IsTrue(Attiva("San Petronio", "Statua di Giulio II", 6));
-            Assert.IsTrue(Attiva("San Petronio", "Statua di Giulio II", 7), "il 23 maggio 1511 la statua è ancora su");
+            Assert.IsTrue(Attiva("San Petronio", "Statua di Giulio II", 7), "il 27 maggio 1511 la statua è ancora su: la tireranno giù a dicembre");
             Assert.IsFalse(Attiva("San Petronio", "Statua di Giulio II", 0));
             Assert.IsFalse(Attiva("San Petronio", "Sant'Ambrogio", 5));
             Assert.IsTrue(Attiva("San Petronio", "Sant'Ambrogio", 6));
@@ -151,8 +151,9 @@ namespace OmbreDiBologna.Tests
         public void LaRocca_DalLumeDellAsinelli_DistruttaNelRitorno()
         {
             for (var m = 1; m <= 3; m++) Assert.IsFalse(Attiva("Rocca di Galliera", "Rocca", m), $"missione {m}");
-            for (var m = 4; m <= 7; m++) Assert.IsTrue(Attiva("Rocca di Galliera", "Rocca", m), $"missione {m}");
-            Assert.IsFalse(Attiva("Rocca di Galliera", "Rovine", 7), "il 23 maggio la rocca è ancora in piedi");
+            for (var m = 4; m <= 6; m++) Assert.IsTrue(Attiva("Rocca di Galliera", "Rocca", m), $"missione {m}");
+            Assert.IsFalse(Attiva("Rocca di Galliera", "Rocca", 7), "il 27 maggio 1511 la folla l'ha già abbattuta");
+            Assert.IsTrue(Attiva("Rocca di Galliera", "Rovine", 7), "la prima parte del ritorno si gioca tra le rovine");
             Assert.IsTrue(Attiva("Rocca di Galliera", "Rovine", 0));
         }
     }

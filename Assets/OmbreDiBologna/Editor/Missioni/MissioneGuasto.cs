@@ -73,6 +73,9 @@ namespace OmbreDiBologna.Editor
             var caccia = new GameObject("Caccia comune");
             caccia.transform.SetParent(radiceMissione, false);
             caccia.AddComponent<GestoreCaccia>().Imposta(configNotorieta, notorieta);
+            // In Bologna le guardie combattono davvero: senza i turni restano a DistanzaAttesa e non attaccano mai.
+            Gruppo("Combattimento", radiceMissione).gameObject.AddComponent<GestoreCombattimento>()
+                .Imposta(combattimento);
             var gestore = radiceMissione.gameObject.AddComponent<GestoreMissione>();
             gestore.Imposta(missione, config, lucio, notorieta, caccia.GetComponent<GestoreCaccia>(), hud);
             gestore.UsaConfigAttrezzi(attrezzi);

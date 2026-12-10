@@ -674,6 +674,31 @@ chiude i conti con Torrani sui ponteggi di San Petronio, scalabili. Torrani ha g
 `-prova ritorno-*`.
 ```
 
+Fatto il 10 dicembre 2026: la missione 7 in due parti salvate a parte, `MissioniDelGioco.IlRitornoRocca` (`il-ritorno-rocca`,
+27 maggio 1511, pomeriggio, ore 15) e `IlRitornoStatua` (`il-ritorno-statua`, 30 dicembre 1511, ore 13), in
+`MissioniDelGioco.Ritorno.cs`. Parte A, cinque obiettivi: la folla ai ruderi della rocca di Galliera (Raggiungi, 10 m),
+l'ascolto del capopopolo (`ritorno-rocca`), il duello di Ferracane (Elimina), la fuga e Nerina (`nerina-ritorno-rocca`). Il
+duello è `RegoleDuello`: Ferracane para ogni colpo semplice fuori dall'apertura e si sbilancia solo quando Lucio gli para un
+colpo, restando scoperto `AperturaDuellante` secondi; servono `ContrattacchiPerVincerlo` contrattacchi per abbatterlo. In scena
+`DuellanteFerracane` è una `Guardia` dietro l'interfaccia `IDuellante` (che la guardia consulta al posto delle sue regole: colpo,
+parata, furtivo rifiutato) e lo provoca quando Lucio gli arriva vicino. Parte B, sei obiettivi: la piazza piena davanti a San
+Petronio, la caduta della statua (`caduta-statua`), la salita sui ponteggi, Torrani (Elimina), la fuga e Nerina
+(`nerina-ritorno-statua`). `CadutaStatua` oscilla, si stacca dalla facciata, scende ruotando e dà `Impatto` una volta sola;
+`StatuaCheCade` la posa in scena con la base sulla facciata e il punto a terra, e la polvere all'impatto. `PonteggiSanPetronio`
+calcola pianerottoli a passi non più alti di `PassoPonteggi`, traverse a metà dove il salto non arriverebbe e appigli sul bordo
+esterno delle assi, con solo quello in cima dotato di sommità; `MissioneRitornoStatua` li monta con pali, assi e Torrani in cima.
+`GestoreCombattimento` ora sta in tutte le missioni (prima solo nella piazza di prova), così in Bologna le guardie in caccia
+attaccano davvero; `ObiettivoMissione.DislivelloMassimo` limita il `Raggiungi` anche in quota, perché senza quello l'obiettivo dei
+ponteggi si chiudeva già da terra. Prove del passo C tutte verdi: `ritorno-rocca`, `ritorno-furtivo-rifiutato`,
+`ritorno-sconfitta`, `ritorno-statua`, `ritorno-salvataggio`, `passaggio-ritorno` e `ritorno-foto` (8/8 in
+`/tmp/claude-1000/foto-ritorno`); 1559 test EditMode verdi. Rifatte il 10 dicembre le prove complete delle missioni 1-4 dopo le
+modifiche a `GestoreCombattimento`, al `Raggiungi` e a `CombattimentoLucio`: `missione-bando`, `fuga-furtiva`, `papa-furtiva` e
+`asinelli-furtiva`, tutte `ESITO ok`. Build Web rifatta dopo aver ridotto le figure ferme di `ConfigRitorno` (48 alla rocca,
+60 in piazza: la prima build era 100,4 MB, sopra il tetto): ZIP 97,4 MB (97.436.939 byte), sotto il tetto di 100 MB; dopo la
+riduzione `ritorno-rocca` e `ritorno-statua` sono state rifatte, ancora `ESITO ok`. Limiti
+noti: personaggi a capsule fino alla fase 7, la statua attraversa i ponteggi mentre cade, la foto `06` chiude l'obiettivo dei
+ponteggi appena arrivati in cima, la misura nel browser resta da fare con l'utente presente.
+
 ### 5.11 Conto di Nerina ed epilogo
 ```
 Il conto di Nerina: ogni missione ha almeno un momento "solo il bersaglio o anche la gente attorno" (ostaggio,

@@ -25,7 +25,7 @@ namespace OmbreDiBologna
         /// <summary>
         /// Dove il design dà solo il mese o la stagione il giorno è scelto qui: il bando dopo la bolla del 10-11 ottobre, il lume
         /// a metà inverno, il Guasto al 3 maggio (prima data della demolizione), il banco di Torrani a metà 1510, il ritorno
-        /// al 23 maggio 1511, l'epilogo al 13 giugno 1512.
+        /// al 27 maggio 1511 (la prima parte, la rocca di Galliera), l'epilogo al 13 giugno 1512.
         /// </summary>
         public static readonly IReadOnlyList<Missione> Tutte = new[]
         {
@@ -35,7 +35,7 @@ namespace OmbreDiBologna
             new Missione(4, "Il lume dell'Asinelli", new DataStorica(1507, 1, 15)),
             new Missione(5, "Il Guasto", new DataStorica(1507, 5, 3)),
             new Missione(6, "Il banco di Torrani", new DataStorica(1510, 6, 15)),
-            new Missione(7, "Il ritorno", new DataStorica(1511, 5, 23)),
+            new Missione(7, "Il ritorno", new DataStorica(1511, 5, 27)),
             new Missione(NumeroEpilogo, "Epilogo", new DataStorica(1512, 6, 13)),
         };
 

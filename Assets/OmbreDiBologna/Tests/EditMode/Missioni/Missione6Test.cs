@@ -66,13 +66,20 @@ namespace OmbreDiBologna.Tests
                     MissioniDelGioco.IdIlBando, MissioniDelGioco.IdLaNotteDellaFuga,
                     MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
                     MissioniDelGioco.IdIlGuasto, MissioniDelGioco.IdIlBancoDiTorrani,
+                    MissioniDelGioco.IdIlRitornoRocca, MissioniDelGioco.IdIlRitornoStatua,
                 },
                 MissioniDelGioco.Ordine.ToArray());
             Assert.AreEqual(MissioniDelGioco.IdIlBancoDiTorrani,
                 MissioniDelGioco.Successiva(MissioniDelGioco.IdIlGuasto),
                 "dal guasto si passa al banco di Torrani");
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBancoDiTorrani),
-                "dopo il banco di Torrani non c'è ancora nulla");
+            Assert.AreEqual(MissioniDelGioco.IdIlRitornoRocca,
+                MissioniDelGioco.Successiva(MissioniDelGioco.IdIlBancoDiTorrani),
+                "dal banco di Torrani si passa al ritorno: la rocca");
+            Assert.AreEqual(MissioniDelGioco.IdIlRitornoStatua,
+                MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoRocca),
+                "poi la statua");
+            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoStatua),
+                "la seconda parte chiude l'ordine fino al 5.11");
 
             var missione = MissioniDelGioco.PerId(MissioniDelGioco.IdIlBancoDiTorrani);
             try

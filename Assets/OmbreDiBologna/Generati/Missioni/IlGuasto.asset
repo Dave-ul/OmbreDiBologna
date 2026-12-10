@@ -30,6 +30,7 @@ MonoBehaviour:
     Descrizione: Raggiungi la folla in Strada San Donato, davanti al palazzo
     IdBersaglio: folla-san-donato
     Raggio: 10
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -45,6 +46,7 @@ MonoBehaviour:
     Descrizione: Ascolta Ercole Marescotti che arringa la folla
     IdBersaglio: ercole-marescotti
     Raggio: 8
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: marescotti
     TempoLimite: 0
@@ -60,6 +62,7 @@ MonoBehaviour:
     Descrizione: Raggiungi il cortile del palazzo
     IdBersaglio: cortile-bentivoglio
     Raggio: 15
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -75,6 +78,7 @@ MonoBehaviour:
     Descrizione: "Salva ci\xF2 che puoi: raggiungi l'uscita sui tetti"
     IdBersaglio: uscita-sui-tetti
     Raggio: 6
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 150
@@ -90,6 +94,7 @@ MonoBehaviour:
     Descrizione: "Fuggi sui tetti con la notoriet\xE0 al massimo"
     IdBersaglio: punto-di-fuga-guasto
     Raggio: 8
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -105,6 +110,7 @@ MonoBehaviour:
     Descrizione: Parla con Nerina di quello che hai salvato
     IdBersaglio: nerina
     Raggio: 3
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: nerina-guasto
     TempoLimite: 0
@@ -121,6 +127,7 @@ MonoBehaviour:
     Descrizione: Prendi il reliquiario dall'altare della cappella
     IdBersaglio: reliquiario-della-cappella
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -136,6 +143,7 @@ MonoBehaviour:
     Descrizione: Raggiungi la serva e liberala
     IdBersaglio: serva-del-palazzo
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0
@@ -151,6 +159,7 @@ MonoBehaviour:
     Descrizione: Prendi le carte dal forziere dello studio
     IdBersaglio: carte-dello-studio
     Raggio: 0
+    DislivelloMassimo: 0
     Durata: 0
     IdDialogo: 
     TempoLimite: 0

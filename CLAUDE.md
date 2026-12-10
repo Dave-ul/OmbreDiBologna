@@ -409,6 +409,27 @@ tutte `ESITO ok`. Prove 5.9: `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batch
 il-guasto -cartella-dati <temp> -uscita <file>`; `-prova torrani-foto -missione il-banco-di-torrani -cartella-dati <temp>
 -foto /tmp/claude-1000/foto-torrani -uscita <file>` (sette foto, `01-piazza-bice` ... `07-dallalto`).
 
+Missione 7 (prompt 5.10): "Il ritorno" in due parti salvate a parte, `MissioniDelGioco.IlRitornoRocca` (`il-ritorno-rocca`,
+27 maggio 1511, ore 15) e `IlRitornoStatua` (`il-ritorno-statua`, 30 dicembre 1511, ore 13), in `MissioniDelGioco.Ritorno.cs`.
+Parte A: folla ai ruderi della rocca di Galliera, capopopolo (`ritorno-rocca`), duello di Ferracane, fuga e Nerina
+(`nerina-ritorno-rocca`); parte B: piazza piena, caduta della statua (`caduta-statua`), ponteggi, Torrani, fuga e Nerina
+(`nerina-ritorno-statua`). `RegoleDuello` è il duello puro (Ferracane para tutto fuori dall'apertura, si sbilancia quando Lucio
+gli para un colpo per `AperturaDuellante`, cade dopo `ContrattacchiPerVincerlo` contrattacchi, rifiuta il furtivo); in scena
+`DuellanteFerracane` è una `Guardia` dietro `IDuellante`, che la guardia consulta al posto delle sue regole. `CadutaStatua`
+oscilla, si stacca, scende ruotando e dà `Impatto` una volta sola; `StatuaCheCade` la posa e fa la polvere. `PonteggiSanPetronio`
+dà pianerottoli a passi non più alti di `PassoPonteggi`, traverse a metà dove il salto non arriverebbe e appigli sul bordo esterno
+delle assi, con la sommità solo in cima. `MissioneRitornoRocca`/`MissioneRitornoStatua` (pezzi comuni in `MissioniRitorno`) li
+montano con le NavMesh `Bologna1506_RitornoRocca` e `Bologna1506_RitornoStatua`; li chiama `CostruttoreBologna`. `GestoreCombattimento`
+ora sta in tutte le missioni, non solo nella piazza. Trappole: senza `ObiettivoMissione.DislivelloMassimo` il `Raggiungi` dei
+ponteggi si chiudeva già da terra; l'appiglio in cima sta sul bordo dell'asse, non al centro; le foto delle prove vanno scattate
+prima della caduta della statua, e la `06` chiude l'obiettivo dei ponteggi appena arrivati in cima. Prove 5.10:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova ritorno-rocca|ritorno-furtivo-rifiutato|ritorno-sconfitta
+-missione il-ritorno-rocca -cartella-dati <temp> -uscita <file>`; `-prova ritorno-statua|ritorno-salvataggio -missione
+il-ritorno-statua -cartella-dati <temp> -uscita <file>`; `-prova passaggio-ritorno -missione il-banco-di-torrani -cartella-dati
+<temp> -uscita <file>` (6 → 7A → 7B); `-prova ritorno-foto -missione il-ritorno-rocca -cartella-dati <temp> -foto
+/tmp/claude-1000/foto-ritorno -uscita <file>` (otto foto, le prime due della rocca, poi passa da sola alla 7B).
+
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
 manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice

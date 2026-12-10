@@ -9,7 +9,7 @@ namespace OmbreDiBologna
     /// stringhe chiare, gli stessi che userà il builder. <see cref="Ordine"/>, <see cref="PerId"/> e <see cref="Successiva"/> sono
     /// l'unico punto da cui si sceglie la missione all'avvio e si passa alla successiva.
     /// </summary>
-    public static class MissioniDelGioco
+    public static partial class MissioniDelGioco
     {
         public const string IdIlBando = "il-bando";
         public const string IdLaNotteDellaFuga = "la-notte-della-fuga";
@@ -17,6 +17,8 @@ namespace OmbreDiBologna
         public const string IdIlLumeDellAsinelli = "il-lume-dell-asinelli";
         public const string IdIlGuasto = "il-guasto";
         public const string IdIlBancoDiTorrani = "il-banco-di-torrani";
+        public const string IdIlRitornoRocca = "il-ritorno-rocca";
+        public const string IdIlRitornoStatua = "il-ritorno-statua";
 
         public const string PiazzaMaggiore = "piazza-maggiore";
         public const string BandiPiazzaMaggiore = "bandi-piazza-maggiore";
@@ -71,6 +73,20 @@ namespace OmbreDiBologna
         public const string LettereTorrani = "lettere-torrani";
         public const string Torrani = "messer-ludovico-torrani";
 
+        /// <summary>Luoghi e persone della missione 7, parte A "Il ritorno: la rocca" (27 maggio 1511, rocca di Galliera).</summary>
+        public const string FollaAllaRocca = "folla-alla-rocca";
+        public const string CapopopoloRocca = "capopopolo-della-rocca";
+        public const string Ferracane = "ferracane";
+        public const string PuntoFugaRocca = "punto-di-fuga-rocca";
+
+        /// <summary>Luoghi e persone della missione 7, parte B "Il ritorno: la statua" (30 dicembre 1511, San Petronio).</summary>
+        public const string PiazzaPiena = "piazza-piena";
+        public const string CadutaDellaStatua = "caduta-della-statua";
+        public const string CimaDeiPonteggi = "cima-dei-ponteggi";
+        /// <summary>Torrani sui ponteggi: l'id chiesto dal prompt per la seconda parte, diverso da quello del suo banco.</summary>
+        public const string TorraniDeiPonteggi = "torrani";
+        public const string PuntoFugaStatua = "punto-di-fuga-statua";
+
         /// <summary>I dialoghi in Dati/Dialoghi, col nome del file.</summary>
         public const string DialogoBando = "bando";
         public const string DialogoNerina = "nerina";
@@ -87,11 +103,16 @@ namespace OmbreDiBologna
         public const string DialogoBiceLettere = "bice-lettere";
         public const string DialogoBiceCanto = "bice-canto";
         public const string DialogoNerinaTorrani = "nerina-torrani";
+        public const string DialogoRitornoRocca = "ritorno-rocca";
+        public const string DialogoNerinaRitornoRocca = "nerina-ritorno-rocca";
+        public const string DialogoCadutaStatua = "caduta-statua";
+        public const string DialogoNerinaRitornoStatua = "nerina-ritorno-statua";
 
         /// <summary>L'ordine di gioco delle missioni: la successiva di ciascuna è quella dopo, null per l'ultima.</summary>
         public static readonly IReadOnlyList<string> Ordine = new[]
         {
             IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli, IdIlGuasto, IdIlBancoDiTorrani,
+            IdIlRitornoRocca, IdIlRitornoStatua,
         };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
@@ -103,6 +124,8 @@ namespace OmbreDiBologna
             IdIlLumeDellAsinelli => IlLumeDellAsinelli(),
             IdIlGuasto => IlGuasto(),
             IdIlBancoDiTorrani => IlBancoDiTorrani(),
+            IdIlRitornoRocca => IlRitornoRocca(),
+            IdIlRitornoStatua => IlRitornoStatua(),
             _ => null,
         };
 

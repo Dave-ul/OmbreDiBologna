@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1378086b0c7b4a36f84cd50abef40d1c, type: 3}
+  m_Name: ConfigRitorno
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigRitorno
+  SaluteDuellante: 120
+  ContrattacchiPerVincerlo: 3
+  AperturaDuellante: 1.2
+  OscillazioneStatua: 2.5
+  CadutaStatua: 1.8
+  AmpiezzaOscillazione: 3
+  DistanzaFollaDaiRuderi: 12
+  DistanzaPartenzaDaiRuderi: 22
+  ScostamentoPartenza: 4
+  ScostamentoFerracane: 5
+  ScostamentoCapopopolo: 2
+  DistanzaFuga: 25
+  DistanzaMinimaPartenzaRocca: 20
+  ScostamentoNerina: 1.2
+  PassoPonteggi: 4
+  DistanzaPonteggiDallaFacciata: 1.2
+  LarghezzaPonteggi: 8
+  LarghezzaTraversa: 1.4
+  PassoMassimoAppigli: 2.2
+  SpazioMinimoTraAppigli: 0.5
+  LatoPalo: 0.14
+  SpessoreAsse: 0.08
+  ScostamentoTorrani: 1.5
+  MargineCadutaDallaFolla: 6
+  DistanzaMinimaPartenzaStatua: 20
+  DistanzaProvocazione: 10
+  FigureRocca: 48
+  FigurePiazza: 60
+  PassoFigure: 1.15
+  FileFigure: 5
+  DistanzaPrimaFila: 2
+  RaggioLiberoStatua: 7
+  RaggioLiberoRuderi: 6
+  GruppiMobili: 3
+  PopolaniPerGruppo: 4
+  ScostamentoGruppi: 1
+  SemeFolla: 1511
+  GuardieRocca: 3
+  GuardieStatua: 4
+  SostaGuardia: 2.5
+  PassoTappeGuardia: 8
+  SemeGuardie: 1512
+  ParticellePolvereStatua: 30
+  DurataPolvereStatua: 1.6
+  RaggioPolvereStatua: 2.5
+  VelocitaPolvereStatua: 1.2
+  DimensionePolvereStatua: 0.7
+  MargineNavMesh: 14

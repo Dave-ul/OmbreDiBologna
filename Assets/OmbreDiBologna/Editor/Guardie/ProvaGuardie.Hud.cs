@@ -121,6 +121,27 @@ namespace OmbreDiBologna.Editor
         internal static string FotografiaHudProva(string nome, int numero) =>
             FotografiaPannello(Path.Combine(CartellaFoto, $"hud-{nome}-{numero}.png"));
 
+        /// <summary>La cartella in cui le prove delle missioni scrivono le foto.</summary>
+        internal static string CartellaFotoDelleProve => CartellaFoto;
+
+        /// <summary>
+        /// La foto dell'HUD da una camera messa a mano: le prove delle missioni la usano quando la telecamera di gioco
+        /// finisce dentro un muro. La camera rende nella stessa RenderTexture del gioco, poi si rimette quella principale.
+        /// </summary>
+        internal static string FotografiaHudDaCamera(string nome, int numero, Camera camera)
+        {
+            if (camera == null || schermoGioco == null)
+                return $"foto {nome} non scattata: camera o RenderTexture mancante";
+            var principale = Camera.main;
+            if (principale != null) principale.targetTexture = null;
+            camera.targetTexture = schermoGioco;
+            camera.Render();
+            var esito = FotografiaHudProva(nome, numero);
+            camera.targetTexture = null;
+            if (principale != null) principale.targetTexture = schermoGioco;
+            return esito;
+        }
+
         /// <summary>Unisce la camera di gioco e il pannello in un PNG; se il pannello non ha disegnato niente lo dice.</summary>
         internal static string FotografiaPannello(string percorso)
         {

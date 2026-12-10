@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: il-ritorno-statua
+  Titolo: 'Il ritorno: la statua'
+  Anno: 1511
+  Data: 30 dicembre 1511
+  Giorno:
+    Anno: 1511
+    Mese: 12
+    Giorno: 30
+  Ora: primo pomeriggio
+  OraDelGiorno: 13
+  TempoLimite: 0
+  InseguimentoAlFuggi: 1
+  Obiettivi:
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi la piazza piena davanti a San Petronio
+    IdBersaglio: piazza-piena
+    Raggio: 10
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 1
+    Descrizione: Assisti alla caduta della statua del papa
+    IdBersaglio: caduta-della-statua
+    Raggio: 12
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: caduta-statua
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 0
+    Descrizione: Sali in cima ai ponteggi della facciata di San Petronio
+    IdBersaglio: cima-dei-ponteggi
+    Raggio: 3
+    DislivelloMassimo: 1
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 3
+    Descrizione: Elimina messer Ludovico Torrani sui ponteggi
+    IdBersaglio: torrani
+    Raggio: 0
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 5
+    Descrizione: Fuggi dalla piazza
+    IdBersaglio: punto-di-fuga-statua
+    Raggio: 10
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 6
+    Descrizione: Parla con Nerina
+    IdBersaglio: nerina
+    Raggio: 3
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: nerina-ritorno-statua
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  Facoltativi: []
+  Fallimenti: 01000000

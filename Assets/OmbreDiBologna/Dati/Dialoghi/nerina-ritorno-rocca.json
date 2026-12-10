@@ -1,0 +1,52 @@
+{
+  "id": "nerina-ritorno-rocca",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "tetto",
+  "nodi": [
+    {
+      "id": "tetto",
+      "chi": "nerina",
+      "testo": "Dal tetto si vede tutta la rocca che si sfascia. Ci hai messo cinque anni, ma Ferracane è caduto dove doveva: davanti a Bologna, non in un vicolo.",
+      "secondi": 10,
+      "prossimo": "capitano"
+    },
+    {
+      "id": "capitano",
+      "chi": "lucio",
+      "testo": "Non ha ceduto subito. Parava ogni colpo, anche di lato. Ho dovuto parargli io, e solo allora si è aperto.",
+      "secondi": 8,
+      "prossimo": "spada"
+    },
+    {
+      "id": "spada",
+      "chi": "nerina",
+      "testo": "Un capitano para finché ha gente dietro. Quando gli è mancata, ha parato lo stesso. È così che muoiono quelli come lui: non per un colpo, per una parata.",
+      "secondi": 10,
+      "prossimo": "ordine"
+    },
+    {
+      "id": "ordine",
+      "chi": "lucio",
+      "testo": "E ora? I Bentivoglio sono rientrati, la rocca non c'è più. L'Ordine del Torrione è finito?",
+      "secondi": 6,
+      "prossimo": "torrani"
+    },
+    {
+      "id": "torrani",
+      "chi": "nerina",
+      "testo": "L'Ordine no. Torrani è vivo, e chi cambia padrone cambia anche bandiera. Tienilo a mente: prima o poi lo ritroverai, e non davanti a un banco.",
+      "secondi": 10,
+      "prossimo": "chiusa"
+    },
+    {
+      "id": "chiusa",
+      "chi": "nerina",
+      "testo": "Adesso scendiamo. La città stasera brinderà ai suoi signori, e domani conteggerà le pietre cadute. Noi due non brindiamo e non conteggiamo.",
+      "secondi": 9,
+      "prossimo": ""
+    }
+  ]
+}

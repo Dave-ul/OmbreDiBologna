@@ -383,6 +383,13 @@ namespace OmbreDiBologna
             hud?.MostraMessaggioMissione(testo, config != null ? config.DurataMessaggio : DurataMessaggioPredefinita);
         }
 
+        /// <summary>Rimette titolo e obiettivo nell'HUD: dopo un cambio di missione fatto dalle prove.</summary>
+        public void RinfrescaHud()
+        {
+            AggiornaTesto();
+            hud?.RinfrescaMissione();
+        }
+
         void AggiornaTesto()
         {
             if (missione != null) hud?.ImpostaMissione(missione.Titolo, TestoObiettivo);

@@ -53,7 +53,7 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(Stagione.Inverno, CalendarioSolare.StagioneDi(Missioni.Di(4).Data), "il lume dell'Asinelli, gennaio 1507");
             Assert.AreEqual(Stagione.Primavera, CalendarioSolare.StagioneDi(Missioni.Di(5).Data), "il Guasto, maggio 1507");
             Assert.AreEqual(Stagione.Estate, CalendarioSolare.StagioneDi(Missioni.Di(6).Data), "il 15 giugno giuliano è il 25: estate");
-            Assert.AreEqual(Stagione.Primavera, CalendarioSolare.StagioneDi(Missioni.Di(7).Data), "il ritorno, 23 maggio 1511");
+            Assert.AreEqual(Stagione.Primavera, CalendarioSolare.StagioneDi(Missioni.Di(7).Data), "il ritorno, 27 maggio 1511");
         }
 
         [Test]
