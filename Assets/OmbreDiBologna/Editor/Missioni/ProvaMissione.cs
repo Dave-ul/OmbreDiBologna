@@ -671,6 +671,7 @@ namespace OmbreDiBologna.Editor
             inizio = Time.time;
             prossimaRiga = 0f;
             s = new Sessione { FaseDue = SessionState.GetInt(ChiaveFase, 0) == 2 };
+            AzzeraRigaOggi();
             if (EUnaGuasto(prova) || EUnaPassaggioGuasto(prova) || EUnPassaggioTorrani(prova)) AzzeraGuasto();
             if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) ||
                 EUnPassaggioRitorno(prova)) AzzeraTorrani();
@@ -754,7 +755,11 @@ namespace OmbreDiBologna.Editor
 
         static void Esegui(string prova, float t, ControlloreLucio lucio, GestoreMissione gestore)
         {
-            if (prova == Bando) EseguiBando(t, lucio, gestore);
+            if (prova == Bando)
+            {
+                EseguiBando(t, lucio, gestore);
+                OsservaRigaOggi(t, gestore);
+            }
             else if (prova == Avvistato) EseguiAvvistato(t, lucio, gestore);
             else if (prova == Perso) EseguiPerso(t, lucio, gestore);
             else if (prova == Fuga) EseguiFuga(t, lucio, gestore);
@@ -1945,11 +1950,14 @@ namespace OmbreDiBologna.Editor
             var durata = Programmi[prova].Durata;
             if (prova == Bando || prova == PrimaOra)
             {
-                ok = gestore.Stato == StatoMissione.Riuscita &&
+                // Il bando non si chiude alla vittoria: la riga "Oggi puoi vedere ..." arriva dopo la battuta del conto.
+                var rigaVista = prova != Bando || rigaOggiVista;
+                ok = gestore.Stato == StatoMissione.Riuscita && rigaVista &&
                      (prova != PrimaOra || PrimaOraFotoCompleta());
                 messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, ultimo obiettivo \"{gestore.TestoObiettivo}\"" +
-                            (prova == PrimaOra ? $", {PrimaOraRiepilogo()}" : "");
-                return gestore.Stato != StatoMissione.InCorso || t >= durata;
+                            (prova == Bando ? $", {RiepilogoRigaOggi()}" : prova == PrimaOra ? $", {PrimaOraRiepilogo()}" : "");
+                if (gestore.Stato == StatoMissione.Fallita) return true;
+                return gestore.Stato == StatoMissione.Riuscita && rigaVista || t >= durata;
             }
             if (prova == Avvistato)
             {

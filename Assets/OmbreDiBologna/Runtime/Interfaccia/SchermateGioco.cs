@@ -22,6 +22,7 @@ namespace OmbreDiBologna
         [SerializeField] MappaLucio mappa;
         [SerializeField] PannelloOpzioni opzioni;
         [SerializeField] PannelloComandi comandiPannello;
+        [SerializeField] PannelloTaccuino taccuinoPannello;
         [SerializeField] SalvataggioGioco salvataggio;
 
         readonly StatoSchermate stato = new();
@@ -36,13 +37,14 @@ namespace OmbreDiBologna
         public bool Aperta => stato.Aperta;
 
         public void Imposta(ControlloreLucio lucio, HudLucio hud, MappaLucio mappa, PannelloOpzioni opzioni,
-            PannelloComandi comandiPannello, SalvataggioGioco salvataggio)
+            PannelloComandi comandiPannello, PannelloTaccuino taccuinoPannello, SalvataggioGioco salvataggio)
         {
             this.lucio = lucio;
             this.hud = hud;
             this.mappa = mappa;
             this.opzioni = opzioni;
             this.comandiPannello = comandiPannello;
+            this.taccuinoPannello = taccuinoPannello;
             this.salvataggio = salvataggio;
         }
 
@@ -55,6 +57,7 @@ namespace OmbreDiBologna
             if (mappa == null) mappa = FindAnyObjectByType<MappaLucio>();
             if (opzioni == null) opzioni = FindAnyObjectByType<PannelloOpzioni>();
             if (comandiPannello == null) comandiPannello = FindAnyObjectByType<PannelloComandi>();
+            if (taccuinoPannello == null) taccuinoPannello = FindAnyObjectByType<PannelloTaccuino>();
             if (salvataggio == null) salvataggio = FindAnyObjectByType<SalvataggioGioco>();
             comandi = lucio != null ? lucio.GetComponent<ComandiGiocatore>() : FindAnyObjectByType<ComandiGiocatore>();
             var albero = GetComponent<UIDocument>().rootVisualElement;
@@ -73,6 +76,14 @@ namespace OmbreDiBologna
                 voceComandi.style.display = comandiPannello != null ? DisplayStyle.Flex : DisplayStyle.None;
             }
             if (comandiPannello != null) comandiPannello.IndietroRichiesto += Indietro;
+            var voceTaccuino = albero.Q<Button>("taccuino");
+            if (voceTaccuino != null)
+            {
+                voceTaccuino.clicked += ApriTaccuino;
+                voceTaccuino.style.display = taccuinoPannello != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (taccuinoPannello != null) taccuinoPannello.IndietroRichiesto += Indietro;
+            if (mappa != null) mappa.TaccuinoRichiesto += ApriTaccuino;
             albero.Q<Button>("opzioni").clicked += ApriOpzioni;
             voceSalva.clicked += SuSalva;
             albero.Q<Button>("menu").clicked += TornaAlMenu;
@@ -108,6 +119,7 @@ namespace OmbreDiBologna
                     break;
                 case SchermataGioco.Opzioni:
                 case SchermataGioco.Comandi:
+                case SchermataGioco.Taccuino:
                     if (indietro) Indietro();
                     break;
             }
@@ -141,6 +153,19 @@ namespace OmbreDiBologna
                 : stato.VaiA(SchermataGioco.Mappa);
             if (entrato) Applica();
         }
+
+        /// <summary>
+        /// Apre il taccuino dalla pausa o dalla mappa; Indietro torna da dove si è arrivati (pausa o mappa). Lo usano anche
+        /// le prove.
+        /// </summary>
+        public void ApriTaccuino()
+        {
+            if (taccuinoPannello == null || !stato.VaiA(SchermataGioco.Taccuino)) return;
+            Applica();
+        }
+
+        /// <summary>La scheda di quel luogo nel taccuino aperto: per le prove, dopo <see cref="TaccuinoLucio.Scopri"/>.</summary>
+        public bool MostraScheda(string id) => taccuinoPannello != null && taccuinoPannello.MostraScheda(id);
 
         /// <summary>Apre i comandi restando sopra la pausa; Indietro torna alla pausa.</summary>
         public void ApriComandi()
@@ -202,6 +227,8 @@ namespace OmbreDiBologna
             else opzioni?.Nascondi();
             if (stato.Schermata == SchermataGioco.Comandi) comandiPannello?.Mostra();
             else comandiPannello?.Nascondi();
+            if (stato.Schermata == SchermataGioco.Taccuino) taccuinoPannello?.Mostra();
+            else taccuinoPannello?.Nascondi();
             var inPausa = stato.Schermata == SchermataGioco.Pausa;
             if (radice != null) radice.style.display = inPausa ? DisplayStyle.Flex : DisplayStyle.None;
             if (comandi != null) comandi.InterfacciaAperta = true;
@@ -216,6 +243,7 @@ namespace OmbreDiBologna
             mappa?.Nascondi();
             opzioni?.Nascondi();
             comandiPannello?.Nascondi();
+            taccuinoPannello?.Nascondi();
             NascondiPausa();
             if (comandi != null) comandi.InterfacciaAperta = false;
         }

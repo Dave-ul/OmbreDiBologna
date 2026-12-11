@@ -38,7 +38,7 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(CodiceSalvataggio.Scrivi(dati), attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             CollectionAssert.AreEquivalent(new[] { "cappella", "serva" }, esito.Dati.Facoltativi["il-guasto"]);
             CollectionAssert.AreEquivalent(new[] { "carte" }, esito.Dati.Facoltativi["il-bando"]);
         }
@@ -53,7 +53,7 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             Assert.AreEqual("il-bando", esito.Dati.MissioneId);
             Assert.AreEqual(2, esito.Dati.IndiceObiettivo);
             Assert.AreEqual(12, esito.Dati.Progressi.Soldi);
@@ -67,7 +67,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_NomiSporchi_Ripuliti()
         {
-            var json = "{ \"Versione\": 6, \"Facoltativi\": { " +
+            var json = "{ \"Versione\": 7, \"Facoltativi\": { " +
                        "\" il-guasto \": [\"cappella\", \"cappella\", \" \", \"serva\"], " +
                        "\"  \": [\"carte\"], " +
                        "\"il-bando\": [] } }";

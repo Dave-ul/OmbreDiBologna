@@ -1,0 +1,35 @@
+{
+  "id": "canale-delle-moline",
+  "nome": "Canale delle Moline",
+  "riferimenti": ["Canale delle Moline", "La Grada", "Canale di Reno"],
+  "raggioScoperta": 20,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "Il canale di Reno entra in città alla Grada e si divide nel Cavaticcio e nelle Moline, che si riuniscono al Porto del Navile. Le Moline prendono il nome dai mulini da grano mossi dalla forte pendenza; lungo l'acqua stanno mulini, filatoi da seta e tintorie con le loro vasche. L'acqua corre scoperta tra le case."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Il canale di Reno entra alla Grada e si divide nel Cavaticcio e nelle Moline, che si riuniscono al Porto del Navile.",
+      "fonte": "WP-Canali"
+    },
+    {
+      "testo": "Le Moline prendono il nome dai mulini da grano mossi dalla forte pendenza.",
+      "fonte": "WP-Canali"
+    },
+    {
+      "testo": "Nel Seicento dentro le mura giravano 119 mulini da seta con 353 ruote.",
+      "fonte": "WP-Canali"
+    },
+    {
+      "testo": "La copertura generale dei canali comincia negli anni Cinquanta del Novecento; il Cavaticcio era tutto scoperto fino agli anni Trenta.",
+      "fonte": "SM-FaccettaNera"
+    }
+  ],
+  "oggi": "Oggi i canali di Bologna sono in gran parte coperti sotto le strade del centro. Delle Moline resta visibile un tratto tra le case, con le antiche costruzioni sull'acqua. Il Cavaticcio è stato scoperto fino agli anni Trenta e oggi è coperto.",
+  "oggiBreve": "Oggi puoi vedere un tratto delle Moline tra le case, verso via Piella: gli altri canali sono in gran parte coperti.",
+  "inventato": "Il gioco fa delle vasche dei tintori la casa di Nerina e vi ambienta tuffi, nuotate e fughe; i mulini e le tintorie sono percorribili e vi passano guardie e personaggi inventati. Il canale, i mulini e le tintorie sono invece documentati.",
+  "principaleDi": ["l-epilogo"]
+}

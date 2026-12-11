@@ -13,6 +13,7 @@
             </ui:VisualElement>
             <ui:Label text="Le zone coperte si scoprono dalle torri di osservazione · M o Esc per chiudere" class="piede"
                       picking-mode="Ignore" />
+            <ui:Button name="taccuino" text="Taccuino" class="voce-mappa" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

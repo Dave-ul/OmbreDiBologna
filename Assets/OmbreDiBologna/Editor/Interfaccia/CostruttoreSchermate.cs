@@ -16,6 +16,7 @@ namespace OmbreDiBologna.Editor
         public const string PercorsoPausa = "Assets/OmbreDiBologna/Dati/Interfaccia/Pausa.uxml";
         public const string PercorsoOpzioni = "Assets/OmbreDiBologna/Dati/Interfaccia/Opzioni.uxml";
         public const string PercorsoComandi = "Assets/OmbreDiBologna/Dati/Interfaccia/Comandi.uxml";
+        public const string PercorsoTaccuino = "Assets/OmbreDiBologna/Dati/Interfaccia/Taccuino.uxml";
 
         /// <summary>Monta pausa, opzioni e (se serve) salvataggio; torna le schermate per il resoconto.</summary>
         public static SchermateGioco Costruisci(ControlloreLucio lucio, bool conSalvataggio)
@@ -30,9 +31,10 @@ namespace OmbreDiBologna.Editor
 
             var salvataggio = conSalvataggio ? CreaSalvataggio(lucio) : null;
             var comandi = CreaPannelloComandi();
+            var taccuino = CreaPannelloTaccuino();
             var documentoPausa = CreaDocumento("Pausa", PercorsoPausa);
             var schermate = documentoPausa.gameObject.AddComponent<SchermateGioco>();
-            schermate.Imposta(lucio, hud, Object.FindAnyObjectByType<MappaLucio>(), opzioni, comandi, salvataggio);
+            schermate.Imposta(lucio, hud, Object.FindAnyObjectByType<MappaLucio>(), opzioni, comandi, taccuino, salvataggio);
             return schermate;
         }
 
@@ -45,8 +47,22 @@ namespace OmbreDiBologna.Editor
             return documento.gameObject.AddComponent<PannelloComandi>();
         }
 
+        /// <summary>
+        /// Il pannello del taccuino, se la scena ha un <see cref="TaccuinoLucio"/>; senza, la voce della pausa resta nascosta.
+        /// </summary>
+        public static PannelloTaccuino CreaPannelloTaccuino()
+        {
+            var taccuino = Object.FindAnyObjectByType<TaccuinoLucio>();
+            if (taccuino == null) return null;
+            var documento = CreaDocumento("Taccuino", PercorsoTaccuino, OrdinamentoTaccuino);
+            var pannello = documento.gameObject.AddComponent<PannelloTaccuino>();
+            pannello.Imposta(taccuino);
+            return pannello;
+        }
+
         /// <summary>Ordinamento dei documenti sopra il velo del menu e la pausa.</summary>
         public const int OrdinamentoOpzioni = 10;
+        public const int OrdinamentoTaccuino = 15;
         public const int OrdinamentoComandi = 20;
 
         /// <summary>Un documento UXML con il pannello dell'interfaccia; lo usano anche il menu e la mappa.</summary>

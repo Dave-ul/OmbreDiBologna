@@ -240,3 +240,16 @@ titoli di coda) pesano poco: niente NavMesh nuova e niente guardie.
 
 Lo ZIP cresce di 0,35 MB rispetto al 5.10: restano circa 2,2 MB di margine per il 5.12 (capitoli e comandi, solo interfaccia).
 Heap, fps e console delle missioni 1-7 e dell'epilogo restano da misurare nel browser con l'utente presente.
+
+Capitoli e comandi (5.12) e taccuino dei luoghi (7.1) sono solo interfaccia e testi: tredici schede JSON, un pannello UXML/USS e
+poche classi.
+
+| | dopo il 7.1 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 97.820.348 byte (97,8 MB) | 100 MB, sotto |
+| `Web.data.unityweb` | 82.842.925 byte (82,8 MB) | |
+| `Web.wasm.unityweb` | 15.805.165 byte (15,8 MB) | |
+| `Web.framework.js.unityweb` | 92.612 byte | |
+
+Lo ZIP cresce di 33 KB rispetto al 5.11: il margine resta circa 2,2 MB, e la grafica della fase 9 non ci sta senza i 20 MB da
+liberare nell'8.2.

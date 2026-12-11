@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Taccuino.uss" />
+    <ui:VisualElement name="radice" class="velo-taccuino">
+        <ui:VisualElement class="foglio-taccuino">
+            <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                <ui:Label text="T" class="capolettera" picking-mode="Ignore" />
+                <ui:Label text="accuino" class="titolo" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="corpo">
+                <ui:ScrollView name="elenco" class="elenco" />
+                <ui:ScrollView name="scheda" class="scheda" />
+            </ui:VisualElement>
+            <ui:Button name="indietro" text="Indietro" class="voce" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

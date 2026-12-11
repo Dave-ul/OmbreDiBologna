@@ -1,0 +1,53 @@
+{
+  "id": "mura-e-porte",
+  "nome": "Mura e porte",
+  "riferimenti": [
+    "Porta Maggiore",
+    "Porta Santo Stefano",
+    "Porta Castiglione",
+    "Porta San Mamolo",
+    "Porta Saragozza",
+    "Porta Peradelli",
+    "Porta San Felice",
+    "Porta delle Lame",
+    "Porta Galliera",
+    "Porta Mascarella",
+    "Porta San Donato",
+    "Porta San Vitale",
+    "La Grada"
+  ],
+  "raggioScoperta": 30,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "La città è chiusa dalla terza cerchia, la «Circla», lunga circa 7,6 km sul tracciato degli attuali viali. Le mura sono in mattoni, con fosso davanti, terrapieno interno e porte con ponte levatoio: nel 1506 sono aperte undici porte, più Porta Peradelli murata nel 1445. Porta Sant'Isaia, che oggi conosciamo, arriverà solo nel 1568."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "La terza cerchia, la «Circla», è lunga circa 7,6 km sul tracciato degli attuali viali, in mattoni dal 1327 al 1390.",
+      "fonte": "WP-Mura"
+    },
+    {
+      "testo": "Nel 1506 le porte aperte sono undici, più Porta Peradelli murata nel 1445; Porta Sant'Isaia è del 1568.",
+      "fonte": "WP-Mura"
+    },
+    {
+      "testo": "Le mura in una sezione sono alte 8 m e spesse 99 cm; il fossato cominciava a 7,30 m ed era profondo 3,77 m.",
+      "fonte": "UNIBO-Mura"
+    },
+    {
+      "testo": "La torre di Porta Santo Stefano è distrutta dalle artiglierie nell'assedio del 1512.",
+      "fonte": "SM-Porte"
+    },
+    {
+      "testo": "Dal 1777 i ponti levatoi sono sostituiti da ponti in pietra.",
+      "fonte": "WP-Mura"
+    }
+  ],
+  "oggi": "Oggi i viali di circonvallazione seguono il tracciato della terza cerchia. Delle mura restano solo alcuni tratti e il fossato non c'è più. Le porte sono quasi tutte ancora in piedi, ma molte sono state rifatte o restaurate nei secoli dopo il 1506: Porta Galliera, per esempio, è del Seicento.",
+  "oggiBreve": "Oggi puoi vedere quasi tutte le porte sui viali, molte rifatte dopo il 1506, e pochi tratti delle mura.",
+  "inventato": "Il gioco rende percorribili le mura, il fossato e i varchi d'acqua, con guardie e passaggi sui camminamenti: percorsi e personaggi sono inventati. Le misure, le porte e il fossato seguono i rilievi e le fonti citate.",
+  "principaleDi": []
+}

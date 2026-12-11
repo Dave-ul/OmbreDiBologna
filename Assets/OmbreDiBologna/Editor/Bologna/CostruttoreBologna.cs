@@ -74,7 +74,8 @@ namespace OmbreDiBologna.Editor
             var (configMura, configCanali) = altezze.Opere();
             var configAcqua = AssetGenerati.Configurazione<ConfigAcqua>("ConfigAcqua");
             var opere = OpereBologna.Calcola(pianta, configPianta, configMura, configCanali);
-            var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"), altezze.Tabella);
+            var luoghi = CostruttoreLuoghi.Calcola(configPianta, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi"),
+                altezze.Tabella);
             var disposta = DisposizioneBologna.Disponi(pianta, citta, isolati, altezze.Case, altezze.Config, torri, conventi,
                 opere.Ingombri().Concat(luoghi.Ingombri()).ToList());
             var resocontoAltezze = altezze.Confronta(disposta, configMura, configCanali);
@@ -102,6 +103,9 @@ namespace OmbreDiBologna.Editor
             var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio);
             CreaCaricatore();
             var lucio = CreaLucio(pianoMissione.PartenzaLucio, configAttrezzi);
+            CostruttoreTaccuino.Monta(lucio,
+                PostiTaccuino(pianta, luoghi, opere, torri, AssetGenerati.Configurazione<ConfigLuoghi>("ConfigLuoghi")),
+                out var resocontoTaccuino);
             var resocontoOsservazione = CostruttoreOsservazione.Costruisci(radiceComune, new CostruttoreOsservazione.Ingressi
                 {
                     Luoghi = luoghi.Luoghi, Disposta = disposta, Porte = opere.Porte, Conventi = conventi, Campanili = campanili,
@@ -354,10 +358,50 @@ namespace OmbreDiBologna.Editor
             AggiornaBuild();
             AssetDatabase.SaveAssets();
             return Resoconto(disposta, conteggio, pesi, tolte, archivio.Byte(), orologio.Elapsed.TotalSeconds) + " Altezze: " + resocontoAltezze + ". Opere: " + resocontoOpere + ". Luoghi: " + resocontoLuoghi +
+                   ". Taccuino: " + resocontoTaccuino +
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
                    ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani +
                    ". Ritorno A: " + resocontoRocca + ". Ritorno B: " + resocontoStatua + ". Epilogo: " + resocontoEpilogo + ".";
+        }
+
+        /// <summary>
+        /// I nomi che le schede del taccuino citano, con il punto in pianta che li individua: luoghi principali, torri e
+        /// campanili, porte e torresotti, piazze, strade e canali. Per i tracciati si tiene il pezzo più lungo, così una via
+        /// spezzata non dà un punto sul bordo della città; "Mercato di Mezzo" è la via dei banchi, oggi via Rizzoli.
+        /// </summary>
+        static Dictionary<string, Vector2> PostiTaccuino(PiantaStorica pianta, CostruttoreLuoghi luoghi, OpereBologna opere,
+            List<TorreSullaPianta> torri, ConfigLuoghi configLuoghi)
+        {
+            var posti = new Dictionary<string, Vector2>(StringComparer.Ordinal);
+            void Metti(string nome, Vector2 punto)
+            {
+                if (string.IsNullOrWhiteSpace(nome)) return;
+                posti.TryAdd(nome.Trim(), punto);
+            }
+            foreach (var luogo in luoghi.Luoghi) Metti(luogo.Dati.Nome, luogo.Impronta.Centro);
+            foreach (var torre in torri) Metti(torre.Nome, torre.Punto);
+            foreach (var porta in opere.Porte) Metti(porta.Nome, porta.Centro);
+            MettiTracciati(posti, pianta.Piazze);
+            MettiTracciati(posti, pianta.Strade);
+            MettiTracciati(posti, pianta.Canali.Concat(pianta.CanaliFuori));
+            if (posti.TryGetValue(configLuoghi.ViaMercato, out var mercato)) Metti("Mercato di Mezzo", mercato);
+            return posti;
+        }
+
+        /// <summary>Un punto per nome: il baricentro del pezzo più lungo con quel nome.</summary>
+        static void MettiTracciati(Dictionary<string, Vector2> posti, IEnumerable<TracciatoPianta> tracciati)
+        {
+            var migliori = new Dictionary<string, TracciatoPianta>(StringComparer.Ordinal);
+            foreach (var tracciato in tracciati)
+            {
+                if (tracciato == null || string.IsNullOrWhiteSpace(tracciato.Nome) ||
+                    tracciato.Punti == null || tracciato.Punti.Count == 0) continue;
+                var nome = tracciato.Nome.Trim();
+                if (!migliori.TryGetValue(nome, out var migliore) || tracciato.Punti.Count > migliore.Punti.Count)
+                    migliori[nome] = tracciato;
+            }
+            foreach (var coppia in migliori) posti.TryAdd(coppia.Key, Geometria2D.Baricentro(coppia.Value.Punti));
         }
 
         /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>

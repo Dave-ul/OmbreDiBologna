@@ -89,6 +89,17 @@
     -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
 }
 
+/* Il segno dei luoghi scoperti del taccuino: un rombo d'inchiostro, senza nome. */
+.segno--taccuino {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background-color: #2b2118;
+    border-width: 0;
+}
+
 .segno--porta {
     color: #5a4a38;
     -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
@@ -124,6 +135,22 @@
     font-size: 12px;
     color: #5a4a38;
     -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+.voce-mappa {
+    margin-top: 6px;
+    padding: 2px 10px;
+    font-size: 14px;
+    color: #2b2118;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 2px;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+}
+
+.voce-mappa:hover {
+    color: #8b1e1e;
 }
 
 /* fine del foglio */

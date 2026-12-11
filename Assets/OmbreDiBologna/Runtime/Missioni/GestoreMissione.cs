@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,6 +39,8 @@ namespace OmbreDiBologna
         [SerializeField] TextAsset[] dialoghiDelConto = new TextAsset[0];
         [Tooltip("I suggerimenti dei tasti visti finora: si salvano insieme al resto della missione.")]
         [SerializeField] SuggerimentiScena suggerimenti;
+        [Tooltip("Il taccuino dei luoghi: dopo la battuta del conto mostra la riga \"Oggi puoi vedere ...\".")]
+        [SerializeField] TaccuinoLucio taccuino;
 
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
@@ -219,6 +222,7 @@ namespace OmbreDiBologna
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (regista == null) regista = FindAnyObjectByType<RegistaDialoghi>();
             if (suggerimenti == null) suggerimenti = FindAnyObjectByType<SuggerimentiScena>();
+            if (taccuino == null) taccuino = FindAnyObjectByType<TaccuinoLucio>();
             if (regoleConto == null) PreparaConto();
             if (salvataggio == null)
                 salvataggio = configAttrezzi != null
@@ -528,11 +532,28 @@ namespace OmbreDiBologna
                 hud?.MostraBattuta("Nerina", battuta, Array.Empty<string>());
                 durata = ContoNerina.DurataDopoRiuscita(configConto, durata);
             }
-            secondiRiuscita = durata;
+            // Dopo la battuta del conto, la riga "Oggi puoi vedere ..." del luogo principale: l'attesa del ricaricamento
+            // comprende anche quella, se no la scena cambierebbe prima che si legga.
+            var riga = taccuino != null ? taccuino.RigaOggi(missione != null ? missione.Id : "") : null;
+            if (!string.IsNullOrWhiteSpace(riga))
+            {
+                var secondiRiga = taccuino.SecondiRigaOggi;
+                secondiRiuscita = RegoleTaccuino.SecondiConRiga(durata, secondiRiga);
+                StartCoroutine(MostraRigaDopo(durata, riga, secondiRiga));
+            }
+            else secondiRiuscita = durata;
             Mostra(TestoMissione.Riuscita);
             PreparaFinale();
             Salva();
             MissioneRiuscita?.Invoke();
+        }
+
+        /// <summary>Toglie la battuta del conto e mostra la riga del taccuino per i suoi secondi.</summary>
+        IEnumerator MostraRigaDopo(float attesa, string riga, float secondi)
+        {
+            if (attesa > 0f) yield return new WaitForSeconds(attesa);
+            hud?.NascondiBattuta();
+            hud?.MostraAvviso(riga, secondi);
         }
 
         /// <summary>

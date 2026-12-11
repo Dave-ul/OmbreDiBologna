@@ -33,6 +33,7 @@ namespace OmbreDiBologna
         readonly List<Label> voci = new();
         readonly Sottotitoli sottotitoli = new();
         readonly Sottotitoli messaggioMissione = new();
+        readonly Sottotitoli avvisoTaccuino = new();
         readonly List<string> testiScelte = new();
         readonly List<Label> scelteBattuta = new();
         readonly List<Label> daPreriscaldare = new();
@@ -64,6 +65,7 @@ namespace OmbreDiBologna
         Label missioneObiettivo;
         Label missioneFacoltativi;
         Label etichettaMessaggioMissione;
+        Label etichettaAvviso;
         MappaCitta mappa;
         GestoreMissione gestoreMissione;
         float prossimaRicercaMappa;
@@ -132,6 +134,16 @@ namespace OmbreDiBologna
         /// <summary>Un messaggio delle missioni (obiettivo completato, riuscita, fallita) per i secondi dati.</summary>
         public void MostraMessaggioMissione(string testo, float secondi) => messaggioMissione.Mostra(testo, secondi, true);
 
+        /// <summary>
+        /// Un avviso breve in alto al centro ("Nel taccuino: ...", "Oggi puoi vedere ..."): si vede anche coi sottotitoli
+        /// spenti e non tocca la battuta del dialogo.
+        /// </summary>
+        public void MostraAvviso(string testo, float secondi) => avvisoTaccuino.Mostra(testo, secondi, true);
+
+        /// <summary>Se un avviso è in mostra; le prove leggono questo e il testo.</summary>
+        public bool AvvisoVisibile => avvisoTaccuino.Visibile;
+        public string AvvisoInMostra => avvisoTaccuino.Testo;
+
         /// <summary>Se un sottotitolo è in mostra; le prove leggono questo e il testo.</summary>
         public bool SottotitoloVisibile => sottotitoli.Visibile;
         public string SottotitoloInMostra => sottotitoli.Testo;
@@ -160,6 +172,7 @@ namespace OmbreDiBologna
             AggiornaIndicatori();
             AggiornaMissione();
             AggiornaSottotitolo();
+            AggiornaAvviso();
         }
 
         /// <summary>Trova gli elementi del documento e crea i pool; falso finché l'albero o Lucio non ci sono.</summary>
@@ -191,6 +204,7 @@ namespace OmbreDiBologna
                 missioneObiettivo = albero.Q<Label>("missione-obiettivo");
                 missioneFacoltativi = albero.Q<Label>("missione-facoltativi");
                 etichettaMessaggioMissione = albero.Q<Label>("missione-messaggio");
+                etichettaAvviso = albero.Q<Label>("avviso");
                 for (var i = 0; i < Cardinali; i++) cardinali.Add(albero.Q<Label>($"cardinale-{i}"));
                 for (var i = 0; i < TipiAttrezzo.Tutti.Length; i++) voci.Add(albero.Q<Label>($"voce-{i}"));
                 if (livelloPunti == null || livelloIndicatori == null) return false;
@@ -210,7 +224,7 @@ namespace OmbreDiBologna
         {
             daPreriscaldare.Clear();
             AggiungiDaPreriscaldare(missioneTitolo, missioneObiettivo, etichettaMessaggioMissione, etichettaSottotitolo,
-                etichettaNome);
+                etichettaNome, etichettaAvviso);
             foreach (var etichetta in scelteBattuta) AggiungiDaPreriscaldare(etichetta);
             fotogrammiPreriscaldamento = daPreriscaldare.Count > 0 ? FotogrammiPreriscaldamento : 0;
         }
@@ -269,6 +283,7 @@ namespace OmbreDiBologna
             missioneTitolo = null;
             missioneObiettivo = null;
             etichettaMessaggioMissione = null;
+            etichettaAvviso = null;
             segniPunti.Clear();
             segniGuardie.Clear();
             cardinali.Clear();
@@ -513,6 +528,16 @@ namespace OmbreDiBologna
 
             AggiornaNomeBattuta();
             AggiornaScelte();
+        }
+
+        /// <summary>L'avviso del taccuino in alto al centro, a tempo; sparisce da solo.</summary>
+        void AggiornaAvviso()
+        {
+            if (etichettaAvviso == null) return;
+            avvisoTaccuino.Aggiorna(Time.unscaledDeltaTime);
+            var visibile = avvisoTaccuino.Visibile;
+            etichettaAvviso.style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visibile && etichettaAvviso.text != avvisoTaccuino.Testo) etichettaAvviso.text = avvisoTaccuino.Testo;
         }
 
         /// <summary>Se il documento ha rifatto l'albero, gli elementi di prima vivono su un pannello vecchio: si riprendono.</summary>

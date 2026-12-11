@@ -270,6 +270,7 @@ namespace OmbreDiBologna.Editor
             AggiungiProgrammiHud();
             AggiungiProgrammiSchermate();
             AggiungiProgrammiCapitoli();
+            AggiungiProgrammiTaccuino();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -296,6 +297,8 @@ namespace OmbreDiBologna.Editor
                 SessionState.SetString(ChiaveProva, prova);
                 SessionState.SetString(ChiaveUscita, uscita);
                 SessionState.SetString(ChiaveFoto, Valore(argomenti, "-foto") ?? "");
+                // Le foto dei casi (pausa, mappa, taccuino) vanno dove dice -foto, come quelle delle missioni.
+                ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorApplication.isPlaying = true;
             }
             catch (Exception errore)

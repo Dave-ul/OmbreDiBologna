@@ -30,9 +30,9 @@ namespace OmbreDiBologna
 
         /// <summary>
         /// Legge un salvataggio: JSON rotto, vuoto, senza versione, di versione futura o troppo vecchia viene rifiutato con il
-        /// motivo; le versioni vecchie si migrano alla 6 (senza progressi dalla 1, col conto di Nerina ricavato dai facoltativi
-        /// dalla 4, coi capitoli fino alla missione in corso dalla 5); nomi nulli, vuoti o doppi si scartano; soldi, scorte e
-        /// notorietà si riportano nei limiti della config.
+        /// motivo; le versioni vecchie si migrano alla 7 (senza progressi dalla 1, col conto di Nerina ricavato dai facoltativi
+        /// dalla 4, coi capitoli fino alla missione in corso dalla 5, senza luoghi del taccuino prima della 7); nomi nulli, vuoti
+        /// o doppi si scartano; soldi, scorte e notorietà si riportano nei limiti della config.
         /// </summary>
         public static EsitoCaricamento<DatiSalvataggio> Leggi(string json, ConfigAttrezzi attrezzi, RegoleConto regole = null)
         {
@@ -66,8 +66,11 @@ namespace OmbreDiBologna
             if (dati == null) return EsitoCaricamento<DatiSalvataggio>.Rifiutato("il file è vuoto");
             dati.Versione = DatiSalvataggio.VersioneAttuale;
             var scartati = 0;
+            // Dalla 6 alla 7 il taccuino non c'era: nessun luogo scoperto da riprendere.
+            if (versione < 7) dati.LuoghiScoperti = new List<string>();
             dati.TorriScoperte = Pulisci(dati.TorriScoperte, ref scartati);
             dati.PuntiScoperti = Pulisci(dati.PuntiScoperti, ref scartati);
+            dati.LuoghiScoperti = Pulisci(dati.LuoghiScoperti, ref scartati);
             RipulisciMissione(dati);
             // Dalla 5 alla 6 i capitoli non c'erano: si sbloccano quelli fino alla missione in corso, e nessun suggerimento è
             // ancora stato visto. La prima missione la dà sempre Capitoli.Sbloccate.
@@ -105,6 +108,7 @@ namespace OmbreDiBologna
                 Versione = DatiSalvataggio.VersioneAttuale,
                 TorriScoperte = Unione(salvato?.TorriScoperte, nuovi.TorriScoperte),
                 PuntiScoperti = Unione(salvato?.PuntiScoperti, nuovi.PuntiScoperti),
+                LuoghiScoperti = Unione(salvato?.LuoghiScoperti, nuovi.LuoghiScoperti),
                 MissioneId = MissioneUnita(salvato, nuovi),
                 IndiceObiettivo = ObiettivoUnito(salvato, nuovi),
                 Progressi = (nuovi.Progressi ?? salvato?.Progressi)?.Copia(),

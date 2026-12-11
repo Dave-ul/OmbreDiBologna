@@ -56,6 +56,9 @@ namespace OmbreDiBologna
 
         public string Id => id;
 
+        /// <summary>Secondi che restano prima del ricaricamento della missione successiva; zero senza un passaggio in attesa.</summary>
+        public float AttesaPassaggio => attesaPassaggio;
+
         public void Imposta(IEnumerable<AllestimentoMissione> elenco, ConfigMissioni configMissioni)
         {
             allestimenti = elenco != null ? new List<AllestimentoMissione>(elenco) : new List<AllestimentoMissione>();

@@ -1,0 +1,50 @@
+{
+  "id": "rocca-di-galliera",
+  "nome": "Rocca di Galliera",
+  "riferimenti": [
+    "Rocca di Galliera",
+    "Porta Galliera"
+  ],
+  "raggioScoperta": 24,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1506",
+      "testo": "Accanto a Porta Galliera sta la rocca papale, una fortezza più volte distrutta nella sua storia. Le fonti non dicono con certezza in che stato fosse nel 1506. La porta nasce come cassero a base quadrangolare all'inizio del Duecento ed è riedificata con la rocca del 1330-1333."
+    },
+    {
+      "dal": "1507",
+      "al": "1511",
+      "testo": "Giulio II fa ricostruire la rocca nel 1507, con fossato e otto torri. Vi si chiude il legato cardinale Francesco Alidosi il 21 maggio 1511, prima di fuggire a Castel del Rio."
+    },
+    {
+      "dal": "1511",
+      "al": "1512",
+      "testo": "Il 27 maggio 1511 la folla distrugge la rocca, che non sarà più ricostruita. Restano i ruderi accanto alla porta."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Giulio II fa ricostruire la rocca di Galliera nel 1507, con fossato e otto torri.",
+      "fonte": "SB-Galliera"
+    },
+    {
+      "testo": "Il 21 maggio 1511 il legato Alidosi non difende la città: si chiude nella rocca di Galliera, poi fugge a Castel del Rio.",
+      "fonte": "TR-Alidosi"
+    },
+    {
+      "testo": "Il 27 maggio 1511 la folla distrugge la rocca di Galliera, che non sarà più ricostruita.",
+      "fonte": "SDB-Chiesa"
+    },
+    {
+      "testo": "Porta Galliera nasce come cassero a base quadrangolare all'inizio del Duecento ed è riedificata con la rocca del 1330-1333.",
+      "fonte": "WP-PortaGalliera"
+    }
+  ],
+  "oggi": "Oggi restano i ruderi della rocca accanto a Porta Galliera, ai piedi della Montagnola. La porta che si vede è stata rifatta nel Seicento, non è quella del 1506. La rocca non è stata più ricostruita dopo il 1511.",
+  "oggiBreve": "Oggi puoi vedere i ruderi della rocca accanto a Porta Galliera, rifatta nel Seicento.",
+  "inventato": "Il gioco ci mette il capopopolo, il duello con Ferracane, la folla che abbatte le mura e i percorsi tra le macerie: personaggi e azioni sono inventati. La rocca, il fossato e le otto torri sono fatti documentati, mentre pianta e misure della rocca del 1507 sono stimate.",
+  "principaleDi": [
+    "il-ritorno-rocca"
+  ]
+}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,6 +22,7 @@ namespace OmbreDiBologna
         [SerializeField] ConfigMappa config;
         [SerializeField] MappaCitta mappa;
         [SerializeField] ControlloreLucio lucio;
+        [SerializeField] TaccuinoLucio taccuino;
 
         VisualElement radice;
         VisualElement cornice;
@@ -32,6 +34,9 @@ namespace OmbreDiBologna
         Texture2D tessitura;
         float latoCornice;
         bool pronto;
+
+        /// <summary>Chi possiede la schermata decide cosa fare quando si preme il pulsante del taccuino.</summary>
+        public event Action TaccuinoRichiesto;
 
         public bool Aperta { get; private set; }
         public MappaCitta Citta => mappa;
@@ -48,6 +53,7 @@ namespace OmbreDiBologna
         {
             if (mappa == null) mappa = FindAnyObjectByType<MappaCitta>();
             if (lucio == null) lucio = FindAnyObjectByType<ControlloreLucio>();
+            if (taccuino == null) taccuino = FindAnyObjectByType<TaccuinoLucio>();
             if (mappa == null || dati == null || dati.Pianta == null || config == null)
             {
                 enabled = false;
@@ -64,6 +70,12 @@ namespace OmbreDiBologna
             if (radice == null || cornice == null || nebbia == null || segni == null) return;
             var pianta = albero.Q("pianta");
             if (pianta != null) pianta.style.backgroundImage = dati.Pianta;
+            var voceTaccuino = albero.Q<Button>("taccuino");
+            if (voceTaccuino != null)
+            {
+                voceTaccuino.clicked += () => TaccuinoRichiesto?.Invoke();
+                voceTaccuino.style.display = taccuino != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             radice.RegisterCallback<GeometryChangedEvent>(_ => AdattaCornice());
             radice.style.display = DisplayStyle.None;
             pronto = true;
@@ -109,7 +121,7 @@ namespace OmbreDiBologna
         void AggiornaSegnoObiettivo()
         {
             if (segnoObiettivo == null) return;
-            if (gestoreMissione == null) gestoreMissione = Object.FindAnyObjectByType<GestoreMissione>();
+            if (gestoreMissione == null) gestoreMissione = UnityEngine.Object.FindAnyObjectByType<GestoreMissione>();
             if (gestoreMissione == null || !gestoreMissione.PosizioneObiettivo(out var posizione))
             {
                 segnoObiettivo.style.display = DisplayStyle.None;
@@ -217,6 +229,15 @@ namespace OmbreDiBologna
                 var uv = new Vector2(disposizione.CentroInTela(posato.Nome, posato.Uv.x), posato.Uv.y);
                 Posiziona(segno, uv, posato.Riga);
                 segni.Add(segno);
+            }
+            // I luoghi del taccuino scoperti hanno il loro rombo d'inchiostro, senza nome: il nome è nella scheda.
+            if (taccuino == null) return;
+            foreach (var centro in SegniTaccuino.DaMostrare(taccuino.Posti, taccuino.HaScoperto))
+            {
+                var rombo = new VisualElement { pickingMode = PickingMode.Ignore };
+                rombo.AddToClassList("segno--taccuino");
+                Posiziona(rombo, dati.Proiezione.InUv(centro), 0);
+                segni.Add(rombo);
             }
         }
 

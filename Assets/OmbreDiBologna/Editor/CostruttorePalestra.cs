@@ -103,6 +103,7 @@ namespace OmbreDiBologna.Editor
             PercorsoOstacoli.Crea(radice, materiali.Scuro, materiali.Legno);
             CanaleDeiTintori.Crea(radice, new CanaleDeiTintori.Materiali(materiali.Chiaro, materiali.Medio, materiali.Scuro, materiali.Legno));
             var lucio = CostruttoreLucio.Crea(Partenza, movimento, arrampicata, parkour, telecamera, acqua, salute, occultamento);
+            CostruttoreTaccuino.Monta(lucio, null, out _);
             CostruttoreHud.Costruisci(lucio.gameObject);
             CostruttoreSchermate.Costruisci(lucio, false);
 

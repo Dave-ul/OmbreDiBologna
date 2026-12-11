@@ -1,0 +1,40 @@
+{
+  "id": "santo-stefano",
+  "nome": "Santo Stefano",
+  "riferimenti": [
+    "Santo Stefano, il Crocifisso",
+    "Santo Stefano, il Santo Sepolcro",
+    "Santo Stefano, Santi Vitale e Agricola",
+    "Piazza Santo Stefano"
+  ],
+  "raggioScoperta": 20,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "Il complesso delle «sette chiese» è tutto in piedi: il Crocifisso, il Santo Sepolcro, Santi Vitale e Agricola, il cortile di Pilato, il chiostro e il campanile. Il Santo Sepolcro ha il perimetro ottagonale irregolare attorno a un colonnato di dodici colonne. Il portico che chiude la piazza è fra quelli documentati prima del 1506."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Le «sette chiese» di Santo Stefano ci sono tutte nel 1506.",
+      "fonte": "WP-SantoStefano"
+    },
+    {
+      "testo": "Il Santo Sepolcro, del V secolo, è rifatto all'inizio dell'XI con un perimetro ottagonale irregolare attorno a un colonnato di dodici colonne.",
+      "fonte": "WP-SantoStefano"
+    },
+    {
+      "testo": "Santi Vitale e Agricola è del 431-450, rifatta nell'XI secolo.",
+      "fonte": "WP-SantoStefano"
+    },
+    {
+      "testo": "Il Crocifisso è dell'VIII secolo; il cortile di Pilato, il chiostro e il campanile sono dell'XI secolo.",
+      "fonte": "WP-SantoStefano"
+    }
+  ],
+  "oggi": "Oggi il complesso di Santo Stefano è ancora in piazza Santo Stefano, ma le chiese non sono più sette: i restauri tra Ottocento e Novecento ne hanno tolte o unite alcune. Si visitano il Crocifisso, il Santo Sepolcro, Santi Vitale e Agricola, il cortile di Pilato e il chiostro.",
+  "oggiBreve": "Oggi puoi vedere il complesso di Santo Stefano con il Santo Sepolcro e il cortile di Pilato, ma non più sette chiese.",
+  "inventato": "Il gioco ne fa il rifugio della Compagnia, con Lucio e Nerina che vi si incontrano: l'uso, i personaggi e gli scontri sono inventati. Il complesso delle chiese è quello documentato dalle fonti.",
+  "principaleDi": []
+}

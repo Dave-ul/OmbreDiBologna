@@ -12,6 +12,7 @@ namespace OmbreDiBologna
     public sealed class SalvataggioGioco : MonoBehaviour
     {
         [SerializeField] MappaCitta mappa;
+        [SerializeField] TaccuinoLucio taccuino;
         [SerializeField] NotorietaLucio notorieta;
         [SerializeField] AttrezziLucio attrezzi;
         [SerializeField] ConfigAttrezzi config;
@@ -35,6 +36,7 @@ namespace OmbreDiBologna
         void Start()
         {
             if (mappa == null) mappa = FindAnyObjectByType<MappaCitta>();
+            if (taccuino == null) taccuino = FindAnyObjectByType<TaccuinoLucio>();
             if (notorieta == null) notorieta = FindAnyObjectByType<NotorietaLucio>();
             if (attrezzi == null) attrezzi = FindAnyObjectByType<AttrezziLucio>();
             if (config == null)
@@ -50,15 +52,24 @@ namespace OmbreDiBologna
                 mappa.UsaSalvataggio(file);
                 mappa.Osservata += SuOsservazione;
             }
+            if (taccuino != null)
+            {
+                taccuino.UsaSalvataggio(file);
+                taccuino.Scoperto += SuScoperta;
+            }
         }
 
         void OnDestroy()
         {
             if (mappa != null) mappa.Osservata -= SuOsservazione;
+            if (taccuino != null) taccuino.Scoperto -= SuScoperta;
         }
 
         /// <summary>Una torre scoperta scrive anche i progressi correnti: soldi spesi compresi.</summary>
         void SuOsservazione(CimaTorre torre, IReadOnlyList<PuntoInteresse> nuovi) => Salva();
+
+        /// <summary>Un luogo del taccuino scoperto: anche i progressi correnti finiscono nel file.</summary>
+        void SuScoperta(SchedaLuogo scheda) => Salva();
 
         /// <summary>Salva scoperte e progressi; falso (con il motivo in <see cref="UltimoEsito"/>) se non riesce.</summary>
         public bool Salva()

@@ -1,0 +1,35 @@
+{
+  "id": "mercato-di-mezzo",
+  "nome": "Mercato di Mezzo",
+  "riferimenti": ["Mercato di Mezzo", "Via Francesco Rizzoli", "San Petronio"],
+  "raggioScoperta": 18,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "Il Mercato di Mezzo è una strada stretta tra le botteghe, nel punto più largo sotto i 7 metri. I banchi stanno contro le case e le tende coprono la merce. La strada è uno dei confini dei quartieri attorno ai palazzi del Comune."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Il Mercato di Mezzo è la strada oggi via Rizzoli; nel punto più largo non arrivava a 7 metri.",
+      "fonte": "BB-PRG"
+    },
+    {
+      "testo": "L'allargamento della strada è del piano regolatore del 1889, con demolizioni dal 1910.",
+      "fonte": "WP-Mercato"
+    },
+    {
+      "testo": "L'«Isola» di 32 botteghe tra via della Zecca, via delle Scudelle, la piazza e il Mercato di Mezzo è demolita dall'8 gennaio 1565.",
+      "fonte": "OB-Nettuno"
+    },
+    {
+      "testo": "Piazza Re Enzo è aperta con le prime demolizioni del Mercato di Mezzo del 1910.",
+      "fonte": "WP-Mercato"
+    }
+  ],
+  "oggi": "Oggi il Mercato di Mezzo è via Rizzoli, allargata dopo il piano regolatore del 1889 con le demolizioni cominciate nel 1910. Delle botteghe e dei banchi del Cinquecento non resta traccia. La strada è diventata uno degli assi del centro moderno, tra Piazza Maggiore e le Due Torri.",
+  "oggiBreve": "Oggi puoi vedere via Rizzoli, molto più larga: dei banchi e delle botteghe del Cinquecento non resta traccia.",
+  "inventato": "Il banco di messer Ludovico Torrani, le lettere rubate, Bice e il suo canto, ser Anselmo Guarnaschi e i nascondigli nelle tende sono invenzioni del gioco. La strada stretta, le botteghe e il mercato sono invece documentati.",
+  "principaleDi": ["il-banco-di-torrani"]
+}

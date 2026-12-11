@@ -104,13 +104,15 @@ namespace OmbreDiBologna.Editor
                 case "sottotitoli": PreparaSottotitoli(); break;
                 case "capitoli": PreparaCapitoli(); break;
                 case "comandi": PreparaComandi(); break;
+                case CasoTaccuino: PreparaTaccuino(); break;
+                case CasoTaccuinoPianta: PreparaTaccuinoPianta(); break;
                 default: Segna($"caso \"{prova.Caso}\" senza passi"); break;
             }
         }
 
         static void Segna(string testo) => righe.Add($"{SessionState.GetString(ChiaveProva, "")} {testo}");
 
-        static void Foto(string nome) => FotografiaPannello(Path.Combine(CartellaHud, $"{nome}.png"));
+        static void Foto(string nome) => FotografiaPannello(Path.Combine(CartellaFoto, $"{nome}.png"));
 
         static void PreparaMenu()
         {

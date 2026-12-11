@@ -49,7 +49,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_MissioneVuota_AzzeraLIndice()
         {
-            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 6, \"MissioneId\": \"  \", \"IndiceObiettivo\": 4 }", attrezzi);
+            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 7, \"MissioneId\": \"  \", \"IndiceObiettivo\": 4 }", attrezzi);
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
             Assert.IsEmpty(esito.Dati.MissioneId);
             Assert.AreEqual(0, esito.Dati.IndiceObiettivo, "senza missione l'indice non vuol dire niente");
@@ -58,7 +58,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_IndiceNegativo_AZero()
         {
-            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 6, \"MissioneId\": \"il-bando\", \"IndiceObiettivo\": -3 }", attrezzi);
+            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 7, \"MissioneId\": \"il-bando\", \"IndiceObiettivo\": -3 }", attrezzi);
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
             Assert.AreEqual("il-bando", esito.Dati.MissioneId);
             Assert.AreEqual(0, esito.Dati.IndiceObiettivo);
@@ -67,7 +67,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_IdConSpazi_Ripulito()
         {
-            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 6, \"MissioneId\": \" il-bando \" }", attrezzi);
+            var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 7, \"MissioneId\": \" il-bando \" }", attrezzi);
             Assert.AreEqual("il-bando", esito.Dati.MissioneId);
         }
 

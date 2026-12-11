@@ -1,0 +1,35 @@
+{
+  "id": "palazzo-del-podesta",
+  "nome": "Palazzo del Podestà",
+  "riferimenti": ["Palazzo del Podestà", "Torre dell'Arengo", "Piazza Maggiore"],
+  "raggioScoperta": 16,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "La facciata rinascimentale sulla piazza è stata rifatta per volere di Giovanni II Bentivoglio su progetto di Aristotele Fioravanti, con il portico del 1484 e i lavori dal 1484-1485 al 1494. Resta incompiuta: mancano i trafori delle finestre e il cornicione. Dietro si alza la torre dell'Arengo, alta 47 metri, con il campanone del 1453 e il voltone a crociera su quattro pilastri."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Giovanni II fa rifare in forme rinascimentali la facciata sulla piazza, su un progetto di Aristotele Fioravanti del 1472.",
+      "fonte": "SB-Podesta"
+    },
+    {
+      "testo": "Il portico del Palazzo del Podestà è del 1484 e i lavori vanno dal 1484-1485 al 1494.",
+      "fonte": "SB-Podesta"
+    },
+    {
+      "testo": "La facciata resta incompiuta: mancano i trafori delle finestre e il cornicione.",
+      "fonte": "SB-Podesta"
+    },
+    {
+      "testo": "La torre dell'Arengo è una torre quadrangolare in cotto alta 47 m, fatta da Alberto di San Pietro nel 1259; il campanone è del 1453.",
+      "fonte": "WP-Podesta"
+    }
+  ],
+  "oggi": "Oggi il Palazzo del Podestà chiude il lato nord di Piazza Maggiore con il portico e il voltone sotto la torre dell'Arengo. La torre e il campanone sono ancora al loro posto. Le statue dei santi sui pilastri del voltone sono del 1525, quindi nel 1506 non c'erano.",
+  "oggiBreve": "Oggi puoi vedere il palazzo sul lato nord della piazza, col portico e il voltone sotto la torre dell'Arengo.",
+  "inventato": "Il gioco usa il lato nord della piazza come passaggio e vi mette lumi e ronde: i percorsi delle guardie e i personaggi sono inventati. Il palazzo, il portico e la torre sono quelli documentati dalle fonti.",
+  "principaleDi": []
+}

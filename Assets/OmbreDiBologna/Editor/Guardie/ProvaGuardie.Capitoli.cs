@@ -61,7 +61,7 @@ namespace OmbreDiBologna.Editor
                                     comandiFoglioNascosto && comandiIndietroPausa && comandiIndietroGioco;
                     return $"ESITO {(comandiOk ? "ok" : "no")}: {comandiDettaglio}";
                 default:
-                    return null;
+                    return EsitoTaccuino(prova.Caso);
             }
         }
 

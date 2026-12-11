@@ -42,6 +42,35 @@
     padding: 0;
 }
 
+/* L'avviso breve del taccuino, sotto la bussola */
+
+/* La fila tiene l'avviso al centro: con left 50% e translate -50% l'avviso restava spostato a sinistra quando il testo
+   cambiava lunghezza (la traslazione usava la larghezza di prima). */
+.fila-avviso {
+    position: absolute;
+    /* Sotto la bussola, non sul suo bordo: a 118 px la riga "Oggi puoi vedere ..." la copriva. */
+    top: 134px;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.avviso {
+    max-width: 60%;
+    white-space: normal;
+    padding: 4px 14px;
+    background-color: rgba(232, 220, 192, 0.94);
+    border-color: #2b2118;
+    border-width: 1px;
+    border-radius: 3px;
+    font-size: 15px;
+    color: #2b2118;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    display: none;
+}
+
 /* Bussola */
 
 .bussola {

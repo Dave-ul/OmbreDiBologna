@@ -1,0 +1,40 @@
+{
+  "id": "due-torri",
+  "nome": "Due Torri",
+  "riferimenti": [
+    "Torre degli Asinelli",
+    "Torre Garisenda"
+  ],
+  "raggioScoperta": 20,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "L'Asinelli ha in cima la cupoletta rifatta dopo il terremoto del 1505, direttamente sulla sommità e senza le colonne di prima. Attorno alla base gira la rocchetta del 1488, per i soldati di guardia. La Garisenda, mozzata nella seconda metà del Trecento, pende verso est-sud-est."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Nel terremoto del 3 gennaio 1505 crolla la cupoletta in cima all'Asinelli; è rifatta direttamente sulla sommità, senza le colonne di prima.",
+      "fonte": "INGV"
+    },
+    {
+      "testo": "L'Asinelli è alta 97,2 m con una base di 8,15 m di lato.",
+      "fonte": "SDB-Asinelli"
+    },
+    {
+      "testo": "La rocchetta che circonda la base dell'Asinelli è del 1488, per i soldati di guardia.",
+      "fonte": "SM-DueTorri"
+    },
+    {
+      "testo": "La Garisenda è abbassata a 48 m nella seconda metà del Trecento e pende di 3,22 m verso est-sud-est.",
+      "fonte": "SM-DueTorri"
+    }
+  ],
+  "oggi": "Oggi le due torri sono ancora in piedi al centro della città, all'incrocio delle strade che portano alle porte di levante. La Garisenda resta mozzata e pendente, alta 48 metri, ed è sorvegliata e consolidata con cura.",
+  "oggiBreve": "Oggi puoi vedere le due torri ancora in piedi al centro della città, con la Garisenda mozzata e pendente.",
+  "inventato": "Il gioco fa salire Lucio in cima all'Asinelli per una scala a tratti e sui tetti, vi mette mastro Gherardo con le lanterne di segnale e la lezione degli attrezzi di Nerina: salita, personaggi e scontri sono inventati. La torre e la sua altezza sono quelle documentate.",
+  "principaleDi": [
+    "il-lume-dell-asinelli"
+  ]
+}

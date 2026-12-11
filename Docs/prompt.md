@@ -849,6 +849,24 @@ Alla fine di ogni missione, una riga "Oggi puoi vedere ..." sul luogo principale
 Il taccuino pesa quasi niente nello ZIP: misuralo. Prove `-prova taccuino|taccuino-pianta`, con foto.
 ```
 
+Fatto l'11 dicembre 2026: tredici schede in `Dati/Luoghi/<id>.json`, una per luogo di `Docs/design.md`, lette e validate da
+`LettoreTaccuino` (id uguale al nome del file, nome, riferimenti, `raggioScoperta`, epoche con date leggibili, fatti con la sigla
+della fonte che esiste in `Docs/storia-1506.md` via `ControllaFonti`, riga `oggiBreve` entro 140 caratteri, cosa è inventato), con
+`DatiTaccuinoTest` che legge tutti i file della cartella e vuole un solo luogo principale per missione. Logica pura in
+`Runtime/Taccuino`: `ScoperteTaccuino` (una volta sola, in ordine alfabetico nel salvataggio), `RegoleTaccuino` per la riga "Oggi
+puoi vedere ...", `RiferimentiTaccuino` che risolve i nomi nei posti della pianta, `SegniTaccuino` per i rombi sulla mappa e
+`TestiTaccuino` per elenco e scheda. In scena `Editor/Taccuino/CostruttoreTaccuino` legge e valida le schede una volta sola,
+risolve i riferimenti (i nomi che la pianta non conosce finiscono nel resoconto: devono essere zero) e monta `TaccuinoLucio` su
+Lucio, che scopre i luoghi arrivandoci ogni mezzo secondo e dalle torri osservate col loro raggio, mostra "Nel taccuino: ..."
+sull'HUD e salva; `PannelloTaccuino` (UXML/USS `Taccuino`) si apre dalla pausa e dalla mappa e Indietro torna da dove si è
+arrivati, e `MappaLucio` segna sulla pianta i luoghi scoperti. A missione riuscita, dopo la battuta del conto, `GestoreMissione`
+mostra la riga "Oggi puoi vedere ..." del luogo principale e la comprende nell'attesa prima del ricaricamento (`SecondiRiuscita`).
+Salvataggio v7 con `LuoghiScoperti` e migrazione dalla 6 senza luoghi. Prove `taccuino` e `taccuino-pianta` `ESITO ok` (pausa,
+taccuino, mappa, rombi, salvataggio v7) e la riga controllata in `missione-bando`; 1770 test EditMode verdi, `prima-ora` e le 11
+prove complete delle missioni 1-7 ed epilogo (salvataggi compresi) `ESITO ok`, ZIP Web 97.820.348 byte (97,8 MB: 5.12 e 7.1 insieme
+aggiungono 33 KB). Limiti noti: i testi "oggi" sono prudenti e vanno riletti con l'utente; l'Asinelli vede tutta la città, quindi da lassù si scoprono quasi tutti i luoghi e la prova della
+regola usa un'osservazione simulata da 250 m; il taccuino non ha immagini.
+
 ---
 
 ## Fase 8: misure e spazio

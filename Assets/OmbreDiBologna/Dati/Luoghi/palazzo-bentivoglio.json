@@ -1,0 +1,56 @@
+{
+  "id": "palazzo-bentivoglio",
+  "nome": "Palazzo Bentivoglio",
+  "riferimenti": [
+    "Palazzo Bentivoglio",
+    "Scuderie dei Bentivoglio",
+    "Via Zamboni"
+  ],
+  "raggioScoperta": 26,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1506",
+      "testo": "Il palazzo è abitato dalla famiglia fino alla notte tra l'1 e il 2 novembre, quando Giovanni parte per la Lombardia. Dopo il terremoto del 1505 ha la facciata da rifare e la torre di famiglia abbassata di circa due terzi; la facciata misura circa 30 metri e i fianchi oltre 140, con cinque cortili e due giardini."
+    },
+    {
+      "dal": "1507",
+      "al": "1507",
+      "testo": "Nel maggio 1507, dopo la sconfitta dei Bentivoglio a Casalecchio, la plebe guida da Ercole Marescotti rade al suolo il palazzo. Il luogo prende il nome di «Guasto» e la torre sopravvive alla distruzione."
+    },
+    {
+      "dal": "1507",
+      "al": "1512",
+      "testo": "Del palazzo restano le macerie, dette il «Guasto», e la torre abbassata. L'area resta in rovina per tutto il periodo delle missioni."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Il palazzo è iniziato da Sante nel 1460 e finito da Giovanni II; ha facciata di circa 30 m, fianchi oltre 140 m, cinque cortili e due giardini.",
+      "fonte": "WP-Palazzo"
+    },
+    {
+      "testo": "Dopo il terremoto del 3 gennaio 1505 ha la facciata da rifare e la torre abbassata di circa due terzi.",
+      "fonte": "INGV"
+    },
+    {
+      "testo": "Nella notte tra l'1 e il 2 novembre 1506 Giovanni lascia Bologna verso la Lombardia, con l'accordo di portare con sé i propri beni.",
+      "fonte": "TR-Giovanni"
+    },
+    {
+      "testo": "Nel maggio 1507 la plebe, guidata da Ercole Marescotti, rade al suolo il palazzo di Strada San Donato; il luogo prende il nome di «Guasto» e la torre sopravvive.",
+      "fonte": "TR-Ermes"
+    },
+    {
+      "testo": "L'area distrutta si chiama «Guasto» fino al Seicento; oggi c'è il Teatro Comunale.",
+      "fonte": "SM-Guasto"
+    }
+  ],
+  "oggi": "Oggi del palazzo dei Bentivoglio non resta nulla. Sull'area del Guasto sorge il Teatro Comunale, costruito tra il 1756 e il 1763, e il nome sopravvive in via del Guasto e nel giardino del Guasto. Strada San Donato è oggi via Zamboni, la strada dell'università.",
+  "oggiBreve": "Oggi puoi vedere il Teatro Comunale e via del Guasto dove sorgeva il palazzo: dell'edificio non resta nulla.",
+  "inventato": "Il gioco ricostruisce cortile, studio, scuderie e tetti e ci mette Ermes, il registro dei debiti, gli uomini dell'Ordine, la serva, il reliquiario e i crolli del Guasto: stanze, personaggi e azioni sono inventati. Il palazzo, la fuga della famiglia e la distruzione del 1507 sono documentati.",
+  "principaleDi": [
+    "la-notte-della-fuga",
+    "il-guasto"
+  ]
+}

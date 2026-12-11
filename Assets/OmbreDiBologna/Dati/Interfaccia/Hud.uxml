@@ -20,6 +20,9 @@
                 <ui:VisualElement class="mira" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement class="fila-avviso" picking-mode="Ignore">
+            <ui:Label name="avviso" text="" class="avviso" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="condizione" class="riquadro condizione" picking-mode="Ignore">
             <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
                 <ui:Label text="S" class="capolettera" picking-mode="Ignore" />

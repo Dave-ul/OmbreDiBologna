@@ -38,11 +38,11 @@ namespace OmbreDiBologna.Tests
         public void Pulisci() => Object.DestroyImmediate(attrezzi);
 
         [Test]
-        public void Scrivi_ScriveLaVersioneSei()
+        public void Scrivi_ScriveLaVersioneSette()
         {
             var json = CodiceSalvataggio.Scrivi(new DatiSalvataggio());
 
-            StringAssert.Contains("\"Versione\": 6", json);
+            StringAssert.Contains("\"Versione\": 7", json);
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(CodiceSalvataggio.Scrivi(dati), attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             Assert.AreEqual(2, esito.Dati.Conto["il-guasto"]["facoltativo-serva"]);
         }
 
@@ -64,7 +64,7 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(FileV4, attrezzi, regole);
 
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             Assert.AreEqual(2, esito.Dati.Conto[MissioniDelGioco.IdIlGuasto]["facoltativo-serva"]);
             Assert.AreEqual(-1, esito.Dati.Conto[MissioniDelGioco.IdIlGuasto]["facoltativo-carte"]);
             CollectionAssert.AreEquivalent(new[] { "serva", "carte" },
@@ -83,7 +83,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_ContoConNomiSporchi_Ripulito()
         {
-            const string json = "{ \"Versione\": 6, \"Conto\": { " +
+            const string json = "{ \"Versione\": 7, \"Conto\": { " +
                                 "\" il-guasto \": { \" serva \": 2, \"\": 3 }, " +
                                 "\"  \": { \"x\": 1 } } }";
 

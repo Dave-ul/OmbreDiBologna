@@ -1,0 +1,44 @@
+{
+  "id": "palazzo-comunale",
+  "nome": "Palazzo comunale",
+  "riferimenti": [
+    "Palazzo comunale",
+    "Torre dell'Orologio",
+    "Piazza Maggiore"
+  ],
+  "raggioScoperta": 16,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1507",
+      "testo": "Il palazzo, detto d'Accursio, è la sede degli Anziani dal 1336 e si è ampliato dal 1425. Sulla piazza mostra la torre dell'Orologio, sopraelevata nel 1444, con l'orologio pubblico dal 1451, e la Madonna di Piazza in terracotta di Niccolò dell'Arca."
+    },
+    {
+      "dal": "1508",
+      "al": "1512",
+      "testo": "Nel 1508 Giulio II fa alzare il Torrione con un muro di recinzione. Dopo la cacciata dei Bentivoglio il governo passa al legato papale, al Collegio dei Quaranta e ai nuovi Anziani, e il palazzo resta la sede del potere cittadino."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Il Comune compra la casa di Francesco d'Accursio nel 1287; il palazzo è sede degli Anziani dal 1336 e si amplia dal 1425.",
+      "fonte": "WP-Accursio"
+    },
+    {
+      "testo": "La torre di Accursio, poi torre dell'Orologio, è sopraelevata nel 1444 e ha l'orologio pubblico dal 1451.",
+      "fonte": "WP-Accursio"
+    },
+    {
+      "testo": "Nel 1508 Giulio II fa alzare il Torrione con un muro di recinzione.",
+      "fonte": "WP-Accursio"
+    },
+    {
+      "testo": "La Madonna di Piazza in terracotta di Niccolò dell'Arca è del 1478 circa.",
+      "fonte": "WP-Accursio"
+    }
+  ],
+  "oggi": "Oggi il palazzo comunale, detto anche Palazzo d'Accursio, è ancora la sede del Comune di Bologna e si affaccia su Piazza Maggiore con la torre dell'Orologio. Sulla facciata c'è la Madonna di Piazza di Niccolò dell'Arca. Il Torrione alzato da Giulio II nel 1508 fa parte del palazzo.",
+  "oggiBreve": "Oggi puoi vedere il palazzo comunale sulla piazza, con la torre dell'Orologio e la Madonna di Niccolò dell'Arca.",
+  "inventato": "Nel gioco i tetti e i cornicioni del palazzo si percorrono e vi stanno lumi e fiaccole: i percorsi, le guardie e i personaggi sono inventati. La merlatura sulla piazza viene dal progetto del gioco e la sua data non è verificata.",
+  "principaleDi": []
+}

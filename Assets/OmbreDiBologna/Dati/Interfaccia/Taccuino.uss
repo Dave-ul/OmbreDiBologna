@@ -1,0 +1,164 @@
+/* Taccuino: foglio di carta, elenco dei luoghi a sinistra e scheda a destra, dentro 1280x720. */
+
+.velo-taccuino {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(24, 18, 13, 0.72);
+    align-items: center;
+    justify-content: center;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    color: #2b2118;
+}
+
+.foglio-taccuino {
+    width: 1040px;
+    max-width: 94%;
+    height: 620px;
+    max-height: 92%;
+    padding: 14px 24px 10px 24px;
+    background-color: #e8dcc0;
+    border-color: #2b2118;
+    border-width: 2px;
+    border-radius: 4px;
+}
+
+.titolo-riga {
+    flex-direction: row;
+    align-items: flex-end;
+    margin-bottom: 8px;
+}
+
+.capolettera {
+    font-size: 44px;
+    line-height: 40px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin: 0 0 -4px 0;
+}
+
+.titolo {
+    font-size: 24px;
+    letter-spacing: 2px;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.corpo {
+    flex-direction: row;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.elenco {
+    width: 290px;
+    flex-shrink: 0;
+    margin-right: 20px;
+    padding-right: 8px;
+    border-right-width: 1px;
+    border-color: rgba(43, 33, 24, 0.3);
+}
+
+.scheda {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.voce-taccuino {
+    width: 100%;
+    height: 30px;
+    margin: 1px 0;
+    padding: 0 8px;
+    font-size: 15px;
+    color: #2b2118;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(43, 33, 24, 0.2);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+}
+
+.voce-taccuino:hover {
+    color: #8b1e1e;
+}
+
+.voce-taccuino--scelta {
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    background-color: rgba(43, 33, 24, 0.08);
+}
+
+.voce-taccuino--non-scoperta {
+    color: #8a7a66;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+.scheda-nome {
+    font-size: 28px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin-bottom: 2px;
+    white-space: normal;
+}
+
+.scheda-sezione {
+    margin-top: 12px;
+    margin-bottom: 3px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.scheda-testo {
+    font-size: 15px;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.scheda-epoca {
+    font-size: 15px;
+    white-space: normal;
+    color: #5a4a38;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    margin-bottom: 4px;
+}
+
+.scheda-fonti {
+    font-size: 13px;
+    white-space: normal;
+    color: #5a4a38;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+.scheda-vuota {
+    font-size: 16px;
+    color: #8a7a66;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+    white-space: normal;
+}
+
+.voce {
+    height: 32px;
+    margin: 8px 0 0 0;
+    padding-left: 8px;
+    font-size: 17px;
+    color: #2b2118;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(43, 33, 24, 0.3);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+}
+
+.voce:hover {
+    color: #8b1e1e;
+}
+
+/* fine del foglio */

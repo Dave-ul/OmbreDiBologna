@@ -1,0 +1,27 @@
+{
+  "id": "san-giacomo-maggiore",
+  "nome": "San Giacomo Maggiore",
+  "riferimenti": ["San Giacomo Maggiore", "Via Zamboni"],
+  "raggioScoperta": 18,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "La chiesa ha la cappella dei Bentivoglio, costruita tra il 1463 e il 1468, e lungo Strada San Donato il portico voluto dalla famiglia tra il 1477 e il 1481. Il campanile, più antico, è stato sopraelevato nel 1471. È il luogo dove i Bentivoglio si fanno seppellire e celebrare."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "La cappella dei Bentivoglio è del 1463-1468 e il lungo portico su Strada San Donato del 1477-1481.",
+      "fonte": "WP-Palazzo"
+    },
+    {
+      "testo": "Il campanile di San Giacomo Maggiore è più antico e sopraelevato nel 1471, alto 52 m.",
+      "fonte": "WP-SanGiacomo"
+    }
+  ],
+  "oggi": "Oggi la basilica di San Giacomo Maggiore è ancora in via Zamboni, con il portico lungo la strada e la cappella dei Bentivoglio. Il campanile è quello sopraelevato nel 1471. La chiesa e il portico fanno parte del percorso universitario di via Zamboni.",
+  "oggiBreve": "Oggi puoi vedere la chiesa con il portico dei Bentivoglio lungo via Zamboni e il campanile sopraelevato nel 1471.",
+  "inventato": "Il gioco ne fa un rifugio della Compagnia e un luogo dei ricordi di famiglia di Lucio: l'uso, i personaggi e gli incontri sono inventati. Chiesa, cappella, portico e campanile sono quelli documentati.",
+  "principaleDi": []
+}

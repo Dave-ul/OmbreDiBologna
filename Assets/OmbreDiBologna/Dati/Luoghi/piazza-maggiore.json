@@ -1,0 +1,53 @@
+{
+  "id": "piazza-maggiore",
+  "nome": "Piazza Maggiore",
+  "riferimenti": [
+    "Palazzo comunale",
+    "Palazzo del Podestà",
+    "Torre dell'Orologio",
+    "Palazzo Re Enzo",
+    "Piazza Maggiore"
+  ],
+  "raggioScoperta": 22,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1506",
+      "testo": "La piazza è il cuore della città: vi si affiggono i bandi del papa e vi si raduna il mercato. San Petronio è ancora in costruzione dal 1390, con la facciata incompiuta; il palazzo comunale e quello del Podestà chiudono gli altri lati."
+    },
+    {
+      "dal": "1508",
+      "al": "1511",
+      "testo": "Sopra la Porta Magna di San Petronio sta la statua di bronzo di Giulio II, portata dalla bottega di Michelangelo il 21 febbraio 1508. La piazza resta il luogo del mercato e delle cerimonie pubbliche."
+    },
+    {
+      "dal": "1511",
+      "al": "1512",
+      "testo": "Il 30 dicembre 1511 i seguaci dei Bentivoglio tirano giù la statua del papa davanti alla folla. La piazza torna senza la statua, mentre la città passa di mano."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "L'11 novembre 1506 Giulio II entra a Bologna da Strada Maggiore; le cronache contano settantamila persone.",
+      "fonte": "NC-Giulio"
+    },
+    {
+      "testo": "Nel novembre 1506 il papa abolisce il Consiglio dei Sedici, crea il Collegio dei Quaranta e nomina nuovi Anziani.",
+      "fonte": "NC-Giulio"
+    },
+    {
+      "testo": "Il 30 dicembre 1511 la statua di Giulio II è tirata giù dalla facciata di San Petronio, tra la folla in piazza.",
+      "fonte": "WP-Statua"
+    },
+    {
+      "testo": "La Fontana del Nettuno e la piazza del Nettuno come le conosciamo sono del 1563-1566.",
+      "fonte": "SB-Nettuno"
+    }
+  ],
+  "oggi": "Oggi Piazza Maggiore è ancora lo stesso spazio chiuso dai palazzi del Comune e del Podestà e dal fianco di San Petronio, rimasta senza facciata compiuta. Accanto si apre piazza del Nettuno, con la fontana del 1563-1566, che nel 1506 non esisteva. La piazza è il centro civile di Bologna e vi si affacciano il palazzo comunale, ancora sede del Comune, e il Palazzo Re Enzo.",
+  "oggiBreve": "Oggi puoi vedere la piazza chiusa dai palazzi del Comune e del Podestà, con San Petronio rimasta senza facciata compiuta.",
+  "inventato": "Il gioco ci mette i bandi dell'Ordine affissi sotto i portici, Lucio e Nerina, le ronde delle guardie e la folla che assiste alla caduta della statua: persone, dialoghi e scontri sono inventati. I fatti storici citati restano quelli delle fonti.",
+  "principaleDi": [
+    "il-bando"
+  ]
+}

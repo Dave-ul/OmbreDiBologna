@@ -33,11 +33,11 @@ namespace OmbreDiBologna.Tests
         string Percorso(string nome) => Path.Combine(cartella, nome);
 
         [Test]
-        public void Scrivi_ScriveLaVersioneSei()
+        public void Scrivi_ScriveLaVersioneSette()
         {
             var json = CodiceSalvataggio.Scrivi(new DatiSalvataggio());
 
-            StringAssert.Contains("\"Versione\": 6", json);
+            StringAssert.Contains("\"Versione\": 7", json);
         }
 
         [Test]
@@ -55,14 +55,14 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void Leggi_VersioneCinque_MigrataAlleSei_ConISblocchiFinoAllaMissione()
+        public void Leggi_VersioneCinque_MigrataAlleSette_ConISblocchiFinoAllaMissione()
         {
             const string v5 = "{ \"Versione\": 5, \"MissioneId\": \"il-guasto\", \"IndiceObiettivo\": 2 }";
 
             var esito = CodiceSalvataggio.Leggi(v5, attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             CollectionAssert.AreEqual(
                 new[]
                 {
@@ -73,19 +73,19 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void Leggi_VersioneUno_MigrataAlleSei_SenzaSblocchi()
+        public void Leggi_VersioneUno_MigrataAlleSette_SenzaSblocchi()
         {
             var esito = CodiceSalvataggio.Leggi("{ \"Versione\": 1, \"TorriScoperte\": [\"Asinelli\"] }", attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
-            Assert.AreEqual(6, esito.Dati.Versione);
+            Assert.AreEqual(7, esito.Dati.Versione);
             Assert.IsEmpty(esito.Dati.MissioniSbloccate, "senza missione in corso la prima la dà Capitoli.Sbloccate");
         }
 
         [Test]
         public void Leggi_SblocchiSporchi_SiTengonoSoloISuoiUnaVolta()
         {
-            const string json = "{ \"Versione\": 6, \"MissioniSbloccate\": [\"il-bando\", \" il-bando \"," +
+            const string json = "{ \"Versione\": 7, \"MissioniSbloccate\": [\"il-bando\", \" il-bando \"," +
                                 " \"missione-inventata\", \"\", \"il-guasto\"] }";
 
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
@@ -138,15 +138,15 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void FileSalvataggio_VersioneCinque_VieneRiscrittaAllaSei()
+        public void FileSalvataggio_VersioneCinque_VieneRiscrittaAllaSette()
         {
             var percorso = Percorso("salvataggio.json");
             File.WriteAllText(percorso, "{ \"Versione\": 5, \"MissioneId\": \"il-bando\" }");
             var file = new FileSalvataggio(percorso, attrezzi);
 
             Assert.IsTrue(file.Carica(out var letti));
-            Assert.AreEqual(6, letti.Versione);
-            StringAssert.Contains("\"Versione\": 6", File.ReadAllText(percorso));
+            Assert.AreEqual(7, letti.Versione);
+            StringAssert.Contains("\"Versione\": 7", File.ReadAllText(percorso));
             CollectionAssert.Contains(letti.MissioniSbloccate, MissioniDelGioco.IdIlBando);
         }
     }

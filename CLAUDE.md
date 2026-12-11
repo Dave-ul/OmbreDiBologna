@@ -260,8 +260,8 @@ sta su una fila scende sull'altra (`SfalsamentoSegni` più dell'altezza di un no
 si salta e `CentroInTela` non lo fa uscire dalla cornice. `Scene/MenuPrincipale.unity` è la prima nella build: pianta velata, Continua
 attivo solo con un salvataggio che si legge (`MenuPrincipale.AggiornaContinua`, `StatoMenu`). Pausa (Esc), opzioni e mappa stanno in ogni
 scena di gioco (`SchermateGioco`, `GestoreOpzioni`, `PannelloOpzioni`), i sottotitoli in `HudLucio`; UXML/USS in
-`Dati/Interfaccia/{Menu,Pausa,Opzioni,Comandi}`. Salvataggio JSON v6 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione
-del v1, del v4 e del v5, `.rotto`, `.vecchio`),
+`Dati/Interfaccia/{Menu,Pausa,Opzioni,Comandi,Taccuino}`. Salvataggio JSON v7 in `Runtime/Salvataggio`: `FileSalvataggio`
+(migrazione del v1, del v4, del v5 e del v6, `.rotto`, `.vecchio`),
 `FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei dati. `GestoreOpzioni` clona il `PanelSettings` a runtime e lo
 riassegna a tutti gli `UIDocument`: cambiarlo per la foto dell'HUD non deve ricostruire gli alberi, se no i riferimenti di `HudLucio`
 restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
@@ -269,7 +269,7 @@ restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 Missioni (prompt 5.3): logica pura in `Runtime/Missioni`. `Missione` e `ObiettivoMissione` sono ScriptableObject (tipo Raggiungi,
 Ascolta, Segui, Fuggi, Elimina, Ruba; bersaglio per id, raggio, durata, fallimenti); `AvanzamentoMissione` fa scorrere un obiettivo
 alla volta e nel Segui perdere il bersaglio è `BersaglioPerso`; `GestoreMissione` legge il mondo (`Guardia`, `GestoreCaccia`,
-`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v6, con `Riprova`/`Riprendi` torna
+`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v7, con `Riprova`/`Riprendi` torna
 all'obiettivo e all'inizio del Fuggi chiama `AvviaInseguimento` (tutte le guardie `Richiama`). `LuogoMissione` è un bersaglio fermo;
 `PersonaggioMissione` è ser Anselmo (tappe, NavMeshAgent, sguardo); `RegolePercorso` dice che cammina solo dall'obiettivo Segui in poi,
 quindi ai bandi aspetta anche dopo un Riprova o una ripresa; `LetturaMissione` con `ConfigMissioni.VisibilitaVisto` 0,25 decide
@@ -493,6 +493,42 @@ non l'indice corrente; Z schiva (non più Alt sinistro). Prove 5.12: `~/Unity/Hu
 -logFile <log> -executeMethod OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova capitoli|comandi -cartella-dati <temp> -uscita
 <file>` (menu e pausa, foto in /tmp/claude-1000) e `... ProvaMissione.DaRigaDiComando -prova prima-ora -missione il-bando -cartella-dati
 <temp> -foto /tmp/claude-1000/foto-prima-ora -uscita <file>` (otto foto, `01-primo-fotogramma` ... `08-missione-riuscita`).
+
+Taccuino dei luoghi (prompt 7.1): logica pura in `Runtime/Taccuino` (`SchedaLuogo` con `EpocaLuogo` e `FattoLuogo`,
+`ScoperteTaccuino` che scopre una volta sola e si esporta in ordine alfabetico, `RegoleTaccuino.SecondiConRiga`/`RigaOggi`,
+`RiferimentiTaccuino.Risolvi` dai nomi ai posti in pianta, `SegniTaccuino.DaMostrare` per i rombi sulla mappa,
+`TestiTaccuino.Voci`/`Componi` per l'elenco e la scheda). I testi stanno in `Dati/Luoghi/<id>.json` (tredici schede, una per luogo di
+`Docs/design.md`), un oggetto con `id` uguale al nome del file, `nome`, `riferimenti` (nomi esatti di luoghi, torri, campanili,
+porte, piazze, strade e canali, "Mercato di Mezzo" compreso), `raggioScoperta`, `epoche` (`dal`/`al` in AAAA, AAAA-MM o AAAA-MM-GG e
+`testo`), `fatti` (`testo` e `fonte`, sigla di `Docs/storia-1506.md`), `oggi`, `oggiBreve` (al massimo
+`LettoreTaccuino.MassimoOggiBreve` 140 caratteri: la riga "Oggi puoi vedere ..."), `inventato` e `principaleDi` (id delle missioni).
+`LettoreTaccuino.Leggi` ferma con `FormatException` id, nome, riferimenti, raggio, epoche, fatti, oggi, inventato o `oggiBreve`
+mancanti, date illeggibili o rovesciate e testi troppo lunghi; `ControllaFonti` vuole ogni sigla citata nel testo di
+`Docs/storia-1506.md`, e `DatiTaccuinoTest` legge tutti i file della cartella (nome = id, fonti esistenti, i tredici luoghi di design,
+un solo luogo principale per missione, un'epoca per il 1506). Costanti in `Generati/Config/ConfigTaccuino` (`IntervalloScoperta`
+0,5 s, `DurataAvviso` 3 s, `SecondiRigaOggi` 6 s). In scena `Editor/Taccuino/CostruttoreTaccuino` legge e valida le schede una volta
+sola, risolve i riferimenti con i posti che gli dà il builder e monta `TaccuinoLucio` su Lucio: i `PostiTaccuino` di
+`CostruttoreBologna` sono luoghi, torri, campanili, porte e il baricentro del pezzo più lungo di piazze, strade e canali, e i nomi
+che la pianta non conosce finiscono nel resoconto (devono essere zero); nelle scene di prova i posti sono vuoti. `TaccuinoLucio`
+ogni mezzo secondo scopre i luoghi nel cui raggio sta Lucio e, ascoltando `MappaCitta.Osservata`, quelli entro il raggio della cima
+di una torre osservata; ogni nuova scoperta mostra all'HUD "Nel taccuino: <nome>" (`HudLucio.MostraAvviso`, avviso
+`.fila-avviso`/`.avviso` in `Hud.uxml`), manda l'evento `Scoperto` e salva. `PannelloTaccuino` (`Dati/Interfaccia/Taccuino.uxml` e
+`.uss`) sta su un `UIDocument` e mostra a sinistra l'elenco — i luoghi non visitati senza nome (`TestiTaccuino.NonScoperto`), con la
+voce scelta segnata — e a destra la scheda con "Com'era" alla data di `CalendarioCitta`, i fatti, "Oggi a Bologna", "Nel gioco è
+inventato" e le fonti in fondo; `SchermateGioco.ApriTaccuino` lo apre dalla pausa e dalla mappa (`MappaLucio.TaccuinoRichiesto`,
+pulsante "Taccuino" in `Pausa.uxml` e `Mappa.uxml`) e Indietro torna da dove si è arrivati. `MappaLucio` disegna i rombi
+`.segno--taccuino` dei soli luoghi scoperti. A missione riuscita `GestoreMissione` legge `TaccuinoLucio.RigaOggi`
+(`RegoleTaccuino.RigaOggi`), aspetta la battuta del conto e mostra la riga "Oggi puoi vedere ..." per `SecondiRigaOggi`;
+`SecondiRiuscita` comprende anche quella, se no `AvvioMissione` ricaricherebbe la scena prima che si legga. Il salvataggio è v7 con
+`LuoghiScoperti` (in ordine alfabetico, fusi con `Unione` in `CodiceSalvataggio` e scritti anche da `SalvataggioGioco` a ogni
+scoperta), migrazione dalla 6 senza luoghi. Trappole: l'avviso sta sotto la bussola dentro `.fila-avviso` (con `left: 50%` e
+`translate: -50%` restava spostato a sinistra quando il testo cambiava lunghezza), e a 118 px la riga "Oggi puoi vedere ..." copriva
+la bussola; l'Asinelli in scena ha il raggio massimo della config (1200 m) e da lassù scopre tutti i luoghi, quindi `taccuino-pianta`
+prova la regola con un'osservazione simulata da 250 m e solo dopo quella vera. Prove 7.1:
+`~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova taccuino|taccuino-pianta -cartella-dati <temp> -foto <cartella> -uscita
+<file>` (pausa e taccuino, mappa e rombi) e la riga "Oggi puoi vedere ..." controllata da `missione-bando`
+(`Editor/Missioni/ProvaMissione.Taccuino.cs`).
 
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non

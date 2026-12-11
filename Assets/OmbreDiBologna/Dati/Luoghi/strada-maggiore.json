@@ -1,0 +1,44 @@
+{
+  "id": "strada-maggiore",
+  "nome": "Strada Maggiore e Porta Maggiore",
+  "riferimenti": [
+    "Strada Maggiore",
+    "Porta Maggiore"
+  ],
+  "raggioScoperta": 24,
+  "epoche": [
+    {
+      "dal": "1506",
+      "al": "1512",
+      "testo": "Strada Maggiore esce dalla città per Porta Maggiore, tra portici medievali anche in legno e case basse. Fuori porta stanno i Crociferi e i Gerosolimitani, dove il papa si ferma la notte prima dell'ingresso. L'11 novembre 1506 la strada si riempie per il corteo di Giulio II."
+    }
+  ],
+  "fatti": [
+    {
+      "testo": "Il 10 novembre 1506 il papa pranza dai Crociferi fuori Porta Strada Maggiore e dorme alla magione dei Gerosolimitani, vicino alla porta.",
+      "fonte": "OB-Bolognini"
+    },
+    {
+      "testo": "L'11 novembre 1506 Giulio II entra trionfalmente da Strada Maggiore; le cronache contano settantamila persone.",
+      "fonte": "NC-Giulio"
+    },
+    {
+      "testo": "Ogni 11 novembre si correrà un palio lungo Strada Maggiore in ricordo dell'ingresso.",
+      "fonte": "OB-StradaMaggiore"
+    },
+    {
+      "testo": "Lo statuto del 1288 impone il portico a ogni casa nuova, alto almeno sette piedi, circa 2,66 m.",
+      "fonte": "SDB-1288"
+    },
+    {
+      "testo": "Porta Maggiore è rifatta nel 1770 e in parte demolita nel 1903-1909.",
+      "fonte": "WP-PortaMaggiore"
+    }
+  ],
+  "oggi": "Oggi Strada Maggiore conserva il tracciato e i portici, e tra le case medievali resta qualche portico in legno come quelli del Cinquecento. Porta Maggiore è stata rifatta nel 1770 e in parte demolita tra il 1903 e il 1909.",
+  "oggiBreve": "Oggi puoi vedere Strada Maggiore coi suoi portici, alcuni ancora in legno, e una Porta Maggiore rifatta dopo il 1506.",
+  "inventato": "Il gioco ci mette il corteo, la folla, messer Raimondo Sassoferri, Lucio che lo pedina e il vicolo della fuga: sono invenzioni. La strada, la porta e l'ingresso del papa sono invece documentati.",
+  "principaleDi": [
+    "l-ingresso-del-papa"
+  ]
+}
