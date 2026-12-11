@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Titoli.uss" />
+    <ui:VisualElement name="titoli" class="titoli" picking-mode="Ignore">
+        <ui:VisualElement class="carta" picking-mode="Ignore">
+            <ui:VisualElement name="finestra-titoli" class="finestra-titoli" picking-mode="Ignore">
+                <ui:VisualElement name="scorrimento-titoli" class="scorrimento-titoli" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="testo-finale" text="" class="testo-finale" picking-mode="Ignore" />
+        <ui:Label name="istruzione" text="Esc o E per uscire" class="istruzione" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -260,7 +260,7 @@ sta su una fila scende sull'altra (`SfalsamentoSegni` più dell'altezza di un no
 si salta e `CentroInTela` non lo fa uscire dalla cornice. `Scene/MenuPrincipale.unity` è la prima nella build: pianta velata, Continua
 attivo solo con un salvataggio che si legge (`MenuPrincipale.AggiornaContinua`, `StatoMenu`). Pausa (Esc), opzioni e mappa stanno in ogni
 scena di gioco (`SchermateGioco`, `GestoreOpzioni`, `PannelloOpzioni`), i sottotitoli in `HudLucio`; UXML/USS in
-`Dati/Interfaccia/{Menu,Pausa,Opzioni}`. Salvataggio JSON v2 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione del v1, `.rotto`,
+`Dati/Interfaccia/{Menu,Pausa,Opzioni}`. Salvataggio JSON v5 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione del v1 e del v4, `.rotto`,
 `.vecchio`), `FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei dati. `GestoreOpzioni` clona il `PanelSettings` a runtime e lo
 riassegna a tutti gli `UIDocument`: cambiarlo per la foto dell'HUD non deve ricostruire gli alberi, se no i riferimenti di `HudLucio`
 restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
@@ -268,7 +268,7 @@ restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 Missioni (prompt 5.3): logica pura in `Runtime/Missioni`. `Missione` e `ObiettivoMissione` sono ScriptableObject (tipo Raggiungi,
 Ascolta, Segui, Fuggi, Elimina, Ruba; bersaglio per id, raggio, durata, fallimenti); `AvanzamentoMissione` fa scorrere un obiettivo
 alla volta e nel Segui perdere il bersaglio è `BersaglioPerso`; `GestoreMissione` legge il mondo (`Guardia`, `GestoreCaccia`,
-`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v4, con `Riprova`/`Riprendi` torna
+`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v5, con `Riprova`/`Riprendi` torna
 all'obiettivo e all'inizio del Fuggi chiama `AvviaInseguimento` (tutte le guardie `Richiama`). `LuogoMissione` è un bersaglio fermo;
 `PersonaggioMissione` è ser Anselmo (tappe, NavMeshAgent, sguardo); `RegolePercorso` dice che cammina solo dall'obiettivo Segui in poi,
 quindi ai bandi aspetta anche dopo un Riprova o una ripresa; `LetturaMissione` con `ConfigMissioni.VisibilitaVisto` 0,25 decide
@@ -300,7 +300,7 @@ sottotitoli spenti le battute senza scelte avanzano senza mostrarsi, le scelte e
 `TipoObiettivo.Parla` finisce quando si conclude `IdDialogo`; un `Ascolta` con `IdDialogo` ignora la durata e finisce col dialogo,
 che `GestoreMissione` avvia con Lucio nel raggio e interrompe quando esce (al rientro ricomincia); i conclusi arrivano in
 `StatoMondoMissione.DialoghiConclusi` per un fotogramma (`RaccoltaDialoghi`). `ParlaCon` (E) sta su Nerina ed è attiva solo
-sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio è v4 (facoltativi compresi): un dialogo a metà ricomincia dall'obiettivo. Per
+sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio è v5 (facoltativi compresi): un dialogo a metà ricomincia dall'obiettivo. Per
 aggiungere un dialogo: il file `.json` in `Dati/Dialoghi`, l'`IdDialogo` nell'obiettivo, poi si ricostruiscono l'asset della missione e
 la scena. Prova in più: `-prova dialogo-sottotitoli-spenti` (il bando scorre nascosto, le scelte di Nerina si vedono, missione riuscita).
 Nel 5.4 `PersonaggioMissione.ImpostaOstacoli` riceve dal builder la maschera delle guardie (senza Lucio e le persone): con il default
@@ -429,6 +429,47 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova ritorno-rocca|ritorno
 il-ritorno-statua -cartella-dati <temp> -uscita <file>`; `-prova passaggio-ritorno -missione il-banco-di-torrani -cartella-dati
 <temp> -uscita <file>` (6 → 7A → 7B); `-prova ritorno-foto -missione il-ritorno-rocca -cartella-dati <temp> -foto
 /tmp/claude-1000/foto-ritorno -uscita <file>` (otto foto, le prime due della rocca, poi passa da sola alla 7B).
+
+Conto di Nerina ed epilogo (prompt 5.11): `Dati/conto-nerina.json` ha una regola per ognuna delle nove voci di
+`MissioniDelGioco.Ordine`, con momenti `scelta`, `facoltativo`, `senza-caccia` e `solo-bersaglio` (in italiano nei dati, tradotti da
+`ConvertitoreTipoMomento`) e i loro pesi interi; `LettoreConto` lo valida tutto prima della partita (missioni fuori ordine o doppie,
+dialoghi e nodi che non esistono, facoltativi che la missione non ha, obiettivi fuori intervallo, battute vuote). Logica pura in
+`Runtime/Conto`: `FattiMissione` raccoglie i nodi raggiunti, i facoltativi, gli obiettivi con una guardia in caccia e le guardie
+abbattute non bersaglio, ognuno con l'obiettivo in cui è successo; `ContoNerina` valuta (`scelta`/`facoltativo` valgono il peso solo se
+presi, `senza-caccia` e `solo-bersaglio` valgono +peso o −peso), somma le missioni e sceglie la battuta con le soglie di
+`ConfigConto` (totale alto da 8, basso fino a 0; momento alto da 2, basso fino a −1, `DurataBattutaConto` 8 s). In scena
+`GestoreMissione.ImpostaConto` legge e valida una volta sola, `AggiornaFatti` legge il mondo (`SuNodo` da `RegistaDialoghi.NodoRaggiunto`,
+`SuFacoltativo`, `EraBersaglio` dai bersagli `Elimina` della missione), a riuscita mostra la battuta di Nerina all'HUD e allunga la
+riuscita (`SecondiRiuscita`, che `AvvioMissione` aspetta prima di ricaricare). Il salvataggio è v5: `Conto` in `DatiSalvataggio`
+(missione → momento → valore), `ContoUniti` sostituisce intero il conto di una missione rigiocata e `RipulisciConto` scarta id vuoti o
+doppi; dalla v4 i momenti `facoltativo` si ricavano dai facoltativi salvati (`ContoNerina.DaFacoltativi`), gli altri no. Trappole: un
+file v4 letto senza le regole del conto non si riscrive (`FileSalvataggio` lo lascia migrare al gestore, che le regole le ha), se no i
+pesi dei facoltativi si perdono per sempre; `ParlaCon` ha `dalObiettivo` perché nell'epilogo il dialogo lo sceglie il conto e non il
+file della missione (con l'id fisso `RegoleParlaCon.Attiva` diceva di no, `Distanza` dava -1 e E non faceva partire niente);
+`TieniFinoA` scarta i fatti dell'obiettivo ripreso, così un Riprova non conta due volte.
+
+L'epilogo, missione 8 (prompt 5.11): `MissioniDelGioco.Epilogo()` (`l-epilogo`, 13 giugno 1512, sera, ore 20, `InseguimentoAlFuggi`
+spento) con tre obiettivi: le vasche dei tintori (8 m), Nerina (Parla, 3 m, dialogo deciso dal giudizio) e il bersaglio "destino" (4 m).
+`RegoleEpilogo` sceglie `epilogo-alto`/`epilogo-basso` dal giudizio (pari = alto), l'esito dai nodi `parti`/`resta` del dialogo, e dà la
+Compagnia (solo con giudizio alto) e i cavalli (due o uno); i quattro testi finali stanno in `Dati/finali-epilogo.json`
+(`LettoreFinali`), e `GestoreMissione.PreparaFinale` aggiunge il conto dell'epilogo ai dati prima di calcolare il giudizio. Senza
+successiva, `AvvioMissione.FineDelGioco` salva l'epilogo a indice zero (Continua lo rigioca) e apre i titoli. In scena
+`PianoMissioneEpilogo` calcola vasche, Nerina, Compagnia, fratelli, cavalli, insegne e i due destini; `MissioneEpilogo` monta la
+Compagnia del Portico in una mesh sola e spenta, i fratelli Annibale ed Ermes con i cavalli, le lanterne se è sera (ore 20 ≥
+`ConfigEpilogo.OraSera`), `CompagniaEpilogo` (accende Compagnia e cavalli secondo il conto) e `DestinoEpilogo` (sposta il bersaglio).
+Nessuna guardia e nessuna NavMesh. Titoli di coda: logica pura in `Runtime/Conto/TitoliDiCoda.cs` (`TitoliDiCoda.Righe` dal markdown,
+`Scorrimento`, `FasiTitoli` con testo finale, dissolvenza e inizio dei crediti), scena in `Runtime/Interfaccia/TitoliCoda.cs` con
+`Dati/Interfaccia/Titoli.uxml` e `Titoli.uss`; `Editor/Interfaccia/CostruttoreTitoli` copia `Docs/crediti.md` in
+`Generati/Titoli/Crediti.txt` (fuori da git) e monta il documento nella scena comune, con i tempi da `ConfigEpilogo`. Trappole: il
+testo finale sta in un velo assoluto a tutto schermo (`-unity-text-align: middle-center`), non nella colonna dei crediti, se no i
+crediti gli salgono sopra; Esc/E durante il testo passa ai crediti e durante i crediti va al menu, e il testo sparisce (`display:
+none`) appena partono; la finestra dei crediti resta `visibility: hidden` durante il testo per avere l'altezza già misurata, se no il
+primo fotogramma dei crediti salta.
+Prove 5.11: `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova epilogo-parti|epilogo-resta|epilogo-salvataggio -missione l-epilogo
+-cartella-dati <temp> -uscita <file>`; `-prova epilogo-conto-alto|epilogo-conto-basso -missione il-ritorno-statua -cartella-dati
+<temp> -uscita <file>` (il conto nasce dalla 7B giocata con caccia o senza); `-prova epilogo-foto -missione l-epilogo -cartella-dati
+<temp> -foto /tmp/claude-1000/foto-epilogo -uscita <file>` (sei foto, `01-partenza` ... `06-titoli-coda`).
 
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non

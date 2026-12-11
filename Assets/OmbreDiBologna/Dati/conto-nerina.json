@@ -1,0 +1,279 @@
+{
+  "missioni": [
+    {
+      "missione": "il-bando",
+      "momenti": [
+        {
+          "id": "scelta-citta",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio risponde che vuole Bologna di nessuno",
+          "dialogo": "nerina",
+          "nodo": "nessuno"
+        },
+        {
+          "id": "scelta-vendetta",
+          "tipo": "scelta",
+          "peso": -1,
+          "descrizione": "Lucio risponde che vuole vendetta per la sua casa",
+          "dialogo": "nerina",
+          "nodo": "mia"
+        },
+        {
+          "id": "scelta-bando",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio è salito sui tetti per vedere il bando da vicino",
+          "dialogo": "nerina",
+          "nodo": "bando"
+        }
+      ],
+      "battute": {
+        "alto": "Hai guardato il bando in faccia e non hai chiesto il nome dei Bentivoglio per te. Comincia bene, Lucio.",
+        "pari": "Hai visto quello che dovevi vedere. Domani si comincia, e il conto lo tireremo più avanti.",
+        "basso": "Sei salito per vendetta, non per la città. La vendetta la conosco: non paga mai chi la serve."
+      }
+    },
+    {
+      "missione": "la-notte-della-fuga",
+      "momenti": [
+        {
+          "id": "senza-caccia-vasche",
+          "tipo": "senza-caccia",
+          "peso": 2,
+          "descrizione": "Nessuna guardia in caccia attorno alle vasche dei tintori",
+          "indiceObiettivo": 5
+        },
+        {
+          "id": "solo-bersaglio",
+          "tipo": "solo-bersaglio",
+          "peso": 1,
+          "descrizione": "Nessuna guardia del palazzo abbattuta oltre al necessario"
+        }
+      ],
+      "battute": {
+        "alto": "Sei arrivato alle vasche con l'acqua nelle scarpe e nessuno dietro. La notte era tua, e non hai lasciato morti.",
+        "pari": "Hai preso il registro e te ne sei andato. Le vasche erano pulite, ma il palazzo si ricorderà di te.",
+        "basso": "Hai lasciato mezza guarnigione sul pavimento dello studio. Brava la lama, ma la città ha più nemici di prima."
+      }
+    },
+    {
+      "missione": "l-ingresso-del-papa",
+      "momenti": [
+        {
+          "id": "senza-caccia-folla",
+          "tipo": "senza-caccia",
+          "peso": 2,
+          "descrizione": "Nessuna guardia in caccia durante la folla davanti a Porta Maggiore",
+          "indiceObiettivo": 0
+        },
+        {
+          "id": "scelta-folla",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio risponde che la folla copre chi sa starci dentro",
+          "dialogo": "nerina-papa",
+          "nodo": "folla"
+        },
+        {
+          "id": "scelta-vicoli",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio risponde che si colpisce lontano dal corteo e si sparisce nei vicoli",
+          "dialogo": "nerina-papa",
+          "nodo": "vicoli"
+        },
+        {
+          "id": "scelta-lista",
+          "tipo": "scelta",
+          "peso": -1,
+          "descrizione": "Lucio risponde che il primo della lista non era il più difficile",
+          "dialogo": "nerina-papa",
+          "nodo": "lista"
+        }
+      ],
+      "battute": {
+        "alto": "Settantamila persone hanno guardato il papa, e tu hai guardato la gente. Il corteo non si è accorto di niente.",
+        "pari": "Il papa è entrato e tu sei uscito dal vicolo. Va bene, ma la prossima volta la folla pesala prima di attraversarla.",
+        "basso": "Hai trattato il primo nome come un esercizio di lama. Sotto quelle finestre c'era mezza Bologna, e non l'hai vista."
+      }
+    },
+    {
+      "missione": "il-lume-dell-asinelli",
+      "momenti": [
+        {
+          "id": "solo-bersaglio",
+          "tipo": "solo-bersaglio",
+          "peso": 2,
+          "descrizione": "Nessuna guardia abbattuta oltre a mastro Gherardo"
+        }
+      ],
+      "battute": {
+        "alto": "In cima ci sei arrivato e sei sceso senza lasciare altri lumi spenti. Gherardo era uno, e uno basta.",
+        "pari": "La torre è alta e la notte era fonda. Gherardo non manda più segnali: per ora è quello che conta.",
+        "basso": "Hai spento Gherardo, ma anche le lanterne accanto. Quelle erano uomini che tornavano a casa, non segnali."
+      }
+    },
+    {
+      "missione": "il-guasto",
+      "momenti": [
+        {
+          "id": "facoltativo-serva",
+          "tipo": "facoltativo",
+          "peso": 2,
+          "descrizione": "Lucio ha liberato la serva del palazzo",
+          "facoltativo": "serva"
+        },
+        {
+          "id": "facoltativo-cappella",
+          "tipo": "facoltativo",
+          "peso": 1,
+          "descrizione": "Lucio ha preso il reliquiario dalla cappella",
+          "facoltativo": "cappella"
+        },
+        {
+          "id": "facoltativo-carte",
+          "tipo": "facoltativo",
+          "peso": -1,
+          "descrizione": "Lucio ha preso le carte dello studio",
+          "facoltativo": "carte"
+        },
+        {
+          "id": "scelta-serva",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio dice a Nerina che la cosa salvata più importante era la serva",
+          "dialogo": "nerina-guasto",
+          "nodo": "serva"
+        },
+        {
+          "id": "scelta-reliquiario",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio dice a Nerina che la cosa salvata più importante era il reliquiario",
+          "dialogo": "nerina-guasto",
+          "nodo": "reliquiario"
+        },
+        {
+          "id": "scelta-carte",
+          "tipo": "scelta",
+          "peso": -1,
+          "descrizione": "Lucio dice a Nerina che la cosa salvata più importante erano le carte",
+          "dialogo": "nerina-guasto",
+          "nodo": "carte"
+        }
+      ],
+      "battute": {
+        "alto": "Sei entrato nel fuoco e ne sei uscito con una persona. Il resto è cenere, e la cenere non si conta.",
+        "pari": "Hai salvato quello che potevi, e il palazzo è venuto giù lo stesso. Non era una notte da eroi: era una notte da conti.",
+        "basso": "Hai scelto le carte prima della gente. La memoria serve, sì, ma non scalda nessuno sul tetto."
+      }
+    },
+    {
+      "missione": "il-banco-di-torrani",
+      "momenti": [
+        {
+          "id": "senza-caccia-mercato",
+          "tipo": "senza-caccia",
+          "peso": 2,
+          "descrizione": "Nessuna guardia in caccia nella folla del Mercato di Mezzo",
+          "indiceObiettivo": 2
+        },
+        {
+          "id": "facoltativo-guarnaschi",
+          "tipo": "facoltativo",
+          "peso": -1,
+          "descrizione": "Lucio ha eliminato Guarnaschi oltre agli obiettivi",
+          "facoltativo": "guarnaschi"
+        }
+      ],
+      "battute": {
+        "alto": "Hai preso le lettere in mezzo al mercato e nessuno ha alzato la testa dal banco. Bice le canta: la piazza è nostra.",
+        "pari": "Le lettere sono arrivate a Bice, e la piazza ha ascoltato. Il mercato si ricorderà di te, ma non troppo.",
+        "basso": "Hai lasciato un notaio morto accanto ai banchi. Bice canta, ma sotto il canto c'è un'altra bolla pronta per te."
+      }
+    },
+    {
+      "missione": "il-ritorno-rocca",
+      "momenti": [
+        {
+          "id": "senza-caccia-folla",
+          "tipo": "senza-caccia",
+          "peso": 2,
+          "descrizione": "Nessuna guardia in caccia durante la folla ai ruderi della rocca",
+          "indiceObiettivo": 0
+        },
+        {
+          "id": "solo-bersaglio",
+          "tipo": "solo-bersaglio",
+          "peso": 2,
+          "descrizione": "Nessuna guardia abbattuta oltre a Ferracane"
+        }
+      ],
+      "battute": {
+        "alto": "La rocca è caduta e Ferracane con lei. La folla non ha pagato il conto al posto tuo.",
+        "pari": "Il duello è finito e i tuoi fratelli sono rientrati. La città è loro, ma stasera nessuno ti cerca.",
+        "basso": "Fra le macerie hai colpito anche chi non ti guardava. Ferracane era uno: gli altri erano la città."
+      }
+    },
+    {
+      "missione": "il-ritorno-statua",
+      "momenti": [
+        {
+          "id": "senza-caccia-piazza",
+          "tipo": "senza-caccia",
+          "peso": 2,
+          "descrizione": "Nessuna guardia in caccia durante la piazza piena davanti a San Petronio",
+          "indiceObiettivo": 0
+        }
+      ],
+      "battute": {
+        "alto": "La statua è caduta e la piazza ha gridato. Nessuno ha gridato per te, e questo vuol dire che hai fatto bene.",
+        "pari": "Torrani ha pagato, la piazza ha visto. Adesso la città cambia padrone e nessuno si ricorda chi l'ha aiutata.",
+        "basso": "Hai preso Torrani in mezzo a una piazza piena d'occhi. La statua è caduta, ma qualcuno ha visto la tua faccia."
+      }
+    },
+    {
+      "missione": "l-epilogo",
+      "momenti": [
+        {
+          "id": "scelta-resta",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio resta con Nerina e con la Compagnia del Portico (dialogo alto)",
+          "dialogo": "epilogo-alto",
+          "nodo": "resta"
+        },
+        {
+          "id": "scelta-parte",
+          "tipo": "scelta",
+          "peso": -1,
+          "descrizione": "Lucio parte con i fratelli e lascia Bologna (dialogo alto)",
+          "dialogo": "epilogo-alto",
+          "nodo": "parti"
+        },
+        {
+          "id": "scelta-resta-basso",
+          "tipo": "scelta",
+          "peso": 1,
+          "descrizione": "Lucio resta con Nerina e con la Compagnia del Portico (dialogo basso)",
+          "dialogo": "epilogo-basso",
+          "nodo": "resta"
+        },
+        {
+          "id": "scelta-parte-basso",
+          "tipo": "scelta",
+          "peso": -1,
+          "descrizione": "Lucio parte con i fratelli e lascia Bologna (dialogo basso)",
+          "dialogo": "epilogo-basso",
+          "nodo": "parti"
+        }
+      ],
+      "battute": {
+        "alto": "Se resti, la Compagnia ha un nome nuovo da imparare. Se parti, lo impara lo stesso: sarà il tuo.",
+        "pari": "La città è della Chiesa un'altra volta. Quello che hai fatto resta qui, in un modo o nell'altro.",
+        "basso": "Te ne vai con i tuoi fratelli, come hanno fatto tutti. I tetti restano a chi li ha tenuti."
+      }
+    }
+  ]
+}

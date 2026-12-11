@@ -1,0 +1,60 @@
+{
+  "id": "epilogo-basso",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "ritorno",
+  "nodi": [
+    {
+      "id": "ritorno",
+      "chi": "nerina",
+      "testo": "Il duca di Urbino è entrato stamattina e i tuoi fratelli sono già partiti. Bologna torna alla Chiesa, e tu non hai niente da festeggiare.",
+      "secondi": 9,
+      "prossimo": "lucio"
+    },
+    {
+      "id": "lucio",
+      "chi": "lucio",
+      "testo": "Dove sono andati? Perché non mi hanno aspettato?",
+      "secondi": 4,
+      "prossimo": "ferrara"
+    },
+    {
+      "id": "ferrara",
+      "chi": "nerina",
+      "testo": "A Ferrara, da Annibale. Ti hanno lasciato un cavallo alla porta e nessuna parola: nemmeno loro sanno più chi sei.",
+      "secondi": 9,
+      "prossimo": "citta"
+    },
+    {
+      "id": "citta",
+      "chi": "nerina",
+      "testo": "Io resto. Qualcuno deve tenere le vasche, e la Compagnia non si scioglie per un signore in più o in meno. Ma le tue scelte le ho contate tutte.",
+      "secondi": 10,
+      "prossimo": "scelta"
+    },
+    {
+      "id": "scelta",
+      "chi": "nerina",
+      "testo": "Scegli, ma non chiedermi di dirti che hai fatto bene. Il conto è quello che è.",
+      "secondi": 7,
+      "scelte": [
+        { "testo": "Parto con i miei fratelli.", "prossimo": "parti" },
+        { "testo": "Resto con te e con la Compagnia.", "prossimo": "resta" }
+      ]
+    },
+    {
+      "id": "parti",
+      "chi": "nerina",
+      "testo": "Va' pure. Il cavallo è alla porta, e qui dentro non c'è più niente per te.",
+      "secondi": 7
+    },
+    {
+      "id": "resta",
+      "chi": "nerina",
+      "testo": "Resta, allora. Ma alle vasche si lavora, e il conto lo paghi con le mani, non con le scuse.",
+      "secondi": 8
+    }
+  ]
+}

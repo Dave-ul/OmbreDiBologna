@@ -59,6 +59,8 @@ namespace OmbreDiBologna.Editor
             CostruttoreAudio.Prepara();
             // Prima di caricare le configurazioni: la generazione fa un Refresh che ricarica gli asset.
             CostruttoreMissioni.Genera();
+            // I crediti dei titoli di coda si copiano in Generati prima di montare la scena.
+            var creditiTitoli = CostruttoreTitoli.Prepara();
             var configPianta = StrumentiPianta.Config();
             // Le altezze si leggono e si controllano prima di tutto: un errore nel file ferma il builder.
             var altezze = AltezzeBologna.Carica();
@@ -112,6 +114,7 @@ namespace OmbreDiBologna.Editor
                     Luoghi = luoghi.Luoghi, Legno = materiali.Legno,
                 }, AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera"));
             var hud = CostruttoreHud.Costruisci(lucio.gameObject);
+            CostruttoreTitoli.Costruisci(radiceComune, creditiTitoli);
             var resocontoMappa = CostruttoreMappa.Costruisci(lucio);
             CostruttoreSchermate.Costruisci(lucio, true);
             var petronio = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "San Petronio");
@@ -299,6 +302,24 @@ namespace OmbreDiBologna.Editor
             radiceStatua.gameObject.SetActive(false);
             var imbardataStatua = ImbardataVerso(postiStatua.PartenzaLucio, postiStatua.PiazzaPiena);
 
+            // L'epilogo (missione 8): nessuna guardia e nessuna NavMesh, quindi niente operazioni sugli asset.
+            configMissioni = AssetGenerati.Configurazione<ConfigMissioni>("ConfigMissioni");
+            configAttrezzi = AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi");
+            configFolla = AssetGenerati.Configurazione<ConfigFolla>("ConfigFolla");
+            configAtmosfera = AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera");
+            var configConto = AssetGenerati.Configurazione<ConfigConto>("ConfigConto");
+            var configEpilogo = AssetGenerati.Configurazione<ConfigEpilogo>("ConfigEpilogo");
+            materiali = new MaterialiCitta(citta);
+            var postiEpilogo = PianoMissioneEpilogo.Calcola(pianta, postiFuga, tintoriaFuga, opere.Porte, disposta, configEpilogo,
+                configCanali.AltezzaCasotto);
+            var missioneEpilogo = AssetDatabase.LoadAssetAtPath<Missione>(CostruttoreMissioni.PercorsoEpilogo)
+                                  ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoEpilogo}.");
+            var resocontoEpilogo = MissioneEpilogo.Costruisci(radiceComune, postiEpilogo, missioneEpilogo, lucio, hud,
+                lucio.GetComponent<NotorietaLucio>(), configMissioni, configAttrezzi, configConto, configEpilogo, configFolla,
+                configAtmosfera, materiali, livelloFolla, archivio, out var radiceEpilogo);
+            radiceEpilogo.gameObject.SetActive(false);
+            var imbardataEpilogo = ImbardataVerso(postiEpilogo.PartenzaLucio, postiEpilogo.Nerina);
+
             var allestimenti = new List<AllestimentoMissione>
             {
                 Allestimento(CostruttoreMissioni.PercorsoIlBando, radiceComune.Find("Missione: Il bando"),
@@ -317,6 +338,8 @@ namespace OmbreDiBologna.Editor
                     postiRocca.PartenzaLucio, imbardataRocca),
                 Allestimento(CostruttoreMissioni.PercorsoIlRitornoStatua, radiceComune.Find("Missione: Il ritorno, la statua"),
                     postiStatua.PartenzaLucio, imbardataStatua),
+                Allestimento(CostruttoreMissioni.PercorsoEpilogo, radiceComune.Find("Missione: L'epilogo"),
+                    postiEpilogo.PartenzaLucio, imbardataEpilogo),
             };
             CreaAvvioMissione(radiceComune, lucio, allestimenti, configMissioni, pianoMissione.PartenzaLucio);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
@@ -332,7 +355,7 @@ namespace OmbreDiBologna.Editor
                    ". Osservazione: " + resocontoOsservazione + ". Atmosfera: " + resocontoAtmosfera + ". Mappa: " +
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
                    ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani +
-                   ". Ritorno A: " + resocontoRocca + ". Ritorno B: " + resocontoStatua + ".";
+                   ". Ritorno A: " + resocontoRocca + ". Ritorno B: " + resocontoStatua + ". Epilogo: " + resocontoEpilogo + ".";
         }
 
         /// <summary>I centri delle ruote dei mulini, per la voce dell'acqua degli <see cref="AmbientiCitta"/>.</summary>

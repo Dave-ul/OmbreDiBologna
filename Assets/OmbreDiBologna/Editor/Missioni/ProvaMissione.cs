@@ -57,6 +57,13 @@ namespace OmbreDiBologna.Editor
         const string AsinelliRumorosa = "asinelli-rumorosa";
         const string AsinelliPerso = "asinelli-perso";
         const string AsinelliFoto = "asinelli-foto";
+        const string EpilogoParti = "epilogo-parti";
+        const string EpilogoResta = "epilogo-resta";
+        const string EpilogoContoAlto = "epilogo-conto-alto";
+        const string EpilogoContoBasso = "epilogo-conto-basso";
+        const string EpilogoSalvataggio = "epilogo-salvataggio";
+        const string EpilogoFoto = "epilogo-foto";
+        const string IdEpilogo = MissioniDelGioco.IdEpilogo;
         const string IdFuga = "la-notte-della-fuga";
         const string IdIngresso = "l-ingresso-del-papa";
         const string IdAsinelli = "il-lume-dell-asinelli";
@@ -321,6 +328,36 @@ namespace OmbreDiBologna.Editor
                 Durata = 160f, FotoHud = true,
                 Descrizione = "foto della missione 7: rovine e folla, duello, piazza piena, statua che cade, ponteggi, cima, Nerina, dall'alto",
             },
+            [EpilogoParti] = new Prova
+            {
+                Durata = 140f,
+                Descrizione = "epilogo con conto alto: vasche, Nerina, scelta parti, Compagnia e due cavalli, destino alla porta, testo finale e titoli di coda",
+            },
+            [EpilogoResta] = new Prova
+            {
+                Durata = 140f,
+                Descrizione = "epilogo con conto basso: scelta resta, un cavallo, destino sui tetti dei tintori, testo finale e titoli di coda",
+            },
+            [EpilogoContoAlto] = new Prova
+            {
+                Durata = 420f,
+                Descrizione = "missione 7B senza caccia: il conto salvato è alto, la battuta di Nerina è quella alta e l'epilogo parte con epilogo-alto",
+            },
+            [EpilogoContoBasso] = new Prova
+            {
+                Durata = 420f,
+                Descrizione = "missione 7B con caccia e guardie abbattute: il conto è basso, la battuta è quella bassa e l'epilogo parte con epilogo-basso",
+            },
+            [EpilogoSalvataggio] = new Prova
+            {
+                Durata = 200f,
+                Descrizione = "esce dopo il primo obiettivo dell'epilogo e rientra in Play: la missione riprende dall'obiettivo salvato",
+            },
+            [EpilogoFoto] = new Prova
+            {
+                Durata = 160f, FotoHud = true,
+                Descrizione = "foto dell'epilogo: partenza con le insegne, vasche con Nerina e la Compagnia, scelta, porta con i cavalli, testo finale e titoli",
+            },
         };
 
         sealed class Sessione
@@ -456,6 +493,7 @@ namespace OmbreDiBologna.Editor
         static DateTime scadenzaProva;
 
         static bool premiUno;
+        static bool premiDue;
         static bool premiSalto;
         static bool premiAvanti;
         static bool premiAttacco;
@@ -512,20 +550,29 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoRocca}");
                 if (EUnPassaggioRitorno(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdTorrani)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdTorrani}");
-                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto or RitornoFoto &&
+                if (EUnaEpilogo(prova) && !EUnEpilogoConto(prova) &&
+                    Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdEpilogo)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdEpilogo}");
+                if (EUnEpilogoConto(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdRitornoStatua)
+                    throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoStatua}");
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto or RitornoFoto or EpilogoFoto &&
                     string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
                 if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto ||
-                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova)) &&
-                    !argomenti.Contains(PercorsiDati.ArgomentoCartella))
+                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova) ||
+                     EUnaEpilogo(prova)) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 // Mai la cartella dei dati vera: una partita lasciata lì farebbe ripartire la missione da metà prova.
                 if (!argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
                 if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova) ||
-                    EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova))
+                    EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova) ||
+                    EUnaEpilogo(prova))
                     EliminaSalvataggio();
+                // L'epilogo ha bisogno di un conto già scritto (alto o basso), tranne le prove che lo fanno nascere dalla 7B.
+                if (EUnaEpilogo(prova) && !EUnEpilogoConto(prova))
+                    PreparaSalvataggioEpilogo(prova != EpilogoResta);
                 ProvaGuardie.ImpostaCartellaFoto(Valore(argomenti, "-foto"));
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>() ?? throw new InvalidOperationException("Lucio non c'è nella scena");
@@ -603,8 +650,8 @@ namespace OmbreDiBologna.Editor
         /// <summary>Dopo l'Ascolta la prova del salvataggio esce dal Play e ci rientra: la missione deve riprendere dal file.</summary>
         static void RiavviaSeServe(string prova)
         {
-            if (prova is not (Salvataggio or TorraniSalvataggio) || SessionState.GetInt(ChiaveFase, 0) != 2 ||
-                SessionState.GetBool(ChiaveRiavviato, false)) return;
+            if (prova is not (Salvataggio or TorraniSalvataggio or EpilogoSalvataggio) ||
+                SessionState.GetInt(ChiaveFase, 0) != 2 || SessionState.GetBool(ChiaveRiavviato, false)) return;
             SessionState.SetBool(ChiaveRiavviato, true);
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -621,6 +668,7 @@ namespace OmbreDiBologna.Editor
             if (EUnaTorrani(prova) || EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) ||
                 EUnPassaggioRitorno(prova)) AzzeraTorrani();
             if (EUnaRitorno(prova) || EUnPassaggioRitorno(prova)) AzzeraRitorno();
+            if (EUnaEpilogo(prova)) AzzeraEpilogo();
             NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
@@ -670,7 +718,7 @@ namespace OmbreDiBologna.Editor
             // La missione 6 si salva come il Guasto: la prova del salvataggio e il passaggio leggono il file davvero.
             if (prova != Salvataggio && prova != Passaggio && !EUnaGuasto(prova) && !EUnaPassaggioGuasto(prova) &&
                 !EUnaTorrani(prova) && !EUnSalvataggioTorrani(prova) && !EUnPassaggioTorrani(prova) &&
-                !EUnSalvataggioRitorno(prova))
+                !EUnSalvataggioRitorno(prova) && !EUnaEpilogo(prova))
                 gestore.UsaSalvataggio(new SalvataggioVuoto());
             if (prova != Salvataggio || !s.FaseDue) gestore.Avvia();
             righe.Add(string.Format(CultureInfo.InvariantCulture, "--- {0}: {1}; dati {2}", prova, Programmi[prova].Descrizione,
@@ -685,6 +733,7 @@ namespace OmbreDiBologna.Editor
             fotoDialoghi = prova == Bando && Programmi[prova].FotoHud;
             premiE = false;
             premiUno = false;
+            premiDue = false;
             premiSalto = false;
             premiAvanti = false;
             premiAttacco = false;
@@ -737,6 +786,7 @@ namespace OmbreDiBologna.Editor
             else if (prova == RitornoSalvataggio) EseguiRitornoSalvataggio(t, lucio, gestore);
             else if (prova == PassaggioRitorno) EseguiRitornoPassaggio(t, lucio, gestore);
             else if (prova == RitornoFoto) EseguiRitornoFoto(t, lucio, gestore);
+            else if (EUnaEpilogo(prova)) EseguiEpilogo(prova, t, lucio, gestore);
         }
 
         /// <summary>
@@ -2024,6 +2074,7 @@ namespace OmbreDiBologna.Editor
                 return FineTorrani(prova, t, gestore, out ok, out messaggio);
             if (EUnaRitorno(prova) || EUnPassaggioRitorno(prova))
                 return FineRitorno(prova, t, gestore, out ok, out messaggio);
+            if (EUnaEpilogo(prova)) return FineEpilogo(prova, t, gestore, out ok, out messaggio);
             ok = s.SalvataggioOk && s.SalvataggioLetto && s.IndiceRipreso == IndiceSegui && s.StatoRipreso == StatoMissione.InCorso;
             messaggio = $"salvataggio {s.Salvataggio}; dopo il rientro indice {s.IndiceRipreso} stato {s.StatoRipreso} " +
                         $"obiettivo \"{s.TestoRipreso}\"";
@@ -2200,6 +2251,11 @@ namespace OmbreDiBologna.Editor
             {
                 tasti.Add(Key.Digit1);
                 premiUno = false;
+            }
+            if (premiDue)
+            {
+                tasti.Add(Key.Digit2);
+                premiDue = false;
             }
             if (premiSalto)
             {

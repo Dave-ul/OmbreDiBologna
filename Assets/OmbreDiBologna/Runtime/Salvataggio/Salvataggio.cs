@@ -28,7 +28,7 @@ namespace OmbreDiBologna
     [Serializable]
     public sealed class DatiSalvataggio
     {
-        public const int VersioneAttuale = 4;
+        public const int VersioneAttuale = 5;
 
         public int Versione = VersioneAttuale;
         public List<string> TorriScoperte = new();
@@ -44,6 +44,11 @@ namespace OmbreDiBologna
         /// ne dichiara non azzera quelli del file.
         /// </summary>
         public Dictionary<string, List<string>> Facoltativi = new();
+        /// <summary>
+        /// Il conto di Nerina: missione → momento → valore. Rigiocare una missione ne sostituisce i valori; la migrazione dalla
+        /// versione 4 lo ricava dai facoltativi già salvati.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, int>> Conto = new();
 
         /// <summary>Copia profonda: le liste mancanti diventano vuote.</summary>
         public DatiSalvataggio Copia() => new()
@@ -55,6 +60,7 @@ namespace OmbreDiBologna
             IndiceObiettivo = IndiceObiettivo,
             Progressi = Progressi?.Copia(),
             Facoltativi = CopiaFacoltativi(Facoltativi),
+            Conto = CopiaConto(Conto),
         };
 
         static Dictionary<string, List<string>> CopiaFacoltativi(Dictionary<string, List<string>> facoltativi)
@@ -63,6 +69,17 @@ namespace OmbreDiBologna
             if (facoltativi == null) return copia;
             foreach (var coppia in facoltativi)
                 copia[coppia.Key] = coppia.Value != null ? new List<string>(coppia.Value) : new List<string>();
+            return copia;
+        }
+
+        static Dictionary<string, Dictionary<string, int>> CopiaConto(Dictionary<string, Dictionary<string, int>> conto)
+        {
+            var copia = new Dictionary<string, Dictionary<string, int>>();
+            if (conto == null) return copia;
+            foreach (var coppia in conto)
+                copia[coppia.Key] = coppia.Value != null
+                    ? new Dictionary<string, int>(coppia.Value)
+                    : new Dictionary<string, int>();
             return copia;
         }
     }

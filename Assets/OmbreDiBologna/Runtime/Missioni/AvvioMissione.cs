@@ -26,6 +26,7 @@ namespace OmbreDiBologna
     public sealed class AvvioMissione : MonoBehaviour
     {
         public const string ArgomentoMissione = "-missione";
+        public const string ScenaMenu = "MenuPrincipale";
 
         [SerializeField] List<AllestimentoMissione> allestimenti = new();
         [SerializeField] ConfigMissioni config;
@@ -42,6 +43,7 @@ namespace OmbreDiBologna
         string id;
         GestoreMissione gestore;
         bool passaggio;
+        bool fineMostrata;
         float attesaPassaggio;
         string successivaPassaggio;
 
@@ -89,21 +91,46 @@ namespace OmbreDiBologna
             if (passaggio) return;
             passaggio = true;
             successivaPassaggio = MissioniDelGioco.Successiva(id);
-            if (string.IsNullOrEmpty(successivaPassaggio)) return;
-            attesaPassaggio = config != null ? config.DurataMessaggio : 4f;
+            // La battuta del conto di Nerina resta almeno quanto la sua durata: il ricaricamento non la taglia.
+            attesaPassaggio = gestore != null && gestore.SecondiRiuscita > 0f
+                ? gestore.SecondiRiuscita
+                : config != null ? config.DurataMessaggio : 4f;
         }
 
         void Update()
         {
-            if (attesaPassaggio <= 0f) return;
+            if (attesaPassaggio <= 0f || fineMostrata) return;
             attesaPassaggio -= Time.deltaTime;
             if (attesaPassaggio > 0f) return;
-            if (Salva(successivaPassaggio))
+            if (!string.IsNullOrEmpty(successivaPassaggio))
             {
-                Richiesta = successivaPassaggio;
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                if (Salva(successivaPassaggio))
+                {
+                    Richiesta = successivaPassaggio;
+                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                }
+                else Debug.LogWarning("AvvioMissione: salvataggio della successiva fallito");
+                return;
             }
-            else Debug.LogWarning("AvvioMissione: salvataggio della successiva fallito");
+            FineDelGioco();
+        }
+
+        /// <summary>
+        /// Dopo l'epilogo non c'è una missione successiva: partono i titoli di coda. Il salvataggio resta sull'epilogo a
+        /// indice zero, così Continua lo rigioca dal principio.
+        /// </summary>
+        void FineDelGioco()
+        {
+            fineMostrata = true;
+            Salva(id);
+            var coda = FindAnyObjectByType<TitoliCoda>(FindObjectsInactive.Include);
+            if (coda != null)
+            {
+                coda.Apri(gestore != null ? gestore.TestoFinaleEpilogo : "");
+                return;
+            }
+            Debug.LogWarning("AvvioMissione: mancano i titoli di coda, torno al menu.");
+            SceneManager.LoadScene(ScenaMenu);
         }
 
         bool Salva(string successiva)

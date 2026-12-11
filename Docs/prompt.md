@@ -709,6 +709,27 @@ con i fratelli o restare con Nerina e la Compagnia; la scena e le battute cambia
 crediti.md. Prove `-prova epilogo-*` per i due esiti e per un conto alto e uno basso.
 ```
 
+Fatto l'11 dicembre 2026: il conto di Nerina in `Dati/conto-nerina.json`, una regola per ognuna delle nove tappe (la 7 in due parti,
+l'epilogo compreso) con i momenti `scelta`, `facoltativo`, `senza-caccia` e `solo-bersaglio` e i loro pesi (senza-caccia +2 dove
+pesa, solo-bersaglio +2 o +1, scelte ±1, facoltativi del Guasto +2/+1/−1), letto e validato tutto prima della partita da
+`LettoreConto`. `ContoNerina` valuta i fatti raccolti da `FattiMissione` (nodi raggiunti da `RegistaDialoghi.NodoRaggiunto`,
+facoltativi, obiettivi con una guardia in caccia, guardie abbattute non bersaglio; `Riprova`/`Riprendi` tengono solo i fatti degli
+obiettivi chiusi), somma le missioni e sceglie la battuta con le soglie di `ConfigConto` (totale alto da 8, basso fino a 0; singolo
+momento alto da 2, basso fino a −1). `GestoreMissione` mostra la battuta di Nerina a missione riuscita per `DurataBattutaConto`
+secondi e `AvvioMissione` aspetta quei secondi prima di ricaricare; il salvataggio è v5 con `Conto` (missione → momento → valore, la
+missione rigiocata lo sostituisce intero) e migrazione dalla v4 (solo i momenti facoltativo si ricavano dai facoltativi già salvati).
+Epilogo `l-epilogo` (13 giugno 1512, sera, ore 20): le vasche dei tintori, Nerina con `epilogo-alto` o `epilogo-basso` secondo il
+giudizio, la scelta parti/resta nei nodi del dialogo (il bersaglio "destino" va alla porta o sui tetti dei tintori), la Compagnia del
+Portico e i cavalli (due o uno) secondo il giudizio, il testo finale da `finali-epilogo.json` e i titoli di coda dai `Docs/crediti.md`
+(testo finale da solo e centrato con dissolvenza, poi i crediti che salgono dal basso, poi il menu). Prove tutte `ESITO ok`:
+`epilogo-parti`, `epilogo-resta`, `epilogo-conto-alto` (conto 2), `epilogo-conto-basso`
+(conto −2), `epilogo-salvataggio`, `epilogo-foto` (6/6 in `/tmp/claude-1000/foto-epilogo`) e le prove complete delle missioni 1-7
+(`missione-bando`, `fuga-furtiva`, `papa-furtiva`, `asinelli-furtiva`, `guasto-tutto`, `torrani-furtiva`, `ritorno-rocca`,
+`ritorno-statua`); 1649 test EditMode verdi. Build Web: ZIP 97,8 MB (97.787.580 byte, +0,35 MB dal 5.10), sotto il tetto di 100 MB. Limiti noti: personaggi a capsule fino
+alla fase 7, cavalli a blocchi, misura nel browser da fare con l'utente presente, `ProvaMissione.cs` oltre le 800 righe (le prove
+dell'epilogo stanno in `ProvaMissione.Epilogo*.cs`), la migrazione v4 non ricostruisce i momenti scelta, senza-caccia e solo-bersaglio
+delle missioni già giocate, e l'epilogo non ha guardie né NavMesh (è una camminata con due personaggi).
+
 ### 5.12 Capitoli, comandi e prima ora di gioco
 ```
 La giuria gioca nel browser e ha poco tempo. Nel menu principale aggiungi "Capitoli": le missioni già sbloccate si

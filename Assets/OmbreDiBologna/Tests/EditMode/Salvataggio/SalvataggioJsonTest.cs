@@ -56,10 +56,10 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void Scrivi_ScriveLaVersioneQuattroESaltaIProgressiMancanti()
+        public void Scrivi_ScriveLaVersioneCinqueESaltaIProgressiMancanti()
         {
             var json = CodiceSalvataggio.Scrivi(ConProgressi());
-            StringAssert.Contains("\"Versione\": 4", json);
+            StringAssert.Contains("\"Versione\": 5", json);
             StringAssert.Contains("Asinelli", json);
             StringAssert.Contains("Coltelli", json, "le scorte hanno il nome del tipo, non il numero");
             StringAssert.DoesNotContain("Progressi", CodiceSalvataggio.Scrivi(new DatiSalvataggio()),
@@ -114,7 +114,7 @@ namespace OmbreDiBologna.Tests
 
         [TestCase(0)]
         [TestCase(-2)]
-        [TestCase(5)]
+        [TestCase(6)]
         [TestCase(99)]
         public void Leggi_VersioneFuoriDaiLimiti_Rifiutato(int versione)
         {
@@ -124,13 +124,13 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void Leggi_VersioneUno_MigrataAllaQuattro()
+        public void Leggi_VersioneUno_MigrataAllaCinque()
         {
             var json = "{ \"Versione\": 1, \"TorriScoperte\": [\"Asinelli\"], \"PuntiScoperti\": [\"Porta Maggiore\"] }";
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
             Assert.IsTrue(esito.Riuscito);
-            Assert.AreEqual(4, esito.Dati.Versione);
+            Assert.AreEqual(5, esito.Dati.Versione);
             CollectionAssert.AreEqual(new[] { "Asinelli" }, esito.Dati.TorriScoperte);
             Assert.IsNull(esito.Dati.Progressi, "la versione 1 non aveva soldi né scorte");
             StringAssert.Contains("1", esito.Motivo);
@@ -139,7 +139,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_NomiNulliVuotiODoppi_Scartati()
         {
-            var json = "{ \"Versione\": 4, \"TorriScoperte\": [\"Asinelli\", null, \"\", \"  \", \"Asinelli\"]," +
+            var json = "{ \"Versione\": 5, \"TorriScoperte\": [\"Asinelli\", null, \"\", \"  \", \"Asinelli\"]," +
                        " \"PuntiScoperti\": [\"Porta Maggiore\", \"Porta Maggiore\", \" Porta Galliera \"] }";
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
@@ -152,7 +152,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_SoldiEScorteFuoriDaiLimiti_RiportatiDentro()
         {
-            var json = "{ \"Versione\": 4, \"Progressi\": { \"Soldi\": -5, \"PuntiNotorieta\": -3," +
+            var json = "{ \"Versione\": 5, \"Progressi\": { \"Soldi\": -5, \"PuntiNotorieta\": -3," +
                        " \"Scorte\": { \"Coltelli\": 99, \"Fumo\": -2, \"Rampino\": 3 } } }";
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
@@ -166,7 +166,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_NotorietaNonNumerica_AZero()
         {
-            var json = "{ \"Versione\": 4, \"Progressi\": { \"Soldi\": 3, \"PuntiNotorieta\": \"NaN\" } }";
+            var json = "{ \"Versione\": 5, \"Progressi\": { \"Soldi\": 3, \"PuntiNotorieta\": \"NaN\" } }";
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
             Assert.AreEqual(0f, esito.Dati.Progressi.PuntiNotorieta);
@@ -228,14 +228,28 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void FileSalvataggio_VersioneUno_VieneRiscrittaAllaQuattro()
+        public void FileSalvataggio_VersioneUno_VieneRiscrittaAllaCinque()
         {
             var percorso = Percorso("salvataggio.json");
             File.WriteAllText(percorso, "{ \"Versione\": 1, \"TorriScoperte\": [\"Asinelli\"] }");
             var file = new FileSalvataggio(percorso, attrezzi);
             Assert.IsTrue(file.Carica(out var letti));
-            Assert.AreEqual(4, letti.Versione);
-            StringAssert.Contains("\"Versione\": 4", File.ReadAllText(percorso));
+            Assert.AreEqual(5, letti.Versione);
+            StringAssert.Contains("\"Versione\": 5", File.ReadAllText(percorso));
+        }
+
+        [Test]
+        public void FileSalvataggio_VersioneQuattroSenzaRegole_NonRiscriveIlFile()
+        {
+            var percorso = Percorso("salvataggio.json");
+            const string v4 = "{ \"Versione\": 4, \"Facoltativi\": { \"il-guasto\": [\"serva\"] } }";
+            File.WriteAllText(percorso, v4);
+            var file = new FileSalvataggio(percorso, attrezzi);
+
+            Assert.IsTrue(file.Carica(out var letti));
+            Assert.AreEqual(5, letti.Versione);
+            StringAssert.Contains("\"Versione\": 4", File.ReadAllText(percorso),
+                "senza le regole del conto il file resta v4: il conto si migra quando si gioca");
         }
 
         [Test]

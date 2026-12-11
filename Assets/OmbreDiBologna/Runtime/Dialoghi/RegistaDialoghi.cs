@@ -38,6 +38,12 @@ namespace OmbreDiBologna
 
         public event Action<string> Concluso;
 
+        /// <summary>
+        /// Il nodo appena messo a schermo, con l'id del dialogo: lo ascoltano i fatti della missione per il conto di Nerina e
+        /// il destino dell'epilogo. Arriva anche il primo nodo e ogni nodo raggiunto con una scelta o da solo.
+        /// </summary>
+        public event Action<string, string> NodoRaggiunto;
+
         public void Imposta(TextAsset[] dialoghi, HudLucio hud, ControlloreLucio lucio, ComandiGiocatore comandi)
         {
             this.dialoghi = dialoghi ?? new TextAsset[0];
@@ -53,8 +59,16 @@ namespace OmbreDiBologna
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (comandi == null && lucio != null) comandi = lucio.GetComponent<ComandiGiocatore>();
             registro ??= new RegistroDialoghi(dialoghi);
-            conversazione.BattutaCambiata += _ => AggiornaHud();
+            conversazione.BattutaCambiata += SuBattuta;
             conversazione.Conclusa += SuConversazioneConclusa;
+        }
+
+        void SuBattuta(BattutaCorrente _)
+        {
+            AggiornaHud();
+            var nodo = conversazione.NodoCorrente;
+            if (inCorso && nodo != null && !string.IsNullOrWhiteSpace(nodo.Id) && !string.IsNullOrWhiteSpace(idInCorso))
+                NodoRaggiunto?.Invoke(idInCorso, nodo.Id);
         }
 
         void OnDisable()

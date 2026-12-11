@@ -225,3 +225,18 @@ La differenza con il 5.9 (92,3 MB) sono le due scene della missione 7, le due Na
 quelle che pesavano di più, e dimezzare le figure (da 180 a 108 in tutto) ha portato lo ZIP sotto il tetto con circa 2,6 MB di
 margine. Heap, fps e console delle missioni 1-7 restano da misurare nel browser con l'utente presente e la finestra in primo
 piano, come dopo il 5.9: i numeri del 5.6 valgono ancora come tetti.
+
+### Build Web dopo il 5.11 (11 dicembre 2026)
+
+Il conto di Nerina e l'epilogo (allestimento alle vasche dei tintori, Compagnia di dodici figure in una mesh, cavalli, insegne,
+titoli di coda) pesano poco: niente NavMesh nuova e niente guardie.
+
+| | dopo il 5.11 | tetto |
+|---|---|---|
+| ZIP `OmbreDiBologna-Web.zip` | 97.787.580 byte (97,8 MB) | 100 MB, sotto |
+| `Web.data.unityweb` | 82.821.829 byte (82,8 MB) | |
+| `Web.wasm.unityweb` | 15.784.684 byte (15,8 MB) | |
+| `Web.framework.js.unityweb` | 92.604 byte | |
+
+Lo ZIP cresce di 0,35 MB rispetto al 5.10: restano circa 2,2 MB di margine per il 5.12 (capitoli e comandi, solo interfaccia).
+Heap, fps e console delle missioni 1-7 e dell'epilogo restano da misurare nel browser con l'utente presente.

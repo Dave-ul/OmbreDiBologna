@@ -30,10 +30,10 @@ namespace OmbreDiBologna
 
         /// <summary>
         /// Legge un salvataggio: JSON rotto, vuoto, senza versione, di versione futura o troppo vecchia viene rifiutato con il
-        /// motivo; la versione 1 si migra alla 2 (senza progressi); nomi nulli, vuoti o doppi si scartano; soldi, scorte e
-        /// notorietà si riportano nei limiti della config.
+        /// motivo; le versioni vecchie si migrano alla 5 (senza progressi dalla 1, col conto di Nerina ricavato dai facoltativi
+        /// dalla 4); nomi nulli, vuoti o doppi si scartano; soldi, scorte e notorietà si riportano nei limiti della config.
         /// </summary>
-        public static EsitoCaricamento<DatiSalvataggio> Leggi(string json, ConfigAttrezzi attrezzi)
+        public static EsitoCaricamento<DatiSalvataggio> Leggi(string json, ConfigAttrezzi attrezzi, RegoleConto regole = null)
         {
             if (attrezzi == null) throw new ArgumentNullException(nameof(attrezzi));
             if (string.IsNullOrWhiteSpace(json)) return EsitoCaricamento<DatiSalvataggio>.Rifiutato("il file è vuoto");
@@ -69,6 +69,11 @@ namespace OmbreDiBologna
             dati.PuntiScoperti = Pulisci(dati.PuntiScoperti, ref scartati);
             RipulisciMissione(dati);
             RipulisciFacoltativi(dati, ref scartati);
+            RipulisciConto(dati, ref scartati);
+            // Dalla 4 alla 5 il conto non c'era: i facoltativi già presi valgono i loro momenti facoltativo.
+            if (versione < 5 && regole != null)
+                foreach (var coppia in ContoNerina.DaFacoltativi(regole, dati))
+                    dati.Conto[coppia.Key] = coppia.Value;
             if (dati.Progressi != null) RiportaNeiLimiti(dati.Progressi, attrezzi);
             var note = new List<string>();
             if (versione < DatiSalvataggio.VersioneAttuale)
@@ -94,7 +99,44 @@ namespace OmbreDiBologna
                 IndiceObiettivo = ObiettivoUnito(salvato, nuovi),
                 Progressi = (nuovi.Progressi ?? salvato?.Progressi)?.Copia(),
                 Facoltativi = FacoltativiUniti(salvato?.Facoltativi, nuovi.Facoltativi),
+                Conto = ContoUniti(salvato?.Conto, nuovi.Conto),
             };
+        }
+
+        /// <summary>
+        /// Il conto delle missioni rigiocate è quello nuovo, intero; le altre missioni tengono i valori già salvati. Così un
+        /// checkpoint di metà missione non mescola il conto vecchio e quello nuovo della stessa missione.
+        /// </summary>
+        static Dictionary<string, Dictionary<string, int>> ContoUniti(
+            Dictionary<string, Dictionary<string, int>> salvati, Dictionary<string, Dictionary<string, int>> nuovi)
+        {
+            var uniti = CopiaConto(salvati);
+            if (nuovi == null) return uniti;
+            foreach (var coppia in nuovi)
+            {
+                var missione = coppia.Key?.Trim();
+                if (string.IsNullOrEmpty(missione)) continue;
+                uniti[missione] = coppia.Value != null
+                    ? new Dictionary<string, int>(coppia.Value)
+                    : new Dictionary<string, int>();
+            }
+            return uniti;
+        }
+
+        static Dictionary<string, Dictionary<string, int>> CopiaConto(
+            Dictionary<string, Dictionary<string, int>> conto)
+        {
+            var copia = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+            if (conto == null) return copia;
+            foreach (var coppia in conto)
+            {
+                var missione = coppia.Key?.Trim();
+                if (string.IsNullOrEmpty(missione) || copia.ContainsKey(missione)) continue;
+                copia[missione] = coppia.Value != null
+                    ? new Dictionary<string, int>(coppia.Value)
+                    : new Dictionary<string, int>();
+            }
+            return copia;
         }
 
         /// <summary>
@@ -162,6 +204,43 @@ namespace OmbreDiBologna
                 }
             }
             dati.Facoltativi = puliti;
+        }
+
+        /// <summary>Missioni senza id, id dei momenti vuoti o doppi si scartano: lo stesso stato dà sempre lo stesso file.</summary>
+        static void RipulisciConto(DatiSalvataggio dati, ref int scartati)
+        {
+            var pulito = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+            if (dati.Conto == null)
+            {
+                dati.Conto = pulito;
+                return;
+            }
+            foreach (var coppia in dati.Conto)
+            {
+                var missione = coppia.Key?.Trim();
+                if (string.IsNullOrEmpty(missione))
+                {
+                    scartati++;
+                    continue;
+                }
+                if (!pulito.TryGetValue(missione, out var valori))
+                {
+                    valori = new Dictionary<string, int>(StringComparer.Ordinal);
+                    pulito[missione] = valori;
+                }
+                if (coppia.Value == null) continue;
+                foreach (var valore in coppia.Value)
+                {
+                    var id = valore.Key?.Trim();
+                    if (string.IsNullOrEmpty(id) || valori.ContainsKey(id))
+                    {
+                        scartati++;
+                        continue;
+                    }
+                    valori[id] = valore.Value;
+                }
+            }
+            dati.Conto = pulito;
         }
 
         /// <summary>Chi salva solo le scoperte non tocca la missione; chi ne dichiara una la sostituisce.</summary>

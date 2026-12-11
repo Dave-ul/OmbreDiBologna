@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace OmbreDiBologna.Tests
 {
     /// <summary>
-    /// Il salvataggio versione 4: i facoltativi compiuti stanno per missione, un salvataggio versione 3 migra senza
+    /// Il salvataggio versione 5: i facoltativi compiuti stanno per missione, un salvataggio versione 3 migra senza
     /// perdere niente, i nomi sporchi si ripuliscono e la fusione non cancella quelli già salvati.
     /// </summary>
     public class SalvataggioFacoltativiTest
@@ -38,13 +38,13 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(CodiceSalvataggio.Scrivi(dati), attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
-            Assert.AreEqual(4, esito.Dati.Versione);
+            Assert.AreEqual(5, esito.Dati.Versione);
             CollectionAssert.AreEquivalent(new[] { "cappella", "serva" }, esito.Dati.Facoltativi["il-guasto"]);
             CollectionAssert.AreEquivalent(new[] { "carte" }, esito.Dati.Facoltativi["il-bando"]);
         }
 
         [Test]
-        public void Leggi_VersioneTre_MigrataAllaQuattroSenzaPerdereNiente()
+        public void Leggi_VersioneTre_MigrataAllaCinqueSenzaPerdereNiente()
         {
             var json = "{ \"Versione\": 3, \"TorriScoperte\": [\"Asinelli\"], " +
                        "\"MissioneId\": \"il-bando\", \"IndiceObiettivo\": 2, " +
@@ -53,7 +53,7 @@ namespace OmbreDiBologna.Tests
             var esito = CodiceSalvataggio.Leggi(json, attrezzi);
 
             Assert.AreEqual(StatoCaricamento.Migrato, esito.Stato);
-            Assert.AreEqual(4, esito.Dati.Versione);
+            Assert.AreEqual(5, esito.Dati.Versione);
             Assert.AreEqual("il-bando", esito.Dati.MissioneId);
             Assert.AreEqual(2, esito.Dati.IndiceObiettivo);
             Assert.AreEqual(12, esito.Dati.Progressi.Soldi);
@@ -67,7 +67,7 @@ namespace OmbreDiBologna.Tests
         [Test]
         public void Leggi_NomiSporchi_Ripuliti()
         {
-            var json = "{ \"Versione\": 4, \"Facoltativi\": { " +
+            var json = "{ \"Versione\": 5, \"Facoltativi\": { " +
                        "\" il-guasto \": [\"cappella\", \"cappella\", \" \", \"serva\"], " +
                        "\"  \": [\"carte\"], " +
                        "\"il-bando\": [] } }";

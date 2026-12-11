@@ -1,0 +1,82 @@
+/* Titoli di coda nella carta e nell'inchiostro dell'HUD. */
+
+.titoli {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(24, 18, 12, 245);
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    color: #e8dcc0;
+    align-items: center;
+    justify-content: center;
+}
+
+.carta {
+    width: 72%;
+    flex-grow: 1;
+    padding: 32px 0;
+    align-items: center;
+}
+
+/* Da solo sullo schermo, centrato in orizzontale e in verticale. */
+.testo-finale {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 22px;
+    line-height: 30px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #e8dcc0;
+    padding: 0 80px;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.finestra-titoli {
+    flex-grow: 1;
+    width: 100%;
+    overflow: hidden;
+}
+
+.scorrimento-titoli {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    align-items: center;
+}
+
+.titolo-crediti {
+    font-size: 24px;
+    line-height: 44px;
+    color: #c9a227;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin-top: 18px;
+}
+
+.sottotitolo-crediti {
+    font-size: 18px;
+    line-height: 34px;
+    color: #e8dcc0;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin-top: 12px;
+}
+
+.voce-crediti {
+    font-size: 15px;
+    line-height: 24px;
+    color: #d8ccb2;
+    white-space: normal;
+    text-align: center;
+}
+
+.istruzione {
+    font-size: 13px;
+    color: #9b8f78;
+    margin: 0 0 14px 0;
+}

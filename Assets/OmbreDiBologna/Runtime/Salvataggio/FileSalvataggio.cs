@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace OmbreDiBologna
@@ -15,12 +16,15 @@ namespace OmbreDiBologna
 
         readonly string percorso;
         readonly ConfigAttrezzi attrezzi;
+        readonly RegoleConto regole;
 
-        public FileSalvataggio(string percorso, ConfigAttrezzi attrezzi)
+        /// <summary>Con le regole del conto la migrazione dalla versione 4 ricava i momenti facoltativo del Guasto.</summary>
+        public FileSalvataggio(string percorso, ConfigAttrezzi attrezzi, RegoleConto regole = null)
         {
             if (string.IsNullOrWhiteSpace(percorso)) throw new ArgumentException("manca il percorso", nameof(percorso));
             this.percorso = percorso;
             this.attrezzi = attrezzi != null ? attrezzi : throw new ArgumentNullException(nameof(attrezzi));
+            this.regole = regole;
         }
 
         public static string PercorsoPredefinito => PercorsiDati.Salvataggio;
@@ -52,15 +56,24 @@ namespace OmbreDiBologna
             migrato = false;
             var testo = FileJson.Leggi(percorso);
             if (testo == null) return null;
-            var esito = CodiceSalvataggio.Leggi(testo, attrezzi);
+            var esito = CodiceSalvataggio.Leggi(testo, attrezzi, regole);
             if (!esito.Riuscito)
             {
                 MettiDaParte(esito.Motivo);
                 return null;
             }
             migrato = esito.Stato == StatoCaricamento.Migrato;
+            // Un file v4 senza le regole del conto NON si riscrive: il menu o il salvataggio lo leggerebbero senza i pesi dei
+            // facoltativi e il conto di Nerina perso non si ricostruisce più. Il gestore della missione, che le regole le ha,
+            // lo migra quando si entra in gioco.
+            if (migrato && regole == null && EraVersioneQuattro(testo))
+                migrato = false;
             return esito.Dati;
         }
+
+        static readonly Regex VersioneQuattro = new("\"Versione\"\\s*:\\s*4\\b", RegexOptions.Compiled);
+
+        static bool EraVersioneQuattro(string testo) => VersioneQuattro.IsMatch(testo ?? "");
 
         void MettiDaParte(string motivo)
         {

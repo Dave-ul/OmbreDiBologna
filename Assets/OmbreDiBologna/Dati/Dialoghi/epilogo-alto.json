@@ -1,0 +1,60 @@
+{
+  "id": "epilogo-alto",
+  "personaggi": {
+    "nerina": "Nerina",
+    "lucio": "Lucio"
+  },
+  "iniziale": "ritorno",
+  "nodi": [
+    {
+      "id": "ritorno",
+      "chi": "nerina",
+      "testo": "Dopo Ravenna i Francesi hanno ripiegato in Lombardia, e stamattina il duca di Urbino è entrato in Bologna per la Chiesa. I tuoi fratelli hanno già le carrette in strada.",
+      "secondi": 10,
+      "prossimo": "lucio"
+    },
+    {
+      "id": "lucio",
+      "chi": "lucio",
+      "testo": "Annibale ed Ermes? Dove sono andati?",
+      "secondi": 3,
+      "prossimo": "ferrara"
+    },
+    {
+      "id": "ferrara",
+      "chi": "nerina",
+      "testo": "A Ferrara, passando per Finale. Hanno lasciato detto che c'è posto anche per te, e che un Bentivoglio non muore in una città che non è più sua.",
+      "secondi": 10,
+      "prossimo": "citta"
+    },
+    {
+      "id": "citta",
+      "chi": "nerina",
+      "testo": "Io resto. Le vasche, il guado, la Compagnia del Portico: qualcuno deve tenere i tetti mentre i signori cambiano. E tu hai tenuto il conto meglio di tanti.",
+      "secondi": 10,
+      "prossimo": "scelta"
+    },
+    {
+      "id": "scelta",
+      "chi": "nerina",
+      "testo": "Scegli adesso, e scegli col conto in mano. Non con la rabbia, che quella la conosco e non paga.",
+      "secondi": 8,
+      "scelte": [
+        { "testo": "Parto con i miei fratelli.", "prossimo": "parti" },
+        { "testo": "Resto con te e con la Compagnia.", "prossimo": "resta" }
+      ]
+    },
+    {
+      "id": "parti",
+      "chi": "nerina",
+      "testo": "Allora va'. Porta fuori dalle mura quello che hai imparato sui tetti, e non tornare a chiedere permesso a chi ti ha cacciato.",
+      "secondi": 8
+    },
+    {
+      "id": "resta",
+      "chi": "nerina",
+      "testo": "Allora domani cominci a tingere. Il guado non perdona chi ha fretta, e tu ne hai ancora tanta da smaltire.",
+      "secondi": 8
+    }
+  ]
+}

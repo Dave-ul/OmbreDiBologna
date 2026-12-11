@@ -28,6 +28,14 @@ namespace OmbreDiBologna
         [SerializeField] RegistaDialoghi regista;
         [Tooltip("Il papa in movimento: la sua distanza dalle guardie che inseguono fa scattare CorteoDisturbato.")]
         [SerializeField] Transform papa;
+        [Tooltip("Le soglie del conto di Nerina: la battuta dopo la missione e il giudizio dell'epilogo.")]
+        [SerializeField] ConfigConto configConto;
+        [Tooltip("Il conto di Nerina in JSON: lo leggono i fatti della missione e la migrazione del salvataggio.")]
+        [SerializeField] TextAsset contoNerina;
+        [Tooltip("I quattro testi finali dell'epilogo.")]
+        [SerializeField] TextAsset finaliEpilogo;
+        [Tooltip("I dialoghi della scena, per validare il conto e trovare il nodo scelto nell'epilogo.")]
+        [SerializeField] TextAsset[] dialoghiDelConto = new TextAsset[0];
 
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
@@ -40,6 +48,14 @@ namespace OmbreDiBologna
         ISalvataggio salvataggio;
         int sconfitteAllInizio;
         string oggettoRubato = "";
+        readonly HashSet<Guardia> guardieViste = new();
+        readonly HashSet<Guardia> caduteContate = new();
+        readonly HashSet<string> bersagliDellaMissione = new(StringComparer.Ordinal);
+        FattiMissione fatti = new();
+        ValutazioneMissione valutazione;
+        RegoleConto regoleConto;
+        FinaliEpilogo finali;
+        float secondiRiuscita;
         /// <summary>La missione ha facoltativi che si segnano abbattendo qualcuno: solo allora si legge il registro.</summary>
         bool vuoleAbbattuti;
         /// <summary>L'obiettivo attivo è un Raggiungi bloccato dagli inseguitori: l'HUD lo dice al posto della riga.</summary>
@@ -67,8 +83,63 @@ namespace OmbreDiBologna
         /// <summary>Le tappe facoltative della missione, coi compiuti del salvataggio (per l'HUD e il conto di Nerina).</summary>
         public FacoltativiMissione Facoltativi => facoltativi;
 
+        /// <summary>I fatti della missione in corso, per il conto di Nerina e per le prove.</summary>
+        public FattiMissione Fatti => fatti;
+
+        /// <summary>Quanto resta la battuta del conto a missione riuscita (almeno il messaggio di riuscita).</summary>
+        public float SecondiRiuscita => secondiRiuscita;
+
+        /// <summary>Il testo finale dell'epilogo, calcolato a missione riuscita; vuoto se non è l'epilogo.</summary>
+        public string TestoFinaleEpilogo { get; private set; } = "";
+
         /// <summary>Il regista dei dialoghi della scena; lo assegna il builder, in scena si cerca da sé.</summary>
         public void ImpostaRegista(RegistaDialoghi regista) => this.regista = regista;
+
+        /// <summary>
+        /// Il conto di Nerina e i testi finali, tutti già in asset: il regole si leggono e si validano una volta sola, così
+        /// un file sbagliato si ferma qui e non a metà missione.
+        /// </summary>
+        public void ImpostaConto(ConfigConto configConto, TextAsset conto, TextAsset finali, TextAsset[] dialoghi)
+        {
+            this.configConto = configConto;
+            contoNerina = conto;
+            finaliEpilogo = finali;
+            dialoghiDelConto = dialoghi ?? new TextAsset[0];
+            PreparaConto();
+            // Le regole servono anche alla migrazione v4 del file: il salvataggio creato prima non le aveva.
+            if (configAttrezzi != null)
+                salvataggio = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi, regoleConto);
+        }
+
+        void PreparaConto()
+        {
+            regoleConto = null;
+            finali = null;
+            if (contoNerina == null) return;
+            try
+            {
+                var dialoghi = new Dictionary<string, Dialogo>(StringComparer.Ordinal);
+                foreach (var file in dialoghiDelConto)
+                {
+                    if (file == null) continue;
+                    try
+                    {
+                        var dialogo = LettoreDialoghi.Leggi(file.text);
+                        if (dialogo != null && !string.IsNullOrWhiteSpace(dialogo.Id)) dialoghi[dialogo.Id] = dialogo;
+                    }
+                    catch (FormatException errore)
+                    {
+                        Debug.LogError($"Dialogo \"{file.name}\" non letto per il conto: {errore.Message}");
+                    }
+                }
+                regoleConto = LettoreConto.Leggi(contoNerina.text, id => dialoghi.TryGetValue(id, out var trovato) ? trovato : null);
+                if (finaliEpilogo != null) finali = LettoreFinali.Leggi(finaliEpilogo.text);
+            }
+            catch (FormatException errore)
+            {
+                Debug.LogError($"Conto di Nerina non letto: {errore.Message}");
+            }
+        }
 
         /// <summary>Chi sta in mezzo al corteo: senza, la distanza degli inseguitori dal papa resta infinita.</summary>
         public void ImpostaPapa(Transform papa) => this.papa = papa;
@@ -97,7 +168,7 @@ namespace OmbreDiBologna
             {
                 if (salvataggio == null)
                     salvataggio = configAttrezzi != null
-                        ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi)
+                        ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi, regoleConto)
                         : new SalvataggioVuoto();
                 return salvataggio;
             }
@@ -107,7 +178,7 @@ namespace OmbreDiBologna
         public void UsaConfigAttrezzi(ConfigAttrezzi attrezzi)
         {
             configAttrezzi = attrezzi;
-            if (attrezzi != null) salvataggio = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, attrezzi);
+            if (attrezzi != null) salvataggio = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, attrezzi, regoleConto);
         }
 
         void Start()
@@ -117,9 +188,10 @@ namespace OmbreDiBologna
             if (caccia == null) caccia = FindAnyObjectByType<GestoreCaccia>();
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (regista == null) regista = FindAnyObjectByType<RegistaDialoghi>();
+            if (regoleConto == null) PreparaConto();
             if (salvataggio == null)
                 salvataggio = configAttrezzi != null
-                    ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi)
+                    ? new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi, regoleConto)
                     : new SalvataggioVuoto();
             if (avanzamento == null) Avvia();
         }
@@ -137,6 +209,21 @@ namespace OmbreDiBologna
             sconfitteAllInizio = lucio != null ? lucio.Sconfitte : 0;
             oggettoRubato = "";
             avvisoInseguitori = false;
+            fatti = new FattiMissione();
+            valutazione = null;
+            TestoFinaleEpilogo = "";
+            secondiRiuscita = config != null ? config.DurataMessaggio : DurataMessaggioPredefinita;
+            guardieViste.Clear();
+            caduteContate.Clear();
+            bersagliDellaMissione.Clear();
+            if (missione.Obiettivi != null)
+                foreach (var obiettivo in missione.Obiettivi)
+                    if (obiettivo != null && obiettivo.Tipo == TipoObiettivo.Elimina &&
+                        !string.IsNullOrWhiteSpace(obiettivo.IdBersaglio))
+                        bersagliDellaMissione.Add(obiettivo.IdBersaglio.Trim());
+            if (regista != null) regista.NodoRaggiunto += SuNodo;
+            var dati = LeggiDati();
+            ApplicaDialogoEpilogo(dati);
             avanzamento = new AvanzamentoMissione(missione);
             facoltativi = new FacoltativiMissione(missione);
             facoltativi.Completato += SuFacoltativo;
@@ -147,8 +234,7 @@ namespace OmbreDiBologna
             vuoleAbbattuti = missione.Facoltativi != null &&
                              missione.Facoltativi.Exists(facoltativo => facoltativo != null && facoltativo.Tipo == TipoObiettivo.Elimina);
 
-            if (salvataggio != null && salvataggio.Carica(out var dati) && dati != null &&
-                string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal))
+            if (dati != null && string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal))
             {
                 if (dati.IndiceObiettivo > 0) avanzamento.Riprendi(dati.IndiceObiettivo);
                 facoltativi.Riprendi(FacoltativiSalvati(dati));
@@ -211,6 +297,7 @@ namespace OmbreDiBologna
         public void Avanza(float dt, in StatoMondoMissione mondo)
         {
             if (avanzamento == null) return;
+            AggiornaFatti();
             var passo = mondo;
             if (!string.IsNullOrEmpty(oggettoRubato))
             {
@@ -221,6 +308,32 @@ namespace OmbreDiBologna
             AggiornaAvvisoInseguitori(passo.GuardieInseguono);
             if (avanzamento.Stato == StatoMissione.InCorso) facoltativi?.Aggiorna(IndiceObiettivo, passo);
         }
+
+        /// <summary>
+        /// I fatti che il conto di Nerina legge dal mondo: una caccia durante l'obiettivo attivo e le guardie cadute da
+        /// quando la missione è cominciata (quelle che erano bersagli non pesano).
+        /// </summary>
+        void AggiornaFatti()
+        {
+            foreach (var stato in stati)
+                if (stato == StatoGuardia.InCaccia)
+                {
+                    fatti.SegnaCaccia(IndiceObiettivo);
+                    break;
+                }
+            foreach (var guardia in Guardia.Attive)
+                if (guardia != null) guardieViste.Add(guardia);
+            foreach (var guardia in guardieViste)
+            {
+                if (guardia == null || !guardia.Abbattuta) continue;
+                if (!caduteContate.Add(guardia)) continue;
+                fatti.GuardiaAbbattuta(EraBersaglio(guardia), IndiceObiettivo);
+            }
+        }
+
+        bool EraBersaglio(Guardia guardia) =>
+            guardia.TryGetComponent<BersaglioGuardia>(out var bersaglio) &&
+            !string.IsNullOrWhiteSpace(bersaglio.Id) && bersagliDellaMissione.Contains(bersaglio.Id.Trim());
 
         /// <summary>
         /// Il Raggiungi con <see cref="ObiettivoMissione.SenzaInseguitori"/> aspetta che le guardie smettano: finché inseguono
@@ -293,6 +406,10 @@ namespace OmbreDiBologna
         public bool Riprendi(int indice)
         {
             if (avanzamento == null || !avanzamento.Riprendi(indice)) return false;
+            // Restano i fatti degli obiettivi già chiusi; quelli dell'obiettivo ripreso si rifanno da capo.
+            fatti.TieniFinoA(avanzamento.IndiceObiettivo);
+            guardieViste.Clear();
+            caduteContate.Clear();
             FermaDialogo();
             sconfitteAllInizio = lucio != null ? lucio.Sconfitte : 0;
             oggettoRubato = "";
@@ -353,6 +470,7 @@ namespace OmbreDiBologna
         /// <summary>Un facoltativo appena preso: un messaggio e il conto aggiornato nell'HUD.</summary>
         void SuFacoltativo(string id)
         {
+            fatti.SegnaFacoltativo(id, IndiceObiettivo);
             if (missione?.Facoltativi != null)
                 foreach (var facoltativo in missione.Facoltativi)
                     if (facoltativo != null && string.Equals(facoltativo.Id?.Trim(), id, StringComparison.Ordinal))
@@ -365,9 +483,52 @@ namespace OmbreDiBologna
 
         void SuRiuscita()
         {
+            valutazione = ContoNerina.Valuta(regoleConto, missione != null ? missione.Id : "", fatti);
+            var durata = config != null ? config.DurataMessaggio : DurataMessaggioPredefinita;
+            var battuta = valutazione != null && configConto != null
+                ? ContoNerina.BattutaDopo(regoleConto, missione.Id, valutazione.Totale, configConto)
+                : null;
+            if (!string.IsNullOrWhiteSpace(battuta))
+            {
+                hud?.MostraBattuta("Nerina", battuta, Array.Empty<string>());
+                durata = ContoNerina.DurataDopoRiuscita(configConto, durata);
+            }
+            secondiRiuscita = durata;
             Mostra(TestoMissione.Riuscita);
+            PreparaFinale();
             Salva();
             MissioneRiuscita?.Invoke();
+        }
+
+        /// <summary>
+        /// L'ultima schermata: il testo finale sceglie l'esito dal nodo del dialogo (parti o resta) e il giudizio dal conto
+        /// salvato, che a questo punto comprende anche l'epilogo.
+        /// </summary>
+        void PreparaFinale()
+        {
+            if (!string.Equals(missione.Id, MissioniDelGioco.IdEpilogo, StringComparison.Ordinal) || finali == null ||
+                configConto == null) return;
+            var esito = EsitoScelto();
+            var dati = LeggiDati() ?? new DatiSalvataggio();
+            if (valutazione != null)
+            {
+                var valori = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach (var momento in valutazione.Momenti) valori[momento.Key] = momento.Value;
+                dati.Conto[missione.Id] = valori;
+            }
+            TestoFinaleEpilogo = RegoleEpilogo.TestoFinale(finali, esito, GiudizioDaiDati(dati));
+        }
+
+        EsitoEpilogo EsitoScelto()
+        {
+            if (fatti.NodoRaggiunto(RegoleEpilogo.DialogoAlto, RegoleEpilogo.NodoParti) ||
+                fatti.NodoRaggiunto(RegoleEpilogo.DialogoBasso, RegoleEpilogo.NodoParti))
+                return EsitoEpilogo.Parte;
+            if (fatti.NodoRaggiunto(RegoleEpilogo.DialogoAlto, RegoleEpilogo.NodoResta) ||
+                fatti.NodoRaggiunto(RegoleEpilogo.DialogoBasso, RegoleEpilogo.NodoResta))
+                return EsitoEpilogo.Resta;
+            Debug.LogWarning("Epilogo: nessun nodo parti/resta, la storia chiude con Nerina.");
+            return EsitoEpilogo.Resta;
         }
 
         void SuFallimento(CondizioneFallimento motivo)
@@ -408,10 +569,55 @@ namespace OmbreDiBologna
             hud.ImpostaFacoltativi(TestiFacoltativi.Riga(facoltativi.Compiuti.Count, missione.Facoltativi.Count));
         }
 
+        DatiSalvataggio LeggiDati()
+        {
+            if (salvataggio == null) return null;
+            return salvataggio.Carica(out var dati) ? dati : null;
+        }
+
+        /// <summary>
+        /// L'epilogo sceglie il dialogo di Nerina dal giudizio del conto salvato: il file della missione ne porta uno per
+        /// poter essere validato, ma in gioco parla quello giusto.
+        /// </summary>
+        void ApplicaDialogoEpilogo(DatiSalvataggio dati)
+        {
+            if (!string.Equals(missione.Id, MissioniDelGioco.IdEpilogo, StringComparison.Ordinal)) return;
+            if (configConto == null)
+            {
+                Debug.LogWarning("Epilogo: manca ConfigConto, resta il dialogo del file della missione.");
+                return;
+            }
+            var id = RegoleEpilogo.IdDialogo(GiudizioDaiDati(dati));
+            if (missione.Obiettivi == null) return;
+            foreach (var obiettivo in missione.Obiettivi)
+                if (obiettivo != null && obiettivo.Tipo == TipoObiettivo.Parla &&
+                    string.Equals(obiettivo.IdBersaglio, MissioniDelGioco.Nerina, StringComparison.Ordinal))
+                    obiettivo.IdDialogo = id;
+        }
+
+        Giudizio GiudizioDaiDati(DatiSalvataggio dati) =>
+            configConto != null ? ContoNerina.Giudizio(ContoNerina.Totale(dati), configConto) : Giudizio.Pari;
+
+        /// <summary>
+        /// Il giudizio del conto salvato: lo legge <see cref="CompagniaEpilogo"/> prima del proprio Start, così la Compagnia
+        /// e i cavalli non dipendono dall'ordine degli Start e il file v4 si migra con le regole giuste.
+        /// </summary>
+        public Giudizio GiudizioDelConto()
+        {
+            if (regoleConto == null) PreparaConto();
+            // Lo chiede CompagniaEpilogo prima dello Start del gestore: senza il file qui il conto sarebbe sempre basso.
+            if (salvataggio == null && configAttrezzi != null)
+                salvataggio = new FileSalvataggio(FileSalvataggio.PercorsoPredefinito, configAttrezzi, regoleConto);
+            return GiudizioDaiDati(LeggiDati());
+        }
+
+        void SuNodo(string dialogo, string nodo) => fatti.SegnaNodo(dialogo, nodo, IndiceObiettivo);
+
         void Sgancia()
         {
             canto?.Stacca();
             canto = null;
+            if (regista != null) regista.NodoRaggiunto -= SuNodo;
             if (avanzamento == null) return;
             if (facoltativi != null) facoltativi.Completato -= SuFacoltativo;
             avanzamento.ObiettivoCompletato -= SuObiettivo;
@@ -428,6 +634,12 @@ namespace OmbreDiBologna
                 // Solo quello che c'è davvero: la fusione del file tiene gli altri già salvati.
                 if (facoltativi != null && facoltativi.Compiuti.Count > 0)
                     dati.Facoltativi[missione.Id] = new List<string>(facoltativi.Compiuti);
+                if (valutazione != null)
+                {
+                    var valori = new Dictionary<string, int>(StringComparer.Ordinal);
+                    foreach (var momento in valutazione.Momenti) valori[momento.Key] = momento.Value;
+                    dati.Conto[missione.Id] = valori;
+                }
                 salvataggio.Salva(dati);
             }
             catch (Exception errore)

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6a510d32e4186a4b09260c484c3129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.Missione
+  Id: l-epilogo
+  Titolo: L'epilogo
+  Anno: 1512
+  Data: 13 giugno 1512
+  Giorno:
+    Anno: 1512
+    Mese: 6
+    Giorno: 13
+  Ora: sera
+  OraDelGiorno: 20
+  TempoLimite: 0
+  InseguimentoAlFuggi: 0
+  Obiettivi:
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi le vasche dei tintori sul Canale delle Moline
+    IdBersaglio: vasche-tintori
+    Raggio: 8
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 6
+    Descrizione: Parla con Nerina
+    IdBersaglio: nerina
+    Raggio: 3
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: epilogo-alto
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  - Id: 
+    Tipo: 0
+    Descrizione: Raggiungi il punto dove finisce la tua storia
+    IdBersaglio: destino
+    Raggio: 4
+    DislivelloMassimo: 0
+    Durata: 0
+    IdDialogo: 
+    TempoLimite: 0
+    RaggioCorteo: 0
+    Fallimenti: 
+    DaObiettivo: 0
+    AObiettivo: 0
+    NotorietaMassima: 0
+    CantoDiBice: 0
+    SenzaInseguitori: 0
+  Facoltativi: []
+  Fallimenti: 01000000

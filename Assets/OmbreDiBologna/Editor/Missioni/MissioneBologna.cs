@@ -58,6 +58,7 @@ namespace OmbreDiBologna.Editor
             var gestore = radiceMissione.gameObject.AddComponent<GestoreMissione>();
             gestore.Imposta(missione, config, lucio, notorieta, caccia.GetComponent<GestoreCaccia>(), hud);
             gestore.UsaConfigAttrezzi(attrezzi);
+            CostruttoreMissioni.PreparaConto(gestore);
             // Con E si parla: in Bologna l'InterazioniLucio non c'era (stava solo nella piazza di prova).
             if (lucio != null && !lucio.TryGetComponent<InterazioniLucio>(out var interazioni))
             {

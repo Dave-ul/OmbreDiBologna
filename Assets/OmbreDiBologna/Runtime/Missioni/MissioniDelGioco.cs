@@ -112,7 +112,7 @@ namespace OmbreDiBologna
         public static readonly IReadOnlyList<string> Ordine = new[]
         {
             IdIlBando, IdLaNotteDellaFuga, IdLIngressoDelPapa, IdIlLumeDellAsinelli, IdIlGuasto, IdIlBancoDiTorrani,
-            IdIlRitornoRocca, IdIlRitornoStatua,
+            IdIlRitornoRocca, IdIlRitornoStatua, IdEpilogo,
         };
 
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
@@ -126,6 +126,7 @@ namespace OmbreDiBologna
             IdIlBancoDiTorrani => IlBancoDiTorrani(),
             IdIlRitornoRocca => IlRitornoRocca(),
             IdIlRitornoStatua => IlRitornoStatua(),
+            IdEpilogo => Epilogo(),
             _ => null,
         };
 

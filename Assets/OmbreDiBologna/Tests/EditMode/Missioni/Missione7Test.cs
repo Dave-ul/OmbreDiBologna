@@ -66,6 +66,7 @@ namespace OmbreDiBologna.Tests
                     MissioniDelGioco.IdLIngressoDelPapa, MissioniDelGioco.IdIlLumeDellAsinelli,
                     MissioniDelGioco.IdIlGuasto, MissioniDelGioco.IdIlBancoDiTorrani,
                     MissioniDelGioco.IdIlRitornoRocca, MissioniDelGioco.IdIlRitornoStatua,
+                    MissioniDelGioco.IdEpilogo,
                 },
                 MissioniDelGioco.Ordine.ToArray());
             Assert.AreEqual(MissioniDelGioco.IdIlRitornoRocca,
@@ -74,8 +75,9 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(MissioniDelGioco.IdIlRitornoStatua,
                 MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoRocca),
                 "poi alla statua");
-            Assert.IsNull(MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoStatua),
-                "la seconda parte chiude l'ordine fino al 5.11");
+            Assert.AreEqual(MissioniDelGioco.IdEpilogo,
+                MissioniDelGioco.Successiva(MissioniDelGioco.IdIlRitornoStatua),
+                "la seconda parte lascia all'epilogo");
 
             Assert.AreEqual("Il ritorno: la rocca", Rocca().Titolo);
             Assert.AreEqual("Il ritorno: la statua", Statua().Titolo);
