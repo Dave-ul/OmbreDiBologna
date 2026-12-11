@@ -15,19 +15,25 @@ alle 23:59**. Criteri: originalità (anche grafica e suono), complessità, corre
 attinenza al tema "promozione del territorio e dei beni culturali", cura della documentazione. Ogni prompt da qui in
 poi deve funzionare anche nella build Web e non deve lasciare stalli.
 
-Calendario, sulla roadmap della Lezione 4:
+Calendario, sulla roadmap della Lezione 4 (riordinato l'11 dicembre 2026):
 
 | Periodo | Prompt | Traguardo |
 |---|---|---|
-| inizio dicembre 2026 | 5.6 (fatto), 5.7 (fatto), 5.8 (fatto l'8 dicembre), 5.9 (fatto il 9 dicembre), 6.1 (fatto), 6.2 (fatto, resta la misura Web delle missioni 1-6) | prima build Web di prova, missione 4; altezze degli edifici accertate e applicate prima delle altre missioni |
-| dicembre 2026 - gennaio 2027 | 5.8-5.12 | tutte le missioni, epilogo e capitoli: versione alpha entro il 31 gennaio |
-| febbraio 2027 | 7.1-8.5 | dettagli grafici di edifici e personaggi, poi ottimizzazioni misurate |
-| fine febbraio 2027 | 9.1-10.1 | territorio e audio |
-| 1-24 marzo 2027 | 10.2-11.3 | correttezza e playtest esterni, build finale almeno 7 giorni prima, GDD, pagina itch.io, video |
-| entro il 31 marzo 2027 | 11.4 | invio alla jam e verifica in incognito |
+| fino all'11 dicembre 2026 | 0.1-5.11, 6.1-6.2 (fatti) | città, sistemi, missioni 1-7 ed epilogo, altezze vere, prima build Web |
+| dicembre 2026 | 5.12 | capitoli, comandi, prima ora di gioco |
+| gennaio 2027 | 7.1, 8.1, 8.2 | taccuino dei luoghi, misure nel browser, 20 MB liberi nello ZIP: alpha entro il 31 gennaio |
+| febbraio 2027 | 9.1-9.5, 10.1-10.3 | primo playtest esterno sull'alpha a inizio mese; grafica di edifici e personaggi, poi ottimizzazioni misurate |
+| 1-24 marzo 2027 | 11.1-11.3, 12.1-12.3 | audio, correttezza e secondo playtest, build finale entro il 24, GDD, pagina itch.io, video |
+| entro il 31 marzo 2027 | 12.4 | invio alla jam e verifica in incognito |
 
-L'ordine di esecuzione è quello del calendario, non quello dei numeri: la Fase 6 (altezze) si lancia subito dopo il 5.7
-e prima del 5.8.
+Le fasi 7-12 sono numerate nell'ordine in cui si lanciano. L'11 dicembre 2026 il taccuino è passato prima della
+grafica (pesa su un criterio e costa poco) e la riduzione dello ZIP prima della grafica (lo ZIP era a 97,8 MB su 100).
+La Fase 6 (altezze) fu lanciata dopo il 5.7 e prima del 5.8.
+
+Da fare con l'utente al PC, perché da soli non si può (senza una finestra visibile il browser scende a 1 fps):
+- misure nel browser di fps, heap e console di tutte le missioni (8.1 e Fase 10);
+- prove a mano di parkour, tuffi e torri a scala 1, e del blocco del puntatore nel browser;
+- playtest esterni (11.2), nomi e ruoli del gruppo (12.1), account, pagina e invio su itch.io (12.2, 12.4).
 
 ---
 
@@ -739,6 +745,21 @@ serve un'abilità, nessun tasto in conflitto col browser. Gioca la missione 1 da
 correggi tutto ciò che blocca o confonde nei primi 10 minuti. Prove `-prova capitoli|comandi`.
 ```
 
+Fatto l'11 dicembre 2026: "Capitoli" nel menu (`Runtime/Missioni/Capitoli.cs`: la prima missione c'è sempre, poi quelle fino alla missione
+in corso più `MissioniSbloccate`, uno sblocco non toglie mai niente; il capitolo scelto riparte dall'obiettivo zero anche se il salvataggio
+ha la stessa missione a metà) e l'interruttore "sblocca tutto" per la giuria in `opzioni.json` (`DatiOpzioni.SbloccaTutto`), senza toccare
+il salvataggio. Salvataggio v6 con `MissioniSbloccate` e `SuggerimentiVisti` e migrazione dalla 5 (capitoli fino alla missione in corso,
+nessun suggerimento visto; la maschera si fonde in OR e un file v4 senza conto non si riscrive). Schermata dei comandi in menu e pausa
+(`PannelloComandi`, due colonne in 1280x720) con i tasti letti dalla mappa vera dell'Input System (`ElencoComandi`), e suggerimenti che
+compaiono una volta sola (`SuggerimentiScena` + `RegoleSuggerimenti`): movimento e sguardo dopo 2 s, guardia sospettosa → accovacciata e
+nascondersi, tetto o ostacolo → corsa libera e salto, nascondiglio o obiettivo Ascolta/Segui → accovacciata, interagisci, distrazioni,
+mappa a 60 s o dopo una torre, attrezzi solo dalla missione 4 o in caccia con la scorta. Bussola e mappa hanno il segno dell'obiettivo
+(`CalcoloBussola.CalcolaObiettivo`, `ObiettivoMissione.MostraSullaBussola`); `AvvioMissione` orienta la telecamera verso il primo obiettivo
+e sblocca il capitolo al primo fotogramma; Z schiva. Prove `capitoli`, `comandi` e `prima-ora` `ESITO ok` (8/8 foto), 1713 test EditMode verdi, prove complete delle missioni 1-7 ed epilogo, `passaggio` e `missione-salvataggio` ok.
+Limiti noti: la facciata del Podestà è piatta finché mancano le texture (fase 9), le foto `04` e `05` della prima-ora coincidono perché la
+prova teletrasporta Lucio, la missione 4 chiude da sola i primi due obiettivi (Lucio parte dentro i raggi), misura nel browser da rifare con
+l'utente presente.
+
 ---
 
 ## Fase 6: altezze degli edifici
@@ -812,33 +833,97 @@ disegna), le prove di parkour, tuffi e torri in `ProvaBologna` e il sottotetto n
 
 ---
 
-## Fase 7: dettagli grafici
+## Fase 7: territorio e beni culturali
+
+L'attinenza al tema "promozione del territorio e dei beni culturali" è un criterio del contest e oggi il gioco la mostra
+solo con la città e le missioni. Il taccuino è leggero (testi e interfaccia, niente mesh) e chiude l'alpha di gennaio.
+
+### 7.1 Taccuino dei luoghi
+```
+Un taccuino dei luoghi, nello stile da stampa dell'HUD, aperto dalla pausa e dalla pianta (M). Ogni luogo di
+Docs/design.md ha una scheda che si sblocca quando Lucio ci arriva o lo scopre da una torre: com'era nell'anno della
+missione, cosa è successo lì (solo fatti con fonte in Docs/storia-1506.md, citata in fondo alla scheda) e cosa se ne
+vede oggi a Bologna, con la differenza tra storico e inventato detta chiaramente. I luoghi scoperti si segnano sulla
+pianta e restano nel salvataggio. Testi in Dati/Luoghi/*.json validati come i dialoghi (un test legge tutti i file).
+Alla fine di ogni missione, una riga "Oggi puoi vedere ..." sul luogo principale, dopo la battuta del conto di Nerina.
+Il taccuino pesa quasi niente nello ZIP: misuralo. Prove `-prova taccuino|taccuino-pianta`, con foto.
+```
+
+---
+
+## Fase 8: misure e spazio
+
+Lo ZIP Web è a 97,8 MB su un tetto di 100 (5.11): la grafica della Fase 9 non ci sta se prima non si libera spazio.
+Qui si misura e si fa posto; le ottimizzazioni del rendering, che dipendono dalla grafica nuova, stanno nella Fase 10.
+I tetti sono quelli di Docs/contest-2027.md (sezione "Build Web"). Il prompt 8.1 va fatto con l'utente al PC: senza
+una finestra visibile il browser scende a 1 fps e i numeri non valgono.
+
+### 8.1 Profilo e bilancio
+```
+Con l'utente al PC: misura nel browser (`Strumenti/misura-web.sh`, `?misura=1&missione=<id>`) il menu, le missioni 1-7
+e l'epilogo: fps medio e peggiore, heap, tempo di caricamento, errori in console. Poi profila in Play e in una
+development build Web col Profiler collegato: frame time di CPU e GPU, draw call, SetPass, batch dello SRP Batcher,
+triangoli, ombre, GC Alloc per fotogramma, memoria per categoria (mesh, texture, audio, animazioni) e MB dello ZIP per
+cartella. Aggiungi a MisuraPrestazioni draw call e triangoli se servono. Scrivi in Docs/contest-2027.md la tabella
+delle dieci cause di costo più grandi con il guadagno stimato di ognuna, un bilancio di MB per la Fase 9 (texture,
+mesh, personaggi, animazioni) e un tetto per una GPU integrata, misurato a risoluzione ridotta.
+```
+
+### 8.2 Peso e caricamento
+```
+Libera almeno 20 MB dello ZIP per la grafica della Fase 9, con i numeri dell'8.1. Prima voce da valutare: generare
+le mesh della città nel browser dai dati invece di scaricarle (oggi le mesh unite sono quasi 400 MB su disco): misura
+tempo di generazione, memoria e ZIP e scegli coi numeri. Poi compressione delle mesh, texture compresse per il Web
+con dimensioni massime per categoria, audio Vorbis mono dove basta, shader inutili tolti (anche quelli degli avvisi
+URP in console), managed stripping e IL2CPP ottimizzato per la dimensione, scene caricate solo quando servono,
+schermata di caricamento con avanzamento. Misura il caricamento con la rete del browser limitata a <20> Mbit/s.
+Tutte le prove complete delle missioni restano `ESITO ok`; il nuovo ZIP e il margine vanno in Docs/contest-2027.md.
+```
+
+---
+
+## Fase 9: dettagli grafici
 
 L'originalità della grafica conta nel giudizio, e oggi città e persone sono fatte di primitive: case a scatola, figure
-di cilindri e sfere senza animazioni vere (limiti scritti nei prompt 3.2, 4.1, 4.2 e 4.3). La fase arriva dopo l'alpha e
-prima delle ottimizzazioni, che la misurano. Regole per tutti i prompt: stile unico e riconoscibile, niente preso da altri
-giochi; ogni dettaglio storico verificato in Docs/storia-1506.md o con una fonte nuova, quello inventato detto come tale;
-grafica generata da codice dove si può, il resto solo con licenza libera (CC0 o CC-BY) scritta in crediti.md; tetti Web di
-Docs/contest-2027.md rispettati e misurati alla fine di ogni prompt; collider e appigli invariati, salvo quelli nuovi
-aggiunti di proposito.
+di capsule senza animazioni vere, cavalli a blocchi (limiti scritti nei prompt 3.2-4.3, 5.10 e 5.11). Regole per tutti
+i prompt: stile unico e riconoscibile, niente preso da altri giochi; ogni dettaglio storico verificato in
+Docs/storia-1506.md o con una fonte nuova, quello inventato detto come tale; asset esterni solo dalla cartella degli
+asset scaricati (licenze nel suo LEGGIMI.md) o con licenza libera, sempre scritti in crediti.md; bilancio di MB
+dell'8.1 rispettato e misurato alla fine di ogni prompt; collider e appigli invariati, salvo quelli nuovi aggiunti di
+proposito; foto prima e dopo di tutte le missioni.
 
-### 7.1 Guida di stile e materiali
+### 9.1 Guida di stile e materiali
 ```
 Scrivi Docs/stile-grafico.md (al massimo 2 pagine, con immagini dalle prove foto): una direzione artistica unica per
 Ombre di Bologna, coerente con l'HUD da stampa del Cinquecento (per esempio low poly con colori pieni e texture
 dipinte, non realismo), palette di mattone, ocra, cotto, macigno, legno e colori delle tinture, resa con la luce del
-ciclo giorno-notte. Fissa un bilancio Web per categoria (triangoli e materiali per casa, luogo e figura, MB di
-texture) partendo dai tetti di Docs/contest-2027.md. Poi crea la base comune: texture generate da codice e salvate
-come asset (mattone a vista con i corsi, intonaco, cotto, coppi, legno, macigno, selciato, terra battuta, acqua),
-un trim sheet per cornici e marcapiani e un atlante per gli edifici, con materiali URP compatibili con lo SRP
-Batcher. Generazione pura, testata e ripetibile con un seme. Foto prima e dopo delle tre missioni.
+ciclo giorno-notte. Fissa il bilancio per categoria (triangoli e materiali per casa, luogo e figura, MB di texture)
+dentro i MB liberati dall'8.2. Poi la base comune: UV coerenti sulle case, mura e luoghi generati (oggi mancano), un
+trim sheet per cornici e marcapiani e un atlante per gli edifici, materiali URP compatibili con lo SRP Batcher.
+Per ogni superficie (mattone a vista con i corsi, intonaco, cotto, coppi, legno, macigno, selciato, terra battuta,
+acqua) scegli tra le texture CC0 già scaricate (Poly Haven, ambientCG) e una texture generata da codice, con un seme,
+quella che regge meglio lo stile nelle foto.
 ```
 
-### 7.2 Dettagli degli edifici
+### 9.2 Integra gli asset
+```
+Leggi Docs/stile-grafico.md, Docs/asset-candidati.md e il LEGGIMI.md di ~/Unity/Progetti/Ombre di Bologna/Asset scaricati
+(circa 980 MB fuori dal repo: Poly Haven, ambientCG, Kenney, Quaternius, KayKit, Craftpix, OpenGameArt, con le licenze).
+Scegli con la guida di stile cosa entra nel gioco e importa solo quello in Assets/OmbreDiBologna/Esterni/<fonte>/,
+alleggerito: texture da 256-512 px compresse per il Web, mesh nel bilancio di triangoli per categoria, un solo stile di
+personaggi (Quaternius o KayKit, non mescolati), animazioni riadattate al rig umanoide e ridotte a quelle che servono al
+9.5, cieli HDRI a 1k da sfumare col ciclo giorno-notte, particelle per il 9.5. L'importazione è uno script ripetibile
+in Editor/Esterni (impostazioni di import da codice, niente ritocchi a mano) e ogni asset ha la sua riga in
+Docs/crediti.md con autore, fonte e licenza; per la QAL di Quaternius e per Craftpix nessun file sorgente fuori dalla
+build. Test: ogni file di Esterni ha la riga nei crediti, nessuna texture oltre il limite, tutti i materiali
+compatibili con lo SRP Batcher. Misura lo ZIP Web prima e dopo, dentro il bilancio dell'8.1.
+```
+
+### 9.3 Dettagli degli edifici
 ```
 Leggi Docs/stile-grafico.md, Docs/altezze-1506.md e Docs/storia-1506.md. Arricchisci il generatore di isolati, le
-mura e i luoghi con dettagli del 1506; per ogni tipo di dettaglio una riga in Docs/stile-grafico.md con la fonte o
-"tipico, stimato":
+mura e i luoghi con dettagli del 1506, usando gli oggetti integrati al 9.2 dove servono; per ogni tipo di dettaglio
+una riga in Docs/stile-grafico.md con la fonte o "tipico, stimato":
 - facciate: finestre di più tipi (ad arco acuto e ribassato, bifore, con inferriate, scuri di legno), cornici
   e marcapiani in cotto, davanzali, buche pontaie, porte di bottega col banco, insegne, intonaci scrostati e
   mattone a vista, case con lo sporto su mensole di legno;
@@ -853,12 +938,12 @@ Varietà da semi per isolato, uguale a ogni build. I dettagli piccoli stanno nel
 LOD vicino. Misura prima e dopo: MB delle scene e dello ZIP, fps e heap con ?misura=1 nelle missioni 1-3.
 ```
 
-### 7.3 Personaggi
+### 9.4 Personaggi
 ```
-Rifai le figure di tutti i personaggi, oggi di primitive, con un unico costruttore di figure, così il cambio vale in
-ogni scena e missione. Modelli low poly con scheletro umanoide, generati da codice o da basi con licenza libera, e
-vesti del 1506-1512 verificate con fonti (per esempio le pale di Lorenzo Costa e Francesco Francia per i Bentivoglio,
-scritte in Docs/stile-grafico.md):
+Rifai le figure di tutti i personaggi, oggi capsule, con un unico costruttore di figure, così il cambio vale in
+ogni scena e missione. Basi e abiti dagli asset integrati al 9.2, con scheletro umanoide, e vesti del 1506-1512
+verificate con fonti (per esempio le pale di Lorenzo Costa e Francesco Francia per i Bentivoglio, scritte in
+Docs/stile-grafico.md):
 - Lucio riconoscibile anche da lontano per sagoma e colore, con veste da popolano, mantello corto e berretta:
   niente cappucci, lame al polso o altri richiami a saghe esistenti;
 - Nerina da tintora, con grembiule e mani macchiati dei colori delle vasche;
@@ -867,44 +952,34 @@ scritte in Docs/stile-grafico.md):
 - personaggi storici solo come li descrivono le fonti (Giulio II, Michelangelo, Ercole Marescotti, i Bentivoglio):
   per esempio controlla da quando Giulio II porta la barba;
 - popolani con varianti di corpo, viso, veste, copricapo e colori da semi: uomini, donne, anziani, mestieri del
-  mercato e dei canali.
-LOD: figura piena vicino, semplice a media distanza, sagoma lontana pronta per le istanze della Fase 8. Test sul
+  mercato e dei canali; le folle ferme delle missioni 3, 5 e 7 con le figure leggere (Craftpix o figure in posa);
+- cavalli e la mula del papa dagli animali di Quaternius.
+LOD: figura piena vicino, semplice a media distanza, sagoma lontana pronta per le istanze del 10.2. Test sul
 costruttore (stesso seme, stessa figura; bilancio di triangoli e materiali rispettato) e foto di tutti i tipi.
 ```
 
-### 7.4 Animazioni ed effetti
+### 9.5 Animazioni ed effetti
 ```
-Animazioni vere per le figure del 7.3: camminata, corsa, accovacciata, arrampicata e salita sui bordi, salti, tuffo
-e nuoto, attacco, parata, schivata, colpito, caduta, attacchi silenziosi, lancio, chinarsi a raccogliere monete,
-gesti dei dialoghi e del cantastorie, guardie accecate che tossiscono e si coprono gli occhi. Animator guidato
-dagli stati delle macchine pure già testate, senza logica dentro l'Animator, con il passo dei piedi legato alla
-velocità. Effetti leggeri per il Web: fumo che si gonfia e si dissolve, corda del rampino che oscilla, schizzi
-nell'acqua, scintille della parata, polvere delle cadute, fuoco e fumo del Guasto. Correggi i limiti scritti nei
-prompt 3.2-4.3 che riguardano l'aspetto. Rifai tutte le prove Play (stessi tempi e stessi esiti) e fai una GIF per
-ogni animazione; misura la memoria delle animazioni e gli fps con la folla.
+Animazioni vere per le figure del 9.4, dalle librerie integrate al 9.2: camminata, corsa, accovacciata, arrampicata
+e salita sui bordi, salti, tuffo e nuoto, attacco, parata, schivata, colpito, caduta, attacchi silenziosi, lancio,
+chinarsi a raccogliere monete, gesti dei dialoghi e del cantastorie, guardie accecate che tossiscono e si coprono gli
+occhi. Animator guidato dagli stati delle macchine pure già testate, senza logica dentro l'Animator, con il passo dei
+piedi legato alla velocità. Effetti leggeri per il Web: fumo che si gonfia e si dissolve, corda del rampino che
+oscilla, schizzi nell'acqua, scintille della parata, polvere delle cadute, fuoco e fumo del Guasto, la statua di
+Giulio II che non attraversa più i ponteggi. Correggi i limiti scritti nei prompt 3.2-4.3, 5.10 e 5.11 che riguardano
+l'aspetto. Rifai tutte le prove Play (stessi tempi e stessi esiti) e fai una GIF per ogni animazione; misura la
+memoria delle animazioni e gli fps con la folla.
 ```
 
 ---
 
-## Fase 8: ottimizzazioni
+## Fase 10: ottimizzazioni del rendering
 
-Dopo i dettagli grafici e prima dei playtest. I tetti sono quelli di Docs/contest-2027.md (sezione "Build Web"), con un
-obiettivo in più: girare su un portatile con GPU integrata, problema aperto del 5.6. Ogni prompt riporta i numeri prima e
-dopo con `?misura=1` nelle stesse missioni e inquadrature, e se un'ottimizzazione cambia ciò che si vede o come si gioca,
-foto e prove lo mostrano.
+Dopo la grafica, che cambia i costi, e prima dei playtest. Ogni prompt riporta i numeri prima e dopo con `?misura=1`
+nelle stesse missioni e inquadrature dell'8.1, con l'utente al PC, e se un'ottimizzazione cambia ciò che si vede o come
+si gioca, foto e prove lo mostrano. L'obiettivo in più è un portatile con GPU integrata, problema aperto dal 5.6.
 
-### 8.1 Profilo e bilancio
-```
-Profila il menu e tutte le missioni nella build Web (development build con il Profiler collegato) e in Play: frame
-time di CPU e GPU, draw call, SetPass, batch dello SRP Batcher, triangoli, luci per oggetto, ombre, GC Alloc per
-fotogramma, memoria per categoria (mesh, texture, audio, animazioni), tempo di caricamento delle scene, MB dello ZIP
-per cartella. Aggiungi a MisuraPrestazioni draw call e triangoli se servono. Scrivi in Docs/contest-2027.md una
-tabella delle dieci cause di costo più grandi, con il guadagno stimato di ognuna, e l'ordine dei prompt 8.2-8.5 che
-ne segue. Aggiungi un tetto per una GPU integrata: misura a risoluzione ridotta e chiedi una prova su un portatile
-vero ai playtest.
-```
-
-### 8.2 Città
+### 10.1 Città
 ```
 LOD sulle mesh d'isolato e sui luoghi (dettagli fini solo vicino, isolati lontani come blocchi semplici con il colore
 giusto), occlusion culling cotto nelle scene dei quartieri, distanza di vista legata alla nebbia, GPU instancing o
@@ -913,25 +988,16 @@ cascate e proiettori scelti, poche luci vere vicino a Lucio e gli altri lumi com
 e compatibili con lo SRP Batcher. Numeri prima e dopo per ogni voce; scarta le voci che non guadagnano.
 ```
 
-### 8.3 Personaggi e logica
+### 10.2 Personaggi e logica
 ```
 Folla lontana in istanze senza Animator (Graphics.RenderMeshInstanced con pose o animazione nel vertex shader),
-Animator con culling fuori vista, LOD delle figure. Logica: raycast di vista delle guardie distribuiti su più
+Animator con culling fuori vista, LOD delle figure del 9.4. Logica: raycast di vista delle guardie distribuiti su più
 fotogrammi con un budget, agenti NavMesh fermi lontano da Lucio, zero allocazioni per fotogramma nel gioco normale
 (una prova che misura il GC Alloc), Update raggruppati dove servono. Le prove di guardie, folla e missioni restano
 verdi con gli stessi tempi.
 ```
 
-### 8.4 Peso e caricamento
-```
-Riduci lo ZIP e l'avvio: texture compresse per il Web con dimensioni massime per categoria, compressione delle mesh,
-audio Vorbis mono dove basta, shader inutili tolti (anche quelli degli avvisi URP in console), managed stripping e
-IL2CPP ottimizzato per la dimensione, scene caricate solo quando servono, schermata di caricamento con avanzamento.
-Valuta di generare le mesh della città nel browser dai dati invece di scaricarle: misura tempo di generazione,
-memoria e ZIP e scegli coi numeri. Misura il caricamento con la rete limitata del browser a <20> Mbit/s.
-```
-
-### 8.5 Qualità adattiva
+### 10.3 Qualità adattiva
 ```
 Livelli di qualità Basso, Medio e Alto (ombre, distanza di vista, LOD, densità della folla, post-processing,
 risoluzione di rendering) nelle opzioni, salvati in opzioni.json. Al primo avvio il livello si sceglie da solo con
@@ -941,71 +1007,59 @@ Logica pura testata. Rimisura tutte le missioni a ogni livello e aggiorna tabell
 
 ---
 
-## Fase 9: territorio e beni culturali
+## Fase 11: rifinitura
 
-### 9.1 Taccuino dei luoghi
+### 11.1 Audio
 ```
-Attinenza al tema "promozione del territorio e dei beni culturali": un taccuino dei luoghi, nello stile da stampa
-dell'HUD, aperto dalla pausa e dalla pianta (M). Ogni luogo di Docs/design.md ha una scheda che si sblocca quando
-Lucio ci arriva o lo scopre da una torre: com'era nell'anno della missione, cosa è successo lì (solo fatti con fonte
-in Docs/storia-1506.md, citata in fondo alla scheda) e cosa se ne vede oggi a Bologna, con la differenza tra storico
-e inventato detta chiaramente. I luoghi scoperti si segnano sulla pianta. Testi in Dati/Luoghi/*.json validati
-come i dialoghi. Alla fine di ogni missione, una riga "Oggi puoi vedere ..." sul luogo principale. Prove
-`-prova taccuino|taccuino-pianta`, con foto.
-```
-
----
-
-## Fase 10: rifinitura
-
-### 10.1 Audio
-```
-Audio, che conta nel criterio dell'originalità: campane di San Petronio sulle ore del ciclo giorno-notte, voci
-della folla, acqua del canale, passi diversi su mattone, coppi e legno, colpi e attrezzi, musica che cambia con lo
-stato delle guardie e un tema per menu ed epilogo. Suoni sintetizzati da codice dove possibile, come in ProvaClaude;
-quelli presi altrove solo con licenza libera, scritti in crediti.md. Collega il volume delle opzioni. Nel browser
-l'audio parte solo dopo un clic: il menu principale lo chiede. Verifica nella build Web.
+Completa l'audio, già in gran parte fatto l'8 dicembre 2026 (49 suoni in `Assets/OmbreDiBologna/Audio`, logica in
+`Runtime/Audio`): eventi per i suoni importati senza uso (porte, piccioni, taglio della corda, `Tuffo_2`,
+`Fruscio_Mantello_2`), passi su coppi e legno oltre a pietra e terra, voci e brusio della folla nelle missioni 3, 5 e 7,
+suoni delle animazioni del 9.5, un tema per l'epilogo e i titoli. Suoni nuovi solo con licenza libera, scritti in
+crediti.md, dentro il bilancio di MB. Nel browser l'audio parte solo dopo un gesto: verifica che il menu lo ottenga
+senza perdere la musica, nella build Web e con l'utente al PC.
 ```
 
-In parte anticipato l'8 dicembre 2026: 49 suoni (4,9 MB, OGG) in `Assets/OmbreDiBologna/Audio` per passi su pietra e
-terra, atterraggi, colpi, spade, coltelli, corda, rampino, fumo, monete, campane delle ore, ambienti (folla, acqua,
-mulini, grilli) e quattro brani (menu, esplorazione giorno e notte, caccia), con la logica in `Runtime/Audio`
-(`ConfigAudio`, `BancaAudio`, `AudioLucio`, `CampaneCitta`, `AmbientiCitta`, `MusicaGioco`) montata da
-`Editor/Audio/CostruttoreAudio`; crediti e licenze in `Docs/crediti.md`. Restano da collegare porte, piccioni, taglio
-della corda, `Tuffo_2` e `Fruscio_Mantello_2`, che sono importati ma senza evento.
+In parte anticipato l'8 dicembre 2026: 49 suoni (4,9 MB, OGG) per passi su pietra e terra, atterraggi, colpi, spade,
+coltelli, corda, rampino, fumo, monete, campane delle ore, ambienti (folla, acqua, mulini, grilli) e quattro brani
+(menu, esplorazione giorno e notte, caccia), con la logica in `Runtime/Audio` (`ConfigAudio`, `BancaAudio`,
+`AudioLucio`, `CampaneCitta`, `AmbientiCitta`, `MusicaGioco`) montata da `Editor/Audio/CostruttoreAudio`; crediti e
+licenze in `Docs/crediti.md`.
 
-### 10.2 Correttezza e playtest
+### 11.2 Correttezza e playtest
 ```
 La correttezza pesa quanto l'originalità. Una prova che gioca tutte le missioni in fila, da Nuova partita
 all'epilogo, nella build Web dove si può e in Play altrimenti, e si ferma al primo stallo (obiettivo che non avanza,
 Lucio bloccato, dialogo senza uscita, salvataggio che riparte male). Rileggi i limiti scritti in questo documento e
-correggi tutti quelli che il giocatore vede o che bloccano. Preparami un modulo di playtest di una pagina per
-persone esterne (cosa provare, cosa annotare) e, con i loro appunti, correggi i bug in ordine di gravità.
+correggi tutti quelli che il giocatore vede o che bloccano. Spezza `Editor/Missioni/ProvaMissione.cs` (oltre 2000
+righe) in file parziali sotto le 800. Prepara un modulo di playtest di una pagina per persone esterne (cosa provare,
+cosa annotare); con i loro appunti correggi i bug in ordine di gravità. Due giri: il primo sull'alpha a inizio
+febbraio (solo appunti, raccolti in Docs/playtest.md), il secondo a inizio marzo sulla build con la grafica nuova.
 ```
 
-### 10.3 Build finale
+### 11.3 Build finale
 ```
 Entro il 24 marzo 2027 (7 giorni prima della scadenza): build Web finale e build Linux con lo script di
 Editor/Build, numero di versione nel menu, ZIP per itch.io controllato (index.html alla radice, nessuna cartella in
-mezzo). Riprova nel browser in finestra in incognito: avvio, una missione intera, salvataggio dopo il ricaricamento.
+mezzo, sotto i 100 MB). Riprova nel browser in finestra in incognito: avvio, una missione intera, salvataggio dopo il
+ricaricamento, Capitoli con "sblocca tutto".
 ```
 
 ---
 
-## Fase 11: consegna al contest
+## Fase 12: consegna al contest
 
-### 11.1 Game Design Document
+### 12.1 Game Design Document
 ```
 Scrivi Docs/GDD.md (poi esportato in PDF) partendo da Docs/design.md e rispondendo a tutte le domande guida della
 Lezione 3 (elenco in Docs/contest-2027.md): tema in una frase, tre pilastri, genere, pubblico e classificazione,
 caratteristiche uniche, meccaniche, progressione dal tutorial all'epilogo, punto di vista del giocatore, comandi,
 stile artistico con immagini dalle prove foto, suono, storia, monetizzazione (nessuna: gioco gratuito per il
 contest), piattaforme e tecnologie, team e ruoli (il gruppo è di <3-5 persone: nomi e ruoli>), piano di sviluppo
-e rischi, titolo. Aggiungi una sezione sul territorio: luoghi, fonti storiche, cosa è inventato. Dichiara l'uso di
-strumenti di AI (codice e testi) come chiede itch.io.
+e rischi, titolo. Aggiungi una sezione sul territorio: luoghi, fonti storiche, cosa è inventato, il taccuino del 7.1.
+Dichiara l'uso di strumenti di AI (codice e testi) come chiede itch.io, e gli asset esterni con le licenze.
 ```
 
-### 11.2 Pagina itch.io
+### 12.2 Pagina itch.io
 ```
 Prepara i materiali della pagina itch.io: copertina e 5-6 screenshot dalle prove foto, descrizione breve con
 genere, piattaforma, pubblico e tema, comandi, come usare "Capitoli" e "sblocca tutto", crediti e dichiarazione
@@ -1013,7 +1067,7 @@ dell'uso di AI. Dammi in un unico elenco i passi da fare a mano su itch.io (tipo
 GDD, video, pagina pubblica) secondo la Lezione 4.
 ```
 
-### 11.3 Video di presentazione
+### 12.3 Video di presentazione
 ```
 Video di circa 2 minuti con la struttura del pitch della Lezione 3: titolo e slogan, poi piattaforma, pubblico e
 genere, concetto, gameplay mostrato (furtività, tetti, una missione), Bologna 1506 e il taccuino dei luoghi, team.
@@ -1021,7 +1075,7 @@ Mostrare più che dire. Scrivi il copione con i tempi, registra le inquadrature 
 pilotate, monta con ffmpeg con sottotitoli e musica del gioco. Caricalo dove si apre senza permessi.
 ```
 
-### 11.4 Invio
+### 12.4 Invio
 ```
 Dal 1° marzo 2027: Join jam e "Submit your game" su https://itch.io/jam/informatica-x-gioco-2027 col progetto
 pubblico. Controlla in finestra in incognito che gioco, GDD e video si aprano e che il progetto compaia tra le

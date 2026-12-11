@@ -134,6 +134,8 @@ namespace OmbreDiBologna
             Volume = volume.value,
             Sottotitoli = sottotitoli.value,
             DimensioneTesti = testi.value,
+            // Il pannello non tocca gli sblocchi: quello del menu resta com'è.
+            SbloccaTutto = gestore.Dati.SbloccaTutto,
         };
     }
 }

@@ -35,6 +35,12 @@ namespace OmbreDiBologna
         public static string Richiesta;
 
         /// <summary>
+        /// Il capitolo scelto dal menu riparte dall'obiettivo zero anche se il salvataggio ha la stessa missione a metà;
+        /// vale per il primo caricamento e poi si spegne, come <see cref="Richiesta"/>.
+        /// </summary>
+        public static bool DallInizio;
+
+        /// <summary>
         /// La missione della riga di comando vale solo per il primo caricamento: dopo il passaggio alla successiva la scena
         /// si ricarica, e quell'argomento non deve riportare indietro alla missione appena finita.
         /// </summary>
@@ -42,6 +48,7 @@ namespace OmbreDiBologna
 
         string id;
         GestoreMissione gestore;
+        bool sbloccoFatto;
         bool passaggio;
         bool fineMostrata;
         float attesaPassaggio;
@@ -57,6 +64,8 @@ namespace OmbreDiBologna
 
         void Start()
         {
+            var dallInizio = DallInizio;
+            DallInizio = false;
             id = SceltaMissione.Scegli(RichiestaIniziale(), DalSalvataggio(), MissioniDelGioco.Ordine);
             foreach (var allestimento in allestimenti)
                 if (allestimento != null && allestimento.Radice != null)
@@ -68,6 +77,9 @@ namespace OmbreDiBologna
                 var partenza = attivo.Partenza;
                 if ((lucio.transform.position - partenza).sqrMagnitude > 0.01f) lucio.PortaA(partenza, attivo.Imbardata);
                 else lucio.transform.rotation = Quaternion.Euler(0f, attivo.Imbardata, 0f);
+                // La telecamera parte girata verso il primo obiettivo, non sempre a nord: se no si apre su un muro.
+                var telecamera = FindAnyObjectByType<TelecameraLucio>();
+                if (telecamera != null) telecamera.Orienta(attivo.Imbardata);
             }
             if (attivo != null && attivo.Missione != null)
             {
@@ -78,6 +90,8 @@ namespace OmbreDiBologna
                 if (ciclo != null) ciclo.PortaAllOra(attivo.Missione.OraDelGiorno);
             }
             gestore = attivo?.Radice != null ? attivo.Radice.GetComponentInChildren<GestoreMissione>(true) : null;
+            // Il gestore fa il suo Start dopo questo: la scelta di ripartire da capo va scritta prima.
+            if (gestore != null) gestore.DallInizio = dallInizio;
             if (gestore != null) gestore.MissioneRiuscita += SuRiuscita;
         }
 
@@ -99,6 +113,13 @@ namespace OmbreDiBologna
 
         void Update()
         {
+            // I capitoli si sbloccano al primo fotogramma, quando il gestore ha già letto le regole del conto: scrivere
+            // prima, dal menu o da uno Start, rischierebbe di riscrivere un file v4 senza il conto di Nerina.
+            if (!sbloccoFatto)
+            {
+                sbloccoFatto = true;
+                SbloccaIlCapitolo();
+            }
             if (attesaPassaggio <= 0f || fineMostrata) return;
             attesaPassaggio -= Time.deltaTime;
             if (attesaPassaggio > 0f) return;
@@ -140,6 +161,8 @@ namespace OmbreDiBologna
             if (!salvataggio.Carica(out var dati) || dati == null) dati = new DatiSalvataggio();
             dati.MissioneId = successiva;
             dati.IndiceObiettivo = 0;
+            // La missione appena raggiunta è sbloccata, con tutte quelle prima: il menu Capitoli la vede subito.
+            Capitoli.Sblocca(dati, successiva);
             try
             {
                 salvataggio.Salva(dati);
@@ -149,6 +172,27 @@ namespace OmbreDiBologna
             {
                 Debug.LogWarning($"Missione successiva non salvata: {errore.Message}");
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Segna sbloccato il capitolo scelto (anche dal menu) senza toccare la missione e l'obiettivo già salvati: altrimenti
+        /// scegliere un capitolo ripartirebbe dall'obiettivo zero anche per Continua.
+        /// </summary>
+        void SbloccaIlCapitolo()
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            var salvataggio = gestore != null ? gestore.Salvataggio : null;
+            if (salvataggio == null) return;
+            try
+            {
+                if (!salvataggio.Carica(out var dati) || dati == null) dati = new DatiSalvataggio();
+                if (!Capitoli.Sblocca(dati, id)) return;
+                salvataggio.Salva(dati);
+            }
+            catch (Exception errore)
+            {
+                Debug.LogWarning($"Capitolo non sbloccato nel salvataggio: {errore.Message}");
             }
         }
 

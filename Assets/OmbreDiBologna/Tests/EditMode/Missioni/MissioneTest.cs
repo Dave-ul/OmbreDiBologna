@@ -248,6 +248,19 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void MostraSullaBussola_SoloITipiConUnPosto()
+        {
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Raggiungi }.MostraSullaBussola);
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Ascolta }.MostraSullaBussola);
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Parla }.MostraSullaBussola);
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Segui }.MostraSullaBussola);
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Elimina }.MostraSullaBussola);
+            Assert.IsTrue(new ObiettivoMissione { Tipo = TipoObiettivo.Ruba }.MostraSullaBussola);
+            Assert.IsFalse(new ObiettivoMissione { Tipo = TipoObiettivo.Fuggi }.MostraSullaBussola,
+                "una fuga senza luogo non ha un segno da indicare");
+        }
+
+        [Test]
         public void IlBando_DescrizioniInItalianoPerLObiettivo()
         {
             foreach (var obiettivo in IlBando().Obiettivi)

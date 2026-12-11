@@ -322,8 +322,10 @@ namespace OmbreDiBologna.Editor
 
             var allestimenti = new List<AllestimentoMissione>
             {
+                // La missione 1 parte sul colmo di una casa vicino alla piazza: l'imbardata guarda i bandi e la piazza
+                // insieme, se no la linea diretta per i bandi passa dietro la casa d'angolo e si apre su un muro.
                 Allestimento(CostruttoreMissioni.PercorsoIlBando, radiceComune.Find("Missione: Il bando"),
-                    pianoMissione.PartenzaLucio, lucio != null ? lucio.transform.eulerAngles.y : 0f),
+                    pianoMissione.PartenzaLucio, PianoMissioneBologna.ImbardataDiPartenza(pianoMissione)),
                 Allestimento(CostruttoreMissioni.PercorsoLaNotteDellaFuga, radiceComune.Find("Missione: La notte della fuga"),
                     postiFuga.PartenzaLucio, 0f),
                 Allestimento(CostruttoreMissioni.PercorsoLIngressoDelPapa, radiceComune.Find("Missione: L'ingresso del papa"),

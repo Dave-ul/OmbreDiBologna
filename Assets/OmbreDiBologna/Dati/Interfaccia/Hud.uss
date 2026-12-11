@@ -108,6 +108,14 @@
     top: 38px;
 }
 
+/* L'obiettivo attivo: una terza fila, in rubrica e in grassetto, con la distanza. */
+.punto--obiettivo {
+    top: 40px;
+    color: #8b1e1e;
+    border-color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
 /* Salute e notorietà */
 
 .condizione {

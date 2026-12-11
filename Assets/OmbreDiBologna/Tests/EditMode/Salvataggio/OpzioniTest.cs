@@ -53,6 +53,29 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(config.SottotitoliPredefiniti, dati.Sottotitoli);
             Assert.AreEqual(config.DimensioneTestiPredefinita, dati.DimensioneTesti, 1e-4f);
             Assert.AreEqual(DatiOpzioni.VersioneAttuale, dati.Versione);
+            Assert.IsFalse(dati.SbloccaTutto, "la giuria parte da una partita normale");
+        }
+
+        [Test]
+        public void SbloccaTutto_SiSalvaESiRilegge()
+        {
+            var dati = Cambiate(config);
+            dati.SbloccaTutto = true;
+
+            var esito = CodiceOpzioni.Leggi(CodiceOpzioni.Scrivi(dati), config);
+
+            Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
+            Assert.IsTrue(esito.Dati.SbloccaTutto);
+            StringAssert.Contains("SbloccaTutto", CodiceOpzioni.Scrivi(dati));
+        }
+
+        [Test]
+        public void UnFileSenzaSbloccaTutto_ValeaFalse()
+        {
+            var esito = CodiceOpzioni.Leggi("{ \"Versione\": 1, \"Volume\": 0.5 }", config);
+
+            Assert.AreEqual(StatoCaricamento.Ok, esito.Stato, esito.Motivo);
+            Assert.IsFalse(esito.Dati.SbloccaTutto);
         }
 
         [Test]

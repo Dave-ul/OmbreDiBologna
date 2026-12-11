@@ -50,6 +50,13 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Obiettivo_MostraLaDistanzaInMetri()
+        {
+            Assert.AreEqual("Obiettivo \u00b7 42 m", TestoHud.Obiettivo(42.4f));
+            Assert.AreEqual("Obiettivo \u00b7 0 m", TestoHud.Obiettivo(-3f), "mai sotto zero");
+        }
+
+        [Test]
         public void Categoria_SegueLoStatoDellaGuardia()
         {
             Assert.AreEqual(CategoriaIndicatore.Nessuno, TestoHud.Categoria(0f, StatoGuardia.Tranquilla, 0.05f));

@@ -30,8 +30,9 @@ namespace OmbreDiBologna
 
         /// <summary>
         /// Legge un salvataggio: JSON rotto, vuoto, senza versione, di versione futura o troppo vecchia viene rifiutato con il
-        /// motivo; le versioni vecchie si migrano alla 5 (senza progressi dalla 1, col conto di Nerina ricavato dai facoltativi
-        /// dalla 4); nomi nulli, vuoti o doppi si scartano; soldi, scorte e notorietà si riportano nei limiti della config.
+        /// motivo; le versioni vecchie si migrano alla 6 (senza progressi dalla 1, col conto di Nerina ricavato dai facoltativi
+        /// dalla 4, coi capitoli fino alla missione in corso dalla 5); nomi nulli, vuoti o doppi si scartano; soldi, scorte e
+        /// notorietà si riportano nei limiti della config.
         /// </summary>
         public static EsitoCaricamento<DatiSalvataggio> Leggi(string json, ConfigAttrezzi attrezzi, RegoleConto regole = null)
         {
@@ -68,6 +69,15 @@ namespace OmbreDiBologna
             dati.TorriScoperte = Pulisci(dati.TorriScoperte, ref scartati);
             dati.PuntiScoperti = Pulisci(dati.PuntiScoperti, ref scartati);
             RipulisciMissione(dati);
+            // Dalla 5 alla 6 i capitoli non c'erano: si sbloccano quelli fino alla missione in corso, e nessun suggerimento è
+            // ancora stato visto. La prima missione la dà sempre Capitoli.Sbloccate.
+            if (versione < 6)
+            {
+                dati.MissioniSbloccate = new List<string>();
+                dati.SuggerimentiVisti = 0;
+                Capitoli.Sblocca(dati, dati.MissioneId);
+            }
+            RipulisciSblocchi(dati, ref scartati);
             RipulisciFacoltativi(dati, ref scartati);
             RipulisciConto(dati, ref scartati);
             // Dalla 4 alla 5 il conto non c'era: i facoltativi già presi valgono i loro momenti facoltativo.
@@ -100,6 +110,10 @@ namespace OmbreDiBologna
                 Progressi = (nuovi.Progressi ?? salvato?.Progressi)?.Copia(),
                 Facoltativi = FacoltativiUniti(salvato?.Facoltativi, nuovi.Facoltativi),
                 Conto = ContoUniti(salvato?.Conto, nuovi.Conto),
+                MissioniSbloccate = Unione(salvato?.MissioniSbloccate, nuovi.MissioniSbloccate),
+                // I suggerimenti visti si sommano: chi non ne dichiara non li fa tornare a galla, e chi ne vede di nuovi non
+                // cancella i vecchi.
+                SuggerimentiVisti = (salvato?.SuggerimentiVisti ?? 0) | nuovi.SuggerimentiVisti,
             };
         }
 
@@ -204,6 +218,31 @@ namespace OmbreDiBologna
                 }
             }
             dati.Facoltativi = puliti;
+        }
+
+        /// <summary>Id doppi, vuoti e missioni che non esistono si scartano; la maschera dei suggerimenti non è mai negativa.</summary>
+        static void RipulisciSblocchi(DatiSalvataggio dati, ref int scartati)
+        {
+            var puliti = new List<string>();
+            foreach (var id in Pulisci(dati.MissioniSbloccate, ref scartati))
+            {
+                if (ConosciutaCapitolo(id)) puliti.Add(id);
+                else scartati++;
+            }
+            dati.MissioniSbloccate = puliti;
+            if (dati.SuggerimentiVisti < 0)
+            {
+                dati.SuggerimentiVisti = 0;
+                scartati++;
+            }
+        }
+
+        static bool ConosciutaCapitolo(string id)
+        {
+            foreach (var capitolo in MissioniDelGioco.Ordine)
+                if (string.Equals(capitolo, id, StringComparison.Ordinal))
+                    return true;
+            return false;
         }
 
         /// <summary>Missioni senza id, id dei momenti vuoti o doppi si scartano: lo stesso stato dà sempre lo stesso file.</summary>

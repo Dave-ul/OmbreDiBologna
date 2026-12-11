@@ -76,7 +76,6 @@ namespace OmbreDiBologna.Editor
             var ordine = CreaGuardie(radiceMissione, posti, materiali, guardie, combattimento, attrezzi, lucio, ostacoli,
                 livelloGuardie);
             var lanterneAccese = CreaLanterne(radiceMissione, posti, atmosfera, lanterne, materiali);
-            CreaSuggerimenti(radiceMissione, posti, gestore, lucio, hud, lanterne);
             var vertici = CreaNavMesh(radiceMissione, posti);
 
             return $"missione 4: cortile ({posti.PartenzaLucio.x:0.#}, {posti.PartenzaLucio.z:0.#}), Nerina " +
@@ -306,15 +305,6 @@ namespace OmbreDiBologna.Editor
             var lanterna = go.AddComponent<LanternaRonda>();
             lanterna.Imposta(config, notturna);
             go.AddComponent<SpegniLanterna>().Imposta(lanterna, config);
-        }
-
-        static void CreaSuggerimenti(Transform genitore, PostiMissioneAsinelli posti, GestoreMissione gestore,
-            ControlloreLucio lucio, HudLucio hud, ConfigLanterne lanterne)
-        {
-            if (lucio == null || hud == null) return;
-            var go = Gruppo("Suggerimenti dei tasti", genitore);
-            var suggerimenti = go.gameObject.AddComponent<SuggerimentiLucio>();
-            suggerimenti.Imposta(hud, lucio.GetComponent<AttrezziLucio>(), gestore, lanterne, posti.BaseAsinelli);
         }
 
         static int CreaNavMesh(Transform genitore, PostiMissioneAsinelli posti)

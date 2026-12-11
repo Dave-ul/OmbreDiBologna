@@ -8,6 +8,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="striscia" class="striscia" picking-mode="Ignore">
                 <ui:VisualElement name="punti-bussola" class="livello" picking-mode="Ignore" />
+                <ui:Label name="obiettivo-bussola" class="punto punto--obiettivo" picking-mode="Ignore" />
                 <ui:Label name="cardinale-0" text="N" class="cardinale cardinale-forte" picking-mode="Ignore" />
                 <ui:Label name="cardinale-1" text="NE" class="cardinale" picking-mode="Ignore" />
                 <ui:Label name="cardinale-2" text="E" class="cardinale cardinale-forte" picking-mode="Ignore" />

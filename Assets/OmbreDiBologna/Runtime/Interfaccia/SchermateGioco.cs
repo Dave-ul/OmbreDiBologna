@@ -6,9 +6,10 @@ using Cursore = UnityEngine.Cursor;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// La pausa e le schermate che fermano il gioco (opzioni, mappa), in tutte e tre le scene giocabili. Esc apre e chiude la
-    /// pausa, dentro opzioni o mappa torna indietro di un livello; con una schermata aperta il tempo è fermo, il cursore è
-    /// libero e l'HUD è nascosto, e alla chiusura tutto torna com'era. La mappa si apre anche con M dove c'è una MappaCitta.
+    /// La pausa e le schermate che fermano il gioco (opzioni, mappa, comandi), in tutte e tre le scene giocabili. Esc apre e
+    /// chiude la pausa, dentro opzioni, mappa o comandi torna indietro di un livello; con una schermata aperta il tempo è
+    /// fermo, il cursore è libero e l'HUD è nascosto, e alla chiusura tutto torna com'era. La mappa si apre anche con M dove
+    /// c'è una MappaCitta.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     [DisallowMultipleComponent]
@@ -20,6 +21,7 @@ namespace OmbreDiBologna
         [SerializeField] HudLucio hud;
         [SerializeField] MappaLucio mappa;
         [SerializeField] PannelloOpzioni opzioni;
+        [SerializeField] PannelloComandi comandiPannello;
         [SerializeField] SalvataggioGioco salvataggio;
 
         readonly StatoSchermate stato = new();
@@ -34,12 +36,13 @@ namespace OmbreDiBologna
         public bool Aperta => stato.Aperta;
 
         public void Imposta(ControlloreLucio lucio, HudLucio hud, MappaLucio mappa, PannelloOpzioni opzioni,
-            SalvataggioGioco salvataggio)
+            PannelloComandi comandiPannello, SalvataggioGioco salvataggio)
         {
             this.lucio = lucio;
             this.hud = hud;
             this.mappa = mappa;
             this.opzioni = opzioni;
+            this.comandiPannello = comandiPannello;
             this.salvataggio = salvataggio;
         }
 
@@ -51,6 +54,7 @@ namespace OmbreDiBologna
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (mappa == null) mappa = FindAnyObjectByType<MappaLucio>();
             if (opzioni == null) opzioni = FindAnyObjectByType<PannelloOpzioni>();
+            if (comandiPannello == null) comandiPannello = FindAnyObjectByType<PannelloComandi>();
             if (salvataggio == null) salvataggio = FindAnyObjectByType<SalvataggioGioco>();
             comandi = lucio != null ? lucio.GetComponent<ComandiGiocatore>() : FindAnyObjectByType<ComandiGiocatore>();
             var albero = GetComponent<UIDocument>().rootVisualElement;
@@ -62,6 +66,13 @@ namespace OmbreDiBologna
             if (radice == null || voceMappa == null || voceSalva == null || esito == null) return;
             albero.Q<Button>("riprendi").clicked += Indietro;
             voceMappa.clicked += ApriMappa;
+            var voceComandi = albero.Q<Button>("comandi");
+            if (voceComandi != null)
+            {
+                voceComandi.clicked += ApriComandi;
+                voceComandi.style.display = comandiPannello != null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (comandiPannello != null) comandiPannello.IndietroRichiesto += Indietro;
             albero.Q<Button>("opzioni").clicked += ApriOpzioni;
             voceSalva.clicked += SuSalva;
             albero.Q<Button>("menu").clicked += TornaAlMenu;
@@ -96,6 +107,7 @@ namespace OmbreDiBologna
                     if (indietro || apriMappa) Indietro();
                     break;
                 case SchermataGioco.Opzioni:
+                case SchermataGioco.Comandi:
                     if (indietro) Indietro();
                     break;
             }
@@ -128,6 +140,13 @@ namespace OmbreDiBologna
                 ? stato.Apri(SchermataGioco.Mappa, Time.timeScale, Cursore.lockState, Cursore.visible)
                 : stato.VaiA(SchermataGioco.Mappa);
             if (entrato) Applica();
+        }
+
+        /// <summary>Apre i comandi restando sopra la pausa; Indietro torna alla pausa.</summary>
+        public void ApriComandi()
+        {
+            if (comandiPannello == null || !stato.VaiA(SchermataGioco.Comandi)) return;
+            Applica();
         }
 
         /// <summary>Apre il pannello delle opzioni restando sopra la pausa.</summary>
@@ -181,6 +200,8 @@ namespace OmbreDiBologna
             }
             if (stato.Schermata == SchermataGioco.Opzioni) opzioni?.Mostra();
             else opzioni?.Nascondi();
+            if (stato.Schermata == SchermataGioco.Comandi) comandiPannello?.Mostra();
+            else comandiPannello?.Nascondi();
             var inPausa = stato.Schermata == SchermataGioco.Pausa;
             if (radice != null) radice.style.display = inPausa ? DisplayStyle.Flex : DisplayStyle.None;
             if (comandi != null) comandi.InterfacciaAperta = true;
@@ -194,6 +215,7 @@ namespace OmbreDiBologna
             if (hud != null) hud.gameObject.SetActive(true);
             mappa?.Nascondi();
             opzioni?.Nascondi();
+            comandiPannello?.Nascondi();
             NascondiPausa();
             if (comandi != null) comandi.InterfacciaAperta = false;
         }

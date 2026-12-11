@@ -26,7 +26,7 @@ namespace OmbreDiBologna.Editor
     /// ricercato, si fa vedere dalla sentinella, che chiama rinforzi, e scappa nel pozzo di luce finché la fuga riesce), bando (strappa i
     /// due bandi dietro le case sud) e cantastorie (lo paga due volte: la seconda mentre canta ancora, la terza dopo).
     /// Le prove di combattimento mettono Lucio davanti alla sentinella: duello (attacchi semplici con F), parata e spada (un
-    /// giocatore finto para appena una guardia carica e contrattacca, col pugnale o con la spada), schivata (schiva con Alt all'ultimo
+    /// giocatore finto para appena una guardia carica e contrattacca, col pugnale o con la spada), schivata (schiva con Z all'ultimo
     /// momento), turni (già ricercato, più guardie che si danno il turno mentre lui para) e sconfitta (non si difende e la salute
     /// finisce). Ogni riga ha la notorietà, i soldi, i bandi affissi e la caccia comune; anche la copertura di Lucio e quanto lo
     /// vedrebbero le guardie se non fosse nascosto; con le distrazioni, la scorta, l'ultimo lancio, i popolani alle monete, la corda
@@ -269,6 +269,7 @@ namespace OmbreDiBologna.Editor
             AggiungiProgrammiAttrezzi();
             AggiungiProgrammiHud();
             AggiungiProgrammiSchermate();
+            AggiungiProgrammiCapitoli();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -335,6 +336,8 @@ namespace OmbreDiBologna.Editor
             ScattaSeEOra(prova, t, lucio);
             if (t < prova.Durata) return;
             ChiudiHudProva();
+            var esitoCaso = EsitoCaso(prova);
+            if (esitoCaso != null) righe.Add(esitoCaso);
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
             EditorApplication.update -= Aggiorna;
             InputSystem.onBeforeUpdate -= PremiTasti;
@@ -494,7 +497,7 @@ namespace OmbreDiBologna.Editor
             var combattimento = Object.FindAnyObjectByType<CombattimentoLucio>();
             if (prova.Riflessi == Riflessi.Nessuno || combattimento == null) return NessunTasto;
             var arrivo = ColpoInArrivo();
-            if (prova.Riflessi == Riflessi.Schiva) return arrivo <= AnticipoSchivata ? new[] { Key.LeftAlt } : NessunTasto;
+            if (prova.Riflessi == Riflessi.Schiva) return arrivo <= AnticipoSchivata ? new[] { Key.Z } : NessunTasto;
             var para = arrivo <= combattimento.Combattente.Parametri.FinestraParata * FrazioneFinestraParata;
             if (prova.Riflessi == Riflessi.Para) return para ? new[] { Key.R } : NessunTasto;
             if (combattimento.Combattente.ContrattaccoPronto) return para ? new[] { Key.R, Key.F } : new[] { Key.F };

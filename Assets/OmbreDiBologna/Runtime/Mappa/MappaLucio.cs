@@ -26,7 +26,9 @@ namespace OmbreDiBologna
         VisualElement cornice;
         VisualElement nebbia;
         VisualElement segni;
+        Label segnoObiettivo;
         VisualElement segnoLucio;
+        GestoreMissione gestoreMissione;
         Texture2D tessitura;
         float latoCornice;
         bool pronto;
@@ -57,6 +59,7 @@ namespace OmbreDiBologna
             cornice = albero.Q("cornice");
             nebbia = albero.Q("nebbia");
             segni = albero.Q("segni");
+            segnoObiettivo = albero.Q<Label>("obiettivo");
             segnoLucio = albero.Q("lucio");
             if (radice == null || cornice == null || nebbia == null || segni == null) return;
             var pianta = albero.Q("pianta");
@@ -79,6 +82,7 @@ namespace OmbreDiBologna
             AdattaCornice();
             AggiornaNebbia();
             AggiornaSegni();
+            AggiornaSegnoObiettivo();
             AggiornaSegnoLucio();
         }
 
@@ -96,7 +100,25 @@ namespace OmbreDiBologna
 
         void Update()
         {
-            if (Aperta) AggiornaSegnoLucio();
+            if (!Aperta) return;
+            AggiornaSegnoObiettivo();
+            AggiornaSegnoLucio();
+        }
+
+        /// <summary>Il segno dell'obiettivo attivo sulla pianta; nascosto quando l'obiettivo non ha un posto.</summary>
+        void AggiornaSegnoObiettivo()
+        {
+            if (segnoObiettivo == null) return;
+            if (gestoreMissione == null) gestoreMissione = Object.FindAnyObjectByType<GestoreMissione>();
+            if (gestoreMissione == null || !gestoreMissione.PosizioneObiettivo(out var posizione))
+            {
+                segnoObiettivo.style.display = DisplayStyle.None;
+                return;
+            }
+            var uv = dati.Proiezione.InUv(new Vector2(posizione.x, posizione.z));
+            segnoObiettivo.style.display = DisplayStyle.Flex;
+            segnoObiettivo.style.left = Length.Percent(Mathf.Clamp(uv.x, 0.03f, 0.97f) * 100f);
+            segnoObiettivo.style.top = Length.Percent((1f - Mathf.Clamp(uv.y, 0.03f, 0.97f)) * 100f);
         }
 
         void SuOsservazione(CimaTorre torre, IReadOnlyList<PuntoInteresse> nuovi)

@@ -82,6 +82,28 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Obiettivo_NellaStrisciaAncheOltreLaDistanzaDeiPunti()
+        {
+            var lontano = new Vector2(0f, config.DistanzaMassimaPunti + 500f);
+            var voce = CalcoloBussola.CalcolaObiettivo(Vector2.zero, lontano, 0f, config);
+
+            Assert.IsTrue(voce.Visibile, "l'obiettivo conta anche se è lontano");
+            Assert.AreEqual(0.5f, voce.X, 0.001f);
+            Assert.AreEqual(lontano.y, voce.Distanza, 0.001f, "la distanza serve per il testo in metri");
+            Assert.IsFalse(CalcoloBussola.Calcola(Vector2.zero, lontano, 0f, config).Visibile,
+                "un punto d'interesse normale, oltre il tetto, si nasconde");
+        }
+
+        [Test]
+        public void Obiettivo_FuoriAmpiezza_NonSiVede()
+        {
+            Assert.IsFalse(CalcoloBussola.CalcolaObiettivo(Vector2.zero, new Vector2(10f, 0f), 0f, config).Visibile);
+            Assert.IsTrue(CalcoloBussola.CalcolaObiettivo(Vector2.zero, Punto(45f, 10f), 0f, config).Visibile);
+            Assert.AreEqual(0.5f + 45f / config.AmpiezzaBussola,
+                CalcoloBussola.CalcolaObiettivo(Vector2.zero, Punto(45f, 10f), 0f, config).X, 0.001f);
+        }
+
+        [Test]
         public void PiuVicini_PrendeIFinoAlMassimo()
         {
             var punti = new List<Vector2>();

@@ -4,7 +4,8 @@ namespace OmbreDiBologna
 {
     /// <summary>
     /// Mappa "Giocatore" dell'Input System, definita in codice: tastiera e mouse più gamepad. Attacco e parata hanno
-    /// anche il mouse (sinistro e destro), la schivata il tasto Alt e la pressione dello stick sinistro, il cambio d'arma X.
+    /// anche il mouse (sinistro e destro), la schivata il tasto Z e la pressione dello stick sinistro, il cambio d'arma X.
+    /// Nessun tasto che il browser si tiene per sé (Alt, Ctrl, Tab, F1-F12, i tasti laterali del mouse): vedi <see cref="ElencoComandi"/>.
     /// </summary>
     public static class MappaGiocatore
     {
@@ -45,7 +46,7 @@ namespace OmbreDiBologna
             AggiungiPulsante(mappa, Interagisci, "<Keyboard>/e", "<Gamepad>/buttonNorth");
             AggiungiPulsante(mappa, Attacco, "<Mouse>/leftButton", "<Keyboard>/f", "<Gamepad>/buttonWest");
             AggiungiPulsante(mappa, Parata, "<Mouse>/rightButton", "<Keyboard>/r", "<Gamepad>/leftTrigger");
-            AggiungiPulsante(mappa, Schivata, "<Keyboard>/leftAlt", "<Gamepad>/leftStickPress");
+            AggiungiPulsante(mappa, Schivata, "<Keyboard>/z", "<Gamepad>/leftStickPress");
             AggiungiPulsante(mappa, CambiaArma, "<Keyboard>/x", "<Gamepad>/dpad/up");
             AggiungiPulsante(mappa, Mappa, "<Keyboard>/m", "<Gamepad>/start");
             AggiungiPulsante(mappa, UsaAttrezzo, "<Keyboard>/v", "<Gamepad>/rightStickPress");

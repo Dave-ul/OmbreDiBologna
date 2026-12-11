@@ -36,6 +36,8 @@ namespace OmbreDiBologna
         [SerializeField] TextAsset finaliEpilogo;
         [Tooltip("I dialoghi della scena, per validare il conto e trovare il nodo scelto nell'epilogo.")]
         [SerializeField] TextAsset[] dialoghiDelConto = new TextAsset[0];
+        [Tooltip("I suggerimenti dei tasti visti finora: si salvano insieme al resto della missione.")]
+        [SerializeField] SuggerimentiScena suggerimenti;
 
         readonly List<float> visibilita = new();
         readonly List<StatoGuardia> stati = new();
@@ -67,9 +69,22 @@ namespace OmbreDiBologna
         public event Action MissioneRiuscita;
         public event Action<CondizioneFallimento> MissioneFallita;
 
+        /// <summary>La missione scelta dal menu riparte dall'obiettivo zero, anche se il salvataggio la ha a metà.</summary>
+        public bool DallInizio { get; set; }
+
         public AvanzamentoMissione Avanzamento => avanzamento;
         public StatoMissione Stato => avanzamento != null ? avanzamento.Stato : StatoMissione.InCorso;
         public int IndiceObiettivo => avanzamento != null ? avanzamento.IndiceObiettivo : 0;
+
+        /// <summary>
+        /// L'obiettivo da cui è cominciata questa esecuzione: zero da capo, l'indice del salvataggio se si riprende. Le prove
+        /// lo leggono al posto di <see cref="IndiceObiettivo"/>, perché i primi obiettivi possono chiudersi da soli (Lucio
+        /// parte già dentro i loro raggi) e poi l'indice non dice più da dove si è partiti.
+        /// </summary>
+        public int IndiceDiAvvio { get; private set; }
+
+        /// <summary>L'id della missione in corso (vuoto se il gestore non ne ha una).</summary>
+        public string IdMissione => missione != null ? missione.Id : "";
         public CondizioneFallimento Motivo => avanzamento != null ? avanzamento.Motivo : CondizioneFallimento.Nessuna;
         public string TestoObiettivo => avanzamento?.ObiettivoCorrente == null
             ? ""
@@ -79,6 +94,21 @@ namespace OmbreDiBologna
 
         /// <summary>L'obiettivo attivo, per chi deve sapere se un'interazione è accesa (vedi <see cref="ParlaCon"/>).</summary>
         public ObiettivoMissione ObiettivoCorrente => avanzamento != null ? avanzamento.ObiettivoCorrente : null;
+
+        /// <summary>
+        /// Dove sta l'obiettivo attivo (bussola e mappa), se ha un luogo o un bersaglio: falso per Fuggi senza luogo e per
+        /// un bersaglio non ancora in scena.
+        /// </summary>
+        public bool PosizioneObiettivo(out Vector3 posizione)
+        {
+            posizione = default;
+            var obiettivo = ObiettivoCorrente;
+            if (obiettivo == null || !obiettivo.MostraSullaBussola) return false;
+            var bersaglio = RegistroBersagli.Trova(obiettivo.IdBersaglio);
+            if (bersaglio == null) return false;
+            posizione = bersaglio.Posizione;
+            return true;
+        }
 
         /// <summary>Le tappe facoltative della missione, coi compiuti del salvataggio (per l'HUD e il conto di Nerina).</summary>
         public FacoltativiMissione Facoltativi => facoltativi;
@@ -188,6 +218,7 @@ namespace OmbreDiBologna
             if (caccia == null) caccia = FindAnyObjectByType<GestoreCaccia>();
             if (hud == null) hud = FindAnyObjectByType<HudLucio>();
             if (regista == null) regista = FindAnyObjectByType<RegistaDialoghi>();
+            if (suggerimenti == null) suggerimenti = FindAnyObjectByType<SuggerimentiScena>();
             if (regoleConto == null) PreparaConto();
             if (salvataggio == null)
                 salvataggio = configAttrezzi != null
@@ -234,10 +265,14 @@ namespace OmbreDiBologna
             vuoleAbbattuti = missione.Facoltativi != null &&
                              missione.Facoltativi.Exists(facoltativo => facoltativo != null && facoltativo.Tipo == TipoObiettivo.Elimina);
 
+            IndiceDiAvvio = 0;
             if (dati != null && string.Equals(dati.MissioneId, missione.Id, StringComparison.Ordinal))
             {
-                if (dati.IndiceObiettivo > 0) avanzamento.Riprendi(dati.IndiceObiettivo);
-                facoltativi.Riprendi(FacoltativiSalvati(dati));
+                var indice = Capitoli.IndiceDiPartenza(dati, missione.Id, DallInizio);
+                IndiceDiAvvio = indice;
+                if (indice > 0) avanzamento.Riprendi(indice);
+                // Da capo si rifanno anche i facoltativi: il capitolo scelto non eredita quelli di una partita a metà.
+                if (!DallInizio) facoltativi.Riprendi(FacoltativiSalvati(dati));
             }
 
             AggiornaTesto();
@@ -640,6 +675,8 @@ namespace OmbreDiBologna
                     foreach (var momento in valutazione.Momenti) valori[momento.Key] = momento.Value;
                     dati.Conto[missione.Id] = valori;
                 }
+                // Il file fonde: la maschera scritta qui si somma a quella già salvata.
+                if (suggerimenti != null) dati.SuggerimentiVisti = suggerimenti.Maschera;
                 salvataggio.Salva(dati);
             }
             catch (Exception errore)

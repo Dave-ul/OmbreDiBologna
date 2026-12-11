@@ -41,6 +41,11 @@ namespace OmbreDiBologna.Editor
             figura.gameObject.AddComponent<AspettoOccultamento>().Imposta(controllore, occultamento, figura.GetComponentsInChildren<Renderer>());
             ControlloreLucio.AdattaCorpo(lucio.GetComponent<CharacterController>(), movimento);
             LivelliFisici.ImpostaRicorsivo(lucio, livello);
+            // I suggerimenti dei tasti valgono in tutte le scene di gioco: si leggono il mondo da soli.
+            var suggerimenti = lucio.AddComponent<SuggerimentiScena>();
+            suggerimenti.Imposta(AssetGenerati.Configurazione<ConfigHud>("Hud"),
+                AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"),
+                AssetGenerati.Configurazione<ConfigCombattimento>("ConfigCombattimento"));
             return controllore;
         }
 

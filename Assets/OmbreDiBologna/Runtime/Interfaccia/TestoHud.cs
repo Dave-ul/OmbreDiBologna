@@ -43,6 +43,10 @@ namespace OmbreDiBologna
         /// <summary>La scorta come "quanti/massimi".</summary>
         public static string Scorta(int quanti, int massimi) => $"{Mathf.Max(0, quanti)}/{Mathf.Max(0, massimi)}";
 
+        /// <summary>Il segno dell'obiettivo sulla striscia: "Obiettivo · 42 m".</summary>
+        public static string Obiettivo(float distanza) =>
+            $"Obiettivo \u00b7 {Mathf.Max(0, Mathf.RoundToInt(distanza))} m";
+
         /// <summary>
         /// La categoria dell'indicatore: in caccia è allarme, in ricerca ricerca, con sospetto almeno al minimo sospetto;
         /// tranquilla e sotto il minimo niente.

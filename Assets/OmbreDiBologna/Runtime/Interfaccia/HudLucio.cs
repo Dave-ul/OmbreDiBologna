@@ -48,6 +48,7 @@ namespace OmbreDiBologna
         string testoFacoltativi = "";
 
         VisualElement livelloPunti;
+        Label segnoObiettivo;
         VisualElement livelloIndicatori;
         VisualElement riempimento;
         VisualElement rigaNotorieta;
@@ -64,7 +65,9 @@ namespace OmbreDiBologna
         Label missioneFacoltativi;
         Label etichettaMessaggioMissione;
         MappaCitta mappa;
+        GestoreMissione gestoreMissione;
         float prossimaRicercaMappa;
+        float prossimaRicercaGestore;
         int voceScelta = -1;
         string ultimeStelle = "";
         int ultimiSoldi = int.MinValue;
@@ -170,6 +173,8 @@ namespace OmbreDiBologna
             if (livelloPunti == null)
             {
                 livelloPunti = albero.Q("punti-bussola");
+                segnoObiettivo = albero.Q<Label>("obiettivo-bussola");
+                if (segnoObiettivo != null) segnoObiettivo.style.color = config.ColoreObiettivo;
                 livelloIndicatori = albero.Q("indicatori");
                 riempimento = albero.Q("riempimento-salute");
                 rigaNotorieta = albero.Q("notorieta-riga");
@@ -243,6 +248,8 @@ namespace OmbreDiBologna
         void AzzeraElementi()
         {
             livelloPunti = null;
+            segnoObiettivo = null;
+            gestoreMissione = null;
             livelloIndicatori = null;
             riempimento = null;
             rigaNotorieta = null;
@@ -366,6 +373,36 @@ namespace OmbreDiBologna
                 cardinali[i].style.display = visibile ? DisplayStyle.Flex : DisplayStyle.None;
                 if (visibile) cardinali[i].style.left = Length.Percent(x * 100f);
             }
+            AggiornaSegnoObiettivo(giocatore, imbardata);
+        }
+
+        /// <summary>
+        /// Il segno dell'obiettivo attivo sulla striscia, in rubrica e con la distanza in metri; sparisce fuori
+        /// dall'ampiezza o quando l'obiettivo non ha un posto da indicare.
+        /// </summary>
+        void AggiornaSegnoObiettivo(Vector2 giocatore, float imbardata)
+        {
+            if (segnoObiettivo == null) return;
+            if (gestoreMissione == null && Time.unscaledTime >= prossimaRicercaGestore)
+            {
+                gestoreMissione = Object.FindAnyObjectByType<GestoreMissione>();
+                prossimaRicercaGestore = Time.unscaledTime + RiprovaMappa;
+            }
+            if (gestoreMissione == null || !gestoreMissione.PosizioneObiettivo(out var posizione))
+            {
+                segnoObiettivo.style.display = DisplayStyle.None;
+                return;
+            }
+            var voce = CalcoloBussola.CalcolaObiettivo(giocatore, new Vector2(posizione.x, posizione.z), imbardata, config);
+            if (!voce.Visibile)
+            {
+                segnoObiettivo.style.display = DisplayStyle.None;
+                return;
+            }
+            segnoObiettivo.style.display = DisplayStyle.Flex;
+            segnoObiettivo.style.left = Length.Percent(voce.X * 100f);
+            var testo = TestoHud.Obiettivo(voce.Distanza);
+            if (segnoObiettivo.text != testo) segnoObiettivo.text = testo;
         }
 
         /// <summary>I punti della mappa (se c'è) più i <see cref="SegnaleBussola"/> attivi, senza allocare liste nuove.</summary>

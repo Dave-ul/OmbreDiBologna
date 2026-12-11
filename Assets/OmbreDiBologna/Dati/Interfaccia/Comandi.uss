@@ -1,0 +1,108 @@
+/* Comandi: foglio di carta con le righe dei tasti in due colonne, dentro 1280x720. */
+
+.velo-comandi {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(24, 18, 13, 0.72);
+    align-items: center;
+    justify-content: center;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    color: #2b2118;
+}
+
+.foglio-comandi {
+    width: 900px;
+    max-width: 94%;
+    padding: 16px 24px 12px 24px;
+    background-color: #e8dcc0;
+    border-color: #2b2118;
+    border-width: 2px;
+    border-radius: 4px;
+}
+
+.titolo-riga {
+    flex-direction: row;
+    align-items: flex-end;
+    margin-bottom: 8px;
+}
+
+.capolettera {
+    font-size: 44px;
+    line-height: 40px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin: 0 0 -4px 0;
+}
+
+.titolo {
+    font-size: 24px;
+    letter-spacing: 2px;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
+.colonne {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.colonna {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 30px;
+}
+
+.gruppo-comandi {
+    margin: 10px 0 4px 0;
+    font-size: 17px;
+    color: #8b1e1e;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    border-bottom-width: 1px;
+    border-color: rgba(43, 33, 24, 0.3);
+}
+
+.riga-comando {
+    flex-direction: row;
+    align-items: center;
+    min-height: 21px;
+    margin: 1px 0;
+}
+
+.azione-comando {
+    flex-grow: 1;
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.tasti-comando {
+    min-width: 120px;
+    padding: 1px 8px;
+    font-size: 13px;
+    -unity-text-align: middle-right;
+    background-color: rgba(43, 33, 24, 0.06);
+    border-color: rgba(43, 33, 24, 0.4);
+    border-width: 1px;
+    border-radius: 2px;
+}
+
+.voce {
+    height: 32px;
+    margin: 10px 0 0 0;
+    padding-left: 8px;
+    font-size: 17px;
+    color: #2b2118;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(43, 33, 24, 0.3);
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+}
+
+.voce:hover {
+    color: #8b1e1e;
+}
+
+/* fine del foglio */

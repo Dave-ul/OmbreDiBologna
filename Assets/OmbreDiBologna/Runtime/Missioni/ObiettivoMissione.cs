@@ -53,6 +53,12 @@ namespace OmbreDiBologna
 
         public bool UsaRaggio => Tipo is TipoObiettivo.Raggiungi or TipoObiettivo.Ascolta or TipoObiettivo.Segui or TipoObiettivo.Fuggi;
 
+        /// <summary>
+        /// I tipi che hanno un posto o un bersaglio da indicare sulla bussola e sulla mappa: Fuggi senza luogo resta fuori.
+        /// </summary>
+        public bool MostraSullaBussola => Tipo is TipoObiettivo.Raggiungi or TipoObiettivo.Ascolta or TipoObiettivo.Parla
+            or TipoObiettivo.Segui or TipoObiettivo.Elimina or TipoObiettivo.Ruba;
+
         /// <summary>L'Ascolta con un dialogo non ha timer: finisce quando il dialogo finisce.</summary>
         public bool UsaDurata => Tipo == TipoObiettivo.Ascolta && !UsaDialogo;
 

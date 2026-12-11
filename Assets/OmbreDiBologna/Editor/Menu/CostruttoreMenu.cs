@@ -44,12 +44,14 @@ namespace OmbreDiBologna.Editor
                        ?? throw new InvalidOperationException($"Manca {CostruttoreMappa.PercorsoDati}: ricostruisci Bologna 1506 prima.");
             var gestore = new GameObject("Opzioni di gioco").AddComponent<GestoreOpzioni>();
             gestore.Imposta(AssetGenerati.Configurazione<ConfigOpzioni>("ConfigOpzioni"), null, null);
-            var documentoOpzioni = CostruttoreSchermate.CreaDocumento("Opzioni", CostruttoreSchermate.PercorsoOpzioni);
+            var documentoOpzioni = CostruttoreSchermate.CreaDocumento("Opzioni", CostruttoreSchermate.PercorsoOpzioni,
+                CostruttoreSchermate.OrdinamentoOpzioni);
             var opzioni = documentoOpzioni.gameObject.AddComponent<PannelloOpzioni>();
             opzioni.Imposta(gestore);
             var documento = CostruttoreSchermate.CreaDocumento("Menu", PercorsoMenu);
             var menu = documento.gameObject.AddComponent<MenuPrincipale>();
             menu.Imposta(dati, AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"), opzioni);
+            menu.ImpostaComandi(CostruttoreSchermate.CreaPannelloComandi());
             CostruttoreAudio.PerMenu(new GameObject("Audio").transform);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))

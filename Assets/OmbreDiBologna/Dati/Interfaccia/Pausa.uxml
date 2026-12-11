@@ -8,6 +8,7 @@
             </ui:VisualElement>
             <ui:Button name="riprendi" text="Riprendi" class="voce" />
             <ui:Button name="mappa" text="Mappa" class="voce" />
+            <ui:Button name="comandi" text="Comandi" class="voce" />
             <ui:Button name="opzioni" text="Opzioni" class="voce" />
             <ui:Button name="salva" text="Salva" class="voce" />
             <ui:Button name="menu" text="Menu principale" class="voce" />

@@ -94,6 +94,20 @@
     -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
 }
 
+/* L'obiettivo attivo: il segno in rubrica, sopra la nebbia. */
+.obiettivo {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 12px;
+    padding: 1px 4px;
+    color: #8b1e1e;
+    background-color: rgba(232, 220, 192, 0.92);
+    border-color: #8b1e1e;
+    border-width: 1px;
+    border-radius: 2px;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+}
+
 .lucio {
     position: absolute;
     width: 26px;

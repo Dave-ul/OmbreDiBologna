@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace OmbreDiBologna
 {
-    /// <summary>Le schermate che fermano il gioco: si gioca, oppure si è in pausa, nelle opzioni o sulla mappa.</summary>
+    /// <summary>Le schermate che fermano il gioco: si gioca, oppure si è in pausa, nelle opzioni, nella mappa o nei comandi.</summary>
     public enum SchermataGioco
     {
         Gioco,
         Pausa,
         Opzioni,
         Mappa,
+        Comandi,
     }
 
     /// <summary>Com'era il gioco prima che si aprisse una schermata: da rimettere quando si torna a giocare.</summary>

@@ -206,6 +206,16 @@ namespace OmbreDiBologna
         }
 
         /// <summary>Il colmo del tetto: la quota della facciata più la salita della falda fino a metà profondità.</summary>
+        /// <summary>
+        /// L'imbardata con cui si apre la missione: verso i bandi, ma puntando anche il centro della piazza. La linea
+        /// diretta per i bandi passa dietro la casa d'angolo e la telecamera vedrebbe un muro; la piazza resta nel campo.
+        /// </summary>
+        public static float ImbardataDiPartenza(PostiMissioneBologna piano)
+        {
+            var meta = (piano.Bandi + piano.CentroPiazza) * 0.5f;
+            return Mathf.Atan2(meta.x - piano.PartenzaLucio.x, meta.z - piano.PartenzaLucio.z) * Mathf.Rad2Deg;
+        }
+
         public static Vector3 Colmo(Casa casa, ConfigCitta config)
         {
             if (casa == null) throw new ArgumentNullException(nameof(casa));

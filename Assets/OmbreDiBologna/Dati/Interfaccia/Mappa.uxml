@@ -8,6 +8,7 @@
                 <ui:VisualElement name="pianta" class="pianta" picking-mode="Ignore" />
                 <ui:VisualElement name="nebbia" class="nebbia" picking-mode="Ignore" />
                 <ui:VisualElement name="segni" class="segni" picking-mode="Ignore" />
+                <ui:Label name="obiettivo" text="Obiettivo" class="obiettivo" picking-mode="Ignore" />
                 <ui:Label name="lucio" text="▲" class="lucio" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label text="Le zone coperte si scoprono dalle torri di osservazione · M o Esc per chiudere" class="piede"

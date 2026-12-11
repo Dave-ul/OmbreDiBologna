@@ -24,11 +24,11 @@ namespace OmbreDiBologna
         };
     }
 
-    /// <summary>Lo stato della partita che si salva: le scoperte delle torri e, quando ci sono, i progressi.</summary>
+    /// <summary>Lo stato della partita che si salva: le scoperte delle torri, i progressi, i capitoli e i suggerimenti visti.</summary>
     [Serializable]
     public sealed class DatiSalvataggio
     {
-        public const int VersioneAttuale = 5;
+        public const int VersioneAttuale = 6;
 
         public int Versione = VersioneAttuale;
         public List<string> TorriScoperte = new();
@@ -49,6 +49,10 @@ namespace OmbreDiBologna
         /// versione 4 lo ricava dai facoltativi già salvati.
         /// </summary>
         public Dictionary<string, Dictionary<string, int>> Conto = new();
+        /// <summary>I capitoli che si possono scegliere dal menu, in aggiunta a quelli fino alla missione in corso.</summary>
+        public List<string> MissioniSbloccate = new();
+        /// <summary>La maschera dei suggerimenti dei tasti già mostrati (i bit di <see cref="Abilita"/>).</summary>
+        public int SuggerimentiVisti;
 
         /// <summary>Copia profonda: le liste mancanti diventano vuote.</summary>
         public DatiSalvataggio Copia() => new()
@@ -61,6 +65,8 @@ namespace OmbreDiBologna
             Progressi = Progressi?.Copia(),
             Facoltativi = CopiaFacoltativi(Facoltativi),
             Conto = CopiaConto(Conto),
+            MissioniSbloccate = new List<string>(MissioniSbloccate ?? new List<string>()),
+            SuggerimentiVisti = SuggerimentiVisti,
         };
 
         static Dictionary<string, List<string>> CopiaFacoltativi(Dictionary<string, List<string>> facoltativi)

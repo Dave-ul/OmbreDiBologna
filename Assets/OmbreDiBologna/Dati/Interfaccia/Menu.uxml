@@ -1,9 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Menu.uss" />
+    <Style src="Capitoli.uss" />
     <ui:VisualElement name="radice" class="menu">
         <ui:VisualElement name="pianta" class="pianta" picking-mode="Ignore" />
         <ui:VisualElement class="velo-menu" picking-mode="Ignore" />
-        <ui:VisualElement class="foglio" picking-mode="Ignore">
+        <ui:VisualElement name="foglio" class="foglio" picking-mode="Ignore">
             <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
                 <ui:Label text="O" class="capolettera" picking-mode="Ignore" />
                 <ui:Label text="mbre di Bologna" class="titolo" picking-mode="Ignore" />
@@ -11,12 +12,28 @@
             <ui:Label text="MDVI" class="sottotitolo" picking-mode="Ignore" />
             <ui:Button name="continua" text="Continua" class="voce" />
             <ui:Button name="nuova" text="Nuova partita" class="voce" />
+            <ui:Button name="apri-capitoli" text="Capitoli" class="voce" />
+            <ui:Button name="apri-comandi" text="Comandi" class="voce" />
             <ui:Button name="opzioni" text="Opzioni" class="voce" />
             <ui:Button name="esci" text="Esci" class="voce" />
             <ui:VisualElement name="conferma" class="conferma">
                 <ui:Label text="C'è una partita in corso: cominciarne una nuova?" class="domanda" picking-mode="Ignore" />
                 <ui:Button name="conferma-si" text="Sì, nuova partita" class="voce" />
                 <ui:Button name="conferma-no" text="No" class="voce" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="capitoli" class="velo-capitoli">
+            <ui:VisualElement class="foglio-capitoli">
+                <ui:VisualElement class="titolo-riga" picking-mode="Ignore">
+                    <ui:Label text="C" class="capolettera" picking-mode="Ignore" />
+                    <ui:Label text="apitoli" class="titolo" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label text="Le missioni si aprono giocando quelle prima." class="spiegazione" picking-mode="Ignore" />
+                <ui:ScrollView name="elenco-capitoli" class="elenco-capitoli" />
+                <ui:Toggle name="sblocca-tutto" label="Sblocca tutti i capitoli" class="sblocco" />
+                <ui:Label text="Per chi vuole provare una missione senza giocare le precedenti."
+                          class="spiegazione-sblocco" picking-mode="Ignore" />
+                <ui:Button name="indietro-capitoli" text="Indietro" class="voce" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

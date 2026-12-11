@@ -15,6 +15,7 @@ namespace OmbreDiBologna.Editor
     {
         public const string PercorsoPausa = "Assets/OmbreDiBologna/Dati/Interfaccia/Pausa.uxml";
         public const string PercorsoOpzioni = "Assets/OmbreDiBologna/Dati/Interfaccia/Opzioni.uxml";
+        public const string PercorsoComandi = "Assets/OmbreDiBologna/Dati/Interfaccia/Comandi.uxml";
 
         /// <summary>Monta pausa, opzioni e (se serve) salvataggio; torna le schermate per il resoconto.</summary>
         public static SchermateGioco Costruisci(ControlloreLucio lucio, bool conSalvataggio)
@@ -23,19 +24,33 @@ namespace OmbreDiBologna.Editor
             var gestore = new GameObject("Opzioni di gioco").AddComponent<GestoreOpzioni>();
             gestore.Imposta(AssetGenerati.Configurazione<ConfigOpzioni>("ConfigOpzioni"), lucio, hud);
 
-            var documentoOpzioni = CreaDocumento("Opzioni", PercorsoOpzioni);
+            var documentoOpzioni = CreaDocumento("Opzioni", PercorsoOpzioni, OrdinamentoOpzioni);
             var opzioni = documentoOpzioni.gameObject.AddComponent<PannelloOpzioni>();
             opzioni.Imposta(gestore);
 
             var salvataggio = conSalvataggio ? CreaSalvataggio(lucio) : null;
+            var comandi = CreaPannelloComandi();
             var documentoPausa = CreaDocumento("Pausa", PercorsoPausa);
             var schermate = documentoPausa.gameObject.AddComponent<SchermateGioco>();
-            schermate.Imposta(lucio, hud, Object.FindAnyObjectByType<MappaLucio>(), opzioni, salvataggio);
+            schermate.Imposta(lucio, hud, Object.FindAnyObjectByType<MappaLucio>(), opzioni, comandi, salvataggio);
             return schermate;
         }
 
+        /// <summary>La schermata dei comandi, un documento a parte; la usano il menu, la pausa e il gioco.</summary>
+        public static PannelloComandi CreaPannelloComandi()
+        {
+            // Sopra il menu e la pausa (che hanno lo stesso ordinamento dei documenti di gioco): se no il velo del menu
+            // copre la schermata dei comandi, che sta più in basso nella gerarchia della scena.
+            var documento = CreaDocumento("Comandi", PercorsoComandi, OrdinamentoComandi);
+            return documento.gameObject.AddComponent<PannelloComandi>();
+        }
+
+        /// <summary>Ordinamento dei documenti sopra il velo del menu e la pausa.</summary>
+        public const int OrdinamentoOpzioni = 10;
+        public const int OrdinamentoComandi = 20;
+
         /// <summary>Un documento UXML con il pannello dell'interfaccia; lo usano anche il menu e la mappa.</summary>
-        public static UIDocument CreaDocumento(string nome, string percorsoUxml)
+        public static UIDocument CreaDocumento(string nome, string percorsoUxml, int ordinamento = 0)
         {
             var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(percorsoUxml)
                        ?? throw new InvalidOperationException($"Manca {percorsoUxml}");
@@ -43,6 +58,7 @@ namespace OmbreDiBologna.Editor
             var documento = go.AddComponent<UIDocument>();
             documento.panelSettings = CostruttoreHud.Pannello();
             documento.visualTreeAsset = uxml;
+            documento.sortingOrder = ordinamento;
             return documento;
         }
 

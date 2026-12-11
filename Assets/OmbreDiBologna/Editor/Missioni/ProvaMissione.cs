@@ -109,6 +109,7 @@ namespace OmbreDiBologna.Editor
         const float MargineDalPapa = 15f;
         const string IdMissione = "il-bando";
         const string SottotitoliSpenti = "dialogo-sottotitoli-spenti";
+        const string PrimaOra = "prima-ora";
         /// <summary>Secondi tra una battuta saltata con E e la successiva: il testo resta leggibile e la prova non si ferma.</summary>
         const float PassoTraBattute = 0.6f;
         /// <summary>Secondi da aspettare prima di fotografare una battuta o le scelte: l'HUD si disegna a fine fotogramma.</summary>
@@ -128,6 +129,12 @@ namespace OmbreDiBologna.Editor
                 // A scala 1 il cammino di ser Anselmo è lungo il doppio: 118 s solo per arrivare a Nerina.
                 Durata = 260f, FotoHud = true,
                 Descrizione = "ai bandi, ascolto, pedinamento nascosto di ser Anselmo, tetti dei tintori e Nerina: deve riuscire",
+            },
+            [PrimaOra] = new Prova
+            {
+                // Come la missione 1, ma da una partita nuova e con quattro secondi per guardarsi attorno prima di muoversi.
+                Durata = 300f, FotoHud = true,
+                Descrizione = "la missione 1 giocata da zero come un giocatore nuovo, con i suggerimenti e le foto dei primi minuti",
             },
             [Avvistato] = new Prova
             {
@@ -555,10 +562,10 @@ namespace OmbreDiBologna.Editor
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdEpilogo}");
                 if (EUnEpilogoConto(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdRitornoStatua)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdRitornoStatua}");
-                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto or RitornoFoto or EpilogoFoto &&
+                if (prova is FugaFoto or PapaFoto or AsinelliFoto or GuastoFoto or TorraniFoto or RitornoFoto or EpilogoFoto or PrimaOra &&
                     string.IsNullOrWhiteSpace(Valore(argomenti, "-foto")))
                     throw new ArgumentException($"{prova} vuole -foto <cartella>");
-                if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto ||
+                if ((prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || prova == PrimaOra ||
                      EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova) ||
                      EUnaEpilogo(prova)) && !argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
@@ -566,7 +573,7 @@ namespace OmbreDiBologna.Editor
                 if (!argomenti.Contains(PercorsiDati.ArgomentoCartella))
                     PercorsiDati.Cartella = Path.Combine(Path.GetTempPath(), "ombre-prove-missioni", prova);
                 Directory.CreateDirectory(PercorsiDati.Cartella);
-                if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || EUnaGuasto(prova) ||
+                if (prova == Salvataggio || prova == Passaggio || prova == PassaggioGuasto || prova == PrimaOra || EUnaGuasto(prova) ||
                     EUnSalvataggioTorrani(prova) || EUnPassaggioTorrani(prova) || EUnSalvataggioRitorno(prova) ||
                     EUnaEpilogo(prova))
                     EliminaSalvataggio();
@@ -669,6 +676,7 @@ namespace OmbreDiBologna.Editor
                 EUnPassaggioRitorno(prova)) AzzeraTorrani();
             if (EUnaRitorno(prova) || EUnPassaggioRitorno(prova)) AzzeraRitorno();
             if (EUnaEpilogo(prova)) AzzeraEpilogo();
+            if (prova == PrimaOra) AzzeraPrimaOra();
             NubiFumo.Svuota();
             bandi = Luogo(MissioniDelGioco.BandiPiazzaMaggiore);
             tetti = Luogo(MissioniDelGioco.TettiTintori);
@@ -779,6 +787,7 @@ namespace OmbreDiBologna.Editor
             else if (prova == TorraniSalvataggio) EseguiTorraniSalvataggio(t, lucio, gestore);
             else if (prova == PassaggioTorrani) EseguiTorraniPassaggio(t, lucio, gestore);
             else if (prova == TorraniFoto) EseguiTorraniFoto(t, lucio, gestore);
+            else if (prova == PrimaOra) EseguiPrimaOra(t, lucio, gestore);
             else if (prova == RitornoRocca) EseguiRitornoRocca(t, lucio, gestore);
             else if (prova == RitornoFurtivoRifiutato) EseguiRitornoFurtivoRifiutato(t, lucio, gestore);
             else if (prova == RitornoSconfitta) EseguiRitornoSconfitta(t, lucio, gestore);
@@ -1934,10 +1943,12 @@ namespace OmbreDiBologna.Editor
             ok = false;
             messaggio = "";
             var durata = Programmi[prova].Durata;
-            if (prova == Bando)
+            if (prova == Bando || prova == PrimaOra)
             {
-                ok = gestore.Stato == StatoMissione.Riuscita;
-                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, ultimo obiettivo \"{gestore.TestoObiettivo}\"";
+                ok = gestore.Stato == StatoMissione.Riuscita &&
+                     (prova != PrimaOra || PrimaOraFotoCompleta());
+                messaggio = $"missione {gestore.Stato}, motivo {gestore.Motivo}, ultimo obiettivo \"{gestore.TestoObiettivo}\"" +
+                            (prova == PrimaOra ? $", {PrimaOraRiepilogo()}" : "");
                 return gestore.Stato != StatoMissione.InCorso || t >= durata;
             }
             if (prova == Avvistato)

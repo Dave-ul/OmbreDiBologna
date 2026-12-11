@@ -36,5 +36,13 @@ namespace OmbreDiBologna
         [Min(3)] public int CaratteriNomePunto = 16;
         [Tooltip("Distanza minima tra due segni sulla striscia, in frazione della larghezza: più vicini si accavallano.")]
         [Range(0f, 1f)] public float SeparazionePunti = 0.17f;
+        [Tooltip("Colore del segno dell'obiettivo attivo sulla bussola e sulla mappa (rosso rubrica).")]
+        public Color ColoreObiettivo = new(0.545f, 0.118f, 0.118f);
+
+        [Header("Suggerimenti dei tasti")]
+        [Tooltip("Secondi minimi tra un suggerimento dei tasti e il successivo, perché non escano a raffica.")]
+        [Min(0f)] public float IntervalloTraSuggerimenti = 6f;
+        [Tooltip("Secondi che resta a schermo un suggerimento dei tasti.")]
+        [Min(0.5f)] public float DurataSuggerimento = 5f;
     }
 }

@@ -60,6 +60,17 @@ namespace OmbreDiBologna
         }
 
         /// <summary>
+        /// Il segno dell'obiettivo attivo: entra nella striscia solo se l'angolo è dentro l'ampiezza, senza il tetto di
+        /// distanza dei punti d'interesse (un obiettivo lontano conta lo stesso).
+        /// </summary>
+        public static VoceBussola CalcolaObiettivo(Vector2 giocatore, Vector2 obiettivo, float imbardata, ConfigHud config)
+        {
+            var voce = Calcola(giocatore, obiettivo, imbardata, config);
+            voce.Visibile = Mathf.Abs(voce.Angolo) <= config.AmpiezzaBussola * 0.5f;
+            return voce;
+        }
+
+        /// <summary>
         /// Le voci da disegnare: i punti più vicini che stanno nella striscia, saltando quelli che si accavallerebbero con un
         /// segno della stessa fila (distanza in X sotto <see cref="ConfigHud.SeparazionePunti"/>). I segni sono su due file
         /// alternate, come i nomi dei punti nei libri: due segni vicini finiscono uno sopra l'altro.

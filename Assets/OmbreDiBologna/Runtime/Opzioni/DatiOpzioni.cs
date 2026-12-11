@@ -16,6 +16,8 @@ namespace OmbreDiBologna
         public bool Sottotitoli;
         /// <summary>Scala dei testi dell'interfaccia, 1 = come disegnata.</summary>
         public float DimensioneTesti;
+        /// <summary>La giuria apre tutti i capitoli; un file senza il campo vale falso.</summary>
+        public bool SbloccaTutto;
 
         public static DatiOpzioni Predefinite(ConfigOpzioni config)
         {
@@ -37,6 +39,7 @@ namespace OmbreDiBologna
             Volume = Volume,
             Sottotitoli = Sottotitoli,
             DimensioneTesti = DimensioneTesti,
+            SbloccaTutto = SbloccaTutto,
         };
     }
 }

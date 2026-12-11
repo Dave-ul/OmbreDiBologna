@@ -203,7 +203,7 @@ carica non si ferma; parata da Lucio si sbilancia; colpita in attesa o in recupe
 vicina), lo toglie quando il suo attacco finisce o lei esce, poi aspetta `PausaTraTurni`. `Colpo` e `SceltaBersaglio` (portata, arco,
 dislivello, aggancio), `PoseCombattimento` (braccio, inclinazione, a terra). Costanti in `Generati/Config/ConfigCombattimento`
 (pugnale rapido, il suo contrattacco abbatte una guardia sana; spada con più danno, portata e finestra di parata). In scena:
-`CombattimentoLucio` su Lucio (F o clic sinistro attacca, R o clic destro para, Alt sinistro schiva, X cambia arma; il clic che
+`CombattimentoLucio` su Lucio (F o clic sinistro attacca, R o clic destro para, Z schiva, X cambia arma; il clic che
 riprende il cursore non attacca; si gira verso la guardia più vicina nell'arco della telecamera, se no tutto intorno; senza
 direzione schiva lontano da chi attacca; reato Aggressione al primo colpo su una guardia, Uccisione all'abbattimento, visti dalle
 altre), `ControlloreLucio.Combattimento.cs` (impegnato non cammina, la schivata muove il corpo, `Ferisci`, `Sconfitte`; chi combatte
@@ -260,15 +260,16 @@ sta su una fila scende sull'altra (`SfalsamentoSegni` più dell'altezza di un no
 si salta e `CentroInTela` non lo fa uscire dalla cornice. `Scene/MenuPrincipale.unity` è la prima nella build: pianta velata, Continua
 attivo solo con un salvataggio che si legge (`MenuPrincipale.AggiornaContinua`, `StatoMenu`). Pausa (Esc), opzioni e mappa stanno in ogni
 scena di gioco (`SchermateGioco`, `GestoreOpzioni`, `PannelloOpzioni`), i sottotitoli in `HudLucio`; UXML/USS in
-`Dati/Interfaccia/{Menu,Pausa,Opzioni}`. Salvataggio JSON v5 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione del v1 e del v4, `.rotto`,
-`.vecchio`), `FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei dati. `GestoreOpzioni` clona il `PanelSettings` a runtime e lo
+`Dati/Interfaccia/{Menu,Pausa,Opzioni,Comandi}`. Salvataggio JSON v6 in `Runtime/Salvataggio`: `FileSalvataggio` (migrazione
+del v1, del v4 e del v5, `.rotto`, `.vecchio`),
+`FileOpzioni` v1, `PercorsiDati` per spostare la cartella dei dati. `GestoreOpzioni` clona il `PanelSettings` a runtime e lo
 riassegna a tutti gli `UIDocument`: cambiarlo per la foto dell'HUD non deve ricostruire gli alberi, se no i riferimenti di `HudLucio`
 restano stantii (la riassegnazione va fatta solo se il pannello è diverso).
 
 Missioni (prompt 5.3): logica pura in `Runtime/Missioni`. `Missione` e `ObiettivoMissione` sono ScriptableObject (tipo Raggiungi,
 Ascolta, Segui, Fuggi, Elimina, Ruba; bersaglio per id, raggio, durata, fallimenti); `AvanzamentoMissione` fa scorrere un obiettivo
 alla volta e nel Segui perdere il bersaglio è `BersaglioPerso`; `GestoreMissione` legge il mondo (`Guardia`, `GestoreCaccia`,
-`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v5, con `Riprova`/`Riprendi` torna
+`RegistroBersagli`, salute), manda i testi all'HUD, scrive id e indice nel `salvataggio.json` v6, con `Riprova`/`Riprendi` torna
 all'obiettivo e all'inizio del Fuggi chiama `AvviaInseguimento` (tutte le guardie `Richiama`). `LuogoMissione` è un bersaglio fermo;
 `PersonaggioMissione` è ser Anselmo (tappe, NavMeshAgent, sguardo); `RegolePercorso` dice che cammina solo dall'obiettivo Segui in poi,
 quindi ai bandi aspetta anche dopo un Riprova o una ripresa; `LetturaMissione` con `ConfigMissioni.VisibilitaVisto` 0,25 decide
@@ -300,7 +301,7 @@ sottotitoli spenti le battute senza scelte avanzano senza mostrarsi, le scelte e
 `TipoObiettivo.Parla` finisce quando si conclude `IdDialogo`; un `Ascolta` con `IdDialogo` ignora la durata e finisce col dialogo,
 che `GestoreMissione` avvia con Lucio nel raggio e interrompe quando esce (al rientro ricomincia); i conclusi arrivano in
 `StatoMondoMissione.DialoghiConclusi` per un fotogramma (`RaccoltaDialoghi`). `ParlaCon` (E) sta su Nerina ed è attiva solo
-sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio è v5 (facoltativi compresi): un dialogo a metà ricomincia dall'obiettivo. Per
+sull'obiettivo Parla con quel dialogo (`RegoleParlaCon`). Il salvataggio è v6 (facoltativi compresi): un dialogo a metà ricomincia dall'obiettivo. Per
 aggiungere un dialogo: il file `.json` in `Dati/Dialoghi`, l'`IdDialogo` nell'obiettivo, poi si ricostruiscono l'asset della missione e
 la scena. Prova in più: `-prova dialogo-sottotitoli-spenti` (il bando scorre nascosto, le scelte di Nerina si vedono, missione riuscita).
 Nel 5.4 `PersonaggioMissione.ImpostaOstacoli` riceve dal builder la maschera delle guardie (senza Lucio e le persone): con il default
@@ -331,7 +332,7 @@ guardia insegue entro `RaggioCorteo` (25 m) dal papa: `DistanzaInseguitoriDalPap
 minima sui `cercatori` (le guardie `Coinvolta`, non solo quella addosso a Lucio), e il papa glielo dà `GestoreMissione.ImpostaPapa`.
 `MissioneIngresso` monta il corteo (il papa su una mula bianca, quattro figure avanti e quattro dietro che partono alla fine
 dell'accoglienza con `AspettaIlSegui` e il passo lento di `PersonaggioMissione.ImpostaPasso`), Sassoferri che aspetta alla porta e poi
-cammina su `PercorsoSassoferri`, la folla fitta e le cinque guardie del papa. La folla ferma sono 375 figure in una mesh sola (11 draw
+cammina su `PercorsoSassoferri`, la folla fitta e le cinque guardie del papa. La folla ferma sono 735 figure in 11 mesh (11 draw
 call, senza collider né NavMeshAgent): restano `Popolano` perché `RegoleOccultamento` conta quei componenti entro 2,5 m. Le ombre del
 portico sono un `Nascondiglio` ogni dodici metri; la NavMesh è `Generati/NavMesh/Bologna1506_Ingresso.asset`. Prove 5.5:
 `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
@@ -351,7 +352,7 @@ quindi si sale per tratti con la porta della rocchetta e tre pianerottoli fuori 
 le guardie del tratto (`InterazioneScala`). Gherardo è una `Guardia` con `BersaglioGuardia` sulla cima; le lanterne di
 ronda sono `LanternaDiRonda`/`LanternaRonda`/`SpegniLanterna`, con `ConfigLanterne`; i segnali di Gherardo (lanterne
 grosse, raggio 28 m, intensità 5) non si spengono con la ronda. `SuggerimentiLucio` dice una volta sola i tasti degli
-attrezzi (`SuggerimentiAttrezzi`) su `HudLucio`. In `Bologna 1506` Lucio ha `CombattimentoLucio` (F attacca, R para, Alt
+attrezzi (`SuggerimentiAttrezzi`) su `HudLucio`. In `Bologna 1506` Lucio ha `CombattimentoLucio` (F attacca, R para, Z
 schiva, X cambia arma; la rumorosa è lecita). La notte è più leggibile in `ConfigAtmosfera` (luna 0,9 e lanterne 4,5/12 m,
 vale anche per la missione 2). La NavMesh è `Generati/NavMesh/Bologna1506_Asinelli.asset`. Prove 5.7:
 `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
@@ -440,7 +441,7 @@ presi, `senza-caccia` e `solo-bersaglio` valgono +peso o −peso), somma le miss
 `ConfigConto` (totale alto da 8, basso fino a 0; momento alto da 2, basso fino a −1, `DurataBattutaConto` 8 s). In scena
 `GestoreMissione.ImpostaConto` legge e valida una volta sola, `AggiornaFatti` legge il mondo (`SuNodo` da `RegistaDialoghi.NodoRaggiunto`,
 `SuFacoltativo`, `EraBersaglio` dai bersagli `Elimina` della missione), a riuscita mostra la battuta di Nerina all'HUD e allunga la
-riuscita (`SecondiRiuscita`, che `AvvioMissione` aspetta prima di ricaricare). Il salvataggio è v5: `Conto` in `DatiSalvataggio`
+riuscita (`SecondiRiuscita`, che `AvvioMissione` aspetta prima di ricaricare). Il salvataggio è v6: `Conto` in `DatiSalvataggio`
 (missione → momento → valore), `ContoUniti` sostituisce intero il conto di una missione rigiocata e `RipulisciConto` scarta id vuoti o
 doppi; dalla v4 i momenti `facoltativo` si ricavano dai facoltativi salvati (`ContoNerina.DaFacoltativi`), gli altri no. Trappole: un
 file v4 letto senza le regole del conto non si riscrive (`FileSalvataggio` lo lascia migrare al gestore, che le regole le ha), se no i
@@ -470,6 +471,28 @@ OmbreDiBologna.Editor.ProvaMissione.DaRigaDiComando -prova epilogo-parti|epilogo
 -cartella-dati <temp> -uscita <file>`; `-prova epilogo-conto-alto|epilogo-conto-basso -missione il-ritorno-statua -cartella-dati
 <temp> -uscita <file>` (il conto nasce dalla 7B giocata con caccia o senza); `-prova epilogo-foto -missione l-epilogo -cartella-dati
 <temp> -foto /tmp/claude-1000/foto-epilogo -uscita <file>` (sei foto, `01-partenza` ... `06-titoli-coda`).
+
+Capitoli, comandi e prima ora (prompt 5.12): logica pura in `Runtime/Missioni/Capitoli.cs` (`Sbloccate` dà la prima missione sempre e
+quelle fino alla missione in corso più `MissioniSbloccate`; `Sblocca` aggiunge senza mai togliere; `IndiceDiPartenza` zero dal menu,
+l'indice salvato per Continua) e in `Runtime/Comandi`: `ElencoComandi` legge i tasti dalla mappa vera dell'Input System (un'azione senza
+etichetta è un errore), `SuggerimentiTasti` tiene la maschera degli `Abilita` visti e la coda con l'intervallo di
+`ConfigHud.IntervalloTraSuggerimenti`, `RegoleSuggerimenti.PrimaNonVista` decide l'ordine. Menu: `MenuPrincipale.ApriCapitoli` (la voce è
+"apri-capitoli", il velo "capitoli"), `ScegliCapitolo` mette `AvvioMissione.Richiesta` e `DallInizio`; l'interruttore "sblocca tutto"
+scrive `DatiOpzioni.SbloccaTutto` (in `opzioni.json`, non nel salvataggio). Pausa e menu hanno `PannelloComandi` (UXML `Comandi`, due
+colonne per stare in 1280x720); `SchermateGioco.ApriComandi` lo apre sopra la pausa e Indietro torna alla pausa. Salvataggio v6:
+`MissioniSbloccate` e `SuggerimentiVisti` in `DatiSalvataggio`, migrazione dalla 5 (capitoli fino alla missione in corso, nessun
+suggerimento visto) e fusione in `CodiceSalvataggio` (suggerimenti in OR). `SuggerimentiScena` su Lucio legge il mondo e mostra il primo
+non visto: Muoversi e Guardarsi dopo `AttesaIniziale` 2 s, guardia sospettosa → Accovacciata e Nascondersi, tetto o ostacolo davanti →
+CorsaLibera e Salto, nascondiglio vicino o obiettivo Ascolta/Segui → Accovacciata e Nascondersi, Interagisci, Distrazioni (guardia
+tranquilla e sassi), Mappa a 60 s o dopo una torre, Attrezzi solo da `DaMissioneConAttrezzi` (dalla 4) o in caccia con la scorta.
+Bussola e mappa indicano l'obiettivo (`CalcoloBussola.CalcolaObiettivo` senza tetto di distanza, `ObiettivoMissione.MostraSullaBussola`,
+`GestoreMissione.PosizioneObiettivo`). `AvvioMissione` orienta la telecamera all'imbardata (`ImbardataDiPartenza` punta bandi e centro
+piazza) e sblocca il capitolo al primo `Update`, quando il gestore ha già letto le regole del conto, così non riscrive un v4 senza conto.
+Trappole: nella missione 4 Lucio parte dentro i raggi dei primi due obiettivi, quindi le prove leggono `GestoreMissione.IndiceDiAvvio` e
+non l'indice corrente; Z schiva (non più Alt sinistro). Prove 5.12: `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath .
+-logFile <log> -executeMethod OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova capitoli|comandi -cartella-dati <temp> -uscita
+<file>` (menu e pausa, foto in /tmp/claude-1000) e `... ProvaMissione.DaRigaDiComando -prova prima-ora -missione il-bando -cartella-dati
+<temp> -foto /tmp/claude-1000/foto-prima-ora -uscita <file>` (otto foto, `01-primo-fotogramma` ... `08-missione-riuscita`).
 
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
 (`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
@@ -507,7 +530,7 @@ raggi di osservazione 20/300/1200, `DistanzaDalleMura` 8, `MargineCanale` 5, `Pa
 (prima 2736), 397,63 MB di mesh unite (401 MB su disco) e ZIP Web 82,2 MB, sotto il tetto di 100 MB; la misura nel browser
 dopo il 6.2 resta da rifare con l'utente (`Docs/contest-2027.md`).
 
-Audio (anticipo del 10.1, 8 dicembre 2026): 49 file OGG (4,9 MB) in `Assets/OmbreDiBologna/Audio` (Effetti, Ambienti,
+Audio (anticipo dell'11.1, 8 dicembre 2026): 49 file OGG (4,9 MB) in `Assets/OmbreDiBologna/Audio` (Effetti, Ambienti,
 Musica), importati mono 44,1 kHz da `ImportazioneAudio`; logica in `Runtime/Audio`: `BancaAudio` (i clip), `ConfigAudio`
 (volumi, raggi, distanze dei passi), `AudioLucio` (passi su pietra e terra, atterraggi, colpi, spade, coltelli, corda,
 fumo, monete), `CampaneCitta`/`RintocchiCampane` (Campana_Ora e Campana_Lontana sulle ore del `CicloGiornoNotte`, uno

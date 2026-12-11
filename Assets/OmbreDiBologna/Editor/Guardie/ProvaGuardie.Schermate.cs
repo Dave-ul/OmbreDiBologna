@@ -102,6 +102,8 @@ namespace OmbreDiBologna.Editor
                 case "mappa": PreparaMappa(); break;
                 case "salvataggio": PreparaSalvataggio(); break;
                 case "sottotitoli": PreparaSottotitoli(); break;
+                case "capitoli": PreparaCapitoli(); break;
+                case "comandi": PreparaComandi(); break;
                 default: Segna($"caso \"{prova.Caso}\" senza passi"); break;
             }
         }

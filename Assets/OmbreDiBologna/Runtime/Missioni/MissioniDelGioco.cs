@@ -115,6 +115,22 @@ namespace OmbreDiBologna
             IdIlRitornoRocca, IdIlRitornoStatua, IdEpilogo,
         };
 
+        /// <summary>L'indice della missione in <see cref="Ordine"/>; -1 se l'id non è nell'elenco.</summary>
+        public static int IndiceDi(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return -1;
+            for (var i = 0; i < Ordine.Count; i++)
+                if (string.Equals(Ordine[i], id.Trim(), StringComparison.Ordinal)) return i;
+            return -1;
+        }
+
+        /// <summary>
+        /// Vero dalla quarta missione in poi: è lì che Nerina dà a Lucio gli attrezzi, quindi solo da lì i suggerimenti ne
+        /// parlano (prima, solo con una guardia in caccia e la scorta non vuota).
+        /// </summary>
+        public static bool DaMissioneConAttrezzi(string id) =>
+            IndiceDi(id) >= IndiceDi(IdIlLumeDellAsinelli);
+
         /// <summary>La missione con quell'id, nuova e in memoria; null se l'id non è nell'elenco.</summary>
         public static Missione PerId(string id) => id switch
         {

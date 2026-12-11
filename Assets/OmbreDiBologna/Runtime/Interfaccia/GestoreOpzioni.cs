@@ -24,6 +24,21 @@ namespace OmbreDiBologna
         /// <summary>Le opzioni in vigore; senza file quelle predefinite.</summary>
         public DatiOpzioni Dati => dati ?? DatiOpzioni.Predefinite(config);
 
+        /// <summary>
+        /// La giuria apre tutti i capitoli: si legge dalle opzioni e si scrive subito in opzioni.json, così la scelta vale
+        /// anche al caricamento dopo.
+        /// </summary>
+        public bool SbloccaTutto
+        {
+            get => Dati.SbloccaTutto;
+            set
+            {
+                var nuove = Dati.Copia();
+                nuove.SbloccaTutto = value;
+                Salva(nuove);
+            }
+        }
+
         public void Imposta(ConfigOpzioni config, ControlloreLucio lucio, HudLucio hud)
         {
             this.config = config;

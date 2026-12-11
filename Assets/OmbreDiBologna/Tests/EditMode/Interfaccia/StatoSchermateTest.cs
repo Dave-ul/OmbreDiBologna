@@ -84,6 +84,19 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void IndietroDaiComandi_TornaAllaPausa()
+        {
+            var stato = new StatoSchermate();
+            stato.Apri(SchermataGioco.Pausa, 1f, CursorLockMode.Locked, false);
+            Assert.IsTrue(stato.VaiA(SchermataGioco.Comandi));
+            Assert.AreEqual(SchermataGioco.Comandi, stato.Schermata);
+
+            Assert.IsTrue(stato.Indietro(out var adesso));
+            Assert.AreEqual(SchermataGioco.Pausa, adesso);
+            Assert.AreEqual(1f, stato.TimeScaleDaRipristinare, 1e-6f, "i comandi non cambiano il ripristino");
+        }
+
+        [Test]
         public void IndietroDaPausa_TornaAlGiocoConIlRipristino()
         {
             var stato = new StatoSchermate();
