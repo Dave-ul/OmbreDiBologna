@@ -8,8 +8,10 @@ namespace OmbreDiBologna
     /// <summary>
     /// La misura delle prestazioni per la build Web: si crea da sola quando la misura è chiesta (nessuna modifica alle
     /// scene), sopravvive ai cambi di scena e ogni cinque secondi scrive in console una riga <c>[Misura]</c> con scena,
-    /// missione, fps medio e minimo, fotogramma peggiore, memoria mono e totale, heap wasm. Dopo un minuto di gioco scrive
-    /// <c>[Misura] fine</c>. Intanto la telecamera gira piano attorno a Lucio, che resta fermo, per inquadrare la scena.
+    /// missione, fps medio e minimo, fotogramma peggiore, memoria mono e totale, heap wasm e i contatori di rendering e
+    /// memoria (draw call, SetPass, batch, triangoli, ombre, GC, texture, mesh, audio, animazioni). Dopo un minuto di gioco
+    /// scrive <c>[Misura] fine</c>. Intanto la telecamera gira piano attorno a Lucio, che resta fermo, per inquadrare la
+    /// scena; con <c>missione=menu</c> misura il menu, dove non c'è Lucio e la telecamera resta ferma.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MisuraPrestazioni : MonoBehaviour
@@ -25,6 +27,9 @@ namespace OmbreDiBologna
         static MisuraPrestazioni istanza;
 
         readonly FinestraFotogrammi finestra = new();
+        readonly FinestraContatori contatori = new();
+        LettoreContatori lettore;
+        bool misuraMenu;
         float secondiGioco;
         float avvio = AvvioAssente;
         bool finita;
@@ -54,6 +59,8 @@ namespace OmbreDiBologna
         /// </summary>
         void Awake()
         {
+            misuraMenu = MisuraRichiesta.Menu;
+            lettore = gameObject.AddComponent<LettoreContatori>();
             int? precedente = null;
             try
             {
@@ -83,7 +90,8 @@ namespace OmbreDiBologna
             var delta = Time.unscaledDeltaTime;
             var iniziatoA = secondiGioco;
             finestra.Aggiungi(delta);
-            if (InScenaGioco) secondiGioco += delta;
+            contatori.Aggiungi(lettore.Misure());
+            if (InScenaGioco || misuraMenu) secondiGioco += delta;
             RiportaSeLento(delta, iniziatoA);
             RiportaSeRaccolta();
             if (finestra.Secondi >= IntervalloSecondi) Riporta();
@@ -167,10 +175,12 @@ namespace OmbreDiBologna
                 Profiler.GetMonoUsedSizeLong() / Megabyte,
                 Profiler.GetTotalAllocatedMemoryLong() / Megabyte,
                 MemoriaBrowser.HeapWasm() / Megabyte,
-                avvio);
+                avvio,
+                RigaContatori.Riga(contatori, massimi: true));
             Debug.Log(dati.Riga());
             avvio = AvvioAssente;
             finestra.Svuota();
+            contatori.Svuota();
         }
     }
 }

@@ -253,3 +253,131 @@ poche classi.
 
 Lo ZIP cresce di 33 KB rispetto al 5.11: il margine resta circa 2,2 MB, e la grafica della fase 9 non ci sta senza i 20 MB da
 liberare nell'8.2.
+
+## Profilo e bilancio (prompt 8.1, 12 dicembre 2026)
+
+Misure fatte con la build Web del 12 dicembre (ZIP 97.882.468 byte, 97,9 MB) in Brave a 1280x720 su Ryzen 5 5600 e RTX 5060,
+e in Play mode in batchmode con la prova `profilo`. Strumenti nuovi:
+
+- `MisuraPrestazioni` scrive nella riga `[Misura]` anche draw call, SetPass, batch, triangoli, vertici, oggetti che fanno ombra,
+  GC per fotogramma e memoria per categoria (`ContatoriProfilo`, `LettoreContatori`, con `ProfilerRecorder`). Nella build Web
+  di rilascio i contatori di rendering ci sono; GC, texture e mesh danno `nd` (solo nelle development build). `?missione=menu`
+  misura il menu senza avviare la prima missione.
+- `ProvaMissione -prova profilo -missione <id|menu> [-larghezza 640 -altezza 360] [-qualita <livello>]` rende per 30 s in una
+  RenderTexture con la telecamera che gira e scrive un TSV per secondo (fps, ms, ms CPU, contatori) più
+  `<uscita>.renderer.tsv` con triangoli, ombre e materiali per famiglia di oggetti. Usa il livello di qualità del Web
+  ("Mobile": `Mobile_RPAsset`, una cascata, shadow map 1024, ombre a 50 m); l'Editor da solo usa "PC" (quattro cascate,
+  2048) e conta circa il doppio dei triangoli. Il tempo GPU non si legge in batchmode (`FrameTimingManager` dà `nd`).
+- Dopo la build Web `BuildGioco` scrive `Build/peso-per-cartella.tsv` dal BuildReport (anche dal menu "Ombre/Build/Peso per
+  cartella dall'ultima build").
+- `Strumenti/misura-web.sh --finestra` riporta la finestra del gioco davanti ogni 5 s con `hyprctl`: su Hyprland la finestra
+  nuova restava senza fuoco su un altro workspace e Brave la teneva a 1 fps. Anche così la misura non vale se intanto si usa il
+  PC o un'altra sessione pilota il browser: si scartano le finestre di 5 s sotto i 20 fps e si rifà la missione.
+
+### Nel browser
+
+| | fps medio | fotogramma peggiore | heap wasm | memoria Unity | draw call max | triangoli max | ombre max |
+|---|---|---|---|---|---|---|---|
+| Menu | 60 | 52,6 fps | 165,6 MB | 118,5 MB | 2 | 0,2 K | 0 |
+| 1, Il bando | 60 | 26,3 fps | 591,4 MB | 442,0 MB | 882 | 774 K | 95 |
+| 2, La notte della fuga | 60 | 52,6 fps | 591,4 MB | 439,6 MB | 941 | 771 K | 55 |
+| 3, L'ingresso del papa | 60 | **24,4 fps** | 591,4 MB | 444,0 MB | 698 | **8545 K** | 189 |
+| 4, Il lume dell'Asinelli | 60 | 52,6 fps | 591,4 MB | 442,5 MB | 998 | 755 K | 63 |
+| 5, Il Guasto | da rifare | | 591,4 MB | 442,6 MB | 1155 | 3197 K | 286 |
+| 6, Il banco di Torrani | 60 | 27,0 fps | 593,8 MB | 443,6 MB | 978 | 1018 K | 83 |
+| 7A, Il ritorno, la rocca | 60 | 50,0 fps | 591,4 MB | 442,9 MB | 516 | 1073 K | 211 |
+| 7B, Il ritorno, la statua | 60 | 28,6 fps | 591,4 MB | 439,2 MB | 1074 | 1536 K | 206 |
+| Epilogo | 60 | 47,6 fps | 591,4 MB | 440,6 MB | 959 | 711 K | 84 |
+
+Il gioco è pronto circa 3,3 s dopo l'apertura della pagina (menu 5,9 s fino alla prima riga). Console: zero eccezioni; restano
+gli avvisi noti (tre shader nascosti di URP, `INVALID_ENUM getInternalformatParameter`, AudioContext prima del gesto, invito a
+mandare `Content-Encoding: gzip`, "Trying to get length of sound which is not loaded yet" 38 volte all'avvio). Il Guasto dava
+quattro "Failed to create agent": la NavMesh della missione era un riquadro fisso a terra e lasciava fuori Ferracane e l'uomo di
+ronda sul cammino dei tetti. Corretto: il riquadro si calcola dai punti della missione e la NavMesh dei tetti si cuoce da una scatola che ricalca il
+cammino, tolta dopo la cottura; il builder ora rifiuta una scena con un agente fuori dalla NavMesh
+(`ControlloNavMesh`). Tutte le missioni stanno sotto i tetti tranne il fotogramma peggiore della missione 3 (24,4 fps contro 25).
+Il Guasto è l'unica misura da rifare: tre volte la finestra è rimasta dietro (un'altra sessione usava Brave sul workspace
+visibile) e ha dato 1 fps; heap, memoria e contatori della tabella vengono da quelle corse e valgono. Anche l'epilogo con il conto
+alto dava 36 "Failed to create agent": `Popolano` chiedeva un NavMeshAgent con `RequireComponent`, quindi ogni figura ferma delle
+folle ne aveva uno, e l'epilogo non ha NavMesh. Ora le figure ferme non hanno agente e `MissioneEpilogo` rifiuta un allestimento
+senza NavMesh che ne contiene uno. Senza quei 735 agenti la missione 3 in Play scende da 4,8 a 3,9 ms per fotogramma e il Guasto
+da 3,3 a 2,7 ms.
+
+Le misure nel browser sono state fatte con la build del mattino (ZIP 97.882.468 byte); quella finale, con le due correzioni,
+fa **97.911.516 byte (97,9 MB)**: margine 2,1 MB sotto il tetto di 100.
+
+### In Play mode, qualità del Web (prova `profilo`, 1280x720, medie su 30 s)
+
+| | ms | ms CPU | draw call (max) | SetPass | triangoli (max) | ombre (max) |
+|---|---|---|---|---|---|---|
+| Menu | 0,5 | 0,6 | 1 (12) | 1 | 0,2 K | 0 |
+| 1 | 2,2 | 2,5 | 638 (1063) | 23 | 707 K (926 K) | 71 (116) |
+| 2 | 2,4 | 2,8 | 693 (1116) | 23 | 672 K (934 K) | 54 (118) |
+| 3 | 4,8 | 5,5 | 442 (884) | 23 | 8314 K (8727 K) | 130 (247) |
+| 4 | 2,4 | 2,8 | 608 (1184) | 23 | 600 K (904 K) | 52 (73) |
+| 5 | 3,3 | 3,8 | 741 (1208) | 33 | 2912 K (3263 K) | 199 (283) |
+| 6 | 2,6 | 3,0 | 698 (1196) | 23 | 923 K (1210 K) | 82 (117) |
+| 7A | 2,6 | 3,0 | 438 (573) | 23 | 1022 K (1244 K) | 101 (228) |
+| 7B | 2,9 | 3,3 | 849 (1250) | 23 | 1453 K (1673 K) | 169 (232) |
+| Epilogo | 2,2 | 2,6 | 598 (1171) | 23 | 545 K (876 K) | 67 (117) |
+
+Memoria nell'Editor (vale come ordine di grandezza, l'Editor tiene le sue copie): texture 91,7 MB, mesh 483,1 MB, audio 6,3 MB,
+animazioni 0. GC per fotogramma circa 2 KB (picco 400 KB al caricamento). Il menu: texture 79,3 MB, mesh 0.
+A risoluzione ridotta (640x360, stessa qualità) la missione 1 fa 2,2 ms come a 1280x720 e la 3 fa 5,1 ms contro 4,8, con le
+stesse draw call e gli stessi triangoli: sulla RTX 5060 il fotogramma dipende dalla CPU (draw call, culling, ombre) e non dai pixel.
+
+### Peso dello ZIP
+
+`Web.data.unityweb` 82,9 MB, `Web.wasm.unityweb` 15,8 MB, framework e loader 0,14 MB. Byte impacchettati per cartella (prima
+del Gzip; in tutto 265,6 MB, che il Gzip porta a 82,9 MB):
+
+| cartella | MB impacchettati |
+|---|---|
+| `Generati/MeshUnite` (952 mesh) | 240,7 |
+| `Generati/Interfaccia` (soprattutto `PiantaBologna.png` non compressa) | 8,0 |
+| pacchetto URP (shader) | 5,1 |
+| `Audio/Musica` | 3,3 |
+| risorse interne di Unity | 3,2 |
+| `Dati/Font` | 2,1 |
+| `Audio/Ambienti` | 1,5 |
+| `Audio/Effetti` | 0,6 |
+| tutto il resto | 1,1 |
+
+### Le dieci cause di costo più grandi
+
+| # | causa | numeri | rimedio | guadagno stimato |
+|---|---|---|---|---|
+| 1 | Mesh unite della città nello ZIP | 240,7 MB impacchettati, circa 75 MB dello ZIP; `m_MeshCompression` 0 | generarle nel browser dai dati, o compressione e quantizzazione dei vertici (8.2) | 20-60 MB di ZIP |
+| 2 | Mesh unite leggibili dalla CPU | `m_IsReadable` 1: in memoria resta la copia dei vertici; heap 591 MB in ogni missione | `isReadable` spento sulle mesh solo visive ("Aspetto"); quelle dei MeshCollider (tetti, suolo, opere) restano o si precuociono con Prebake Collision Meshes | 100-200 MB di heap |
+| 3 | Folla ferma della missione 3 | 735 figure, 5346 triangoli l'una, 3,93 M visibili e 8,3 M con le ombre; fotogramma peggiore 24,4 fps | figure da circa 300 triangoli, niente ombra oltre 15 m | circa 7 M triangoli, peggiore sopra 25 fps |
+| 4 | Folla del Guasto | 224 figure in una mesh, 1,13 M triangoli visibili, 2,9 M con le ombre | come sopra | circa 2 M triangoli |
+| 5 | Draw call degli isolati | 440-850 di media, fino a 1250; ogni isolato è un renderer con circa 11 sotto-mesh, una per materiale | atlante e un materiale per isolato (colori nei vertici) | 50-70 % delle draw call, CPU del browser |
+| 6 | Lumi, fiaccole e atmosfera | 246 renderer da pochi triangoli | unirli per quartiere o GPU instancing | fino a 200 draw call di notte |
+| 7 | Ombre | 52-199 oggetti di media; "Mura e porte" fanno 64.812 triangoli d'ombra contro 8.352 visibili | ombre a 30 m, niente ombre dalle opere lontane e dai pezzi piccoli | 30-50 % dei triangoli d'ombra |
+| 8 | Codice wasm | 15,8 MB | stripping alto, IL2CPP per la dimensione, togliere `com.unity.visualscripting` che il gioco non usa | 2-4 MB di ZIP |
+| 9 | Texture dell'interfaccia | `PiantaBologna.png` circa 8 MB non compressa | compressione per il Web e misura massima | 1-2 MB di ZIP, 6 MB di memoria |
+| 10 | Shader URP e audio | 5,1 MB di shader (con i tre non supportati), 5,4 MB di audio | stripping delle varianti; Vorbis più basso per la musica | 2-3 MB di ZIP |
+
+### Bilancio per la Fase 9
+
+Con i 20 MB che l'8.2 deve liberare (ZIP sotto 80 MB prima della grafica, tetto 100 MB):
+
+| voce | MB di ZIP |
+|---|---|
+| texture degli edifici (atlante di facciate, tetti, portici, compresse) | 8 |
+| personaggi (Lucio, Nerina, guardie, popolani: pochi modelli a basso numero di poligoni) | 4 |
+| animazioni (camminata, corsa, arrampicata, combattimento, condivise) | 3 |
+| dettagli degli edifici (mesh di cornici, comignoli, insegne) | 2 |
+| riserva | 3 |
+
+In memoria la Fase 9 non deve portare l'heap oltre 650 MB (tetto 700), quindi la voce 2 va fatta prima.
+
+### Tetto per una GPU integrata
+
+Non c'è una GPU integrata da provare: il tetto è una stima, da verificare in 11.2 su un portatile con grafica integrata (Intel Iris Xe
+o simile). La misura a 640x360 dice che ridurre la risoluzione non basta, perché il costo sta nel numero di oggetti e di triangoli,
+che su una GPU integrata pesano molto di più (vertici e ombre si elaborano a una frazione della velocità della RTX 5060). Tetto per
+fotogramma, a 960x540 e con la qualità del Web: al massimo **600 draw call**, **1,5 milioni di triangoli** ombre comprese e **120
+oggetti che fanno ombra**. Oggi stanno sotto le missioni 1, 2, 4, 6, 7A e l'epilogo come media (non i picchi, fino a 1250 draw
+call); lo superano la 3 (8,5 M triangoli), la 5 (3,2 M) e di poco la 7B (1,7 M). Le cause 3, 4, 5 e 7 lo fanno rispettare;
+la qualità adattiva del 10.3 può spegnere le ombre sotto i 30 fps.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -15,6 +16,12 @@ namespace OmbreDiBologna.Editor
     /// </summary>
     public static class BuildGioco
     {
+        /// <summary>Il peso dello ZIP per cartella, scritto dopo la build Web.</summary>
+        public const string PercorsoPeso = ImpostazioniBuild.CartellaBuild + "/peso-per-cartella.tsv";
+
+        /// <summary>Il resoconto dell'ultima build, che Unity lascia in Library (fuori da git).</summary>
+        public const string PercorsoUltimaBuild = "Library/LastBuild.buildreport";
+
         [MenuItem("Ombre/Build/Web")]
         public static void Web()
         {
@@ -45,28 +52,63 @@ namespace OmbreDiBologna.Editor
             Concludi(riuscita);
         }
 
+        /// <summary>
+        /// Il peso dell'ultima build rileggendo il suo resoconto da Library/LastBuild.buildreport: il file sta fuori da Assets,
+        /// quindi non lo carica l'AssetDatabase ma la serializzazione dell'Editor. Se il file non c'è o non si legge, lo dice.
+        /// </summary>
+        [MenuItem("Ombre/Build/Peso per cartella dall'ultima build")]
+        public static void PesoDallUltimaBuild()
+        {
+            var report = UltimaBuild();
+            if (report == null)
+            {
+                Debug.LogError($"Peso per cartella: {PercorsoUltimaBuild} non si rilegge (manca, o la build è stata fatta con un'altra versione di Unity): rifai la build Web.");
+                return;
+            }
+            if (!ScriviPeso(report)) Debug.LogError("Peso per cartella: la build non ha asset impacchettati da contare.");
+        }
+
+        /// <summary>Il resoconto dell'ultima build, se Library/LastBuild.buildreport si rilegge.</summary>
+        static BuildReport UltimaBuild()
+        {
+            try
+            {
+                var oggetti = UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(PercorsoUltimaBuild);
+                if (oggetti == null) return null;
+                foreach (var oggetto in oggetti)
+                    if (oggetto is BuildReport report) return report;
+            }
+            catch (Exception errore)
+            {
+                Debug.LogWarning($"Peso per cartella: {PercorsoUltimaBuild} non si legge ({errore.Message})");
+            }
+            return null;
+        }
+
         /// <summary>La build Web e il suo ZIP: vero se sono venuti entrambi.</summary>
         public static bool CostruisciWeb()
         {
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
-            if (!Costruisci(BuildTarget.WebGL, ImpostazioniBuild.CartellaWeb)) return false;
+            var report = Costruisci(BuildTarget.WebGL, ImpostazioniBuild.CartellaWeb);
+            if (report == null) return false;
             var zip = Zippa();
             if (zip == null) return false;
             Riporta(zip);
+            ScriviPeso(report);
             return true;
         }
 
         /// <summary>La build Linux a 64 bit.</summary>
         public static bool CostruisciLinux()
         {
-            if (!Costruisci(BuildTarget.StandaloneLinux64, ImpostazioniBuild.EseguibileLinux)) return false;
+            if (Costruisci(BuildTarget.StandaloneLinux64, ImpostazioniBuild.EseguibileLinux) == null) return false;
             Debug.Log($"Build Linux: {Megabyte(DimensioneCartella(ImpostazioniBuild.CartellaLinux)):F1} MB");
             return true;
         }
 
-        static bool Costruisci(BuildTarget bersaglio, string uscita)
+        static BuildReport Costruisci(BuildTarget bersaglio, string uscita)
         {
             Directory.CreateDirectory(ImpostazioniBuild.CartellaBuild);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -76,10 +118,37 @@ namespace OmbreDiBologna.Editor
                 target = bersaglio,
                 options = BuildOptions.None,
             });
-            if (report != null && report.summary.result == BuildResult.Succeeded) return true;
+            if (report != null && report.summary.result == BuildResult.Succeeded) return report;
             var esito = report != null ? report.summary.result.ToString() : "nessun resoconto";
             Debug.LogError($"Build {bersaglio} non riuscita: {esito}");
-            return false;
+            return null;
+        }
+
+        /// <summary>
+        /// Il peso degli asset impacchettati, per cartella, in <see cref="PercorsoPeso"/>: ogni asset del BuildReport conta i
+        /// suoi byte impacchettati (il sorgente, non la copia compressa nello ZIP), che è il numero giusto per decidere cosa
+        /// alleggerire.
+        /// </summary>
+        static bool ScriviPeso(BuildReport report)
+        {
+            var asset = new List<KeyValuePair<string, long>>();
+            if (report != null && report.packedAssets != null)
+            {
+                foreach (var pacchetto in report.packedAssets)
+                {
+                    if (pacchetto.contents == null) continue;
+                    foreach (var contenuto in pacchetto.contents)
+                    {
+                        asset.Add(new KeyValuePair<string, long>(contenuto.sourceAssetPath, (long)contenuto.packedSize));
+                    }
+                }
+            }
+            if (asset.Count == 0) return false;
+            Directory.CreateDirectory(ImpostazioniBuild.CartellaBuild);
+            File.WriteAllText(PercorsoPeso, PesoPerCartella.Tsv(asset));
+            var totale = asset.Sum(voce => voce.Value);
+            Debug.Log($"Build: peso per cartella in {PercorsoPeso} ({asset.Count} asset, {Megabyte(totale):F1} MB)");
+            return true;
         }
 
         /// <summary>Le scene della build, nell'ordine di EditorBuildSettings: quella del menu per prima.</summary>

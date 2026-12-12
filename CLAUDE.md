@@ -544,6 +544,27 @@ nasceva prima che la `NavMeshSurface` dell'allestimento registrasse i dati ("Fai
 salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start` (`Prepara` nell'`Awake` è la rete di sicurezza). I
 numeri della misura, i tetti per le prossime missioni e i problemi aperti stanno in `Docs/contest-2027.md` (sezione "Build Web").
 
+Profilo e bilancio (prompt 8.1): logica in `Runtime/Web`. `ContatoriProfilo` dà i tredici contatori (draw call, SetPass, batch,
+triangoli in migliaia, vertici, ombre, GC in kB, memoria totale e riservata, texture, mesh, audio, animazioni); `LettoreContatori`
+li legge a ogni fotogramma con `ProfilerRecorder` e chi non c'è resta `nd`. `ProfiloFotogrammi` fa la riga TSV di ogni secondo (fps,
+ms, tempi CPU e GPU, `gpuSyncMs`); `QualitaProfilo` legge `ProjectSettings/QualitySettings.asset` come testo; `ConfigProfilo` dà
+durata 30 s, attesa 3 s, 20 gradi al secondo, RenderTexture 1280x720. La riga `[Misura]` della build Web porta i contatori coi
+massimi di 5 s (`dc= dcMax= triK= …`); nella build di rilascio GC, texture e mesh danno `nd`. `?missione=menu` e `-missione menu`
+(`MisuraRichiesta.Menu`) misurano il `MenuPrincipale`, senza telecamera da girare. La prova `-prova profilo -missione <id|menu>
+[-larghezza -altezza -qualita <nome>]` (`ProvaMissione.Profilo.cs` e `.Renderer.cs`) usa il livello del Web, «Mobile», mentre
+l'Editor da solo sta su «PC» con quattro cascate; in batchmode la telecamera non disegna e la prova rende in una RenderTexture
+(l'HUD nella sua), così draw call e triangoli sono veri; i tempi CPU e GPU vengono da FrameTimingManager (per questo `enableFrameTimingStats` resta acceso nel progetto: sul Web non ha effetto), poi da `gpuSyncMs` (stima), se
+no `nd`. Scrive il TSV in `-uscita` e a metà misura `<uscita>.renderer.tsv` (luci, pipeline e qualità, famiglie e renderer con
+triangoli e ombre); l'ESITO è `no` se draw call e triangoli sono a zero. `ResocontoRenderer` e `PesoPerCartella` sono puri; il
+secondo scrive `Build/peso-per-cartella.tsv` a fine build Web, e il menu "Ombre/Build/Peso per cartella dall'ultima build" lo rifà
+da `Library/LastBuild.buildreport`. `Strumenti/misura-web.sh` apre la build su localhost:8765 in Brave e salva la console; con
+`--finestra` riporta davanti la finestra con `hyprctl dispatch focuswindow` ogni 5 s (su Hyprland restava su un altro workspace a 1
+fps), e la misura non vale se intanto si usa il PC o un'altra sessione pilota Brave; `Strumenti/riassumi-misura.py` riduce i log a
+fps, heap, contatori e righe `[Misura] lento`/`gc`. `ControlloNavMesh` ferma i builder e con lui è stato corretto il Guasto:
+`PianoMissioneGuasto.AreaNavMesh` prende il riquadro dai punti (un riquadro fisso lasciava fuori Ferracane), `CamminoDeiTetti` e
+`RondaSuiTetti` mettono alla stessa quota l'uomo di ronda sui tetti; trappola: il piano invisibile da cui si cuoce la NavMesh va
+tolto dopo la cottura, se no resta un pavimento invisibile a 18 m (`ColliderInvisibili`).
+
 Altezze (prompt 6.1): `Dati/altezze-1506.tsv` ha altezza nel 1506 e di oggi, piani, fonte e certezza per luoghi, torri,
 campanili, porte e categorie di edificio (stessi nomi degli altri .tsv); `Docs/altezze-1506.md` spiega fonti, incertezze e la scala.
 `Editor/Altezze/MisuraScala` (`-executeMethod OmbreDiBologna.Editor.MisuraScala.DaRigaDiComando -uscita <file.tsv>`) misura nella

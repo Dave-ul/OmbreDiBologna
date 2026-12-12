@@ -46,13 +46,21 @@ namespace OmbreDiBologna
         /// <summary>Mezzo lato dei volumi che crollano.</summary>
         public const float LatoTratto = 8f;
 
+        /// <summary>Quanto l'area della NavMesh supera il lato del cortile.</summary>
+        public const float EstensioneNavMeshFuga = 60f;
+
+        /// <summary>Quanto l'area della NavMesh esce dai punti estremi dei cammini: nessun agente nasce sul bordo.</summary>
+        public const float MargineAreaNavMesh = 10f;
+        /// <summary>La larghezza del cammino dei tetti e l'area cotta lassù.</summary>
+        public const float LarghezzaCammino = 6f;
+        /// <summary>Quanto il cammino dei tetti entra nel palazzo rispetto alla facciata.</summary>
+        public const float ScostamentoCamminoDallaFacciata = 0.8f;
+
         /// <summary>Oltre il fondo del palazzo, sul tetto della casa dopo.</summary>
         public const float DistanzaNerinaDalPalazzo = 8f;
         public const float DistanzaPuntoFugaDaNerina = 2f;
         public const float MargineUscitaTetti = 2f;
 
-        /// <summary>Quanto l'area della NavMesh supera il lato del cortile.</summary>
-        public const float EstensioneNavMeshFuga = 60f;
         /// <summary>Ferracane esce dal fianco opposto a Lucio, oltre il palazzo.</summary>
         public const float DistanzaUscitaFerracane = 60f;
         public const float DistanzaMinimaUscitaFerracane = 40f;
@@ -87,14 +95,118 @@ namespace OmbreDiBologna
                 PuntoFuga = A3(palazzo.Centro - avanti *
                                    (palazzo.Profondita * 0.5f + DistanzaNerinaDalPalazzo - DistanzaPuntoFugaDaNerina),
                     altezzaTetti),
-                CentroNavMesh = A3(cortile),
-                DimensioneNavMesh = new Vector2(PianoMissioneFuga.LatoCortile + EstensioneNavMeshFuga,
-                    PianoMissioneFuga.LatoCortile + EstensioneNavMeshFuga),
             };
             piano.CamminoFerracane = CamminoFerracane(palazzo, cortile, destra);
             piano.Ferracane = piano.CamminoFerracane[^1].Posizione;
+            var area = AreaNavMesh(piano);
+            piano.CentroNavMesh = area.Centro;
+            piano.DimensioneNavMesh = area.Dimensione;
             return piano;
         }
+
+        /// <summary>
+        /// Il riquadro della NavMesh a terra: deve contenere ogni punto dove camminano Lucio, la serva, Ferracane e le
+        /// guardie, cioè anche la via d'uscita di Ferracane, che sta 60 m oltre il fianco del palazzo. Con il vecchio
+        /// quadrato fisso di 82 m attorno al cortile Ferracane nasceva 27 m fuori e l'agente non si creava.
+        /// </summary>
+        public static (Vector3 Centro, Vector2 Dimensione) AreaNavMesh(PostiMissioneGuasto piano)
+        {
+            if (piano == null) return (Vector3.zero, Vector2.zero);
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            void Segna(Vector3 punto)
+            {
+                var p = new Vector2(punto.x, punto.z);
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+            Segna(piano.PartenzaLucio);
+            Segna(piano.Folla);
+            Segna(piano.Marescotti);
+            Segna(piano.Cortile);
+            Segna(piano.Studio);
+            Segna(piano.Cappella);
+            Segna(piano.Serva);
+            foreach (var tappa in piano.CamminoFerracane) Segna(tappa.Posizione);
+            var centro = (min + max) * 0.5f;
+            var dimensione = new Vector2(Mathf.Max(max.x - min.x, EstensioneNavMeshFuga) + MargineAreaNavMesh * 2f,
+                Mathf.Max(max.y - min.y, EstensioneNavMeshFuga) + MargineAreaNavMesh * 2f);
+            return (new Vector3(centro.x, 0f, centro.y), dimensione);
+        }
+
+        /// <summary>
+        /// Il cammino dei tetti sul palazzo: centro alla quota dei piedi, larghezza, lunghezza e imbardata dell'asse.
+        /// È la scatola su cui si cammina lassù, e da cui si cota la NavMesh dei tetti.
+        /// </summary>
+        public readonly struct CamminoTetti
+        {
+            public CamminoTetti(Vector3 centro, float larghezza, float lunghezza, float rotazione)
+            {
+                Centro = centro;
+                Larghezza = larghezza;
+                Lunghezza = lunghezza;
+                Rotazione = rotazione;
+            }
+
+            public Vector3 Centro { get; }
+            public float Larghezza { get; }
+            public float Lunghezza { get; }
+            /// <summary>Imbardata dell'asse del cammino, in gradi: la lunghezza corre lungo la Z locale.</summary>
+            public float Rotazione { get; }
+
+            /// <summary>Vero se il punto, visto in pianta, sta dentro il rettangolo del cammino.</summary>
+            public bool Contiene(Vector3 punto)
+            {
+                var scarto = new Vector2(punto.x - Centro.x, punto.z - Centro.z);
+                var radiante = Rotazione * Mathf.Deg2Rad;
+                var seno = Mathf.Sin(radiante);
+                var coseno = Mathf.Cos(radiante);
+                // Assi locali del cammino: la larghezza lungo la destra, la lunghezza lungo lo Z ruotato dell'imbardata.
+                var locale = new Vector2(scarto.x * coseno - scarto.y * seno, scarto.x * seno + scarto.y * coseno);
+                return Mathf.Abs(locale.x) <= Larghezza * 0.5f && Mathf.Abs(locale.y) <= Lunghezza * 0.5f;
+            }
+        }
+
+        /// <summary>
+        /// Il cammino dei tetti che va dalla facciata all'uscita in fondo al palazzo: la facciata è dove sta la folla, meno
+        /// <see cref="DistanzaFollaDallaFacciata"/>, e il cammino entra nel palazzo di <see cref="ScostamentoCamminoDallaFacciata"/>.
+        /// </summary>
+        public static CamminoTetti CamminoDeiTetti(PostiMissioneGuasto piano, float altezzaPalazzo)
+        {
+            if (piano == null) throw new ArgumentNullException(nameof(piano));
+            // Folla e cortile stanno davanti alla facciata: la facciata è quattro metri indietro rispetto alla folla.
+            var versoCortile = piano.Cortile - piano.Folla;
+            versoCortile.y = 0f;
+            versoCortile = versoCortile.sqrMagnitude > 1e-4f ? versoCortile.normalized : Vector3.forward;
+            var facciata = piano.Folla - versoCortile * DistanzaFollaDallaFacciata;
+            var inizio = facciata + versoCortile * ScostamentoCamminoDallaFacciata;
+            var verso = new Vector2(piano.UscitaTetti.x - inizio.x, piano.UscitaTetti.z - inizio.z);
+            var lunghezza = Mathf.Max(verso.magnitude, LarghezzaCammino);
+            var centro = new Vector3((inizio.x + piano.UscitaTetti.x) * 0.5f, QuotaCamminoTetti(altezzaPalazzo),
+                (inizio.z + piano.UscitaTetti.z) * 0.5f);
+            var rotazione = Mathf.Atan2(verso.x, verso.y) * Mathf.Rad2Deg;
+            return new CamminoTetti(centro, LarghezzaCammino, lunghezza, rotazione);
+        }
+
+        /// <summary>
+        /// I due punti della ronda dell'uomo di Ferracane: stanno sull'asse del cammino dei tetti, alla quota dei piedi, così
+        /// la NavMesh cotta dal cammino li prende tutti e due.
+        /// </summary>
+        public static (Vector3 A, Vector3 B) RondaSuiTetti(PostiMissioneGuasto piano, float altezzaPalazzo)
+        {
+            var cammino = CamminoDeiTetti(piano, altezzaPalazzo);
+            var quota = QuotaCamminoTetti(altezzaPalazzo);
+            var direzione = Quaternion.Euler(0f, cammino.Rotazione, 0f) * Vector3.forward;
+            var meta = cammino.Lunghezza * 0.5f;
+            var a = cammino.Centro + direzione * (-meta * 0.2f);
+            var b = cammino.Centro + direzione * (meta * 0.1f);
+            a.y = quota;
+            b.y = quota;
+            return (a, b);
+        }
+
+        /// <summary>La quota dei piedi sul cammino dei tetti: cinque centimetri sopra il piano del tetto.</summary>
+        public static float QuotaCamminoTetti(float altezzaPalazzo) => altezzaPalazzo + 0.05f;
 
         /// <summary>
         /// Ferracane attraversa il palazzo e ne esce dal fianco opposto a Lucio: la sua uscita sta oltre il cortile e la

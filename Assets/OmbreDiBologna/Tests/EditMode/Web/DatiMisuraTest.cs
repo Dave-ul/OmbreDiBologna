@@ -67,6 +67,20 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Riga_ConIContatori_LiAggiungeInFondo()
+        {
+            var dati = new DatiMisura("Bologna1506", "il-bando", 12.5f, 59.4f, 31f, 32.2f, 140.5, 900.2, 512.0,
+                contatori: "dc=120 triK=250.0");
+            StringAssert.EndsWith("dc=120 triK=250.0", dati.Riga());
+        }
+
+        [Test]
+        public void Riga_SenzaContatori_NonAggiungeNiente()
+        {
+            StringAssert.DoesNotContain("dc=", Dati().Riga());
+        }
+
+        [Test]
         public void MissioneMancante_DiceNessuna()
         {
             var riga = new DatiMisura("MenuPrincipale", null, 2f, 60f, 60f, 16.7f, 100.0, 200.0, 0.0).Riga();

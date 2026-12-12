@@ -90,6 +90,13 @@ namespace OmbreDiBologna
                 // Misura delle prestazioni: si parte da soli dalla prima missione, senza conferma e senza toccare il
                 // salvataggio (nessuna nuova partita, nessun .vecchio: la misura non deve rovinare la partita vera).
                 MisuraPrestazioni.AvviaSeRichiesta();
+                // Con missione=menu la misura è del menu: si resta qui, che senza Lucio non c'è nemmeno la telecamera da girare.
+                if (MisuraRichiesta.Menu)
+                {
+                    Debug.Log($"{DatiMisura.Prefisso} menu: si misura il menu, nessuna missione avviata");
+                    AggiornaContinua();
+                    return;
+                }
                 AvvioMissione.Richiesta = MissioniDelGioco.IdIlBando;
                 Comincia();
                 return;

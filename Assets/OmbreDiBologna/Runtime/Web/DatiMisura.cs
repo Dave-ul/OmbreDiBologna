@@ -13,7 +13,8 @@ namespace OmbreDiBologna
         const float AvvioAssente = -1f;
 
         public DatiMisura(string scena, string missione, float secondiDaAvvio, float fpsMedio, float fpsMinimo,
-            float millisecondiPeggiore, double monoMb, double totaleMb, double heapMb, float avvio = AvvioAssente)
+            float millisecondiPeggiore, double monoMb, double totaleMb, double heapMb, float avvio = AvvioAssente,
+            string contatori = null)
         {
             Scena = scena;
             Missione = missione;
@@ -25,6 +26,7 @@ namespace OmbreDiBologna
             TotaleMb = totaleMb;
             HeapMb = heapMb;
             Avvio = avvio;
+            Contatori = contatori;
         }
 
         public string Scena { get; }
@@ -40,6 +42,9 @@ namespace OmbreDiBologna
         /// <summary>I secondi dall'avvio del gioco al caricamento della scena di gioco; negativo se non è questa la riga.</summary>
         public float Avvio { get; }
 
+        /// <summary>Rendering e memoria della finestra (<c>dc=… triK=…</c>), già formattati; null se non ci sono.</summary>
+        public string Contatori { get; }
+
         /// <summary>La riga da scrivere in console, con <c>avvio</c> solo nella prima dopo il caricamento del gioco.</summary>
         public string Riga()
         {
@@ -47,7 +52,8 @@ namespace OmbreDiBologna
                        + $" fpsMedio={Numero(FpsMedio)} fpsMinimo={Numero(FpsMinimo)}"
                        + $" msPeggiore={Numero(MillisecondiPeggiore)} monoMB={Numero(MonoMb)}"
                        + $" totMB={Numero(TotaleMb)} heapMB={Numero(HeapMb)}";
-            return Avvio >= 0f ? riga + $" avvio={Numero(Avvio)}" : riga;
+            if (Avvio >= 0f) riga += $" avvio={Numero(Avvio)}";
+            return string.IsNullOrWhiteSpace(Contatori) ? riga : riga + " " + Contatori;
         }
 
         static string Nome(string valore) => string.IsNullOrWhiteSpace(valore) ? Nessuna : valore;

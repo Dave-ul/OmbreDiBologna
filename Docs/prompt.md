@@ -876,7 +876,7 @@ Qui si misura e si fa posto; le ottimizzazioni del rendering, che dipendono dall
 I tetti sono quelli di Docs/contest-2027.md (sezione "Build Web"). Il prompt 8.1 va fatto con l'utente al PC: senza
 una finestra visibile il browser scende a 1 fps e i numeri non valgono.
 
-### 8.1 Profilo e bilancio
+### 8.1 Profilo e bilancio (fatto)
 ```
 Con l'utente al PC: misura nel browser (`Strumenti/misura-web.sh`, `?misura=1&missione=<id>`) il menu, le missioni 1-7
 e l'epilogo: fps medio e peggiore, heap, tempo di caricamento, errori in console. Poi profila in Play e in una
@@ -886,6 +886,23 @@ cartella. Aggiungi a MisuraPrestazioni draw call e triangoli se servono. Scrivi 
 delle dieci cause di costo più grandi con il guadagno stimato di ognuna, un bilancio di MB per la Fase 9 (texture,
 mesh, personaggi, animazioni) e un tetto per una GPU integrata, misurato a risoluzione ridotta.
 ```
+
+Fatto il 12 dicembre 2026 (manca solo la misura del Guasto nel browser). Strumenti: i contatori di rendering e memoria nella riga
+`[Misura]` (`ContatoriProfilo`, `LettoreContatori`), `?missione=menu` per misurare il menu, la prova `-prova profilo` in Play
+(RenderTexture, qualità del Web "Mobile", `-larghezza/-altezza/-qualita`, resoconto per famiglia di oggetti) e
+`Build/peso-per-cartella.tsv` dopo ogni build Web; `misura-web.sh` riporta davanti la finestra con `hyprctl`. Nel browser menu e
+missioni 1-4, 6, 7A, 7B ed epilogo fanno 60 fps medi con heap 591 MB e avvio in 3,3 s; il fotogramma peggiore della missione 3
+è 24,4 fps, sotto il tetto di 25 (folla ferma: 3,9 M triangoli visibili, 8,5 M con le ombre). Il menu pesa 166 MB di heap. Le
+misure hanno trovato due difetti, corretti: quattro "Failed to create agent" nel Guasto (NavMesh fissa che lasciava fuori
+Ferracane e l'uomo sui tetti; ora `ControlloNavMesh` ferma il builder) e 36 nell'epilogo con il conto alto (`Popolano` chiedeva
+un NavMeshAgent con `RequireComponent`, ora le figure ferme non ne hanno: la missione 3 scende da 4,8 a 3,9 ms per fotogramma).
+In `Docs/contest-2027.md` ("Profilo e bilancio") ci sono le tabelle del browser e di Play, il peso per cartella (mesh unite
+240,7 MB impacchettati su 265,6), le dieci cause di costo con il guadagno stimato, il bilancio di 20 MB per la Fase 9 e il tetto
+stimato per una GPU integrata (600 draw call, 1,5 M triangoli, 120 oggetti che fanno ombra a 960x540). 1835 test EditMode
+verdi, prove complete di tutte le missioni ed epilogo `ESITO ok`, ZIP 97.911.516 byte (97,9 MB). Limiti noti: il Guasto nel
+browser è da rifare con il PC libero (tre corse a 1 fps perché un'altra sessione usava Brave); il tempo GPU non si legge né in
+batchmode né nel browser; nella build di rilascio GC, texture e mesh danno `nd`; il tetto per la GPU integrata è una stima da
+verificare su un portatile vero (11.2).
 
 ### 8.2 Peso e caricamento
 ```

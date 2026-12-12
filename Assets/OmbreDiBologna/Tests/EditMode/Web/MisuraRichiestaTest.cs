@@ -35,5 +35,25 @@ namespace OmbreDiBologna.Tests
             Assert.IsFalse(MisuraRichiesta.Attiva(null, null));
             Assert.IsFalse(MisuraRichiesta.Attiva("", System.Array.Empty<string>()));
         }
+
+        [Test]
+        public void MissioneMenu_DallIndirizzo()
+        {
+            Assert.IsTrue(MisuraRichiesta.ChiedeMenu("http://localhost:8000/?misura=1&missione=menu", null));
+        }
+
+        [Test]
+        public void MissioneMenu_DallaRigaDiComando()
+        {
+            Assert.IsTrue(MisuraRichiesta.ChiedeMenu(null, new[] { "-misura", "-missione", "menu" }));
+            Assert.IsTrue(MisuraRichiesta.ChiedeMenu(null, new[] { "-missione:menu", "-misura" }));
+        }
+
+        [Test]
+        public void MissioneMenu_ConUnaMissioneVera_NonLoE()
+        {
+            Assert.IsFalse(MisuraRichiesta.ChiedeMenu(null, new[] { "-missione", "il-bando" }));
+            Assert.IsFalse(MisuraRichiesta.ChiedeMenu("http://localhost:8000/?misura=1", null));
+        }
     }
 }

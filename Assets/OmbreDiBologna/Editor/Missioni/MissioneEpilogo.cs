@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using static OmbreDiBologna.Editor.BlocchiPalestra;
 
 namespace OmbreDiBologna.Editor
@@ -57,12 +58,30 @@ namespace OmbreDiBologna.Editor
             var destino = CreaDestino(radiceMissione, posti, missione, configEpilogo);
             var conto = radiceMissione.gameObject.AddComponent<CompagniaEpilogo>();
             conto.Imposta(compagnia != null ? compagnia.gameObject : null, cavalli, configConto, attrezzi);
+            ControllaNessunAgente(radiceMissione);
 
             return $"epilogo: Nerina ({posti.Nerina.x:0.#}, {posti.Nerina.z:0.#}), Compagnia {posti.Compagnia.Length} figure, " +
                    $"fratelli alla {posti.NomePorta} ({posti.Fratelli.x:0.#}, {posti.Fratelli.z:0.#}), " +
                    $"destino alla porta ({posti.DestinoAllaPorta.x:0.#}, {posti.DestinoAllaPorta.z:0.#}) o sui tetti " +
                    $"({posti.DestinoSuiTetti.x:0.#}, {posti.DestinoSuiTetti.z:0.#}, {posti.DestinoSuiTetti.y:0.#} m), " +
                    $"{cavalli.Length} cavalli, lanterne {(missione.OraDelGiorno >= configEpilogo.OraSera ? "accese" : "spente")}";
+        }
+
+        /// <summary>
+        /// La scena non ha NavMesh: nessuna figura che si accende qui deve portare un <c>NavMeshAgent</c>, se no all'accensione
+        /// l'agente nativo non nasce e il log si riempie di "Failed to create agent" (le 36 figure della Compagnia). Il
+        /// controllo guarda anche gli oggetti spenti, che <see cref="CompagniaEpilogo"/> accende in partita.
+        /// </summary>
+        static void ControllaNessunAgente(Transform radiceMissione)
+        {
+            var agenti = radiceMissione.GetComponentsInChildren<NavMeshAgent>(true)
+                .Where(agente => agente != null)
+                .Select(agente => new AgenteDaControllare(agente.name, agente.transform.position, agente.height))
+                .ToArray();
+            var rimasti = ControlloNavMesh.AgentiSenzaNavMesh(agenti);
+            if (rimasti.Count > 0)
+                throw new InvalidOperationException("Epilogo senza NavMesh, ma restano degli agenti:\n" +
+                                                    string.Join("\n", rimasti));
         }
 
         static void CreaNerina(Transform genitore, PostiMissioneEpilogo posti, Missione missione,
@@ -82,7 +101,10 @@ namespace OmbreDiBologna.Editor
             LivelliFisici.ImpostaRicorsivo(go, livello);
         }
 
-        /// <summary>La Compagnia del Portico in una mesh sola: figure ferme che restano Popolano per la regola della folla.</summary>
+        /// <summary>
+        /// La Compagnia del Portico in una mesh sola: figure ferme, che restano Popolano per la regola della folla ma senza
+        /// NavMeshAgent, perché l'epilogo non ha NavMesh.
+        /// </summary>
         static Transform CreaCompagnia(Transform genitore, PostiMissioneEpilogo posti, ConfigFolla configFolla,
             CostruttorePopolano.Materiali materiali, int livello, ArchivioMeshUnite archivio)
         {

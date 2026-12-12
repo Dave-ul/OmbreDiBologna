@@ -24,6 +24,8 @@ namespace OmbreDiBologna.Editor
         const int IndiceSalva = 3;
         const int IndiceFuggi = 4;
         const float SpessoreAreaNavMesh = 1f;
+        const float DistanzaRicercaNavMesh = 5f;
+        const float LarghezzaCammino = PianoMissioneGuasto.LarghezzaCammino;
         const float RaggioAgente = 0.3f;
         const float AltezzaAgente = 1.7f;
         const float RaggioParlaNerina = 3f;
@@ -42,7 +44,6 @@ namespace OmbreDiBologna.Editor
         const float RaggioViaServa = 1f;
         const float SpessoreMuroAlto = 1.6f;
         const float LarghezzaMuroAlto = 9f;
-        const float LarghezzaCammino = 6f;
         const float SpessoreCammino = 0.3f;
         const float LatoTettoNerina = 12f;
         const float AltezzaRialzoMarescotti = 0.7f;
@@ -110,14 +111,14 @@ namespace OmbreDiBologna.Editor
             CreaLuoghi(radiceMissione, posti, missione);
             var ordine = CreaUominiDiFerracane(radiceMissione, posti, guardie, combattimento, attrezzi, lucio, ostacoli,
                 livelloGuardie, materiali, destra, avanti, altezzaPalazzo);
-            var vertici = CreaNavMesh(radiceMissione, posti);
+            var (vertici, agenti) = CreaNavMesh(radiceMissione, posti, altezzaPalazzo);
 
             return $"missione 5: folla ({posti.Folla.x:0.#}, {posti.Folla.z:0.#}), cortile ({posti.Cortile.x:0.#}, " +
                    $"{posti.Cortile.z:0.#}), cappella ({posti.Cappella.x:0.#}, {posti.Cappella.z:0.#}), uscita tetti " +
                    $"({posti.UscitaTetti.x:0.#}, {posti.UscitaTetti.y:0.#}, {posti.UscitaTetti.z:0.#}), Nerina " +
                    $"({posti.Nerina.x:0.#}, {posti.Nerina.y:0.#}, {posti.Nerina.z:0.#}), {NumeroFolla} figure di folla, " +
                    $"{NumeroDemolitori} demolitori, {ordine} uomini di Ferracane, cammino di Ferracane {cammino} tappe, " +
-                   $"NavMesh {vertici} vertici";
+                   $"NavMesh {vertici} vertici, {agenti} agenti dentro il reticolo";
         }
 
         static void CreaCortile(Transform genitore, PostiMissioneGuasto posti, ImprontaLuogo palazzo, MaterialiCitta materiali,
@@ -501,7 +502,7 @@ namespace OmbreDiBologna.Editor
                 if (i == 0)
                 {
                     // Il primo uomo di Ferracane sta sul cammino dei tetti: così l'inseguimento si vede anche lassù.
-                    var a = TettoCammino(posti, 0.2f, altezzaPalazzo, out var b);
+                    var (a, b) = PianoMissioneGuasto.RondaSuiTetti(posti, altezzaPalazzo);
                     tappe = new[] { Tappa(a, Imbardata(a, b)), Tappa(b, Imbardata(b, a)) };
                 }
                 else
@@ -517,29 +518,17 @@ namespace OmbreDiBologna.Editor
             return NumeroUominiFerracane;
         }
 
-        /// <summary>Un punto sul cammino dei tetti, a una frazione del percorso dalla facciata all'uscita.</summary>
-        static Vector3 TettoCammino(PostiMissioneGuasto posti, float frazione, float altezzaPalazzo, out Vector3 altro)
-        {
-            // Folla e cortile stanno davanti alla facciata: la facciata è quattro metri indietro rispetto alla folla.
-            var versoCortile = posti.Cortile - posti.Folla;
-            versoCortile.y = 0f;
-            versoCortile = versoCortile.sqrMagnitude > 1e-4f ? versoCortile.normalized : Vector3.forward;
-            var facciata = posti.Folla - versoCortile * PianoMissioneGuasto.DistanzaFollaDallaFacciata;
-            var da = new Vector3(facciata.x, altezzaPalazzo + 0.05f, facciata.z);
-            var a = Vector3.Lerp(da, posti.UscitaTetti, frazione);
-            a.y = altezzaPalazzo + 0.05f;
-            altro = Vector3.Lerp(da, posti.UscitaTetti, Mathf.Min(0.9f, frazione + 0.35f));
-            altro.y = altezzaPalazzo + 0.05f;
-            return a;
-        }
-
-        static int CreaNavMesh(Transform genitore, PostiMissioneGuasto posti)
+        static (int Vertici, int Agenti) CreaNavMesh(Transform genitore, PostiMissioneGuasto posti, float altezzaPalazzo)
         {
             var gruppo = Gruppo("NavMesh della missione", genitore);
-            var area = Gruppo("Area", gruppo);
-            area.position = new Vector3(posti.CentroNavMesh.x, -SpessoreAreaNavMesh * 0.5f, posti.CentroNavMesh.z);
-            area.gameObject.AddComponent<BoxCollider>().size = new Vector3(posti.DimensioneNavMesh.x, SpessoreAreaNavMesh,
-                posti.DimensioneNavMesh.y);
+            // Il piano a terra resta nella scena, a filo del selciato: è il suolo della fuga. Il cammino dei tetti invece
+            // serve solo a cotare: senza, l'uomo di Ferracane che ronda lassù nasce 18 m sopra la NavMesh a terra, ma se
+            // restasse in scena sarebbe un pavimento invisibile a 18 m, che blocca i salti e fa camminare Lucio nel vuoto.
+            AreaInvisibile(gruppo, "Area", posti.CentroNavMesh, posti.DimensioneNavMesh, 0f);
+            var tetti = PianoMissioneGuasto.CamminoDeiTetti(posti, altezzaPalazzo);
+            var areaTetti = AreaInvisibile(gruppo, "Cottura dei tetti", tetti.Centro,
+                new Vector2(tetti.Larghezza, tetti.Lunghezza), PianoMissioneGuasto.QuotaCamminoTetti(altezzaPalazzo));
+            areaTetti.localRotation = Quaternion.Euler(0f, tetti.Rotazione, 0f);
             var superficie = gruppo.gameObject.AddComponent<NavMeshSurface>();
             superficie.collectObjects = CollectObjects.Children;
             superficie.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -550,8 +539,60 @@ namespace OmbreDiBologna.Editor
             AssetDatabase.DeleteAsset(PercorsoNavMesh);
             AssetDatabase.CreateAsset(dati, PercorsoNavMesh);
             superficie.navMeshData = dati;
-            return NavMesh.CalculateTriangulation().vertices.Length;
+            // La NavMesh dei tetti è già nell'asset: la scatola da cui è stata cotta non deve restare in scena.
+            UnityEngine.Object.DestroyImmediate(areaTetti.gameObject);
+            ControllaColliderInvisibili(gruppo);
+            return (NavMesh.CalculateTriangulation().vertices.Length, ControllaAgenti(genitore));
         }
+
+        /// <summary>Un piano invisibile da cui la NavMesh è cotta: centro in pianta, misura e quota del fondo.</summary>
+        static Transform AreaInvisibile(Transform genitore, string nome, Vector3 centro, Vector2 dimensione, float fondo)
+        {
+            var area = Gruppo(nome, genitore);
+            area.position = new Vector3(centro.x, fondo - SpessoreAreaNavMesh * 0.5f, centro.z);
+            area.gameObject.AddComponent<BoxCollider>().size = new Vector3(dimensione.x, SpessoreAreaNavMesh, dimensione.y);
+            return area;
+        }
+
+        /// <summary>
+        /// Nessun agente della missione deve nascere lontano dal reticolo: nella build un agente fuori dà "Failed to create
+        /// agent because it is not close enough to the NavMesh" e resta fermo. Si ferma la costruzione, come per le ronde
+        /// troppo vicine della missione 1.
+        /// </summary>
+        static int ControllaAgenti(Transform genitore)
+        {
+            var agenti = genitore.GetComponentsInChildren<NavMeshAgent>(true)
+                .Where(agente => agente != null)
+                .Select(agente => new AgenteDaControllare(agente.name, agente.transform.position, agente.height))
+                .ToArray();
+            var fuori = ControlloNavMesh.FuoriNavMesh(agenti, DistanzaDallaNavMesh);
+            if (fuori.Count > 0)
+                throw new InvalidOperationException("Agenti della missione 5 fuori dalla NavMesh:\n" +
+                                                    string.Join("\n", fuori));
+            return agenti.Length;
+        }
+
+        /// <summary>
+        /// Nessun collider invisibile in quota nel gruppo della NavMesh: il piano a terra sta a filo del selciato, e sopra
+        /// un metro non deve restare niente senza renderer, se no è un pavimento che Lucio non vede ma tocca.
+        /// </summary>
+        static void ControllaColliderInvisibili(Transform gruppo)
+        {
+            var collider = gruppo.GetComponentsInChildren<Collider>(true)
+                .Where(c => c != null && c.GetComponent<Renderer>() == null)
+                .Select(c => new ColliderDaControllare(c.name, c.transform.position))
+                .ToArray();
+            var nascosti = ControlloNavMesh.ColliderInvisibili(collider);
+            if (nascosti.Count > 0)
+                throw new InvalidOperationException("Collider invisibili in quota nel gruppo della NavMesh:\n" +
+                                                    string.Join("\n", nascosti));
+        }
+
+        /// <summary>Quanto dista il punto più vicino della NavMesh, o infinito se non ce n'è uno vicino.</summary>
+        static float DistanzaDallaNavMesh(Vector3 punto) =>
+            NavMesh.SamplePosition(punto, out var puntoVicino, DistanzaRicercaNavMesh, NavMesh.AllAreas)
+                ? puntoVicino.distance
+                : float.PositiveInfinity;
 
         static RegistaDialoghi CreaRegista(Transform genitore, ControlloreLucio lucio, HudLucio hud)
         {

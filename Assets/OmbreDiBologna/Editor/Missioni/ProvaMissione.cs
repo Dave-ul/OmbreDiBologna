@@ -110,6 +110,8 @@ namespace OmbreDiBologna.Editor
         const string IdMissione = "il-bando";
         const string SottotitoliSpenti = "dialogo-sottotitoli-spenti";
         const string PrimaOra = "prima-ora";
+        /// <summary>La prova profilo dell'8.1: la logica sta in ProvaMissione.Profilo.cs.</summary>
+        const string Profilo = ProfiloCaso;
         /// <summary>Secondi tra una battuta saltata con E e la successiva: il testo resta leggibile e la prova non si ferma.</summary>
         const float PassoTraBattute = 0.6f;
         /// <summary>Secondi da aspettare prima di fotografare una battuta o le scelte: l'HUD si disegna a fine fotogramma.</summary>
@@ -365,6 +367,12 @@ namespace OmbreDiBologna.Editor
                 Durata = 160f, FotoHud = true,
                 Descrizione = "foto dell'epilogo: partenza con le insegne, vasche con Nerina e la Compagnia, scelta, porta con i cavalli, testo finale e titoli",
             },
+            [Profilo] = new Prova
+            {
+                // Solo il tempo massimo di sicurezza: la durata vera è in ConfigProfilo (30 s più il caricamento).
+                Durata = 90f,
+                Descrizione = "profilo dell'8.1: 30 s di fotogrammi con fps, tempi CPU e GPU e contatori di rendering e memoria",
+            },
         };
 
         sealed class Sessione
@@ -532,6 +540,12 @@ namespace OmbreDiBologna.Editor
                 if (!Programmi.TryGetValue(prova, out var programma))
                     throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
                 scadenzaProva = DateTime.UtcNow.AddSeconds(programma.Durata + OltreLaDurata);
+                // La prova profilo ha la sua scena (il menu o Bologna 1506) e non guida Lucio: se ne occupa da sé.
+                if (prova == Profilo)
+                {
+                    AvviaProfilo(argomenti, uscita);
+                    return;
+                }
                 SessionState.SetString(ChiaveScadenza, scadenzaProva.Ticks.ToString(CultureInfo.InvariantCulture));
                 if (EUnaFuga(prova) && Valore(argomenti, AvvioMissione.ArgomentoMissione) != IdFuga)
                     throw new ArgumentException($"{prova} vuole {AvvioMissione.ArgomentoMissione} {IdFuga}");
@@ -634,6 +648,11 @@ namespace OmbreDiBologna.Editor
             if (!EditorApplication.isPlaying)
             {
                 RiavviaSeServe(prova);
+                return;
+            }
+            if (prova == Profilo)
+            {
+                AggiornaProfilo();
                 return;
             }
             var lucio = Object.FindAnyObjectByType<ControlloreLucio>();

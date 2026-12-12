@@ -119,7 +119,10 @@ namespace OmbreDiBologna.Editor
             return popolani;
         }
 
-        /// <summary>Una figura ferma che non si muove: niente collider, così Lucio le passa in mezzo.</summary>
+        /// <summary>
+        /// Una figura ferma che non si muove: niente collider (Lucio le passa in mezzo) e niente NavMeshAgent, che senza
+        /// NavMesh non nascerebbe (vedi <c>Popolano</c>).
+        /// </summary>
         public static void Spettatore(Transform genitore, Vector3 piedi, float imbardata, in CostruttorePopolano.Aspetto aspetto,
             ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
         {

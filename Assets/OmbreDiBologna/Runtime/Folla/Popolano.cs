@@ -8,8 +8,11 @@ namespace OmbreDiBologna
     /// Popolano della folla: un NavMeshAgent che il suo <see cref="GruppoFolla"/> manda al posto nel crocchio, con l'andatura semplice
     /// di <see cref="Andatura"/> su braccia, gambe e corpo. Camminando guarda dove va, fermo si gira dove guarda il gruppo. Le monete
     /// gettate lo staccano dal gruppo per un po' (Popolano.Monete.cs).
+    /// <para>L'agente è facoltativo: le figure ferme (le folle delle missioni, che restano <see cref="Popolano"/> perché
+    /// <see cref="RegoleOccultamento"/> conta quei componenti) non ne hanno, e chi non ce l'ha sta fermo. Non lo richiede
+    /// <c>RequireComponent</c> perché in una scena senza NavMesh l'agente nativo non nasce ("Failed to create agent") e
+    /// l'epilogo, per scelta, non ha NavMesh.</para>
     /// </summary>
-    [RequireComponent(typeof(NavMeshAgent))]
     public sealed partial class Popolano : MonoBehaviour
     {
         /// <summary>Sotto questa velocità (m/s) non si gira nel senso del moto ma verso dove guarda il gruppo.</summary>

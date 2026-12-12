@@ -15,8 +15,16 @@ OPZ=(--user-data-dir="$PROF" --disable-session-crashed-bubble --hide-crash-resto
 if [ "$MODO" != "--finestra" ]; then OPZ+=(--headless=new --use-angle=vulkan --enable-features=Vulkan); fi
 "$BIN" "${OPZ[@]}" "http://localhost:8765/$QUERY" 2> "$LOG" &
 PID=$!
-sleep "$SECONDI"
-kill "$PID" 2>/dev/null; sleep 2; kill -9 "$PID" 2>/dev/null
+# Su Hyprland la finestra nuova può restare senza fuoco e il browser la tiene a 1 fps: la si riporta davanti ogni 5 s.
+for ((t = 0; t < SECONDI; t += 5)); do
+  if [ "$MODO" = "--finestra" ] && command -v hyprctl >/dev/null; then
+    hyprctl dispatch focuswindow "title:Unity Web Player" >/dev/null 2>&1
+  fi
+  sleep 5
+done
+# brave-origin è uno script che lancia il browser vero: chiudere solo $PID lascia la finestra aperta, quindi si chiude per profilo.
+kill "$PID" 2>/dev/null; pkill -f -- "--user-data-dir=$PROF" 2>/dev/null; sleep 2
+kill -9 "$PID" 2>/dev/null; pkill -9 -f -- "--user-data-dir=$PROF" 2>/dev/null
 grep -oE 'CONSOLE:[0-9]+\] "[^"]*' "$LOG" | sed 's/^CONSOLE:[0-9]*\] "//' > "$LOG.console"
 grep -c . "$LOG.console"
 [ -z "${PROFILO:-}" ] && rm -rf "$PROF"
