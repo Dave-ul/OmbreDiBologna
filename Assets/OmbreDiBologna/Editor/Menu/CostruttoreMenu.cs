@@ -52,6 +52,7 @@ namespace OmbreDiBologna.Editor
             var menu = documento.gameObject.AddComponent<MenuPrincipale>();
             menu.Imposta(dati, AssetGenerati.Configurazione<ConfigAttrezzi>("ConfigAttrezzi"), opzioni);
             menu.ImpostaComandi(CostruttoreSchermate.CreaPannelloComandi());
+            CostruttoreSchermate.CreaCaricamento();
             CostruttoreAudio.PerMenu(new GameObject("Audio").transform);
 
             if (!EditorSceneManager.SaveScene(scena, PercorsoScena))

@@ -121,6 +121,7 @@ namespace OmbreDiBologna.Editor
             CostruttoreTitoli.Costruisci(radiceComune, creditiTitoli);
             var resocontoMappa = CostruttoreMappa.Costruisci(lucio);
             CostruttoreSchermate.Costruisci(lucio, true);
+            CostruttoreSchermate.CreaCaricamento();
             var petronio = luoghi.Luoghi.FirstOrDefault(l => l.Dati.Nome == "San Petronio");
             CostruttoreAudio.PerLucio(radiceComune, lucio.gameObject,
                 petronio != null

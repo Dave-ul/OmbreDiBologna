@@ -529,10 +529,11 @@ prova la regola con un'osservazione simulata da 250 m e solo dopo quella vera. P
 OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova taccuino|taccuino-pianta -cartella-dati <temp> -foto <cartella> -uscita
 <file>` (pausa e taccuino, mappa e rombi) e la riga "Oggi puoi vedere ..." controllata da `missione-bando`
 (`Editor/Missioni/ProvaMissione.Taccuino.cs`).
+Prove 8.2: `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova caricamento -cartella-dati <temp> [-foto <cartella>] -uscita <file>` (velo di caricamento dal menu a Bologna 1506, foto con il velo e a scena pronta).
 
 Build Web (prompt 5.6): `Editor/Build/BuildGioco` ha il menu "Ombre/Build/Web" e "Ombre/Build/Linux" e i metodi per il batchmode
-(`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Gzip con Decompression Fallback (`Decompression Fallback` perché itch.io non
-manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice
+(`CostruisciWeb`, `CostruisciLinux`); la Web comprime in Brotli con Decompression Fallback (dall'8.2; `Decompression Fallback` perché
+itch.io non manda gli header), esce in `Build/Web` e lascia in `Build/OmbreDiBologna-Web.zip` lo ZIP con `index.html` alla radice
 (`ImpostazioniBuild`). Il modulo Web dell'Editor si installa con `unity install-modules --editor-version 6000.3.29f1 -m webgl`. In
 `Runtime/Web`: `Piattaforma` (sul Web il pulsante Esci sparisce, `Application.Quit` non fa nulla), `ParametriUrl`/`RichiestaUrl`
 (`?missione=<id>` letto una volta sola al caricamento), `MisuraRichiesta`/`MisuraPrestazioni` (con `?misura=1`, o `-misura`, righe
@@ -543,6 +544,23 @@ il tasto: `RegoleCursore.ApriPausa` apre la pausa se il blocco cade da solo, e u
 nasceva prima che la `NavMeshSurface` dell'allestimento registrasse i dati ("Failed to create agent", guardie ferme): i builder
 salvano gli agenti spenti e `AgenteNavMesh.Riaggancia` li accende nello `Start` (`Prepara` nell'`Awake` è la rete di sicurezza). I
 numeri della misura, i tetti per le prossime missioni e i problemi aperti stanno in `Docs/contest-2027.md` (sezione "Build Web").
+
+Peso e caricamento (prompt 8.2): `BuildGioco.ApplicaImpostazioniWeb` imposta prima di ogni build Web, dalle costanti di
+`ImpostazioniBuild`, Brotli col fallback, cache dei dati, stripping gestito High, IL2CPP `OptimizeSize`, eccezioni lanciate a mano e
+stripping del motore, più la pagina `PROJECT:OmbreDiBologna` (`Assets/WebGLTemplates/OmbreDiBologna`: carta, barra e "Scarico la
+città… / Preparo la città…"; `misura-web.sh` cerca la finestra col titolo "Ombre di Bologna"). Con lo stripping High il gioco vive di
+`Assets/OmbreDiBologna/link.xml`, che preserva gli assembly OmbreDiBologna, Newtonsoft.Json e Unity.InputSystem: i DTO di salvataggio,
+opzioni, dialoghi, conto e taccuino si riempiono per riflessione e le prove in Editor non vedono lo stripping (si vede solo nella
+console del browser). Tolti visualscripting, timeline, collab-proxy e multiplayer.center. Le mesh unite solo visive si salvano non
+leggibili (`ArchivioMeshUnite.Salva(..., leggibile)`, `UploadMeshData(true)`, `m_IsReadable: 0`); restano leggibili le `_Collisioni` e
+il suolo, che è anche MeshCollider. `PiantaBologna` è DXT5 a 2048 senza copia per la CPU. Abbassare la qualità Vorbis o passare la
+musica a mono non cambia il peso nel Web (provato e tolto). In gioco i cambi di scena passano da `SchermataCaricamento.Carica` (velo
+`Caricamento.uxml`, barra da `AvanzamentoCaricamento`, `LoadSceneAsync`; l'oggetto "Caricamento" sta in MenuPrincipale e Bologna 1506
+e si porta dietro con `DontDestroyOnLoad`); senza l'oggetto, nelle scene di prova, carica in modo sincrono. `Strumenti/servi-build.py
+[--mbit 20]` serve `Build/Web` su localhost:8765 con la banda limitata e scrive byte e secondi di ogni file.
+Trappola delle misure: con un profilo nuovo Brave Origin apre la sua schermata di benvenuto e non carica l'indirizzo (anche in
+headless): prima di aprirlo scrivi `{"brave":{"origin":{"free_tier_accepted":true}}}` nel `Local State` del profilo e passalo con
+`PROFILO=<cartella>` a `misura-web.sh`; un profilo nuovo per ogni misura, se no la cache di Unity salta lo scaricamento.
 
 Profilo e bilancio (prompt 8.1): logica in `Runtime/Web`. `ContatoriProfilo` dà i tredici contatori (draw call, SetPass, batch,
 triangoli in migliaia, vertici, ombre, GC in kB, memoria totale e riservata, texture, mesh, audio, animazioni); `LettoreContatori`

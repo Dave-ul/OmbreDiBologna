@@ -1,0 +1,52 @@
+/* Caricamento: un foglio di carta a tutto schermo con la barra dell'inchiostro. */
+
+.velo {
+    /* Nascosto finché SchermataCaricamento non lo mostra: se il documento non è pronto nell'Awake, il velo non copre il menu. */
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #e8dcc0;
+    align-items: center;
+    justify-content: center;
+    -unity-font-definition: url("../Font/NotoSerif-Regular.ttf");
+    color: #2b2118;
+}
+
+.foglio {
+    width: 380px;
+    align-items: stretch;
+}
+
+.titolo {
+    font-size: 30px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../Font/NotoSerif-Bold.ttf");
+    margin-bottom: 16px;
+}
+
+.barra-fondo {
+    height: 8px;
+    border-width: 1px;
+    border-color: #2b2118;
+    background-color: rgba(43, 33, 24, 0.08);
+}
+
+.barra-piena {
+    height: 6px;
+    width: 0;
+    background-color: #2b2118;
+}
+
+.testo {
+    margin-top: 10px;
+    font-size: 15px;
+    color: #5b4a38;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("../Font/NotoSerif-Italic.ttf");
+}
+
+/* fine del foglio */

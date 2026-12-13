@@ -1,0 +1,21 @@
+<!--
+  Regole del linker per lo stripping gestito alto (prompt 8.2): ImpostazioniBuild.StrippingWeb = High.
+
+  Con High il linker toglie anche i tipi che il codice non tocca mai direttamente. Il gioco però li usa per
+  riflessione, e senza queste righe sparirebbero dalla build:
+
+  - OmbreDiBologna: i DTO (DatiSalvataggio, FileOpzioni, letture dei dialoghi, del conto di Nerina, del taccuino)
+    si riempiono per nome di campo; i MonoBehaviour si creano dalla scena e dai prefab; gli ScriptableObject delle
+    configurazioni si caricano per tipo. Tutto l'assembly resta.
+  - Newtonsoft.Json: deserializza per riflessione su tipi e proprietà; senza l'assembly intera i salvataggi non si
+    leggono più (il file c'è ma il tipo è stato tolto).
+  - Unity.InputSystem: i comandi del giocatore (ElencoComandi) leggono azioni e binding per nome dalla mappa vera.
+
+  Ogni riga in più costa qualche kB di wasm: si aggiunge qualcosa solo se un dialogo o un salvataggio si rompe
+  nella build Web con la propria classe mancante.
+-->
+<linker>
+  <assembly fullname="OmbreDiBologna" preserve="all" />
+  <assembly fullname="Newtonsoft.Json" preserve="all" />
+  <assembly fullname="Unity.InputSystem" preserve="all" />
+</linker>

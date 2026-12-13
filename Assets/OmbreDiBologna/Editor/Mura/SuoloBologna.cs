@@ -62,7 +62,8 @@ namespace OmbreDiBologna.Editor
                     Quadrato(unione, sottoMesh, r);
                     rettangoli++;
                 }
-            return new Esito(archivio.Salva(unione, nome), rettangoli, raster.Conta(RasterSuolo.Scavo));
+            // Il suolo si vede e fa da MeshCollider: la mesh deve restare leggibile alla CPU.
+            return new Esito(archivio.Salva(unione, nome, leggibile: true), rettangoli, raster.Conta(RasterSuolo.Scavo));
         }
 
         static void Quadrato(UnioneMesh unione, int sottoMesh, RettangoloSuolo r)

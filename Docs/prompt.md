@@ -904,7 +904,7 @@ browser è da rifare con il PC libero (tre corse a 1 fps perché un'altra sessio
 batchmode né nel browser; nella build di rilascio GC, texture e mesh danno `nd`; il tetto per la GPU integrata è una stima da
 verificare su un portatile vero (11.2).
 
-### 8.2 Peso e caricamento
+### 8.2 Peso e caricamento (fatto)
 ```
 Libera almeno 20 MB dello ZIP per la grafica della Fase 9, con i numeri dell'8.1. Prima voce da valutare: generare
 le mesh della città nel browser dai dati invece di scaricarle (oggi le mesh unite sono quasi 400 MB su disco): misura
@@ -914,6 +914,17 @@ URP in console), managed stripping e IL2CPP ottimizzato per la dimensione, scene
 schermata di caricamento con avanzamento. Misura il caricamento con la rete del browser limitata a <20> Mbit/s.
 Tutte le prove complete delle missioni restano `ESITO ok`; il nuovo ZIP e il margine vanno in Docs/contest-2027.md.
 ```
+
+Fatto il 13 dicembre 2026. ZIP da 97,9 a **54,7 MB** (margine 45,3 MB), heap nel browser da 591 a 413,5 MB. Generare la città nel
+browser è stato scartato coi numeri: il builder impiega 77-80 s nell'Editor nativo, il codice è di Editor e Brotli da solo libera più
+di quanto farebbe la generazione (dati in `Docs/contest-2027.md`, "Peso e caricamento"). Fatti: Brotli col Decompression Fallback,
+stripping High con `link.xml`, IL2CPP `OptimizeSize`, quattro pacchetti inutili tolti, mesh unite visive non leggibili, pianta DXT5,
+pagina Web nostra con la barra, `SchermataCaricamento` per i cambi di scena e `Strumenti/servi-build.py` per servire la build con la
+banda limitata. A 20 Mbit/s il menu è pronto in 27,4 s (file in 22,7 s). 1853 test EditMode verdi; prove complete di tutte le missioni,
+epilogo, passaggi, capitoli e la nuova `caricamento` `ESITO ok` (foto guardate). Limiti noti: Vorbis più basso e mono non cambiano il
+peso nel Web (tolti); scene a richiesta non fatte (servirebbero Addressables); fps del browser misurati con l'utente al PC e la
+finestra in un riquadro, quindi indicativi (peggiore missione 3 a 26,3 fps); il velo in gioco salta da 0 a 90 % perché
+`LoadSceneAsync` resta al 90 % fino all'attivazione, che è la parte lunga.
 
 ---
 

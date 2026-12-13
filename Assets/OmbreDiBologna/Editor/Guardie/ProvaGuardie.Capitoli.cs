@@ -60,6 +60,8 @@ namespace OmbreDiBologna.Editor
                     var comandiOk = comandiMenuAperto && comandiPausaAperto && comandiRigheOk && comandiDentro &&
                                     comandiFoglioNascosto && comandiIndietroPausa && comandiIndietroGioco;
                     return $"ESITO {(comandiOk ? "ok" : "no")}: {comandiDettaglio}";
+                case CasoCaricamento:
+                    return EsitoCaricamento();
                 default:
                     return EsitoTaccuino(prova.Caso);
             }

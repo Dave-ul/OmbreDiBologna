@@ -195,7 +195,7 @@ namespace OmbreDiBologna
             esito.text = salvataggio.Salva() ? "Salvato" : $"Non salvato: {salvataggio.UltimoEsito}";
         }
 
-        static void TornaAlMenu() => SceneManager.LoadScene(ScenaMenu);
+        static void TornaAlMenu() => SchermataCaricamento.Carica(ScenaMenu);
 
         static void Esci()
         {

@@ -141,7 +141,7 @@ namespace OmbreDiBologna
             if (!inCorso) return;
             inCorso = false;
             Time.timeScale = 1f;
-            SceneManager.LoadScene(scenaMenu);
+            SchermataCaricamento.Carica(scenaMenu);
         }
 
         bool Prepara()

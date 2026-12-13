@@ -1,0 +1,79 @@
+/* La pagina del gioco: un foglio di carta con il titolo e una barra sottile d'inchiostro. */
+
+body {
+  padding: 0;
+  margin: 0;
+  background: #e8dcc0;
+  color: #2b2118;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+}
+
+#unity-container { position: absolute }
+#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
+#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
+/* Carta anche sotto la tela: il colore di sfondo del player è scuro e la barra di caricamento le sta sopra. */
+#unity-canvas { background: #e8dcc0 }
+.unity-mobile #unity-canvas { width: 100%; height: 100% }
+
+#unity-loading-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 320px;
+  transform: translate(-50%, -50%);
+  display: none;
+  text-align: center;
+}
+
+#caricamento-titolo {
+  font-size: 26px;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+#unity-progress-bar-empty {
+  width: 100%;
+  height: 7px;
+  border: 1px solid #2b2118;
+  background: rgba(43, 33, 24, 0.08);
+}
+
+#unity-progress-bar-full {
+  width: 0%;
+  height: 100%;
+  background: #2b2118;
+  transition: width 0.2s linear;
+}
+
+#caricamento-testo {
+  margin-top: 10px;
+  font-size: 14px;
+  font-style: italic;
+  color: #5b4a38;
+}
+
+#unity-footer { position: relative }
+.unity-mobile #unity-footer { display: none }
+#unity-build-title {
+  float: right;
+  margin-right: 10px;
+  line-height: 38px;
+  font-size: 16px;
+  color: #2b2118;
+}
+#unity-fullscreen-button {
+  cursor: pointer;
+  float: right;
+  width: 38px;
+  height: 38px;
+  background: url('fullscreen-button.png') no-repeat center;
+}
+#unity-warning {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  transform: translate(-50%);
+  background: #e8dcc0;
+  padding: 10px;
+  display: none;
+}

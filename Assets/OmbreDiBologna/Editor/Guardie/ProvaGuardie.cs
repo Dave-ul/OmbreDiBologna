@@ -271,6 +271,7 @@ namespace OmbreDiBologna.Editor
             AggiungiProgrammiSchermate();
             AggiungiProgrammiCapitoli();
             AggiungiProgrammiTaccuino();
+            AggiungiProgrammiCaricamento();
             if (SessionState.GetBool(ChiaveFine, false))
             {
                 EditorApplication.delayCall += () => EditorApplication.Exit(0);
@@ -288,6 +289,9 @@ namespace OmbreDiBologna.Editor
                 var prova = Valore(argomenti, "-prova") ?? throw new ArgumentException("manca -prova <nome>");
                 var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
                 if (!Programmi.ContainsKey(prova)) throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
+                // La prova del caricamento scrive salvataggio e opzioni: senza la sua cartella userebbe la partita vera.
+                if (prova == CasoCaricamento && Valore(argomenti, PercorsiDati.ArgomentoCartella) == null)
+                    throw new ArgumentException($"{prova} vuole {PercorsiDati.ArgomentoCartella} <cartella temporanea>");
                 var daAprire = Programmi[prova].Scena ?? Valore(argomenti, "-scena") ?? CostruttorePiazzaGuardie.PercorsoScena;
                 EditorSceneManager.OpenScene(daAprire, OpenSceneMode.Single);
                 var lucio = Object.FindAnyObjectByType<ControlloreLucio>();

@@ -19,16 +19,24 @@ namespace OmbreDiBologna.Editor
 
         public ArchivioMeshUnite() => AssetGenerati.AssicuraCartella(Cartella);
 
-        public Mesh Salva(UnioneMesh unione, string nome)
+        public Mesh Salva(UnioneMesh unione, string nome) => Salva(unione, nome, false);
+
+        /// <summary>
+        /// Salva la mesh unita. Le mesh solo visive (<c>leggibile = false</c>: "Aspetto", le folle ferme, le piazze) si
+        /// salvano senza la copia dei vertici per la CPU, che in Play mode sarebbe memoria sprecata; le mesh dei
+        /// MeshCollider e il suolo, visibile e collider insieme, vogliono <c>leggibile = true</c>.
+        /// </summary>
+        public Mesh Salva(UnioneMesh unione, string nome, bool leggibile)
         {
             var percorso = $"{Cartella}/{nome}.asset";
             if (!scritte.Add(percorso)) throw new InvalidOperationException($"Mesh unita {nome} già scritta in questa costruzione.");
-            return AssetGenerati.Salva(Converti(unione, nome), percorso);
+            return AssetGenerati.Salva(Converti(unione, nome, leggibile), percorso);
         }
 
         /// <summary>
         /// Le mesh dei collider di un isolato in un asset solo: la prima è l'asset principale, le altre sue sotto-asset.
-        /// L'asset vecchio si cancella prima: i collider della scena puntano alle mesh nuove.
+        /// Restano leggibili: la fisica ne ha bisogno. L'asset vecchio si cancella prima: i collider della scena
+        /// puntano alle mesh nuove.
         /// </summary>
         public void SalvaCollisioni(IReadOnlyList<Mesh> mesh, string nome)
         {
@@ -57,9 +65,10 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>
         /// Vertici compatti e senza tangenti (i materiali della città non hanno mappe normali): un asset in testo pesa
-        /// il doppio dei suoi byte, e così ogni vertice ne occupa 20 invece di 44.
+        /// il doppio dei suoi byte, e così ogni vertice ne occupa 20 invece di 44. Se la mesh non serve alla CPU si
+        /// carica sulla scheda e si butta la copia (m_IsReadable 0 nell'asset).
         /// </summary>
-        static Mesh Converti(UnioneMesh unione, string nome)
+        static Mesh Converti(UnioneMesh unione, string nome, bool leggibile)
         {
             var mesh = new Mesh
             {
@@ -73,6 +82,7 @@ namespace OmbreDiBologna.Editor
             mesh.subMeshCount = unione.SottoMesh;
             for (var i = 0; i < unione.SottoMesh; i++) mesh.SetTriangles(unione.Triangoli(i).ToList(), i);
             mesh.RecalculateBounds();
+            if (!leggibile) mesh.UploadMeshData(true);
             return mesh;
         }
     }

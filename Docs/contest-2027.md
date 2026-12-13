@@ -381,3 +381,79 @@ fotogramma, a 960x540 e con la qualità del Web: al massimo **600 draw call**, *
 oggetti che fanno ombra**. Oggi stanno sotto le missioni 1, 2, 4, 6, 7A e l'epilogo come media (non i picchi, fino a 1250 draw
 call); lo superano la 3 (8,5 M triangoli), la 5 (3,2 M) e di poco la 7B (1,7 M). Le cause 3, 4, 5 e 7 lo fanno rispettare;
 la qualità adattiva del 10.3 può spegnere le ombre sotto i 30 fps.
+
+## Peso e caricamento (prompt 8.2, 13 dicembre 2026)
+
+Obiettivo: liberare almeno 20 MB dello ZIP per la Fase 9. Risultato: **ZIP da 97.911.516 a 54.673.696 byte (da 97,9 a 54,7 MB)**,
+43,2 MB liberati; margine sotto il tetto di 100 MB da 2,1 a **45,3 MB**.
+
+| file | 8.1 (Gzip) | 8.2 |
+|---|---|---|
+| `Web.data.unityweb` | 82,9 MB | 46,3 MB |
+| `Web.wasm.unityweb` | 15,9 MB | 8,4 MB |
+| framework e loader | 0,14 MB | 0,20 MB |
+| ZIP | 97,9 MB | **54,7 MB** |
+
+### Generare la città nel browser: no
+
+La prima voce da valutare era generare le mesh della città nel browser dai dati, invece di scaricarle. I numeri:
+
+- i dati di partenza sono piccoli: `pianta-osm.geojson` pesa 641 KB (76 KB con Brotli), più i `.tsv`;
+- le mesh unite sono 302 visive con 8,3 milioni di vertici (più quelle dei collider), 490 MB su disco e 240,7 MB impacchettati, cioè
+  quasi tutto `Web.data` (circa il 94 % dei byte prima della compressione);
+- il builder impiega 77-80 s a costruirle nell'Editor nativo su un Ryzen 5 5600, e quella è la strada più veloce che c'è: nel browser
+  il codice gira in WebAssembly su un solo thread, quindi l'attesa a ogni avvio sarebbe di minuti, peggio su un portatile;
+- la generazione usa codice di Editor (case, unione, appigli e collider passano per GameObject e `UnityEditor`): portarla nel gioco
+  vuol dire riscrivere `Editor/Citta`, `Editor/Bologna`, `Editor/Mura` e `Editor/Luoghi` senza API di Editor, e intanto l'heap
+  terrebbe insieme i dati intermedi e le mesh finite (il tetto è 700 MB).
+
+Il guadagno massimo sarebbe la parte delle mesh nello ZIP (circa 40 MB), ma Brotli ne libera 43 senza toccare il gioco. Scelta: le
+mesh restano costruite dal builder e scaricate.
+
+### Cosa è cambiato e quanto vale
+
+| voce | effetto misurato |
+|---|---|
+| Brotli invece di Gzip (con Decompression Fallback, perché itch.io non manda gli header) | sui file dell'8.1 `data` da 82,9 a 45,4 MB e `wasm` da 15,9 a 11,0 MB: quasi tutto il guadagno. Brotli tiene una finestra più lunga e trova le ripetizioni delle mesh unite |
+| Stripping gestito High con `link.xml` (OmbreDiBologna, Newtonsoft.Json, Unity.InputSystem), IL2CPP `OptimizeSize`, stripping del motore | `wasm` da 11,0 a 8,4 MB |
+| Tolti `com.unity.visualscripting`, `timeline`, `collab-proxy`, `multiplayer.center` (nessun riferimento nel codice) | meno di 0,1 MB nello ZIP, compilazione più corta |
+| `PiantaBologna` DXT5 a 2048 senza copia per la CPU | `Generati/Interfaccia` da 8,0 a 3,1 MB impacchettati |
+| Mesh unite visive non leggibili (`m_IsReadable: 0`; restano leggibili le `_Collisioni` e il suolo, che fa da MeshCollider) | heap nel browser da 591,4 a **413,5 MB**, memoria di Unity da 442 a 196 MB |
+| Qualità Vorbis più bassa e musica mono | nessun effetto sul Web (3.459.218 contro 3.458.129 byte impacchettati): tolto, la musica resta stereo |
+| Shader | lo stripping di URP (debug, varianti inutilizzate, post-processing) era già acceso; i tre shader nascosti non supportati restano, sono di URP |
+| Scene caricate solo quando servono | non fatto: nel Web `Web.data` si scarica tutto all'avvio, e caricare i quartieri a parte vorrebbe Addressables o AssetBundle. Con 45 MB di margine non serve; resta un'idea per il 10.x se l'avvio su rete lenta pesa troppo |
+
+### Caricamento
+
+La pagina ora è nostra (`Assets/WebGLTemplates/OmbreDiBologna`): fondo carta, titolo, barra d'inchiostro e "Scarico la città… N %",
+poi "Preparo la città…" quando i file sono arrivati. In gioco i cambi di scena (menu → partita, missione riuscita, ritorno al menu,
+titoli di coda) mostrano un velo uguale con la barra di `LoadSceneAsync` (`SchermataCaricamento`).
+
+Misure in Brave a 1280x720 con un profilo nuovo (senza cache), build servita da `Strumenti/servi-build.py`. "Pronto" è la prima riga
+`[Misura]`, che il gioco scrive 5 s dopo l'avvio della scena: è la stessa definizione dell'8.1.
+
+| | rete | file scaricati | prima riga `[Misura]` |
+|---|---|---|---|
+| Menu | 20 Mbit/s | 22,7 s (`data` 21,9 s, `wasm` 6,8 s in parallelo) | 27,4 s |
+| Menu | localhost | 0,9 s | 6,1 s (8.1: 5,9 s) |
+| Missione 1 | localhost | 0,9 s | 6,0 s (8.1: 8,3 s) |
+| Missione 3 | localhost | 0,9 s | 6,0 s |
+
+Con lo ZIP dell'8.1 i soli file a 20 Mbit/s avrebbero chiesto circa 39 s. La decompressione Brotli in JavaScript non ha rallentato
+l'avvio in modo visibile: il menu parte come prima, le missioni 2,3 s prima (meno memoria da preparare).
+
+Nel browser (stessa build, localhost): menu heap 165,6 MB; missione 1 heap 413,5 MB, memoria Unity 196,3 MB, 60 fps medi, peggiore
+30,3; missione 3 heap 413,5 MB, memoria Unity 196,5 MB, 59,5 fps medi, peggiore 26,3, 8,7 M triangoli. Gli fps valgono poco: l'utente
+era al PC e la finestra stava in un riquadro di Hyprland più piccolo di 1280x720. Console: zero eccezioni, nessun errore di NavMesh né
+di lettura dei JSON con lo stripping High (all'avvio il gioco legge dialoghi e regole del conto e scrive il salvataggio); restano gli
+avvisi noti (tre shader nascosti di URP, `INVALID_ENUM getInternalformatParameter`, "Trying to get length of sound", invito a mandare
+`Content-Encoding`).
+
+Trappola delle misure: con un profilo nuovo Brave Origin apre la sua schermata di benvenuto e non carica l'indirizzo, anche in
+headless. Si salta scrivendo `{"brave":{"origin":{"free_tier_accepted":true}}}` nel `Local State` del profilo prima di aprirlo.
+
+### Bilancio per la Fase 9, aggiornato
+
+Il bilancio dell'8.1 (20 MB: texture 8, personaggi 4, animazioni 3, dettagli 2, riserva 3) resta il piano. Adesso c'è più spazio: lo ZIP
+può arrivare a 75 MB con la grafica senza avvicinarsi al tetto, e l'heap ha 286 MB di margine sotto i 700. Con Brotli, però, ogni MB
+aggiunto pesa per quello che è: texture e audio già compressi non guadagnano dalla finestra lunga come le mesh.

@@ -131,7 +131,7 @@ namespace OmbreDiBologna
                 if (Salva(successivaPassaggio))
                 {
                     Richiesta = successivaPassaggio;
-                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                    SchermataCaricamento.Carica(SceneManager.GetActiveScene().name);
                 }
                 else Debug.LogWarning("AvvioMissione: salvataggio della successiva fallito");
                 return;
@@ -154,7 +154,7 @@ namespace OmbreDiBologna
                 return;
             }
             Debug.LogWarning("AvvioMissione: mancano i titoli di coda, torno al menu.");
-            SceneManager.LoadScene(ScenaMenu);
+            SchermataCaricamento.Carica(ScenaMenu);
         }
 
         bool Salva(string successiva)

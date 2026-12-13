@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Caricamento.uss" />
+    <ui:VisualElement name="radice" class="velo">
+        <ui:VisualElement class="foglio">
+            <ui:Label text="Ombre di Bologna" class="titolo" picking-mode="Ignore" />
+            <ui:VisualElement name="barra-fondo" class="barra-fondo" picking-mode="Ignore">
+                <ui:VisualElement name="barra" class="barra-piena" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="testo" text="Carico Bologna… 0 %" class="testo" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
+<!-- fine -->

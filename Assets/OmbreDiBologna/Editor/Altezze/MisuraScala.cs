@@ -328,10 +328,27 @@ namespace OmbreDiBologna.Editor
             {
                 var mesh = filtro.sharedMesh;
                 if (mesh == null) continue;
-                foreach (var vertice in mesh.vertices)
+                foreach (var vertice in VerticiDi(mesh))
                     vertici.Add(oggetto.InverseTransformPoint(filtro.transform.TransformPoint(vertice)));
             }
             return vertici;
+        }
+
+        /// <summary>
+        /// I vertici della mesh; se è solo visiva (non leggibile: le mesh unite non si leggono più dalla CPU, prompt 8.2)
+        /// si usano gli otto spigoli del suo rettangolo. La cima resta esatta, la larghezza no: le torri e i campanili
+        /// non sono ruotati, quindi la misura che conta tiene.
+        /// </summary>
+        static IEnumerable<Vector3> VerticiDi(Mesh mesh)
+        {
+            if (mesh.isReadable) return mesh.vertices;
+            var limiti = mesh.bounds;
+            var spigoli = new List<Vector3>();
+            foreach (var x in new[] { limiti.min.x, limiti.max.x })
+                foreach (var y in new[] { limiti.min.y, limiti.max.y })
+                    foreach (var z in new[] { limiti.min.z, limiti.max.z })
+                        spigoli.Add(new Vector3(x, y, z));
+            return spigoli;
         }
 
         static float Cima(List<Vector3> vertici) => vertici.Count == 0 ? 0f : vertici.Max(v => v.y);

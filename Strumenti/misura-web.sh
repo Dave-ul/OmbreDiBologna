@@ -1,7 +1,7 @@
 #!/bin/bash
 # Uso: Strumenti/misura-web.sh <query> <secondi> <file-log> [--finestra]
 # Profilo: $PROFILO se impostato (per provare la persistenza), altrimenti uno nuovo e vuoto a ogni prova.
-# Apre la build Web servita su localhost:8765 (cd Build/Web && python3 -m http.server 8765 --bind 127.0.0.1) in Brave con un profilo separato e salva la console.
+# Apre la build Web servita su localhost:8765 (python3 -I Strumenti/servi-build.py [--mbit 20], o python3 -m http.server 8765 --bind 127.0.0.1 in Build/Web) in Brave con un profilo separato e salva la console.
 # Dal dicembre 2026 il browser si chiama brave-origin (il comando brave non c'è più); BRAVE_BIN lo scavalca.
 set -u
 BIN="${BRAVE_BIN:-$(command -v brave-origin || command -v brave)}"
@@ -18,7 +18,7 @@ PID=$!
 # Su Hyprland la finestra nuova può restare senza fuoco e il browser la tiene a 1 fps: la si riporta davanti ogni 5 s.
 for ((t = 0; t < SECONDI; t += 5)); do
   if [ "$MODO" = "--finestra" ] && command -v hyprctl >/dev/null; then
-    hyprctl dispatch focuswindow "title:Unity Web Player" >/dev/null 2>&1
+    hyprctl dispatch focuswindow "title:Ombre di Bologna" >/dev/null 2>&1
   fi
   sleep 5
 done

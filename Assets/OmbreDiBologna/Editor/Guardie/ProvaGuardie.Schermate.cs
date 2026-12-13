@@ -106,6 +106,7 @@ namespace OmbreDiBologna.Editor
                 case "comandi": PreparaComandi(); break;
                 case CasoTaccuino: PreparaTaccuino(); break;
                 case CasoTaccuinoPianta: PreparaTaccuinoPianta(); break;
+                case CasoCaricamento: PreparaCaricamento(); break;
                 default: Segna($"caso \"{prova.Caso}\" senza passi"); break;
             }
         }

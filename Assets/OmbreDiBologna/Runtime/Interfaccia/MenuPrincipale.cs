@@ -277,7 +277,7 @@ namespace OmbreDiBologna
         static void Comincia()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(NomeScenaGioco);
+            SchermataCaricamento.Carica(NomeScenaGioco);
         }
 
         static void Esci()

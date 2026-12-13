@@ -17,6 +17,7 @@ namespace OmbreDiBologna.Editor
         public const string PercorsoOpzioni = "Assets/OmbreDiBologna/Dati/Interfaccia/Opzioni.uxml";
         public const string PercorsoComandi = "Assets/OmbreDiBologna/Dati/Interfaccia/Comandi.uxml";
         public const string PercorsoTaccuino = "Assets/OmbreDiBologna/Dati/Interfaccia/Taccuino.uxml";
+        public const string PercorsoCaricamento = "Assets/OmbreDiBologna/Dati/Interfaccia/Caricamento.uxml";
 
         /// <summary>Monta pausa, opzioni e (se serve) salvataggio; torna le schermate per il resoconto.</summary>
         public static SchermateGioco Costruisci(ControlloreLucio lucio, bool conSalvataggio)
@@ -58,6 +59,16 @@ namespace OmbreDiBologna.Editor
             var pannello = documento.gameObject.AddComponent<PannelloTaccuino>();
             pannello.Imposta(taccuino);
             return pannello;
+        }
+
+        /// <summary>
+        /// La schermata di caricamento: la montano le due scene che si passano il gioco, il menu e Bologna 1506. Lei si
+        /// porta dietro il proprio oggetto mentre carica, e la scena nuova ne ha già una pronta.
+        /// </summary>
+        public static SchermataCaricamento CreaCaricamento()
+        {
+            var documento = CreaDocumento("Caricamento", PercorsoCaricamento, SchermataCaricamento.OrdinamentoDisegno);
+            return documento.gameObject.AddComponent<SchermataCaricamento>();
         }
 
         /// <summary>Ordinamento dei documenti sopra il velo del menu e la pausa.</summary>

@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -11,8 +12,8 @@ namespace OmbreDiBologna.Editor
 {
     /// <summary>
     /// Le build del gioco: Web (la consegna del contest, con lo ZIP pronto per itch.io) e Linux. Le scene sono quelle
-    /// abilitate in EditorBuildSettings; la Web comprime in Gzip con il Decompression Fallback, perché itch.io non manda
-    /// gli header di compressione. In batchmode, se la build fallisce, esce con codice diverso da zero.
+    /// abilitate in EditorBuildSettings; le impostazioni del peso della Web stanno in <see cref="ApplicaImpostazioniWeb"/>
+    /// e in <see cref="ImpostazioniBuild"/>. In batchmode, se la build fallisce, esce con codice diverso da zero.
     /// </summary>
     public static class BuildGioco
     {
@@ -85,12 +86,33 @@ namespace OmbreDiBologna.Editor
             return null;
         }
 
+        /// <summary>
+        /// Le impostazioni del Web che contano per il peso, dalle costanti di <see cref="ImpostazioniBuild"/>: Brotli col
+        /// fallback di decompressione, cache dei dati, stripping gestito alto (con link.xml a proteggere i DTO),
+        /// IL2CPP per la dimensione, sole eccezioni lanciate a mano, stripping del motore e la pagina Web del progetto
+        /// (carta e barra del caricamento). Le stesse scelte sono scritte in
+        /// ProjectSettings.asset per chi guarda le impostazioni del progetto: le due cose devono dire lo stesso.
+        /// </summary>
+        public static void ApplicaImpostazioniWeb()
+        {
+            PlayerSettings.WebGL.compressionFormat = ImpostazioniBuild.CompressioneWeb;
+            PlayerSettings.WebGL.decompressionFallback = ImpostazioniBuild.FallbackDecompressione;
+            PlayerSettings.WebGL.dataCaching = ImpostazioniBuild.CacheDatiWeb;
+            PlayerSettings.WebGL.exceptionSupport = ImpostazioniBuild.EccezioniWeb;
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ImpostazioniBuild.StrippingWeb);
+            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, ImpostazioniBuild.GenerazioneCodiceWeb);
+            PlayerSettings.stripEngineCode = ImpostazioniBuild.StrippingMotore;
+            PlayerSettings.WebGL.template = ImpostazioniBuild.ModelloWeb;
+            Debug.Log($"Build Web: compressione {ImpostazioniBuild.CompressioneWeb} col fallback, stripping "
+                      + $"{ImpostazioniBuild.StrippingWeb}, IL2CPP {ImpostazioniBuild.GenerazioneCodiceWeb}, eccezioni "
+                      + $"{ImpostazioniBuild.EccezioniWeb}, stripping del motore {ImpostazioniBuild.StrippingMotore}, "
+                      + $"pagina {ImpostazioniBuild.ModelloWeb}.");
+        }
+
         /// <summary>La build Web e il suo ZIP: vero se sono venuti entrambi.</summary>
         public static bool CostruisciWeb()
         {
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-            PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.WebGL.dataCaching = true;
+            ApplicaImpostazioniWeb();
             var report = Costruisci(BuildTarget.WebGL, ImpostazioniBuild.CartellaWeb);
             if (report == null) return false;
             var zip = Zippa();
