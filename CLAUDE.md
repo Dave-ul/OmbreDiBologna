@@ -117,12 +117,14 @@ Galliera non è scavato.
 
 Torri di osservazione (prompt 2.8): le torri marcate sono in `Dati/osservazione-1506.tsv` (nomi di luoghi, torri gentilizie o
 campanili); i campanili del 1506 sono in `Dati/campanili-1506.tsv` (stesso formato di `torri-1506.tsv`) e si posano come le torri
-gentilizie. Logica pura in `Runtime/Osservazione`: `CimaTorre` (terrazza, raggio dall'altezza), `ScoperteCitta`, `GiroCitta` (giro
-della telecamera), `SequenzaOsservazione` (attesa a terra in cima, poi il giro; una torre scoperta non riparte) e `Salvataggio`
-(`ISalvataggio`, `SalvataggioVuoto` in memoria, `DatiSalvataggio` con versione). In scena: `TorreOsservazione` sulla cima (pennone e
-drappo, oggetto "<nome> (osservazione)"), `MappaCitta` con i punti d'interesse, `OsservatoreLucio` su Lucio, che lo ferma
-(`ControlloreLucio.Ferma`) e avvia `TelecameraLucio.IniziaGiro`. `Editor/Osservazione/CostruttoreOsservazione` scrive nel resoconto del
-builder i punti che nessuna torre vede: devono essere zero. Prova: `ProvaBologna -prova torre` (in cima all'Asinelli).
+gentilizie. Logica pura in `Runtime/Osservazione`: `CimaTorre` (terrazza, raggio dall'altezza), `ScoperteCitta` (i punti scoperti
+dalle torri e arrivandoci a piedi, nella stessa lista del salvataggio), `GiroCitta` (giro della telecamera),
+`SequenzaOsservazione` (attesa a terra in cima, poi il giro; una torre scoperta non riparte) e `Salvataggio` (`ISalvataggio`,
+`SalvataggioVuoto` in memoria, `DatiSalvataggio` con versione). In scena: `TorreOsservazione` sulla cima (pennone e drappo, oggetto
+"<nome> (osservazione)"), `MappaCitta` con i punti d'interesse, `OsservatoreLucio` su Lucio, che lo ferma (`ControlloreLucio.Ferma`) e
+avvia `TelecameraLucio.IniziaGiro`, e ogni `IntervalloArrivo` scopre i punti entro `RaggioArrivo` senza giro e senza evento
+`Osservata`. `Editor/Osservazione/CostruttoreOsservazione` scrive nel resoconto del builder i punti che nessuna torre vede: si
+scoprono arrivando, non sono un errore. Prova: `ProvaBologna -prova torre` (in cima all'Asinelli).
 
 Luce e atmosfera (prompt 2.9): logica pura in `Runtime/Atmosfera`. `CalendarioSolare` passa dal giorno giuliano (le date del gioco)
 al giorno dell'anno solare con `JulianCalendar` (+10 giorni nel Cinquecento) e dà la stagione astronomica; `PosizioneSole` calcola
@@ -601,7 +603,7 @@ mura da `SogliaMura`, centro); `ContestoBologna.ZonaDi` la sceglie e `Disposizio
 contro la riga, tolleranza per certezza in `ConfigAltezze`). Nel builder `Editor/Altezze/AltezzeBologna` legge e controlla il file
 all'avvio e dà copie di `ConfigCitta`, `ConfigMura` e `ConfigCanali` con le altezze (gli asset non cambiano); dopo la
 disposizione `Confronta` lancia se un edificio esce dalla tolleranza. Ritarati per la scala 1: `DistanzaMassimaPorta` 100,
-raggi di osservazione 20/300/1200, `DistanzaDalleMura` 8, `MargineCanale` 5, `PassoOpifici` 90. Sulla pianta vera 8079 case
+raggi di osservazione 15/300/900, `DistanzaDalleMura` 8, `MargineCanale` 5, `PassoOpifici` 90. Sulla pianta vera 8079 case
 (prima 2736), 397,63 MB di mesh unite (401 MB su disco) e ZIP Web 82,2 MB, sotto il tetto di 100 MB; la misura nel browser
 dopo il 6.2 resta da rifare con l'utente (`Docs/contest-2027.md`).
 

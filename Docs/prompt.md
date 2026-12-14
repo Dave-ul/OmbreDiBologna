@@ -887,7 +887,7 @@ delle dieci cause di costo più grandi con il guadagno stimato di ognuna, un bil
 mesh, personaggi, animazioni) e un tetto per una GPU integrata, misurato a risoluzione ridotta.
 ```
 
-Fatto il 12 dicembre 2026 (manca solo la misura del Guasto nel browser). Strumenti: i contatori di rendering e memoria nella riga
+Fatto il 12 dicembre 2026 (la misura del Guasto nel browser, e tutte le altre con la build dell'8.2, fatte il 13 dicembre: `Docs/contest-2027.md`). Strumenti: i contatori di rendering e memoria nella riga
 `[Misura]` (`ContatoriProfilo`, `LettoreContatori`), `?missione=menu` per misurare il menu, la prova `-prova profilo` in Play
 (RenderTexture, qualità del Web "Mobile", `-larghezza/-altezza/-qualita`, resoconto per famiglia di oggetti) e
 `Build/peso-per-cartella.tsv` dopo ogni build Web; `misura-web.sh` riporta davanti la finestra con `hyprctl`. Nel browser menu e

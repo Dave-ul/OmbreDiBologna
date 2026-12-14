@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace OmbreDiBologna
 {
@@ -24,6 +25,19 @@ namespace OmbreDiBologna
             var nuovi = new List<PuntoInteresse>();
             foreach (var punto in tutti)
                 if (torre.Vede(punto.Posizione) && punti.Add(punto.Nome))
+                    nuovi.Add(punto);
+            return nuovi;
+        }
+
+        /// <summary>
+        /// Segna i punti entro il raggio da una posizione in pianta (arrivandoci a piedi) e torna quelli nuovi: un punto già
+        /// scoperto da una torre o arrivando non torna due volte.
+        /// </summary>
+        public List<PuntoInteresse> Arrivo(Vector2 posizione, IEnumerable<PuntoInteresse> tutti, float raggio)
+        {
+            var nuovi = new List<PuntoInteresse>();
+            foreach (var punto in tutti)
+                if ((punto.Posizione - posizione).sqrMagnitude <= raggio * raggio && punti.Add(punto.Nome))
                     nuovi.Add(punto);
             return nuovi;
         }

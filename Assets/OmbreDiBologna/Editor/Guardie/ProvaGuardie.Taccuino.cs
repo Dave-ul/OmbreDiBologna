@@ -30,7 +30,7 @@ namespace OmbreDiBologna.Editor
         /// <summary>Dal centro dell'Asinelli ci si mette di lato, fuori dal blocco della torre ma dentro i 20 m delle Due Torri.</summary>
         const float ScostamentoDalleTorri = 12f;
         /// <summary>
-        /// Il raggio dell'osservazione simulata: l'Asinelli in scena arriva al massimo della config (1200 m) e vedrebbe
+        /// Il raggio dell'osservazione simulata: l'Asinelli in scena arriva al massimo della config (900 m) e vedrebbe
         /// tutta la città, quindi con quello non si può controllare che i luoghi fuori dal raggio restino chiusi.
         /// </summary>
         const float RaggioSimulato = 250f;

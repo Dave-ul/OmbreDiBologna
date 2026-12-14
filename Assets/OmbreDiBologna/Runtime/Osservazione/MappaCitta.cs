@@ -49,6 +49,19 @@ namespace OmbreDiBologna
             TorreOsservazione.SegnaTutte(Scoperte);
         }
 
+        /// <summary>
+        /// Le scoperte arrivando a piedi: salva come un'osservazione, ma non avvisa chi ascolta <see cref="Osservata"/> (niente
+        /// giro della telecamera e niente taccuino, che ascolta solo le torri).
+        /// </summary>
+        public IReadOnlyList<PuntoInteresse> ScopriArrivando(Vector2 posizione, float raggio)
+        {
+            var nuovi = Scoperte.Arrivo(posizione, punti, raggio);
+            if (nuovi.Count == 0) return nuovi;
+            salvataggio.Salva(Scoperte.Esporta());
+            TorreOsservazione.SegnaTutte(Scoperte);
+            return nuovi;
+        }
+
         /// <summary>Dopo un'osservazione: salva, cambia i drappi e avvisa chi ascolta.</summary>
         public void Registra(CimaTorre torre, IReadOnlyList<PuntoInteresse> nuovi)
         {

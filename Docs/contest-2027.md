@@ -452,6 +452,33 @@ avvisi noti (tre shader nascosti di URP, `INVALID_ENUM getInternalformatParamete
 Trappola delle misure: con un profilo nuovo Brave Origin apre la sua schermata di benvenuto e non carica l'indirizzo, anche in
 headless. Si salta scrivendo `{"brave":{"origin":{"free_tier_accepted":true}}}` nel `Local State` del profilo prima di aprirlo.
 
+### Misure nel browser con la build dell'8.2
+
+Giro completo del 13 dicembre 2026 con la build del commit `d868b87` (ZIP 54.673.696 byte), Brave Origin con la finestra visibile
+(`misura-web.sh --finestra`, un profilo nuovo per scena), localhost senza limite di banda, PC fermo. Il fotogramma peggiore esclude
+la prima finestra di 5 s, quella del caricamento (un fotogramma da circa 2,1 s in tutte le scene).
+
+| | fps medio (minimo tra le finestre) | fotogramma peggiore | heap wasm | memoria Unity | draw call max | triangoli max | ombre max |
+|---|---|---|---|---|---|---|---|
+| Menu | 59,8 | 30,3 fps | 165,6 MB | 106,9 MB | 2 | 0,2 K | 0 |
+| 1, Il bando | 60 | 45,5 fps | 413,5 MB | 196,2 MB | 1031 | 894 K | 110 |
+| 2, La notte della fuga | 60 | 27,8 fps | 413,5 MB | 196,6 MB | 1082 | 869 K | 108 |
+| 3, L'ingresso del papa | 59,1 / 59,8 | **17,5** / 25,6 fps | 413,5 MB | 196,5 MB | 870 | **8705 K** | 247 |
+| 4, Il lume dell'Asinelli | 59,8 | 27,8 fps | 413,5 MB | 196,4 MB | 1128 | 843 K | 72 |
+| 5, Il Guasto | 60 | 52,6 fps | 413,5 MB | 196,8 MB | 1339 | 3163 K | 309 |
+| 6, Il banco di Torrani | 59,8 | 27,8 fps | 413,5 MB | 196,1 MB | 1143 | 1108 K | 117 |
+| 7A, Il ritorno, la rocca | 59,8 | 27,0 fps | 413,5 MB | 196,2 MB | 629 | 1228 K | 238 |
+| 7B, Il ritorno, la statua | 59,8 | 29,4 fps | 413,5 MB | 195,9 MB | 1202 | 1687 K | 255 |
+| Epilogo | 60 | 58,8 fps | 413,5 MB | 193,0 MB | 1128 | 859 K | 107 |
+
+Il Guasto, che nell'8.1 era rimasto da rifare, sta sotto i tetti. La missione 2 al primo giro è rimasta 60 s su un solo fotogramma
+(la finestra era finita dietro: prima e dopo 60 fps) ed è stata rifatta; in tabella c'è la seconda corsa. La missione 3 è l'unica
+sotto il tetto di 25 fps per il fotogramma peggiore: 17,5 al primo giro (un fotogramma da 57 ms tra 5 e 10 s), 25,6 al secondo; i
+suoi 8,7 milioni di triangoli (la folla ferma) restano la prima cosa da alleggerire nella Fase 10. Tutte le altre: medio almeno
+59,8 fps, peggiore almeno 27. Heap 413,5 MB ovunque (tetto 700). Console: zero eccezioni e zero errori NavMesh; avvisi noti (shader
+nascosti di URP, `INVALID_ENUM getInternalformatParameter`, AudioContext prima del gesto, "Trying to get length of sound",
+`Content-Encoding`) più "N FS.syncfs operations in flight at once" (1-3 volte per scena, al salvataggio dell'avvio), innocuo.
+
 ### Bilancio per la Fase 9, aggiornato
 
 Il bilancio dell'8.1 (20 MB: texture 8, personaggi 4, animazioni 3, dettagli 2, riserva 3) resta il piano. Adesso c'è più spazio: lo ZIP

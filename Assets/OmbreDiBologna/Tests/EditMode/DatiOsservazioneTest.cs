@@ -10,7 +10,8 @@ namespace OmbreDiBologna.Tests
 {
     /// <summary>
     /// I file veri delle torri di osservazione e dei campanili: ogni torre marcata esiste tra i luoghi, le torri gentilizie o i
-    /// campanili, i campanili hanno una fonte, e da qualche torre si vedono tutti i luoghi, le torri e i conventi.
+    /// campanili, i campanili hanno una fonte, e da qualche torre si vedono tutte le torri e i conventi; la rocca e le porte di
+    /// confine restano fuori dai raggi e si scoprono arrivandoci a piedi.
     /// </summary>
     public class DatiOsservazioneTest
     {
@@ -58,7 +59,7 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void DaQualcheTorre_SiVedonoLuoghiTorriEConventi()
+        public void DaQualcheTorre_SiVedonoTorriEConventi()
         {
             var pianta = ScriptableObject.CreateInstance<ConfigPianta>();
             var config = ScriptableObject.CreateInstance<ConfigOsservazione>();
@@ -70,8 +71,10 @@ namespace OmbreDiBologna.Tests
                     .Select(a => (Centro: proiezione.InMetri(a.Punto), Raggio: CimaTorre.RaggioDa(a.Altezza, config))).ToList();
                 var punti = luoghi.Select(l => (l.Nome, l.Punto)).Concat(torri.Concat(campanili).Select(t => (t.Nome, t.Punto)))
                     .Concat(conventi.Select(c => (c.Nome, c.Punto)));
-                var nascosti = punti.Where(p => !cime.Any(c => Vector2.Distance(c.Centro, proiezione.InMetri(p.Punto)) <= c.Raggio)).Select(p => p.Nome);
-                CollectionAssert.IsEmpty(nascosti);
+                var torriEConventi = torri.Concat(campanili).Select(t => t.Nome).Concat(conventi.Select(c => c.Nome)).ToHashSet();
+                var nascosti = punti.Where(p => !cime.Any(c => Vector2.Distance(c.Centro, proiezione.InMetri(p.Punto)) <= c.Raggio))
+                    .Select(p => p.Nome).Where(torriEConventi.Contains);
+                CollectionAssert.IsEmpty(nascosti, "torri e conventi si vedono da almeno una torre");
             }
             finally
             {

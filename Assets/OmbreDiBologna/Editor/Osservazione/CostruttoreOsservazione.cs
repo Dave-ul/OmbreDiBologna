@@ -39,7 +39,9 @@ namespace OmbreDiBologna.Editor
             new GameObject("Mappa").AddComponent<MappaCitta>().Imposta(punti);
             osservatore.Imposta(config);
             var nascosti = punti.Where(p => !cime.Any(c => c.Vede(p.Posizione))).Select(p => p.Nome).ToList();
-            var resto = nascosti.Count == 0 ? "tutti visti da almeno una torre" : $"non visti da nessuna torre: {string.Join(", ", nascosti)}";
+            var resto = nascosti.Count == 0
+                ? "tutti visti da almeno una torre"
+                : $"{nascosti.Count} visti da nessuna torre, si scoprono arrivando: {string.Join(", ", nascosti)}";
             return $"{cime.Count} torri di osservazione, {punti.Count} punti d'interesse ({resto})";
         }
 

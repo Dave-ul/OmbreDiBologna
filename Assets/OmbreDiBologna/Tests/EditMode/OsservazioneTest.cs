@@ -98,6 +98,46 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Arrivo_ScopreSoloIPuntiNelRaggio_EUnaVoltaSola()
+        {
+            var scoperte = new ScoperteCitta();
+            var punti = new[] { Punto("Vicino", 20f, 0f), Punto("Lontano", 100f, 0f), Punto("Al bordo", 0f, 40f) };
+            var nuovi = scoperte.Arrivo(Vector2.zero, punti, 40f);
+            CollectionAssert.AreEquivalent(new[] { "Vicino", "Al bordo" }, nuovi.Select(p => p.Nome));
+            Assert.IsTrue(scoperte.PuntoScoperto("Vicino"));
+            Assert.IsFalse(scoperte.PuntoScoperto("Lontano"));
+            CollectionAssert.IsEmpty(scoperte.Arrivo(new Vector2(19f, 0f), punti, 40f), "i punti già scoperti non tornano");
+            CollectionAssert.IsEmpty(scoperte.Arrivo(new Vector2(60f, 0f), new[] { Punto("Fuori", 100f, 100f) }, 40f), "fuori dal raggio niente");
+        }
+
+        [Test]
+        public void Arrivo_PassanoPerIlSalvataggioComeLeTorri()
+        {
+            var scoperte = new ScoperteCitta();
+            scoperte.Osserva(Cima("T", Vector2.zero, 100f), new[] { Punto("A", 1f, 1f) });
+            scoperte.Arrivo(new Vector2(300f, 0f), new[] { Punto("B", 300f, 0f) }, 40f);
+            ISalvataggio salvataggio = new SalvataggioVuoto();
+            salvataggio.Salva(scoperte.Esporta());
+            Assert.IsTrue(salvataggio.Carica(out var dati));
+            CollectionAssert.AreEqual(new[] { "A", "B" }, dati.PuntiScoperti, "arrivando e dalle torri finiscono nella stessa lista");
+            var ricaricate = new ScoperteCitta();
+            ricaricate.Carica(dati);
+            Assert.IsTrue(ricaricate.PuntoScoperto("B"));
+            CollectionAssert.IsEmpty(ricaricate.Arrivo(new Vector2(300f, 0f), new[] { Punto("B", 300f, 0f) }, 40f),
+                "un punto scoperto arrivando non torna dopo il caricamento");
+        }
+
+        [Test]
+        public void Config_ArrivoADefaultComeLAsset()
+        {
+            Assert.AreEqual(15f, config.RaggioPerMetro, Tolleranza);
+            Assert.AreEqual(300f, config.RaggioMinimo, Tolleranza);
+            Assert.AreEqual(900f, config.RaggioMassimo, Tolleranza);
+            Assert.AreEqual(40f, config.RaggioArrivo, Tolleranza);
+            Assert.AreEqual(0.5f, config.IntervalloArrivo, Tolleranza);
+        }
+
+        [Test]
         public void Scoperte_PassanoPerIlSalvataggioEtornanoUguali()
         {
             var scoperte = new ScoperteCitta();
