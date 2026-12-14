@@ -13,22 +13,39 @@ namespace OmbreDiBologna.Editor
     {
         public readonly struct Materiali
         {
-            public readonly Material Mattone, MattoneGrezzo, Marmo, Bronzo, Intonaco, Macerie, Tela, TelaRossa, Pietra, Coppi, Legno, Buio;
+            public readonly Material Mattone, MattoneGrezzo, Marmo, Bronzo, Intonaco, Macerie, Tela, TelaRossa, Pietra, Coppi, Legno, Buio, Cornice;
 
-            public Materiali(ConfigLuoghi config, MaterialiCitta citta)
+            /// <summary>
+            /// Con la guida di stile mattone, mattone grezzo, marmo e intonaco prendono la loro texture (il marmo quella del
+            /// macigno); senza stile restano a tinta unita. Bronzo, macerie e tele restano tinta unita: non sono superfici della tavola.
+            /// </summary>
+            public Materiali(ConfigLuoghi config, MaterialiCitta citta, ConfigMateriali stile = null, FonteMateriali fonte = FonteMateriali.Config)
             {
-                Mattone = MaterialiPalestra.TintaUnita("Luoghi_Mattone", config.Mattone);
-                MattoneGrezzo = MaterialiPalestra.TintaUnita("Luoghi_MattoneGrezzo", config.MattoneGrezzo);
-                Marmo = MaterialiPalestra.TintaUnita("Luoghi_Marmo", config.Marmo);
+                if (stile == null)
+                {
+                    Mattone = MaterialiPalestra.TintaUnita("Luoghi_Mattone", config.Mattone);
+                    MattoneGrezzo = MaterialiPalestra.TintaUnita("Luoghi_MattoneGrezzo", config.MattoneGrezzo);
+                    Marmo = MaterialiPalestra.TintaUnita("Luoghi_Marmo", config.Marmo);
+                    Intonaco = MaterialiPalestra.TintaUnita("Luoghi_Intonaco", config.Intonaco);
+                }
+                else
+                {
+                    Mattone = MaterialiStile.Superficie("Luoghi_Mattone", stile, TipoSuperficie.Mattone, fonte, Color.white);
+                    MattoneGrezzo = MaterialiStile.Superficie("Luoghi_MattoneGrezzo", stile, TipoSuperficie.Mattone, fonte,
+                        MaterialiStile.Rapporto(config.MattoneGrezzo, config.Mattone));
+                    Marmo = MaterialiStile.Superficie("Luoghi_Marmo", stile, TipoSuperficie.Macigno, fonte, config.Marmo);
+                    Intonaco = MaterialiStile.Lit("Luoghi_Intonaco",
+                        TextureMateriali.TexturePannello(TextureMateriali.NomeIntonacoTinta), config.Intonaco);
+                }
                 Bronzo = MaterialiPalestra.TintaUnita("Luoghi_Bronzo", config.Bronzo);
-                Intonaco = MaterialiPalestra.TintaUnita("Luoghi_Intonaco", config.Intonaco);
                 Macerie = MaterialiPalestra.TintaUnita("Luoghi_Macerie", config.Macerie);
                 Tela = MaterialiPalestra.TintaUnita("Luoghi_Tela", config.Tela);
                 TelaRossa = MaterialiPalestra.TintaUnita("Luoghi_TelaRossa", config.TelaRossa);
                 Pietra = citta.Pietra;
                 Coppi = citta.Coppi;
                 Legno = citta.Legno;
-                Buio = citta.Finestre;
+                Buio = citta.Atlante;
+                Cornice = citta.Cornice;
             }
         }
 
@@ -120,7 +137,7 @@ namespace OmbreDiBologna.Editor
             {
                 var r = righe[i];
                 Presa(r.Sommita ? "Cima" : $"Risega {i}", genitore, baseFaccia, fuori, da + r.Posizione.y, r.Larghezza, r.Sommita,
-                    r.Sommita ? null : Mat.Pietra);
+                    r.Sommita ? null : Mat.Cornice);
             }
         }
 

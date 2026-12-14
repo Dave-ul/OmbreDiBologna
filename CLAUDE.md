@@ -618,6 +618,31 @@ del salvataggio. Il volume generale resta sull'`AudioListener` da `GestoreOpzion
 CC0, Mutopia e GeneralUser GS) in `Docs/crediti.md`. Suoni importati ma senza evento: porte, piccioni, taglio della
 corda, `Tuffo_2`, `Fruscio_Mantello_2`.
 
+Guida di stile e materiali (prompt 9.1): `Docs/stile-grafico.md` è la direzione artistica ("Bologna dipinta": low poly a
+colori pieni, texture dipinte da codice con seme fisso, coerente con l'HUD da stampa) con palette, scelte per superficie,
+bilancio e foto; i dati sono in `Generati/Config/ConfigMateriali` (palette, `VoceSuperficie` per superficie, fasce del trim
+sheet, riquadri dell'atlante, tetti) e la logica pura in `Runtime/Materiali`: `PaletteStile`, `GeneratoreTexture`,
+`ProiezioneUv`/`ProiezioneAtlante`/`TrimSheet`, `SceltaUv` (quale proiezione per un materiale, dal nome), `SpazioProiezione`,
+`BilancioTexture`, `BilancioGrafico` (misurato contro tetto, dentro/fuori). `Editor/Materiali/TextureMateriali` scrive le PNG e
+gli import (256 px, 512 per selciato, trim sheet e atlante), `ImportaCc0` importa i candidati di `Esterni` (solo il macigno
+`sandstone_blocks_05` entra nella config vera); `UnioneIsolato` applica le UV e la mesh unita. Mura, porte, torresotti, mulini e
+luoghi prendono le texture da `MaterialiStile` (mattone, mattone grezzo più scuro, macigno per marmo e pietra, intonaco per la tinta),
+e l'acqua di canali, fossato e vasche ha la texture Acqua e resta trasparente (le tinture tengono il loro colore). Trappole: la configurazione letta da
+`TextureMateriali.Configura` va ricaricata dopo gli import, se no le voci nuove non si vedono; le case sono ruotate verso la strada,
+quindi si proietta nello spazio del corpo (`SpazioProiezione.Matrice`) e non in quello dell'isolato, se no i mattoni si stirano; una
+primitiva figlia diretta (il corpo di un mulino, un tratto d'acqua) ha nella scala la sua misura e vuole `MatricePrimitiva`, se no i
+mattoni diventano giganti; i UV
+restano in ripetizioni intere per stare in Float16 (`VerticeCompatto`); dopo una ricostruzione i materiali rigenerati si riscrivono
+a ogni salvataggio, quindi se non è cambiato niente oltre alla riserializzazione si ripristinano con `git checkout` (le `Citta_*`
+sono quelle della città e si guardano a parte). Misura: `unity run . --no-tail --log-file <log> -- -executeMethod
+OmbreDiBologna.Editor.MisuraBilancio.DaRigaDiComando -uscita <file.tsv>` (scene e quartieri additivi, triangoli con
+`GetIndexCount/3` anche sulle mesh non leggibili, righe fuori in fondo); il confronto generate/CC0 si rifà col builder e
+`-fonte-materiali cc0|generate|config`. I pezzi delle missioni non si uniscono: `UvPezziSciolti.Applica` (con `ProiezionePezzo`,
+la stessa logica di `UnioneIsolato.UvDi`) dà agli UV dei cubi con materiali vestiti una copia della mesh condivisa per primitiva, scala
+e materiale; `CostruttoreBologna` la chiama sulla radice di ogni missione. Senza, i ciottoli del cortile del Guasto erano lastre da
+un metro e mezzo. I materiali vestiti di mura, luoghi e canali (`Luoghi_*`, `Mura_Mattone`, `Canali_*`) cambiano davvero: non
+ripristinarli con gli altri riserializzati.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

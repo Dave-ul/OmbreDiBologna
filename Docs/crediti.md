@@ -86,6 +86,30 @@ Soundfont **GeneralUser GS v2.0.3** di S. Christian Collins: <https://github.com
 licenza permette l'uso libero per la musica, anche commerciale, e di distribuire il soundfont insieme alle
 registrazioni; i crediti del soundfont sono nella pagina del progetto.
 
+## Texture
+
+Le texture CC0 vengono dalla cartella degli asset scaricati (fuori dal repo). Per ognuna il gioco importa solo la
+mappa diffusa, ridotta al lato della voce di `ConfigMateriali` (256 o 512 px): le altre mappe non entrano.
+
+### Texture CC0 da Poly Haven
+
+Poly Haven, CC0 (<https://polyhaven.com/license>).
+
+- `red_brick_03.png` (mattone a vista) ← "Red Brick 03", Poly Haven, <https://polyhaven.com/a/red_brick_03>, CC0.
+- `wood_planks.png` (legno) ← "Wood Planks", Poly Haven, <https://polyhaven.com/a/wood_planks>, CC0.
+- `sandstone_blocks_05.png` (macigno) ← "Sandstone Blocks 05", Poly Haven, <https://polyhaven.com/a/sandstone_blocks_05>, CC0.
+- `cobblestone_floor_04.png` (selciato) ← "Cobblestone Floor 04", Poly Haven, <https://polyhaven.com/a/cobblestone_floor_04>, CC0.
+
+### Texture CC0 da ambientCG
+
+ambientCG, CC0 (<https://ambientcg.com/license>).
+
+- `Plaster001.png` (intonaco) ← ambientCG, <https://ambientcg.com/view?id=Plaster001>, CC0.
+- `RoofingTiles013A.png` (coppi) ← ambientCG, <https://ambientcg.com/view?id=RoofingTiles013A>, CC0.
+
+Le superfici senza una texture CC0 adatta (terra battuta, cotto, acqua, l'intonaco chiaro delle tinte) sono
+dipinte da `GeneratoreTexture` con un seme fisso: nessun file esterno.
+
 ## Fonti storiche
 
 Elenco completo, con i link, in `Docs/storia-1506.md`.

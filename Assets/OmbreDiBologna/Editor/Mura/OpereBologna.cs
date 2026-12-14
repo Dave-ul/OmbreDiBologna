@@ -25,6 +25,8 @@ namespace OmbreDiBologna.Editor
 
         ConfigMura mura;
         ConfigCanali canali;
+        ConfigMateriali stile;
+        FonteMateriali fonte = FonteMateriali.Config;
         int uniti;
 
         public static OpereBologna Calcola(PiantaStorica pianta, ConfigPianta configPianta, ConfigMura mura, ConfigCanali canali)
@@ -45,13 +47,21 @@ namespace OmbreDiBologna.Editor
                 .Concat(Opifici.Tintorie.Select(t => t.Impronta))
                 .ToList();
 
-        public string Costruisci(Transform radice, ConfigCitta citta, MaterialiCitta materiali, ArchivioMeshUnite archivio)
+        public string Costruisci(Transform radice, ConfigCitta citta, MaterialiCitta materiali, ArchivioMeshUnite archivio,
+            ConfigMateriali stile = null, FonteMateriali fonte = FonteMateriali.Config)
         {
+            this.stile = stile;
+            this.fonte = fonte;
             var campagna = MaterialiPalestra.TintaUnita("Mura_Campagna", mura.Campagna);
             var suolo = Suolo(radice, materiali.Selciato, campagna, archivio);
             var tuffi = Gruppo("Tuffi", radice);
-            var murature = Murature(radice, citta, materiali, tuffi, archivio);
-            var opere = Acque(radice, citta, materiali, tuffi, archivio);
+            // Bologna è una città di mattone: con la guida di stile mura, porte, torresotti, mulini e casotti prendono la
+            // texture del mattone, non una tinta.
+            var mattone = stile != null
+                ? MaterialiStile.Superficie("Mura_Mattone", stile, TipoSuperficie.Mattone, fonte, Color.white)
+                : MaterialiPalestra.TintaUnita("Mura_Mattone", mura.Mattone);
+            var murature = Murature(radice, citta, materiali, tuffi, archivio, mattone);
+            var opere = Acque(radice, citta, materiali, tuffi, archivio, mattone);
             CostruttoreMura.Barriera(radice, Anello, mura);
             return $"{murature}; {opere}; suolo di {suolo.Rettangoli} rettangoli con {suolo.CelleScavate} celle scavate; " +
                    $"{tuffi.childCount} tuffi";
@@ -60,7 +70,8 @@ namespace OmbreDiBologna.Editor
         SuoloBologna.Esito Suolo(Transform radice, Material selciato, Material campagna, ArchivioMeshUnite archivio)
         {
             var raster = SuoloBologna.Scava(Anello, Rete, Fossato, Opifici, canali);
-            var esito = SuoloBologna.Mesh(raster, archivio, Prefisso + "Suolo");
+            var passo = stile != null ? stile.MetriDi(SceltaUv.Superficie(selciato.name)) : 4f;
+            var esito = SuoloBologna.Mesh(raster, archivio, Prefisso + "Suolo", passo);
             var go = new GameObject("Suolo") { isStatic = true };
             SenzaBatching(go);
             go.transform.SetParent(radice, false);
@@ -70,9 +81,9 @@ namespace OmbreDiBologna.Editor
             return esito;
         }
 
-        string Murature(Transform radice, ConfigCitta citta, MaterialiCitta materiali, Transform tuffi, ArchivioMeshUnite archivio)
+        string Murature(Transform radice, ConfigCitta citta, MaterialiCitta materiali, Transform tuffi, ArchivioMeshUnite archivio,
+            Material mattone)
         {
-            var mattone = MaterialiPalestra.TintaUnita("Mura_Mattone", mura.Mattone);
             var ferro = MaterialiPalestra.TintaUnita("Mura_Ferro", mura.Ferro);
             var costruttore = new CostruttoreMura(mura, citta, new CostruttoreMura.Materiali(mattone, materiali.Pietra, materiali.Legno, ferro),
                 canali.Superficie);
@@ -89,12 +100,17 @@ namespace OmbreDiBologna.Editor
                    $"{Rete.Varchi.Count} grate";
         }
 
-        string Acque(Transform radice, ConfigCitta citta, MaterialiCitta materiali, Transform tuffi, ArchivioMeshUnite archivio)
+        string Acque(Transform radice, ConfigCitta citta, MaterialiCitta materiali, Transform tuffi, ArchivioMeshUnite archivio,
+            Material mattone)
         {
+            // L'acqua resta trasparente: la tinta dà solo l'alfa, il colore e le onde vengono dalla texture generata.
+            var texture = stile != null ? MaterialiCitta.Texture(stile, TipoSuperficie.Acqua, fonte) : null;
+            var coloreAcqua = texture != null ? new Color(1f, 1f, 1f, canali.Acqua.a) : canali.Acqua;
             var mat = new CostruttoreCanali.Materiali(
-                MaterialiPalestra.Trasparente("Canali_Acqua", canali.Acqua), MaterialiPalestra.TintaUnita("Canali_Sponda", canali.Sponda),
-                materiali.Legno, materiali.Pietra, materiali.Tinte[0],
-                MaterialiPalestra.Trasparente("Canali_Robbia", canali.Robbia), MaterialiPalestra.Trasparente("Canali_Guado", canali.Guado));
+                MaterialiPalestra.Trasparente("Canali_Acqua", coloreAcqua, texture), MaterialiPalestra.TintaUnita("Canali_Sponda", canali.Sponda),
+                materiali.Legno, materiali.Pietra, mattone,
+                MaterialiPalestra.Trasparente("Canali_Robbia", canali.Robbia, texture),
+                MaterialiPalestra.Trasparente("Canali_Guado", canali.Guado, texture));
             var costruttore = new CostruttoreCanali(canali, citta, mat);
             var gruppo = Gruppo("Canali e fossato", radice);
             var acqua = Gruppo("Acqua", gruppo);
@@ -117,7 +133,7 @@ namespace OmbreDiBologna.Editor
         void Unisci(Transform gruppo, ArchivioMeshUnite archivio)
         {
             gruppo.gameObject.isStatic = true;
-            UnioneIsolato.Unisci(gruppo, $"{Prefisso}Opera_{uniti++}", archivio);
+            UnioneIsolato.Unisci(gruppo, $"{Prefisso}Opera_{uniti++}", archivio, stile);
             CompattaIsolato.Compatta(gruppo);
         }
 

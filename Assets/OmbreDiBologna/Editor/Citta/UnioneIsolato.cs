@@ -38,18 +38,33 @@ namespace OmbreDiBologna.Editor
             public int[] Triangoli;
         }
 
-        public static Esito Unisci(Transform isolato, string nome, ArchivioMeshUnite archivio)
+        /// <summary>
+        /// Unisce il gruppo. Con la guida di stile ricalcola le coordinate dei cubi (proiezione a scatola, fascia del trim
+        /// sheet o riquadro dell'atlante) e divide le UV già in metri per la ripetizione del loro materiale.
+        /// </summary>
+        public static Esito Unisci(Transform isolato, string nome, ArchivioMeshUnite archivio, ConfigMateriali stile = null)
         {
             var renderer = isolato.GetComponentsInChildren<MeshRenderer>(true);
             var materiali = new List<Material>();
             var forme = new Dictionary<Mesh, Forma>();
             var unione = new UnioneMesh();
             var spazioIsolato = isolato.worldToLocalMatrix;
+            var atlante = ProiezionePezzo.Atlante(stile);
+            var seme = SceltaUv.Seme(nome);
             foreach (var pezzo in renderer)
             {
                 var forma = FormaDi(pezzo, forme);
                 var sottoMesh = IndiceMateriale(pezzo, materiali);
-                unione.Aggiungi(sottoMesh, forma.Vertici, forma.Normali, forma.Uv, forma.Triangoli,
+                // Si proietta nello spazio del corpo (la casa, il muro, la torre), non in quello dell'isolato: le case sono
+                // ruotate verso la loro strada e nello spazio dell'isolato i mattoni si stirerebbero. Per le primitive la
+                // scala è la misura: un cubo da 8 m non si proietta come un cubo da 1 m.
+                var primitiva = Primitiva(pezzo);
+                var spazioPezzo = primitiva
+                    ? SpazioProiezione.MatricePrimitiva(isolato, pezzo.transform)
+                    : SpazioProiezione.Matrice(isolato, pezzo.transform);
+                var uv = ProiezionePezzo.Uv(forma.Vertici, forma.Normali, forma.Uv, forma.Triangoli,
+                    pezzo.sharedMaterials[0].name, spazioPezzo, stile, atlante, seme, primitiva);
+                unione.Aggiungi(sottoMesh, forma.Vertici, forma.Normali, uv, forma.Triangoli,
                     spazioIsolato * pezzo.transform.localToWorldMatrix);
                 var filtro = pezzo.GetComponent<MeshFilter>();
                 Object.DestroyImmediate(pezzo);
@@ -71,6 +86,12 @@ namespace OmbreDiBologna.Editor
             if (forma.Uv.Length == 0) forma.Uv = new Vector2[forma.Vertici.Length];
             forme[mesh] = forma;
             return forma;
+        }
+
+        static bool Primitiva(MeshRenderer pezzo)
+        {
+            var filtro = pezzo.GetComponent<MeshFilter>();
+            return filtro != null && filtro.sharedMesh != null && RegoleUvPezzi.Primitiva(filtro.sharedMesh.name);
         }
 
         static int IndiceMateriale(MeshRenderer pezzo, List<Material> materiali)

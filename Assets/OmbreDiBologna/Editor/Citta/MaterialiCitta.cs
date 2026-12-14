@@ -2,16 +2,14 @@ using UnityEngine;
 
 namespace OmbreDiBologna.Editor
 {
-    /// <summary>Materiali della città: una tinta per facciata, pietra, coppi, legno, finestre e pavimenti.</summary>
+    /// <summary>
+    /// Materiali della città: una tinta per facciata (la texture dell'intonaco moltiplicata per il colore), pietra,
+    /// coppi, legno, finestre, pavimenti, mattone a vista, cornici del trim sheet e l'atlante di finestre e porte.
+    /// Con la guida di stile ogni materiale è URP Lit con la sua _BaseMap e ripetizione 1: gli UV portano i metri.
+    /// </summary>
     public sealed class MaterialiCitta
     {
         const string Prefisso = "Citta_";
-        const int LatoTextureCoppi = 16;
-        /// <summary>Righe in fondo a ogni coppo, in ombra sotto quello che si sovrappone.</summary>
-        const int RigheInOmbra = 3;
-        const float LuceCoppoPiena = 1f;
-        const float LuceCoppoMinima = 0.72f;
-        const float LuceOmbra = 0.6f;
 
         public readonly Material[] Tinte;
         public readonly Material Pietra;
@@ -20,43 +18,49 @@ namespace OmbreDiBologna.Editor
         public readonly Material Finestre;
         public readonly Material Selciato;
         public readonly Material Lastricato;
+        public readonly Material Mattone;
+        public readonly Material Cornice;
+        public readonly Material Atlante;
 
-        public MaterialiCitta(ConfigCitta config)
+        public MaterialiCitta(ConfigCitta config) : this(config, null, FonteMateriali.Config)
+        {
+        }
+
+        public MaterialiCitta(ConfigCitta config, ConfigMateriali stile, FonteMateriali fonte)
         {
             Tinte = new Material[config.Tinte.Length];
-            for (var i = 0; i < Tinte.Length; i++) Tinte[i] = MaterialiPalestra.TintaUnita($"{Prefisso}Tinta_{i}", config.Tinte[i]);
-            Pietra = MaterialiPalestra.TintaUnita(Prefisso + "Pietra", config.Pietra);
-            Legno = MaterialiPalestra.TintaUnita(Prefisso + "Legno", config.Legno);
-            Finestre = MaterialiPalestra.TintaUnita(Prefisso + "Finestre", config.Finestre);
-            Selciato = MaterialiPalestra.TintaUnita(Prefisso + "Selciato", config.Selciato);
-            Lastricato = MaterialiPalestra.TintaUnita(Prefisso + "Lastricato", config.Lastricato);
-            var ripetizioniCoppi = new Vector2(1f / config.PassoCoppi, 1f / config.LunghezzaCoppo);
-            Coppi = MaterialiPalestra.Testurizzato(Prefisso + "Coppi", TextureCoppi(config.Coppi), ripetizioniCoppi);
+            if (stile == null)
+            {
+                for (var i = 0; i < Tinte.Length; i++) Tinte[i] = MaterialiPalestra.TintaUnita($"{Prefisso}Tinta_{i}", config.Tinte[i]);
+                Pietra = MaterialiPalestra.TintaUnita(Prefisso + "Pietra", config.Pietra);
+                Legno = MaterialiPalestra.TintaUnita(Prefisso + "Legno", config.Legno);
+                Finestre = MaterialiPalestra.TintaUnita(Prefisso + "Finestre", config.Finestre);
+                Selciato = MaterialiPalestra.TintaUnita(Prefisso + "Selciato", config.Selciato);
+                Lastricato = MaterialiPalestra.TintaUnita(Prefisso + "Lastricato", config.Lastricato);
+                Mattone = Pietra;
+                Cornice = Pietra;
+                Atlante = Finestre;
+                Coppi = MaterialiPalestra.TintaUnita(Prefisso + "Coppi", config.Coppi);
+                return;
+            }
+            var intonaco = TextureMateriali.TexturePannello(TextureMateriali.NomeIntonacoTinta);
+            for (var i = 0; i < Tinte.Length; i++) Tinte[i] = Lit($"{Prefisso}Tinta_{i}", intonaco, config.Tinte[i]);
+            Pietra = Lit(Prefisso + "Pietra", Texture(stile, TipoSuperficie.Macigno, fonte), Color.white);
+            Legno = Lit(Prefisso + "Legno", Texture(stile, TipoSuperficie.Legno, fonte), Color.white);
+            Coppi = Lit(Prefisso + "Coppi", Texture(stile, TipoSuperficie.Coppi, fonte), Color.white);
+            Selciato = Lit(Prefisso + "Selciato", Texture(stile, TipoSuperficie.Selciato, fonte), Color.white);
+            Lastricato = Lit(Prefisso + "Lastricato", Texture(stile, TipoSuperficie.Selciato, fonte), Color.white);
+            Mattone = Lit(Prefisso + "Mattone", Texture(stile, TipoSuperficie.Mattone, fonte), Color.white);
+            Cornice = Lit(Prefisso + "Cornice", TextureMateriali.TexturePannello(TextureMateriali.NomeTrimSheet), Color.white);
+            Atlante = Lit(Prefisso + "Atlante", TextureMateriali.TexturePannello(TextureMateriali.NomeAtlante), Color.white);
+            Finestre = Atlante;
         }
 
-        /// <summary>Un coppo per ripetizione: chiaro sulla schiena, scuro ai lati e in ombra in fondo.</summary>
-        static Texture2D TextureCoppi(Color colore)
-        {
-            var texture = new Texture2D(LatoTextureCoppi, LatoTextureCoppi, TextureFormat.RGBA32, true)
-            {
-                name = Prefisso + "Coppi",
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear,
-            };
-            var pixel = new Color[LatoTextureCoppi * LatoTextureCoppi];
-            for (var v = 0; v < LatoTextureCoppi; v++)
-            for (var u = 0; u < LatoTextureCoppi; u++)
-            {
-                var schiena = Mathf.Sin(Mathf.PI * (u + 0.5f) / LatoTextureCoppi);
-                var luce = Mathf.Lerp(LuceCoppoMinima, LuceCoppoPiena, schiena);
-                if (v < RigheInOmbra) luce *= LuceOmbra;
-                var tinta = colore * luce;
-                tinta.a = 1f;
-                pixel[v * LatoTextureCoppi + u] = tinta;
-            }
-            texture.SetPixels(pixel);
-            texture.Apply();
-            return texture;
-        }
+        /// <summary>La texture della superficie secondo la fonte richiesta (config, generata o CC0).</summary>
+        public static Texture Texture(ConfigMateriali stile, TipoSuperficie tipo, FonteMateriali fonte) =>
+            TextureMateriali.Texture(stile, tipo, fonte);
+
+        /// <summary>Lit opaco con la texture ripetuta una volta: la scala la danno gli UV in metri divisi per la ripetizione.</summary>
+        static Material Lit(string nome, Texture texture, Color colore) => MaterialiStile.Lit(nome, texture, colore);
     }
 }

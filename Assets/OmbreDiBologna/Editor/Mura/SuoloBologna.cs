@@ -16,8 +16,8 @@ namespace OmbreDiBologna.Editor
         const float MezzoBordo = 0.5f;
         const int SottoMeshCitta = 0;
         const int SottoMeshCampagna = 1;
-        /// <summary>Una ripetizione della texture ogni tanti metri (i materiali del suolo sono tinte unite).</summary>
-        const float PassoUv = 4f;
+        /// <summary>Una ripetizione della texture della campagna ogni tanti metri: la campagna è una tinta unita.</summary>
+        const float PassoUvCampagna = 4f;
 
         public readonly struct Esito
         {
@@ -52,21 +52,27 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Una sotto-mesh per il selciato e una per la campagna, tutte a quota zero con la faccia in su.</summary>
-        public static Esito Mesh(RasterSuolo raster, ArchivioMeshUnite archivio, string nome)
+        /// <param name="passoCitta">Metri di una ripetizione del selciato: la voce della griglia di stile.</param>
+        public static Esito Mesh(RasterSuolo raster, ArchivioMeshUnite archivio, string nome, float passoCitta)
         {
+            if (passoCitta <= 0f) throw new System.ArgumentException($"Passo del selciato non positivo: {passoCitta}.", nameof(passoCitta));
             var unione = new UnioneMesh();
             var rettangoli = 0;
-            foreach (var (codice, sottoMesh) in new[] { (RasterSuolo.Citta, SottoMeshCitta), (RasterSuolo.Campagna, SottoMeshCampagna) })
+            foreach (var (codice, sottoMesh, passo) in new[]
+                     {
+                         (RasterSuolo.Citta, SottoMeshCitta, passoCitta),
+                         (RasterSuolo.Campagna, SottoMeshCampagna, PassoUvCampagna),
+                     })
                 foreach (var r in raster.Rettangoli(codice))
                 {
-                    Quadrato(unione, sottoMesh, r);
+                    Quadrato(unione, sottoMesh, r, passo);
                     rettangoli++;
                 }
             // Il suolo si vede e fa da MeshCollider: la mesh deve restare leggibile alla CPU.
             return new Esito(archivio.Salva(unione, nome, leggibile: true), rettangoli, raster.Conta(RasterSuolo.Scavo));
         }
 
-        static void Quadrato(UnioneMesh unione, int sottoMesh, RettangoloSuolo r)
+        static void Quadrato(UnioneMesh unione, int sottoMesh, RettangoloSuolo r, float passoUv)
         {
             var vertici = new[]
             {
@@ -74,7 +80,7 @@ namespace OmbreDiBologna.Editor
                 new Vector3(r.Massimo.x, 0f, r.Massimo.y), new Vector3(r.Massimo.x, 0f, r.Minimo.y),
             };
             var normali = Enumerable.Repeat(Vector3.up, vertici.Length).ToArray();
-            var uv = vertici.Select(v => new Vector2(v.x, v.z) / PassoUv).ToArray();
+            var uv = vertici.Select(v => new Vector2(v.x, v.z) / passoUv).ToArray();
             unione.Aggiungi(sottoMesh, vertici, normali, uv, new[] { 0, 1, 2, 0, 2, 3 }, Matrix4x4.identity);
         }
     }

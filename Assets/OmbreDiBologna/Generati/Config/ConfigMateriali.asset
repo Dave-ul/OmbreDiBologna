@@ -1,0 +1,203 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d77b1acf27f3eb9d69c4f69571059192, type: 3}
+  m_Name: ConfigMateriali
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigMateriali
+  Palette:
+    Mattone:
+      serializedVersion: 2
+      rgba: 4281485987
+    Malta:
+      serializedVersion: 2
+      rgba: 4289249225
+    Ocra:
+      serializedVersion: 2
+      rgba: 4284262617
+    Cotto:
+      serializedVersion: 2
+      rgba: 4282344884
+    Coppi:
+      serializedVersion: 2
+      rgba: 4281554861
+    Macigno:
+      serializedVersion: 2
+      rgba: 4287075481
+    Legno:
+      serializedVersion: 2
+      rgba: 4280895339
+    Selciato:
+      serializedVersion: 2
+      rgba: 4284574579
+    Terra:
+      serializedVersion: 2
+      rgba: 4282933882
+    Acqua:
+      serializedVersion: 2
+      rgba: 4284241705
+    Guado:
+      serializedVersion: 2
+      rgba: 4286205754
+    Robbia:
+      serializedVersion: 2
+      rgba: 4280429216
+    Guaderella:
+      serializedVersion: 2
+      rgba: 4282034633
+    Apertura:
+      serializedVersion: 2
+      rgba: 4280686609
+  Superfici:
+  - Tipo: 0
+    Fonte: 0
+    FileCc0: red_brick_03
+    MetriPerRipetizione: 2.625
+    Lato: 512
+    Seme: 1506
+    ConAlfa: 0
+  - Tipo: 1
+    Fonte: 0
+    FileCc0: Plaster001
+    MetriPerRipetizione: 4
+    Lato: 256
+    Seme: 1507
+    ConAlfa: 0
+  - Tipo: 2
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 1.26
+    Lato: 256
+    Seme: 1508
+    ConAlfa: 0
+  - Tipo: 3
+    Fonte: 0
+    FileCc0: RoofingTiles013A
+    MetriPerRipetizione: 1.2
+    Lato: 256
+    Seme: 1509
+    ConAlfa: 0
+  - Tipo: 4
+    Fonte: 0
+    FileCc0: wood_planks
+    MetriPerRipetizione: 1
+    Lato: 256
+    Seme: 1510
+    ConAlfa: 0
+  - Tipo: 5
+    Fonte: 1
+    FileCc0: sandstone_blocks_05
+    MetriPerRipetizione: 3
+    Lato: 256
+    Seme: 1511
+    ConAlfa: 0
+  - Tipo: 6
+    Fonte: 0
+    FileCc0: cobblestone_floor_04
+    MetriPerRipetizione: 1.5
+    Lato: 512
+    Seme: 1512
+    ConAlfa: 0
+  - Tipo: 7
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 6
+    Lato: 256
+    Seme: 1513
+    ConAlfa: 0
+  - Tipo: 8
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 8
+    Lato: 256
+    Seme: 1514
+    ConAlfa: 0
+  Fasce:
+  - Nome: Cotto
+    VMin: 0
+    VMax: 0.2
+  - Nome: Macigno
+    VMin: 0.2
+    VMax: 0.4
+  - Nome: Legno
+    VMin: 0.4
+    VMax: 0.6
+  - Nome: Selciato
+    VMin: 0.6
+    VMax: 0.8
+  - Nome: Intonaco
+    VMin: 0.8
+    VMax: 1
+  Riquadri:
+  - Nome: finestra-arco-acuto
+    Area:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0.25
+      height: 0.5
+  - Nome: finestra-arco-ribassato
+    Area:
+      serializedVersion: 2
+      x: 0.25
+      y: 0
+      width: 0.25
+      height: 0.5
+  - Nome: bifora
+    Area:
+      serializedVersion: 2
+      x: 0.5
+      y: 0
+      width: 0.25
+      height: 0.5
+  - Nome: inferriata
+    Area:
+      serializedVersion: 2
+      x: 0.75
+      y: 0
+      width: 0.25
+      height: 0.5
+  - Nome: scuri
+    Area:
+      serializedVersion: 2
+      x: 0
+      y: 0.5
+      width: 0.25
+      height: 0.5
+  - Nome: portone
+    Area:
+      serializedVersion: 2
+      x: 0.25
+      y: 0.5
+      width: 0.25
+      height: 0.5
+  - Nome: porta-bottega
+    Area:
+      serializedVersion: 2
+      x: 0.5
+      y: 0.5
+      width: 0.25
+      height: 0.5
+  - Nome: macigno
+    Area:
+      serializedVersion: 2
+      x: 0.75
+      y: 0.5
+      width: 0.25
+      height: 0.5
+  TriangoliPerCasa: 490
+  TriangoliPerLuogo: 8700
+  TriangoliPerFiguraVicina: 3000
+  TriangoliPerFiguraMedia: 800
+  TriangoliPerFiguraSagoma: 150
+  MaterialiPerCasa: 6
+  MaterialiPerLuogo: 12
+  MaterialiPerFigura: 3
+  MegabyteTextureMassimi: 8

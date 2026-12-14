@@ -938,7 +938,7 @@ asset scaricati (licenze nel suo LEGGIMI.md) o con licenza libera, sempre scritt
 dell'8.1 rispettato e misurato alla fine di ogni prompt; collider e appigli invariati, salvo quelli nuovi aggiunti di
 proposito; foto prima e dopo di tutte le missioni.
 
-### 9.1 Guida di stile e materiali
+### 9.1 Guida di stile e materiali (fatto)
 ```
 Scrivi Docs/stile-grafico.md (al massimo 2 pagine, con immagini dalle prove foto): una direzione artistica unica per
 Ombre di Bologna, coerente con l'HUD da stampa del Cinquecento (per esempio low poly con colori pieni e texture
@@ -950,6 +950,22 @@ Per ogni superficie (mattone a vista con i corsi, intonaco, cotto, coppi, legno,
 acqua) scegli tra le texture CC0 già scaricate (Poly Haven, ambientCG) e una texture generata da codice, con un seme,
 quella che regge meglio lo stile nelle foto.
 ```
+
+Fatto il 14 dicembre 2026. `Docs/stile-grafico.md` fissa lo stile "Bologna dipinta" (low poly a colori pieni, texture dipinte da
+codice con un seme), la palette, la scelta per superficie e il bilancio misurato (`MisuraBilancio`: 246 triangoli per casa su un tetto
+di 490, Rocca di Galliera 5.736 su 8.700, texture 1,25 MB stimati su 8, popolano a capsule 5.776 fuori dal tetto di 3.000 del 9.4).
+Logica in `Runtime/Materiali` (proiezione a scatola nello spazio del corpo, trim sheet, atlante di finestre e porte, generatore di
+texture, `ConfigMateriali`), UV ricalcolati nell'unione degli isolati e, per i pezzi delle missioni, da `UvPezziSciolti`; mura,
+porte, mulini, luoghi e canali vestiti con mattone, macigno, coppi, legno, intonaco e acqua. Confronto nelle foto: generate tutte
+tranne il macigno (CC0 `sandstone_blocks_05`); coppi CC0 in ardesia grigia e legno CC0 fangoso scartati, selciato rifatto a
+ciottoli di Voronoi dopo una prima versione a rombi. Correzioni trovate solo nelle foto: mattoni stirati sulle case ruotate,
+mattoni a griglia e giganti, macchie dell'intonaco a "occhi", finestre col fondo chiaro, ciottoli da un metro e mezzo nei cortili
+delle missioni. 1946 test EditMode verdi; prove complete di tutte le missioni ed epilogo e otto prove foto `ESITO ok`, foto prima e
+dopo di tutte le missioni; ZIP Web da 54.673.696 a 56.276.376 byte. Limiti noti: le case sono ancora tutte intonacate (mattone a
+vista, intonaci scrostati e tipi di finestra per piano al 9.3); un solo tipo di finestra per casa; scuri, portone e bottega
+dell'atlante e la texture del cotto non sono usati da nessun pezzo; il marmo del basamento di San Petronio usa il macigno; l'acqua a
+8 m per ripetizione sembra piatta; la foto `01-strada-palazzo` della missione 2 inquadra un muro (già prima del 9.1); heap e fps
+nel browser non rimisurati (servono l'utente al PC e la finestra a fuoco).
 
 ### 9.2 Integra gli asset
 ```

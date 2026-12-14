@@ -44,6 +44,7 @@ namespace OmbreDiBologna.Editor
         public readonly List<Posato> Luoghi;
         readonly List<VarianteDati> varianti;
         readonly ConfigLuoghi config;
+        ConfigMateriali stile;
         readonly HashSet<string> scritti = new();
         int appigli;
 
@@ -79,10 +80,12 @@ namespace OmbreDiBologna.Editor
         /// <summary>Le basi dei luoghi: lì non restano case.</summary>
         public List<List<Vector2>> Ingombri() => Luoghi.Select(l => l.Impronta.Contorno()).ToList();
 
-        public string Costruisci(Transform radice, PiantaStorica pianta, ConfigCitta citta, MaterialiCitta materiali, ArchivioMeshUnite archivio)
+        public string Costruisci(Transform radice, PiantaStorica pianta, ConfigCitta citta, MaterialiCitta materiali,
+            ArchivioMeshUnite archivio, ConfigMateriali stile = null, FonteMateriali fonte = FonteMateriali.Config)
         {
+            this.stile = stile;
             AssetGenerati.AssicuraCartella(Cartella);
-            var pezzi = new PezziLuoghi(config, citta, new PezziLuoghi.Materiali(config, materiali));
+            var pezzi = new PezziLuoghi(config, citta, new PezziLuoghi.Materiali(config, materiali, stile, fonte));
             var tutti = PezziLuoghi.Gruppo("Luoghi principali", radice);
             var gruppi = new Dictionary<string, Transform>();
             var oggi = Missioni.Di(1).Data;
@@ -114,7 +117,7 @@ namespace OmbreDiBologna.Editor
             for (var j = 0; j < figli.Count; j++)
             {
                 figli[j].gameObject.isStatic = true;
-                UnioneIsolato.Unisci(figli[j], $"{prefissoMesh}_{j}", archivio);
+                UnioneIsolato.Unisci(figli[j], $"{prefissoMesh}_{j}", archivio, stile);
                 appigli += CompattaIsolato.Compatta(figli[j]).Appigli;
             }
             pezzi.TogliProvvisorie();

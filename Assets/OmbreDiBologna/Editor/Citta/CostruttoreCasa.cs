@@ -87,7 +87,7 @@ namespace OmbreDiBologna.Editor
         {
             var quota = config.AltezzaPorta + config.SpessoreCornice;
             var larghezza = Mathf.Min(config.LarghezzaPorta + config.SpazioTraCornici * 2f, casa.Larghezza - config.SpazioTraCornici);
-            Appiglio("Architrave del portone", radice, new Vector3(0f, quota, config.SporgenzaCornice), 0f, larghezza, false, config, materiali.Pietra);
+            Appiglio("Architrave del portone", radice, new Vector3(0f, quota, config.SporgenzaCornice), 0f, larghezza, false, config, materiali.Cornice);
         }
 
         /// <summary>Per ogni piano sopra il portico: marcapiano, finestre con davanzale e architrave; poi la cornice del sottotetto.</summary>
@@ -101,24 +101,24 @@ namespace OmbreDiBologna.Editor
             {
                 var pavimento = config.AltezzaPortico + (piano - 1) * config.AltezzaPiano;
                 Appiglio($"Marcapiano {piano}", radice, new Vector3(0f, pavimento, sporgenza), 0f, larghezzaCornici, false,
-                    config, materiali.Pietra);
+                    config, materiali.Cornice);
                 var davanzale = pavimento + config.AltezzaDavanzale;
                 var architrave = davanzale + config.AltezzaFinestra + config.SpessoreCornice;
                 for (var f = 0; f < finestre.Length; f++)
                 {
                     var x = finestre[f];
                     Blocco($"Finestra {piano}-{f}", radice, new Vector3(x, davanzale + config.AltezzaFinestra * 0.5f, 0f),
-                        new Vector3(config.LarghezzaFinestra, config.AltezzaFinestra, RilievoFinestre), materiali.Finestre, false);
+                        new Vector3(config.LarghezzaFinestra, config.AltezzaFinestra, RilievoFinestre), materiali.Atlante, false);
                     Appiglio($"Davanzale {piano}-{f}", radice, new Vector3(x, davanzale, sporgenza), 0f, larghezzaDavanzali, false,
-                        config, materiali.Pietra);
+                        config, materiali.Cornice);
                     Appiglio($"Architrave {piano}-{f}", radice, new Vector3(x, architrave, sporgenza), 0f, larghezzaDavanzali, false,
-                        config, materiali.Pietra);
+                        config, materiali.Cornice);
                 }
             }
             // Il sottotetto alza la gronda sopra l'ultimo piano: la sua cornice resta a portata di salto fra architravi e gronda.
             if (config.AltezzaSottotetto > 0f)
                 Appiglio("Marcapiano del sottotetto", radice, new Vector3(0f, config.AltezzaPortico + (casa.Piani - 1) * config.AltezzaPiano, sporgenza),
-                    0f, larghezzaCornici, false, config, materiali.Pietra);
+                    0f, larghezzaCornici, false, config, materiali.Cornice);
         }
 
         /// <summary>Tetto a capanna sulla cima della facciata; il bordo delle due gronde è un appiglio da scavalcare.</summary>

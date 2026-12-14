@@ -113,12 +113,16 @@ namespace OmbreDiBologna.Editor
             return AssetGenerati.Salva(materiale, Percorso(nome));
         }
 
-        /// <summary>Acqua: Lit trasparente con fusione alfa, lucida e senza scrittura nel buffer di profondità.</summary>
-        public static Material Trasparente(string nome, Color colore)
+        /// <summary>
+        /// Acqua: Lit trasparente con fusione alfa, lucida e senza scrittura nel buffer di profondità. Con una texture
+        /// (l'acqua generata) il colore della tinta dà solo l'alfa e la superficie porta le onde.
+        /// </summary>
+        public static Material Trasparente(string nome, Color colore, Texture texture = null)
         {
             var materiale = new Material(Shader.Find(ShaderLit)) { name = nome };
             materiale.SetColor(ColoreBase, colore);
             materiale.SetFloat(Levigatezza, LevigatezzaAcqua);
+            if (texture != null) materiale.SetTexture(TextureBase, texture);
             materiale.SetFloat(TipoSuperficie, SuperficieTrasparente);
             materiale.SetFloat(ModoFusione, FusioneAlfa);
             materiale.SetFloat(FusioneSorgente, (float)BlendMode.SrcAlpha);

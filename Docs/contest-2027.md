@@ -484,3 +484,21 @@ nascosti di URP, `INVALID_ENUM getInternalformatParameter`, AudioContext prima d
 Il bilancio dell'8.1 (20 MB: texture 8, personaggi 4, animazioni 3, dettagli 2, riserva 3) resta il piano. Adesso c'è più spazio: lo ZIP
 può arrivare a 75 MB con la grafica senza avvicinarsi al tetto, e l'heap ha 286 MB di margine sotto i 700. Con Brotli, però, ogni MB
 aggiunto pesa per quello che è: texture e audio già compressi non guadagnano dalla finestra lunga come le mesh.
+
+## Bilancio grafico misurato (prompt 9.1, 14 dicembre 2026)
+
+La guida di stile sta in `Docs/stile-grafico.md`; i tetti veri sono in `ConfigMateriali`. `MisuraBilancio` apre Bologna 1506 e i
+quattro quartieri in modo additivo e misura con `GetIndexCount/3` (funziona anche sulle mesh non leggibili):
+
+| voce | misurato | tetto |
+|---|---|---|
+| triangoli per casa (8079 case, 227 isolati) | 246 | 490 (il doppio, per i dettagli del 9.3) |
+| triangoli per luogo (17 prefab) | 5.736 (Rocca di Galliera) | 8.700 (+50 %) |
+| figura vicina / media / sagoma | 5.776 (popolano a capsule) / — / — | 3.000 / 800 / 150 (9.4) |
+| texture degli edifici (18 file) | 1,25 MB stimati | 8 MB |
+| ZIP Web | 56.276.376 byte | 100 MB |
+
+Lo ZIP cresce di 1,60 MB rispetto ai 54.673.696 dell'8.2 (texture generate, atlante, trim sheet e le righe CC0 in
+`Esterni`); il margine sotto il tetto resta 43,7 MB. La voce fuori bilancio è il popolano a capsule (5.776 triangoli contro i
+3.000 della figura vicina): la rifà il 9.4. Il peso delle texture è una stima DXT1 con mipmap (`BilancioTexture`), non la
+misura dello ZIP, che è quella vera.

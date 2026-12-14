@@ -33,6 +33,8 @@ namespace OmbreDiBologna.Editor
         const string ArgomentoVicino = "-vicino";
         const float DistanzaVicino = 12f;
         const float AltezzaOcchi = 1.7f;
+        /// <summary>Quota della facciata verso cui guarda la foto da vicino, sopra gli occhi.</summary>
+        const float AltezzaSguardo = 6f;
         const int Larghezza = 1600;
         const int Altezza = 900;
         const int Profondita = 24;
@@ -193,13 +195,30 @@ namespace OmbreDiBologna.Editor
             return Scatta(camera, Path.Combine(cartella, nome + suffisso + ".png"));
         }
 
-        /// <summary>Davanti all'opera (lungo il suo asse Z) a <see cref="DistanzaVicino"/>, ad altezza d'occhi sul selciato.</summary>
+        /// <summary>
+        /// Davanti all'opera (lungo il suo asse Z) a <see cref="DistanzaVicino"/>, ad altezza d'occhi sul selciato. Il centro
+        /// è quello dei renderer, non la posizione del gruppo: porte e luoghi sono gruppi all'origine e la posizione li
+        /// farebbe fotografare tutti dallo stesso punto.
+        /// </summary>
         static string DaVicino(Camera camera, Transform opera, string cartella)
         {
+            var renderer = opera.GetComponentsInChildren<Renderer>();
+            var collider = opera.GetComponentsInChildren<Collider>();
+            var confini = renderer.Length > 0 ? Ingombro(renderer.Select(r => r.bounds).ToList())
+                : collider.Length > 0 ? Ingombro(collider.Select(c => c.bounds).ToList())
+                : new Bounds(opera.position, Vector3.one * DistanzaMinima);
             var avanti = Vector3.ProjectOnPlane(opera.forward, Vector3.up).normalized;
-            var piede = new Vector3(opera.position.x, 0f, opera.position.z);
-            camera.transform.position = piede + avanti * DistanzaVicino + Vector3.up * AltezzaOcchi;
-            camera.transform.LookAt(opera.position);
+            if (avanti.sqrMagnitude < 0.5f) avanti = Vector3.forward;
+            var centro = confini.center;
+            // Dodici metri dalla faccia, non dal centro: un palazzo profondo 20 m avrebbe la telecamera dentro il muro.
+            var estensione = Mathf.Abs(avanti.x) * confini.extents.x + Mathf.Abs(avanti.z) * confini.extents.z;
+            var piede = centro + avanti * (estensione + DistanzaVicino);
+            var quota = Physics.Raycast(new Vector3(piede.x, centro.y + QuotaMassimaSuolo, piede.z), Vector3.down,
+                out var urto, LunghezzaRaggioSuolo, ~0, QueryTriggerInteraction.Ignore)
+                ? urto.point.y
+                : 0f;
+            camera.transform.position = new Vector3(piede.x, quota + AltezzaOcchi, piede.z);
+            camera.transform.LookAt(new Vector3(centro.x, quota + Mathf.Min(AltezzaSguardo, confini.max.y - quota), centro.z));
             return Scatta(camera, Path.Combine(cartella, opera.name.Replace(' ', '_') + "_vicino" + suffisso + ".png"));
         }
 
