@@ -988,7 +988,7 @@ cieli a 1024 in cubemap DXT1 a 256 per faccia nel Web, modelli Humanoid e 48 cli
 `ConfigEsterni`. Prefab alleggeriti in `Generati/Esterni/Alleggeriti` con LODGroup dal primo LOD nel tetto; personaggi modulari
 composti da `PersonaggiEsterni` (corpo base solo per testa, occhi, sopracciglia e arto scoperto; abiti al posto delle zone del
 corpo, stesso indice di LOD); Quaternius fuori da git per la licenza QAL. La vetrina (`VetrinaEsterni`) scrive 11 foto e il
-bilancio: 8 voci fuori, le 4 figure composte ai LOD medio e ultimo. 1972 test EditMode verdi; ZIP Web da 56,28 a 56,20 MB
+bilancio: 8 voci fuori, le 4 figure composte ai LOD medio e ultimo. 1972 test EditMode verdi; ZIP Web da 56,28 a 56,27 MB
 (gli asset non sono ancora nelle scene). Limiti noti: LOD medio 1250-1574 contro 800 e ultimo 534-846 contro 150 nei personaggi composti; cieli a 256 per faccia
 sfocati di notte; nessun asset ancora usato nelle scene (lo fanno 9.3-9.5); personaggi KayKit e Craftpix esclusi per non mescolare
 gli stili; una clip di animazione su 49 mancante (quella del tuffo, `Dive`, non è presente nelle due Universal Animation Library).
