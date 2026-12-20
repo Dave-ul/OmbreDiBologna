@@ -643,6 +643,41 @@ e materiale; `CostruttoreBologna` la chiama sulla radice di ogni missione. Senza
 un metro e mezzo. I materiali vestiti di mura, luoghi e canali (`Luoghi_*`, `Mura_Mattone`, `Canali_*`) cambiano davvero: non
 ripristinarli con gli altri riserializzati.
 
+Asset esterni (prompt 9.2): l'elenco unico è `Dati/esterni-1506.tsv` (130 righe: fonte, zip, percorso, destinazione, tipo,
+licenza, autore, url), letto e validato da `LettoreEsterni`; ogni file ha la sua riga in `Docs/crediti.md`. L'importatore
+ripetibile è `Editor/Esterni/ImportaEsterni` (menu "Ombre/Esterni/Importa" e in batchmode `unity run . --no-tail --log-file <log>
+-- -executeMethod OmbreDiBologna.Editor.ImportaEsterni.DaRigaDiComando [-sorgente <cartella>]`, sorgente predefinita "Asset
+scaricati" fuori dal repo): copia in `Assets/OmbreDiBologna/Esterni/<fonte>/`, converte in PNG, si ferma se il contenuto non cambia
+(la seconda esecuzione non tocca nulla) e rigenera i prefab solo se mancano. Tutte le costanti stanno in `ConfigEsterni`
+(`Generati/Config`). Impostazioni da codice in `ImpostazioniEsterni` (nessun ritocco a mano): texture a 256-512 px con override
+WebGL compresso (`Limite(tipo,destinazione)`: superfici del 9.1 a 256, selciato a 512, texture comuni a 512), tre cieli HDRI a 1024
+in cubemap DXT1 a 256 per faccia nel Web (`LatoCieliWeb`, stimati 0,75 MB in tutto nel Web, 1 MB l'uno misurati dalla vetrina in Editor, sotto il tetto di 3 MB: il sorgente è 1024 a
+faccia e sul Web il formato automatico non comprime), modelli con LOD generati e rig Humanoid con Avatar automatico (mappa ossa
+Quaternius a mano in `ApplicaOssaUmanoidi`), animazioni ridotte a `ConfigEsterni.ClipAnimazioni` (48 clip su 49 richieste, manca
+quella del tuffo), materiali URP Simple Lit rimappati sugli FBX e ripassati dai `.mat` in `Generati/Esterni/Materiali` (texture
+Quaternius se c'è, altrimenti colori pieni della palette; `AggiornaMateriali` serve dopo il remap perché i materiali incorporati non
+si caricano più). I prefab alleggeriti stanno in `Generati/Esterni/Alleggeriti` (fuori da git): `AlleggeritiEsterni.Crea` copia le
+mesh in `Alleggeriti/Mesh/<destinazione>/`, taglia i LOD della mesh dal primo livello in cui la somma dei pezzi sta nel tetto della
+categoria (`TettoLod0`: figura 3000, oggetto 1500, dettaglio 800) e monta un `LODGroup`; `LivelloDiPartenza` è pubblico e la
+vetrina misura i prefab. I personaggi sono composti da `PersonaggiEsterni` (riusato dal 9.4): corpo base di Universal Base
+Characters più abiti e acconciature sullo stesso scheletro (ossa rimappate per nome). Gli abiti modulari di Quaternius
+SOSTITUISCONO le zone del corpo, non vanno sopra: del corpo base entrano testa e collo (mesh filtrata per osso dominante, con gli
+stessi vertici e LOD), occhi e sopracciglia; se l'abito non copre le mani entra tutto il braccio scoperto dal corpo base
+(avambraccio, mano, dita e braccio se serve), se non copre i piedi entra tutta la gamba. Tutti i pezzi stanno allo stesso indice di
+LOD, così un pezzo grezzo non buca uno fine. Quaternius è fuori da git per la licenza QAL: dopo un clone si rimettono gli ZIP in
+"Asset scaricati" e si rilancia l'importazione. Vetrina fotografica: `unity run . --no-tail --log-file <log> -- -executeMethod
+OmbreDiBologna.Editor.VetrinaEsterni.DaRigaDiComando -foto <cartella> -uscita <file.tsv>` scrive 11 PNG 1280x720 (personaggi,
+azione, cavallo, due foto oggetti con figura di scala, dettagli, particelle, tre cieli, LOD) e il bilancio per categoria di
+`BilancioEsterni` (figura 3000/800/150, oggetto 1500, dettaglio 800, texture 8 MB): misura i personaggi composti interi, mentre le
+parti singole e i corpi base restano nel TSV solo come informazione (`SoloInformazione`, senza "fuori"). Oggi sono 1972 test
+EditMode verdi (`EsterniTest`: righe, crediti, texture e WebGL, materiali URP, Humanoid, animazioni, prefab, composizione, bilancio),
+e restano 8 voci fuori: le 4 figure composte ai LOD medio e ultimo. Trappole: l'importatore riportava le texture del 9.1 a 512 px
+(ora c'è il tetto per piattaforma e il selciato resta l'unico a 512); in vetrina le figure erano sagome nere senza luce ambiente
+(`DynamicGI.UpdateEnvironment`, luce di riempimento di tre quarti e doppio render in `VetrinaScena.Scatta`, se no la prima foto
+resta in controluce); gli abiti messi sopra il corpo facevano uscire la pelle a chiazze (vanno al posto delle zone); con le maniche
+corte restavano mani staccate finché si prendevano solo le ossa della mano (ora entra tutto l'arto scoperto); le parti singole
+misurate col tetto del personaggio intero davano 29 voci fuori che ora sono solo informazione.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

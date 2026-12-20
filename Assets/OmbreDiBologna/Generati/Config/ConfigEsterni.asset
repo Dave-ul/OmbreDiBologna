@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 749784d344e60f33d8b4311092efaab0, type: 3}
+  m_Name: ConfigEsterni
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigEsterni
+  LatoTextureComuni: 512
+  LatoParticelle: 256
+  LatoCieli: 1024
+  LatoCieliWeb: 256
+  MegabyteCieliMassimi: 3
+  LatoTextureSuperfici: 256
+  LatoSelciato: 512
+  ShaderMateriale: Universal Render Pipeline/Simple Lit
+  ShaderCielo: Skybox/Panoramic
+  ShaderCieloCubo: Skybox/Cubemap
+  ShaderParticella: Universal Render Pipeline/Particles/Unlit
+  ColorePelle: {r: 0.8509804, g: 0.65882355, b: 0.36078432, a: 1}
+  ColoreStoffa: {r: 0.47843137, g: 0.38431373, b: 0.28235295, a: 1}
+  ColoreCuoio: {r: 0.41960785, g: 0.27843139, b: 0.16078432, a: 1}
+  ColoreCapelli: {r: 0.41960785, g: 0.27843139, b: 0.16078432, a: 1}
+  ColoreCavallo: {r: 0.7058824, g: 0.39607844, b: 0.24705882, a: 1}
+  ColoreCriniera: {r: 0.41960785, g: 0.27843139, b: 0.16078432, a: 1}
+  TriangoliOggetto: 1500
+  TriangoliDettaglio: 800
+  LarghezzaFoto: 1280
+  AltezzaFoto: 720
+  CampoVisivo: 40
+  LontanoTelecamera: 5000
+  FrazionePosa: 0.5
+  OraVetrina: 10
+  OraAlba: 6
+  OraNotte: 22
+  MargineInquadratura: 1.25
+  SpaziaturaPersonaggi: 1.4
+  RotazionePersonaggi: 180
+  FattoreSpaziaturaOggetti: 1.05
+  IntensitaLuceRiempi: 1.2
+  ColoreLuceRiempi: {r: 1, g: 0.96, b: 0.9, a: 1}
+  DistanzaLodVicino: 3
+  DistanzaLodMedio: 15
+  DistanzaLodLontano: 40
+  AltezzaOcchi: 1.7
+  AltezzaOcchiLod: 1
+  AltezzaMuroDettagli: 5
+  SpessoreMuroDettagli: 0.4
+  SpazioDettagli: 0.35
+  MargineMuroDettagli: 0.8
+  AltezzaFinestreDettagli: 1.4
+  AltezzaBalconeDettagli: 2.6
+  LatoParticella: 1
+  SpaziaturaParticelle: 1.25
+  LarghezzaCasaCielo: 6
+  AltezzaCasaCielo: 4
+  DistanzaCasaCielo: 14
+  InclinazioneCielo: 5
+  ClipAnimazioni:
+  - Idle_Loop
+  - Walk_Loop
+  - Jog_Fwd_Loop
+  - Sprint_Loop
+  - Crouch_Idle_Loop
+  - Crouch_Fwd_Loop
+  - Jump_Start
+  - Jump_Loop
+  - Jump_Land
+  - Roll
+  - Swim_Fwd_Loop
+  - Swim_Idle_Loop
+  - ClimbUp_1m
+  - NinjaJump_Start
+  - NinjaJump_Idle_Loop
+  - NinjaJump_Land
+  - Slide_Start
+  - Slide_Loop
+  - Slide_Exit
+  - Sword_Idle
+  - Sword_Attack
+  - Sword_Block
+  - Sword_Regular_A
+  - Sword_Regular_B
+  - Sword_Regular_C
+  - Sword_Dash
+  - Hit_Chest
+  - Hit_Head
+  - Hit_Knockback
+  - Death01
+  - LayToIdle
+  - Punch_Jab
+  - Punch_Cross
+  - OverhandThrow
+  - Interact
+  - PickUp_Table
+  - Idle_Talking_Loop
+  - Sitting_Idle_Loop
+  - Walk_Formal_Loop
+  - Idle_Lantern_Loop
+  - Idle_Torch_Loop
+  - Idle_FoldArms_Loop
+  - Walk_Carry_Loop
+  - Yes
+  - Idle_No_Loop
+  - Fixing_Kneeling
+  - Farm_Harvest
+  - Chest_Open

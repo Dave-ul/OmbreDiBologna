@@ -93,7 +93,7 @@ mappa diffusa, ridotta al lato della voce di `ConfigMateriali` (256 o 512 px): l
 
 ### Texture CC0 da Poly Haven
 
-Poly Haven, CC0 (<https://polyhaven.com/license>).
+Poly Haven, CC0 (<https://polyhaven.com/license>). Cartella: `Esterni/PolyHaven/`.
 
 - `red_brick_03.png` (mattone a vista) ← "Red Brick 03", Poly Haven, <https://polyhaven.com/a/red_brick_03>, CC0.
 - `wood_planks.png` (legno) ← "Wood Planks", Poly Haven, <https://polyhaven.com/a/wood_planks>, CC0.
@@ -102,13 +102,70 @@ Poly Haven, CC0 (<https://polyhaven.com/license>).
 
 ### Texture CC0 da ambientCG
 
-ambientCG, CC0 (<https://ambientcg.com/license>).
+ambientCG, CC0 (<https://ambientcg.com/license>). Cartella: `Esterni/ambientCG/`.
 
 - `Plaster001.png` (intonaco) ← ambientCG, <https://ambientcg.com/view?id=Plaster001>, CC0.
 - `RoofingTiles013A.png` (coppi) ← ambientCG, <https://ambientcg.com/view?id=RoofingTiles013A>, CC0.
 
 Le superfici senza una texture CC0 adatta (terra battuta, cotto, acqua, l'intonaco chiaro delle tinte) sono
 dipinte da `GeneratoreTexture` con un seme fisso: nessun file esterno.
+
+## Asset esterni (prompt 9.2)
+Tutti i file stanno in `Assets/OmbreDiBologna/Esterni/` e hanno la loro riga in `Dati/esterni-1506.tsv`. I file di Quaternius sono soggetti alla QAL v1.0: non stanno in git e si rigenerano con il menu "Ombre/Esterni/Importa".
+
+### Quaternius (QAL-1.0)
+
+Autore: Quaternius, <https://quaternius.com>. Licenza: Quaternius Asset License v1.0, <https://quaternius.com/license.html>. Cartella: `Esterni/Quaternius/`.
+
+- **Modular Character Outfits - Fantasy[Standard]**:
+  - `Quaternius/Personaggi/Outfits/`: `Male_Peasant.fbx`, `Female_Peasant.fbx`, `Male_Ranger.fbx`, `Female_Ranger.fbx`.
+  - `Quaternius/Personaggi/Parts/`: `Female_Peasant_Arms.fbx`, `Female_Peasant_Body.fbx`, `Female_Peasant_Feet.fbx`, `Female_Peasant_Legs.fbx`, `Female_Ranger_Acc_Pauldrons.fbx`, `Female_Ranger_Arms_Bracer.fbx`, `Female_Ranger_Arms.fbx`, `Female_Ranger_Body_Belts.fbx`, `Female_Ranger_Body.fbx`, `Female_Ranger_Feet.fbx`, `Female_Ranger_Feet_Kneepads.fbx`, `Female_Ranger_Head_Hood.fbx`, `Female_Ranger_Legs.fbx`, `Male_Peasant_Arms.fbx`, `Male_Peasant_Body.fbx`, `Male_Peasant_Feet.fbx`, `Male_Peasant_Legs.fbx`, `Male_Ranger_Acc_Pauldron.fbx`, `Male_Ranger_Arms_Bracer.fbx`, `Male_Ranger_Arms.fbx`, `Male_Ranger_Body_Belts.fbx`, `Male_Ranger_Body.fbx`, `Male_Ranger_Feet_Boots.fbx`, `Male_Ranger_Feet_KneePads.fbx`, `Male_Ranger_Head_Hood.fbx`, `Male_Ranger_Legs.fbx`.
+
+- **Universal Base Characters[Standard]**:
+  - `Quaternius/Personaggi/Base/`: `Superhero_Male_FullBody.fbx`, `Superhero_Female_FullBody.fbx`.
+  - `Quaternius/Personaggi/Acconciature/`: `Hair_SimpleParted.fbx`, `Hair_Long.fbx`, `Hair_Beard.fbx`, `Hair_Buzzed.fbx`, `Hair_Buns.fbx`, `Eyebrows_Female.fbx`, `Eyebrows_Regular.fbx`.
+
+- **Universal Animation Library[Standard]**:
+  - `Quaternius/Animazioni/`: `UAL1_Standard.fbx`.
+
+- **Universal Animation Library 2[Standard]**:
+  - `Quaternius/Animazioni/`: `UAL2_Standard.fbx`.
+
+- **Textures dei personaggi**: `Quaternius/Personaggi/Textures/T_Superhero_Male_Ligh.png`, `T_Superhero_Female_Light_BaseColor.png`, `T_Eye_Brown.png`, `T_Peasant_BaseColor.png`, `T_Ranger_BaseColor.png`, `T_Hair_1_BaseColor.png`, `T_Hair_2_BaseColor.png` (dalle cartelle `Base Characters/Textures`, `Hairstyles/Textures` e `Modular Character Outfits/Textures`, QAL-1.0).
+
+- **Fantasy Props MegaKit[Standard]**:
+  - `Quaternius/Oggetti/`: `Barrel.fbx`, `Barrel_Apples.fbx`, `Bench.fbx`, `Bucket_Wooden_1.fbx`, `Crate_Wooden.fbx`, `FarmCrate_Apple.fbx`, `FarmCrate_Empty.fbx`, `Stall_Empty.fbx`, `Stall_Cart_Empty.fbx`, `Lantern_Wall.fbx`, `Torch_Metal.fbx`, `Rope_1.fbx`, `Rope_2.fbx`, `Sword_Bronze.fbx`, `Table_Large.fbx`, `Stool.fbx`, `Chest_Wood.fbx`, `Coin.fbx`, `Coin_Pile.fbx`, `Pouch_Large.fbx`, `Bag.fbx`, `Scroll_1.fbx`, `Book_Stack_1.fbx`, `Candle_1.fbx`, `CandleStick.fbx`, `Banner_1.fbx`, `Banner_1_Cloth.fbx`, `Pot_1.fbx`, `Vase_2.fbx`, `Mug.fbx`, `Workbench.fbx`, `Anvil.fbx`, `Chair_1.fbx`.
+  - `Quaternius/Oggetti/Textures/`: `T_Trim_Cloth_BaseColor.png`, `T_Trim_Furniture_BaseColor.png`, `T_Trim_Metal_BaseColor.png`, `T_Trim_Props_BaseColor.png`.
+
+- **Medieval Village MegaKit[Standard]**:
+  - `Quaternius/Dettagli/`: `Door_1_Round.fbx`, `Door_2_Round.fbx`, `Door_1_Flat.fbx`, `DoorFrame_Round_Brick.fbx`, `Balcony_Simple_Straight.fbx`, `Prop_Chimney.fbx`, `Prop_Chimney2.fbx`, `Prop_Wagon.fbx`, `Prop_Support.fbx`, `Prop_WoodenFence_Single.fbx`, `Prop_MetalFence_Simple.fbx`, `Prop_Vine1.fbx`, `Roof_Dormer_RoundTile.fbx`, `Stairs_Exterior_Sides.fbx`, `Window_Thin_Round1.fbx`, `Window_Wide_Round1.fbx`, `Window_Thin_Flat1.fbx`.
+  - `Quaternius/Dettagli/Textures/`: `T_WoodTrim_BaseColor.png`, `T_RockTrim_BaseColor.png`, `T_Brick_BaseColor.png`, `T_UnevenBrick_BaseColor.png`, `T_Plaster_BaseColor.png`, `T_RoundTiles_BaseColor.png`, `T_VineLeaf.png`, `T_MetalOrnaments_BaseColor.png`.
+
+### Cieli CC0 da Poly Haven
+
+Poly Haven, CC0 (<https://polyhaven.com/license>), cubemap per lo Skybox/Panoramic. Cartella: `Esterni/PolyHaven/Cieli/`.
+- `kloofendal_48d_partly_cloudy_puresky.hdr` ← "kloofendal_48d_partly_cloudy_puresky", Poly Haven, <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky>, CC0.
+- `spruit_sunrise.hdr` ← "spruit_sunrise", Poly Haven, <https://polyhaven.com/a/spruit_sunrise>, CC0.
+- `satara_night_no_lamps.hdr` ← "satara_night_no_lamps", Poly Haven, <https://polyhaven.com/a/satara_night_no_lamps>, CC0.
+
+### Particelle CC0 da Kenney
+
+Kenney Vleugels (www.kenney.nl), CC0. Cartella: `Esterni/Kenney/Particelle/`.
+- `fire_01.png` ← `PNG/fire_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `flame_01.png` ← `PNG/flame_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `flame_03.png` ← `PNG/flame_03.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `smoke_07.png` ← `PNG/smoke_07.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `spark_01.png` ← `PNG/spark_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `light_01.png` ← `PNG/light_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `circle_05.png` ← `PNG/circle_05.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `dirt_01.png` ← `PNG/dirt_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `whitePuff00.png` ← `PNG/White puff/whitePuff00.png`, <https://kenney.nl/assets/smoke-particles>, CC0.
+- `blackSmoke00.png` ← `PNG/Black smoke/blackSmoke00.png`, <https://kenney.nl/assets/smoke-particles>, CC0.
+
+### Quaternius Farm Animals da OpenGameArt (CC0)
+
+Autore: Quaternius (2018), fonte: OpenGameArt, <https://opengameart.org/content/farm-animals>, CC0. Cartella: `Esterni/OpenGameArt/`.
+- `Horse.fbx` ← `Farm Animals by @Quaternius/FBX/Horse.fbx` nello ZIP `Quaternius-FarmAnimals.zip`.
 
 ## Fonti storiche
 

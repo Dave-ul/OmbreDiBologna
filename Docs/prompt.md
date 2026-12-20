@@ -967,7 +967,7 @@ dell'atlante e la texture del cotto non sono usati da nessun pezzo; il marmo del
 8 m per ripetizione sembra piatta; la foto `01-strada-palazzo` della missione 2 inquadra un muro (già prima del 9.1); heap e fps
 nel browser non rimisurati (servono l'utente al PC e la finestra a fuoco).
 
-### 9.2 Integra gli asset
+### 9.2 Integra gli asset (fatto)
 ```
 Leggi Docs/stile-grafico.md, Docs/asset-candidati.md e il LEGGIMI.md di ~/Unity/Progetti/Ombre di Bologna/Asset scaricati
 (circa 980 MB fuori dal repo: Poly Haven, ambientCG, Kenney, Quaternius, KayKit, Craftpix, OpenGameArt, con le licenze).
@@ -980,6 +980,18 @@ Docs/crediti.md con autore, fonte e licenza; per la QAL di Quaternius e per Craf
 build. Test: ogni file di Esterni ha la riga nei crediti, nessuna texture oltre il limite, tutti i materiali
 compatibili con lo SRP Batcher. Misura lo ZIP Web prima e dopo, dentro il bilancio dell'8.1.
 ```
+
+Fatto il 20 dicembre 2026. `Dati/esterni-1506.tsv` elenca 130 file (32 personaggi tra corpi base, abiti, parti e acconciature; 2
+librerie di animazioni; cavallo; 34 oggetti; 24 dettagli; 10 particelle; 3 cieli; 25 texture), tutti con la riga in
+`Docs/crediti.md`; l'importatore ripetibile in `Editor/Esterni` (impostazioni da codice, 85,16 MB in `Esterni/`) riporta texture,
+cieli a 1024 in cubemap DXT1 a 256 per faccia nel Web, modelli Humanoid e 48 clip su 49 richieste, con la configurazione in
+`ConfigEsterni`. Prefab alleggeriti in `Generati/Esterni/Alleggeriti` con LODGroup dal primo LOD nel tetto; personaggi modulari
+composti da `PersonaggiEsterni` (corpo base solo per testa, occhi, sopracciglia e arto scoperto; abiti al posto delle zone del
+corpo, stesso indice di LOD); Quaternius fuori da git per la licenza QAL. La vetrina (`VetrinaEsterni`) scrive 11 foto e il
+bilancio: 8 voci fuori, le 4 figure composte ai LOD medio e ultimo. 1972 test EditMode verdi; ZIP Web da 56,28 a 56,20 MB
+(gli asset non sono ancora nelle scene). Limiti noti: LOD medio 1250-1574 contro 800 e ultimo 534-846 contro 150 nei personaggi composti; cieli a 256 per faccia
+sfocati di notte; nessun asset ancora usato nelle scene (lo fanno 9.3-9.5); personaggi KayKit e Craftpix esclusi per non mescolare
+gli stili; una clip di animazione su 49 mancante (quella del tuffo, `Dive`, non è presente nelle due Universal Animation Library).
 
 ### 9.3 Dettagli degli edifici
 ```

@@ -41,3 +41,8 @@ test-results*.xml
 /Assets/OmbreDiBologna/Scene/Bologna1506.unity.meta
 /Assets/OmbreDiBologna/Generati/Titoli/
 /Assets/OmbreDiBologna/Generati/Titoli.meta
+# Asset esterni del 9.2: Quaternius (QAL vieta di ridistribuire i file sorgente) e materiali generati
+/Assets/OmbreDiBologna/Esterni/Quaternius/
+/Assets/OmbreDiBologna/Esterni/Quaternius.meta
+/Assets/OmbreDiBologna/Generati/Esterni/
+/Assets/OmbreDiBologna/Generati/Esterni.meta
