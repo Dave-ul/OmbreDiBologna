@@ -42,7 +42,7 @@ namespace OmbreDiBologna.Editor
         /// una cornice senza collider larga quanto l'appiglio.
         /// </summary>
         public static void Appiglio(string nome, Transform casa, Vector3 bordo, float imbardata, float larghezza, bool sommita,
-            ConfigCitta config, Material cornice = null)
+            ConfigCitta config, Material cornice = null, bool dettaglio = false)
         {
             var presa = new GameObject(nome) { isStatic = true }.transform;
             presa.SetParent(casa, false);
@@ -51,8 +51,13 @@ namespace OmbreDiBologna.Editor
             if (cornice == null) return;
             var sporgenza = config.SporgenzaCornice;
             var spessore = config.SpessoreCornice;
-            Blocco("Cornice", presa, new Vector3(0f, -spessore * 0.5f, -sporgenza * 0.5f),
+            var blocco = Blocco("Cornice", presa, new Vector3(0f, -spessore * 0.5f, -sporgenza * 0.5f),
                 new Vector3(larghezza, spessore, sporgenza), cornice, false);
+            if (!dettaglio) return;
+            blocco.gameObject.AddComponent<AspettoPezzo>().Dettaglio = true;
+            var livello = LayerMask.NameToLayer(LivelliGioco.Dettagli);
+            if (livello >= 0) blocco.gameObject.layer = livello;
+            blocco.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

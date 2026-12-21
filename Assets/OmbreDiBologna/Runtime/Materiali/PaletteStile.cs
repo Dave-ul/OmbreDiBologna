@@ -26,6 +26,19 @@ namespace OmbreDiBologna
         /// <summary>Il buio dentro le finestre dell'atlante: un blu notte quasi nero, non il nero piatto.</summary>
         public Color32 Apertura;
 
+        /// <summary>
+        /// Tinte d'intonaco delle facciate: ocra, rosa mattone, rosso bolognese, avorio e avorio caldo. Tutte schiarite
+        /// e desaturate, con luminanza lineare almeno 0,18, così in ombra non diventano nero-marrone.
+        /// </summary>
+        public static readonly Color[] TinteFacciata =
+        {
+            new(0.82f, 0.62f, 0.34f),
+            new(0.78f, 0.52f, 0.44f),
+            new(0.74f, 0.42f, 0.34f),
+            new(0.88f, 0.82f, 0.70f),
+            new(0.90f, 0.80f, 0.62f),
+        };
+
         /// <summary>La palette di Bologna 1506: i colori di <see cref="ConfigCitta"/> portati a 8 bit.</summary>
         public static PaletteStile Bologna => new()
         {
@@ -57,6 +70,9 @@ namespace OmbreDiBologna
             TipoSuperficie.Selciato => Selciato,
             TipoSuperficie.TerraBattuta => Terra,
             TipoSuperficie.Acqua => Acqua,
+            TipoSuperficie.IntonacoScrostato => Ocra,
+            TipoSuperficie.CoppiNeve => Coppi,
+            TipoSuperficie.Orto => new Color32(108, 112, 64, 255),
             _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, "Superficie senza colore."),
         };
     }

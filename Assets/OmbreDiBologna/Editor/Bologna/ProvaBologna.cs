@@ -28,6 +28,12 @@ namespace OmbreDiBologna.Editor
         const string ChiaveProva = "OmbreDiBologna.Prova";
         const string ChiaveUscita = "OmbreDiBologna.Prova.Uscita";
         const string ChiaveFine = "OmbreDiBologna.Prova.Fine";
+        const string ChiavePartenza = "OmbreDiBologna.Prova.Partenza";
+        const string ChiaveAvanti = "OmbreDiBologna.Prova.Avanti";
+        /// <summary>AvvioMissione porta Lucio alla partenza della missione nello Start: la prova lo sposta dopo.</summary>
+        const float AttesaAvvio = 0.5f;
+        /// <summary>Oltre il centro della porta, verso fuori: il varco è passato.</summary>
+        const float OltreIlVarco = 4f;
         const float Passo = 0.1f;
         /// <summary>Lucio parte così dietro il punto di tuffo, girato verso il salto.</summary>
         const float DietroIlTuffo = 0.4f;
@@ -60,6 +66,9 @@ namespace OmbreDiBologna.Editor
         };
 
         static float inizio = -1f;
+        static float avvio = -1f;
+        static bool vistoAcqua;
+        static bool vistoGiro;
         static Keyboard tastiera;
         static float prossimaRiga;
         static readonly List<string> righe = new();
@@ -84,6 +93,9 @@ namespace OmbreDiBologna.Editor
                 var argomenti = Environment.GetCommandLineArgs();
                 var prova = Valore(argomenti, "-prova") ?? throw new ArgumentException("manca -prova <nome>");
                 var uscita = Valore(argomenti, "-uscita") ?? throw new ArgumentException("manca -uscita <file>");
+                // Senza una cartella sua la prova scriverebbe nel salvataggio vero del giocatore.
+                if (Valore(argomenti, PercorsiDati.ArgomentoCartella) == null)
+                    throw new ArgumentException($"manca {PercorsiDati.ArgomentoCartella} <cartella>");
                 if (!Programmi.ContainsKey(prova)) throw new ArgumentException($"prova \"{prova}\" sconosciuta: {string.Join(", ", Programmi.Keys)}");
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoScena, OpenSceneMode.Single);
                 var (posizione, avanti, descrizione) = Partenza(prova);
@@ -92,6 +104,8 @@ namespace OmbreDiBologna.Editor
                 File.WriteAllText(uscita, $"prova {prova}: {descrizione}, partenza {F(posizione)}\n");
                 SessionState.SetString(ChiaveProva, prova);
                 SessionState.SetString(ChiaveUscita, uscita);
+                SessionState.SetVector3(ChiavePartenza, posizione);
+                SessionState.SetVector3(ChiaveAvanti, avanti);
                 EditorApplication.isPlaying = true;
             }
             catch (Exception errore)
@@ -151,6 +165,13 @@ namespace OmbreDiBologna.Editor
             if (inizio < 0f)
             {
                 Time.captureDeltaTime = PassoFotogramma;
+                if (avvio < 0f) avvio = Time.time;
+                if (Time.time - avvio < AttesaAvvio)
+                {
+                    EditorApplication.QueuePlayerLoopUpdate();
+                    return;
+                }
+                Posa(lucio);
                 inizio = Time.time;
                 // Senza finestra a fuoco l'Input System scarterebbe gli eventi della tastiera finta.
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -168,6 +189,8 @@ namespace OmbreDiBologna.Editor
             var premuti = Premuti(programma, t);
             // In batchmode il player loop non gira da solo: ogni aggiornamento dell'Editor ne chiede un giro.
             EditorApplication.QueuePlayerLoopUpdate();
+            vistoAcqua |= lucio.InAcqua;
+            vistoGiro |= lucio.TryGetComponent<OsservatoreLucio>(out var giro) && giro.InCorso;
             if (t >= prossimaRiga)
             {
                 prossimaRiga = t + Passo;
@@ -177,6 +200,7 @@ namespace OmbreDiBologna.Editor
                     Osservazione(lucio) + Atmosfera()));
             }
             if (t < durata) return;
+            righe.Add(Esito(SessionState.GetString(ChiaveProva, ""), lucio));
             File.AppendAllLines(SessionState.GetString(ChiaveUscita, ""), righe);
             EditorApplication.update -= Aggiorna;
             InputSystem.onBeforeUpdate -= PremiTasti;
@@ -184,6 +208,32 @@ namespace OmbreDiBologna.Editor
             SessionState.SetBool(ChiaveFine, true);
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(0);
+        }
+
+        /// <summary>Lucio al punto della prova, con la telecamera a nord: W spinge sempre verso nord.</summary>
+        static void Posa(ControlloreLucio lucio)
+        {
+            if (SessionState.GetString(ChiaveProva, "") == ProvaCiclo) return;
+            var avanti = SessionState.GetVector3(ChiaveAvanti, Vector3.forward);
+            lucio.PortaA(SessionState.GetVector3(ChiavePartenza, lucio.transform.position), Mathf.Atan2(avanti.x, avanti.z) * Mathf.Rad2Deg);
+            var telecamera = Object.FindAnyObjectByType<TelecameraLucio>();
+            if (telecamera != null) telecamera.Orienta(0f);
+        }
+
+        /// <summary>Tuffi: acqua vista e salute intera. Porta: varco passato verso nord. Torre: giro visto.</summary>
+        static string Esito(string prova, ControlloreLucio lucio)
+        {
+            var salute = lucio.SaluteAttuale;
+            var oltre = lucio.transform.position.z - SessionState.GetVector3(ChiavePartenza, Vector3.zero).z - DentroLaPorta;
+            var riuscita = prova switch
+            {
+                "porta" => oltre >= OltreIlVarco,
+                "torre" => vistoGiro,
+                ProvaCiclo => true,
+                _ => vistoAcqua && salute >= 100f,
+            };
+            return string.Format(CultureInfo.InvariantCulture, "ESITO {0}: {1}, acqua {2}, giro {3}, salute {4:0}, oltre la porta {5:0.0} m",
+                riuscita ? "ok" : "no", prova, vistoAcqua, vistoGiro, salute, oltre);
         }
 
         static string Osservazione(ControlloreLucio lucio)

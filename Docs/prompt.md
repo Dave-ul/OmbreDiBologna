@@ -993,7 +993,7 @@ bilancio: 8 voci fuori, le 4 figure composte ai LOD medio e ultimo. 1972 test Ed
 sfocati di notte; nessun asset ancora usato nelle scene (lo fanno 9.3-9.5); personaggi KayKit e Craftpix esclusi per non mescolare
 gli stili; una clip di animazione su 49 mancante (quella del tuffo, `Dive`, non è presente nelle due Universal Animation Library).
 
-### 9.3 Dettagli degli edifici
+### 9.3 Dettagli degli edifici (fatto)
 ```
 Leggi Docs/stile-grafico.md, Docs/altezze-1506.md e Docs/storia-1506.md. Arricchisci il generatore di isolati, le
 mura e i luoghi con dettagli del 1506, usando gli oggetti integrati al 9.2 dove servono; per ogni tipo di dettaglio
@@ -1011,6 +1011,20 @@ una riga in Docs/stile-grafico.md con la fonte o "tipico, stimato":
 Varietà da semi per isolato, uguale a ogni build. I dettagli piccoli stanno nelle mesh unite d'isolato e solo nel
 LOD vicino. Misura prima e dopo: MB delle scene e dello ZIP, fps e heap con ?misura=1 nelle missioni 1-3.
 ```
+
+Fatto il 21 dicembre 2026. Case, corpi d'angolo, portici e tetti con lo stile scelto da un seme (`Runtime/Dettagli`): finestre di più
+tipi, inferriate, scuri, cornici, botteghe con banco e insegna, intonaci scrostati, mattone a vista, sporti, sostegni di legno, mattone
+e macigno, coppi, comignoli, abbaini. Palazzi, San Petronio col cantiere, chiese, torri, mura, porte e mulini con i loro dettagli e
+quattro stemmi inventati; gradini, lavatoi e ponticelli sui canali; orti a filari; neve secondo la data (`Dati/neve-1506.tsv`); 1200
+oggetti nelle strade (botti, casse, carri, panni, pozzi, edicole, stenditoi dei tintori). I pezzi piccoli stanno in mesh a celle
+nascoste oltre 70 m. Una riga con la fonte per ogni tipo in `Docs/stile-grafico.md`. 2086 test EditMode verdi; 10 prove di missione
+e 5 di città `ESITO ok`; 54 foto prima e dopo guardate; ZIP Web da 56,27 a 66,70 MB, 60 fps medi e heap 412 MB nelle missioni 1-4
+(`Docs/contest-2027.md`). Difetti trovati solo nelle foto o nel browser: oggetti coricati e davanti alle porte, corde nel vuoto, Porta
+Magna come una bifora, orti sopra i canali; titoli di coda sotto l'HUD (stesso ordine di disegno); la neve che nella build Web non
+arrivava, perché le date si leggevano dalla cartella del progetto. Limiti noti: quasi tutti i dettagli sono "tipico, stimato"; edicole
+su 23 lumi di 220 (altrove il muro non ha posto); botti, sacchi e carri con forme da codice, perché i livelli leggeri dei modelli
+Quaternius perdono la forma; un fotogramma a 21 fps nella missione 1 appena caricata; missioni 5-7 ed epilogo non rimisurati nel
+browser; `Missione_Oro` ha due definizioni (missioni 5 e 7B) e vince l'ultima costruita, quindi dopo il builder va ripristinato.
 
 ### 9.4 Personaggi
 ```

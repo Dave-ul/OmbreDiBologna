@@ -29,6 +29,8 @@ namespace OmbreDiBologna
         public int Tinta;
         /// <summary>Piano terra arretrato dietro gli archi; senza portico la facciata scende fino a terra.</summary>
         public bool Portico = true;
+        /// <summary>Nome della via su cui guarda la facciata, per lo stile e il portico.</summary>
+        public string Via = string.Empty;
 
         public bool HaComignolo;
         /// <summary>Centro del comignolo nello spazio locale: x lungo la facciata, y verso la strada (Z locale).</summary>

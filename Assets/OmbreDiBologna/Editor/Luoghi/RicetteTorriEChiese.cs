@@ -24,6 +24,8 @@ namespace OmbreDiBologna.Editor
             var edificio = Gruppo(RicettePiazza.Edificio, luogo);
             var lato = im.Larghezza;
             p.Torre("Fusto", edificio, Vector3.zero, lato, im.Profondita, d.Altezza, p.Mat.Mattone);
+            p.AggiungiDettagli(edificio, DettagliOpere.Torre(Mathf.Min(im.Larghezza, im.Profondita), d.Altezza, false, false, p.Dettagli,
+                "Asinelli"));
             var cima = Vector3.up * d.Altezza;
             p.Blocco("Cupoletta", edificio, cima, new Vector3(c.LatoCupoletta, c.AltezzaCupoletta, c.LatoCupoletta), p.Mat.Mattone);
             var quadrato = Quadrato(c.LatoCupoletta * 0.5f);
@@ -47,19 +49,28 @@ namespace OmbreDiBologna.Editor
             var fusto = Gruppo("Fusto pendente", edificio);
             fusto.localRotation = Quaternion.AngleAxis(TorrePendente.Inclinazione(c.StrapiomboGarisenda, d.Altezza), asse);
             p.Blocco("Fusto", fusto, Vector3.zero, new Vector3(im.Larghezza, d.Altezza, im.Profondita), p.Mat.Mattone);
+            p.AggiungiDettagli(fusto, DettagliOpere.Torre(Mathf.Min(im.Larghezza, im.Profondita), d.Altezza, false, false, p.Dettagli,
+                "Garisenda"));
         }
 
-        /// <summary>Navata con il tetto a capanna, facciata scalabile con il portale, gronde sui fianchi.</summary>
-        public static void Chiesa(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) =>
-            Navata(Gruppo(RicettePiazza.Edificio, luogo), Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, p);
+        /// <summary>Navata con il tetto a capanna, facciata scalabile con il portale, gronde sui fianchi e i dettagli delle chiese.</summary>
+        public static void Chiesa(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p)
+        {
+            var edificio = Gruppo(RicettePiazza.Edificio, luogo);
+            Navata(edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, p);
+            p.AggiungiDettagli(edificio, DettagliOpere.Chiesa(im.Larghezza, im.Profondita, d.Altezza, false, 0f, 0f, 0f, 0f, p.Dettagli));
+        }
 
         static void Navata(Transform edificio, Vector3 piede, float larghezza, float profondita, float altezza, PezziLuoghi p)
         {
             var corpo = p.Corpo("Navata", edificio, piede, larghezza, profondita, altezza, p.Mat.Mattone, false);
             p.Facciata(corpo, new Vector3(0f, 0f, profondita * 0.5f), Vector3.forward, larghezza, 0f, altezza);
             p.Capanna("Tetto", edificio, piede + Vector3.up * altezza, profondita, larghezza, p.Mat.Coppi);
-            p.Blocco("Portale", edificio, piede + new Vector3(0f, 0f, profondita * 0.5f + RientroFacciata), new Vector3(LarghezzaPortale, AltezzaPortale, 0.2f),
-                p.Mat.Buio, false);
+            p.AggiungiDettagli(edificio, new[]
+            {
+                Pannello("Portale", AtlanteEdifici.Portone, LarghezzaPortale, AltezzaPortale,
+                    piede.z + profondita * 0.5f + RientroFacciata + 0.1f),
+            });
         }
 
         /// <summary>Ottagono inscritto nella base, pareti con le gronde su ogni lato e il tetto a padiglione.</summary>
@@ -82,6 +93,17 @@ namespace OmbreDiBologna.Editor
                 var medio = (a + b) * 0.5f;
                 var fuori = medio.normalized;
                 p.Presa($"Gronda {i}", edificio, new Vector3(medio.x, 0f, medio.y), new Vector3(fuori.x, 0f, fuori.y), d.Altezza, Vector2.Distance(a, b), true);
+                if (i == 0)
+                {
+                    var portale = PezziLuoghi.Pannello("Portale", AtlanteEdifici.Portone, LarghezzaPortale, AltezzaPortale, RientroFacciata + 0.06f);
+                    p.AggiungiDettagli(edificio, new[] { GeometriaDettagli.SuFaccia(portale, new Vector3(medio.x, 0f, medio.y), new Vector3(fuori.x, 0f, fuori.y)) });
+                }
+                else
+                {
+                    var monofora = PezziComuni.Monofora(0f, d.Altezza * 0.45f, p.Dettagli.LarghezzaMonoforaTorre, p.Dettagli.AltezzaMonoforaTorre, p.Dettagli, false, $"Sepolcro monofora {i}");
+                    foreach (var pezzo in monofora)
+                        p.AggiungiDettagli(edificio, new[] { GeometriaDettagli.SuFaccia(pezzo, new Vector3(medio.x, 0f, medio.y), new Vector3(fuori.x, 0f, fuori.y)) });
+                }
             }
         }
 
@@ -108,6 +130,8 @@ namespace OmbreDiBologna.Editor
                 p.Blocco($"Colonna {i}", edificio, new Vector3(filo + c.LatoPilastro * 0.5f, 0f, z), new Vector3(c.LatoPilastro * 0.6f, c.AltezzaPortico,
                     c.LatoPilastro * 0.6f), p.Mat.Pietra);
             }
+            p.AggiungiDettagli(edificio, DettagliOpere.Chiesa(im.Larghezza, im.Profondita, d.Altezza, true, portico, c.AltezzaPortico,
+                c.PassoArchi, c.LatoPilastro, p.Dettagli));
         }
 
         static List<Vector2> Quadrato(float mezzo) => new()

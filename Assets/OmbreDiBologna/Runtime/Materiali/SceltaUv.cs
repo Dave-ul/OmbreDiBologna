@@ -9,6 +9,8 @@ namespace OmbreDiBologna
         Scatola,
         Fascia,
         Atlante,
+        /// <summary>UV già pronte (per esempio un riquadro di una texture di stemmi): non si toccano.</summary>
+        Diretta,
     }
 
     /// <summary>
@@ -22,9 +24,12 @@ namespace OmbreDiBologna
         public const string NomeCornice = "Cornice";
         public const string NomeFinestre = "Finestre";
         public const string PrefissoTinta = "Tinta_";
+        public const string NomeStemmi = "Stemmi";
 
         /// <summary>La fascia del trim sheet per cornici, marcapiani, davanzali e architravi: cotto, come nel 1506.</summary>
         public const string FasciaCornici = "Cotto";
+        public const string FasciaLegno = "Legno";
+        public const string FasciaMacigno = "Macigno";
 
         /// <summary>I prefissi dei materiali che la guida di stile veste con una texture: vogliono gli UV in metri.</summary>
         public static readonly string[] PrefissiStile = { "Citta_", "Mura_", "Canali_", "Luoghi_" };
@@ -57,6 +62,7 @@ namespace OmbreDiBologna
         public static TipoProiezione Proiezione(string materiale)
         {
             if (string.IsNullOrEmpty(materiale)) return TipoProiezione.Scatola;
+            if (materiale.Contains(NomeStemmi)) return TipoProiezione.Diretta;
             if (materiale.Contains(NomeCornice)) return TipoProiezione.Fascia;
             if (materiale.Contains(NomeAtlante) || materiale.Contains(NomeFinestre)) return TipoProiezione.Atlante;
             return TipoProiezione.Scatola;
@@ -66,13 +72,16 @@ namespace OmbreDiBologna
         public static TipoSuperficie Superficie(string materiale)
         {
             if (string.IsNullOrEmpty(materiale)) return TipoSuperficie.Intonaco;
+            if (materiale.Contains("IntonacoScrostato")) return TipoSuperficie.IntonacoScrostato;
             if (materiale.Contains("Mattone")) return TipoSuperficie.Mattone;
+            if (materiale.Contains("Neve")) return TipoSuperficie.CoppiNeve;
             if (materiale.Contains("Coppi")) return TipoSuperficie.Coppi;
             if (materiale.Contains("Cotto")) return TipoSuperficie.Cotto;
             if (materiale.Contains("Legno")) return TipoSuperficie.Legno;
             if (materiale.Contains("Pietra") || materiale.Contains("Macigno") || materiale.Contains("Marmo"))
                 return TipoSuperficie.Macigno;
             if (materiale.Contains("Selciato") || materiale.Contains("Lastricato")) return TipoSuperficie.Selciato;
+            if (materiale.Contains("Orto")) return TipoSuperficie.Orto;
             if (materiale.Contains("Terra")) return TipoSuperficie.TerraBattuta;
             if (materiale.Contains("Acqua")) return TipoSuperficie.Acqua;
             // Le tinture dei tintori sono acqua con il colore della vasca: stessa ripetizione dell'acqua.
@@ -96,6 +105,13 @@ namespace OmbreDiBologna
             foreach (var coordinata in uv)
                 if (coordinata != Vector2.zero) return false;
             return true;
+        }
+
+        /// <summary>Numero intero di ripetizioni da aggiungere alle UV (0-7 per asse) perché ogni casa abbia la sua sfalsatura.</summary>
+        public static Vector2 Sfalsamento(int seme)
+        {
+            var s = (uint)(seme == int.MinValue ? 0 : seme);
+            return new Vector2(s & 7u, (s >> 3) & 7u);
         }
 
         /// <summary>Seme stabile da un nome: non usa GetHashCode, che cambia a ogni avvio del processo.</summary>

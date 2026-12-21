@@ -35,6 +35,7 @@ namespace OmbreDiBologna
         void ApplicaATutti()
         {
             foreach (var luogo in FindObjectsByType<VariantiLuogo>(FindObjectsInactive.Include, FindObjectsSortMode.None)) luogo.Applica(data);
+            foreach (var neve in FindObjectsByType<NeveCitta>(FindObjectsInactive.Include, FindObjectsSortMode.None)) neve.Applica(data);
         }
     }
 }

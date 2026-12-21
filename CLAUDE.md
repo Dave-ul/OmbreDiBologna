@@ -678,6 +678,32 @@ resta in controluce); gli abiti messi sopra il corpo facevano uscire la pelle a 
 corte restavano mani staccate finché si prendevano solo le ossa della mano (ora entra tutto l'arto scoperto); le parti singole
 misurate col tetto del personaggio intero davano 29 voci fuori che ora sono solo informazione.
 
+Dettagli degli edifici (prompt 9.3): logica pura in `Runtime/Dettagli`. `SceltaStileCasa` dà a ogni casa e corpo d'angolo uno
+`StileCasa` dal seme (isolato, fronte, lotto: uguale a ogni build), `DettagliCasa`/`DettagliCorpo`/`SostegnoPortico` fanno la
+geometria delle case, `PezziComuni` e `FinestreInFila` i pezzi dei luoghi (`DettagliPiazza`, `DettagliSanPetronio`, `DettagliOpere`
+per mura, torri, chiese, rocca, mulini e stemmi). Tutto esce come `DettaglioMesh` (ruolo del materiale, riquadro dell'atlante) e
+`Editor/Citta/PezziDettaglio.Crea` ne fa il GameObject con `AspettoPezzo`: `UnioneIsolato` lascia in "Aspetto" quello che fa la
+sagoma e mette i pezzi con `Dettaglio` in mesh a celle di `ConfigDettagli.LatoCella` ("Dettagli x-z", livello "Dettagli", senza
+ombre né collider) che `CullingDettagli` nasconde oltre `DistanzaDettagli` (70 m). Costanti in `Generati/Config/ConfigDettagli`; ogni
+tipo di dettaglio ha la sua riga con la fonte in `Docs/stile-grafico.md`. Finestre e porte sono pannelli dell'atlante da due
+triangoli con il riquadro esplicito (`AspettoPezzo.Riquadro`): lasciato al seme, la Porta Magna diventava una bifora gigante. Le
+cornici degli appigli si interrompono davanti a finestre e portoni (`CorniceAppiglio`), gli appigli no. `Stemmi.png` ha quattro stemmi
+inventati. Suolo: UV Float32 (`VerticeUv32`), perché in Float16 lontano dal centro il selciato diventava a strisce; `UvSuolo` toglie
+le ripetizioni intere; gli orti si ritagliano sulle celle scavate del `RasterSuolo`, se no il prato copre i canali. Canali:
+`DisposizioneDettagliCanali` posa gradini, lavatoi e ponticelli dove le sponde sono libere. Neve: `Dati/neve-1506.tsv`,
+`PeriodoNeve` e `NeveCitta` (il testo del file lo salva il builder nel componente: nella build `Application.dataPath` non ha i dati,
+e le prove in Editor non se ne accorgono), che al cambio di data di `CalendarioCitta` scambia i materiali (coppi, orti, selciato) senza toccare gli
+asset; foto con `-data 1507-01-07`.
+Arredo delle strade: `DisposizioneArredo` (pura, al massimo 1200 oggetti, lontani da missioni e NavMesh) usa `ApertureCasa`, le stesse misure
+con cui `DettagliCasa` disegna porte e finestre, così niente sta davanti a una porta o copre una finestra; le corde dei panni vanno da
+muro a muro. `Editor/Bologna/ArredoBologna` lo costruisce con `FormeArredo` e `FormeTornite`, o con i prefab di Quaternius per panche,
+casse e secchi (se mancano, forma da codice), e scrive i posti in `Generati/MeshUnite/PostiArredo.tsv` per le foto (`-soggetti "Arredo
+Carro 3"`, nomi di `TipoArredo`). Costanti in `Generati/Config/ConfigArredo`.
+Trappole: i livelli di dettaglio dei prefab stanno dentro la mesh (`GetIndices(sotto, livello)`, `mesh.triangles` dà solo il primo) e
+vanno letti con la matrice del nodo, se no gli oggetti sono coricati; quelli leggeri di botti e vasi hanno la forma rovinata;
+un piano visivo posato a filo su una lastra sfarfalla, va alzato di qualche centimetro; le texture con chiazze (intonaco,
+neve) si giudicano solo in foto su un tetto intero, perché la ripetizione si vede da lontano.
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per
@@ -686,7 +712,7 @@ Fotografie e prove senza finestre (Editor chiuso):
   12 m davanti ad altezza d'occhi (per "Lume 3", "Fiaccola di Porta Maggiore 0").
 - Play mode in batchmode: `unity run` passa `-quit`, quindi si lancia l'Editor direttamente:
   `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
-  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -uscita <file>` (stessa cosa per la
+  OmbreDiBologna.Editor.ProvaBologna.DaRigaDiComando -prova fossato|mulino|vasca|porta|torre|ciclo -cartella-dati <temp> -uscita <file>`, con la riga `ESITO` in fondo (stessa cosa per la
   piazza delle guardie con `OmbreDiBologna.Editor.ProvaGuardie.DaRigaDiComando -prova
   ronda|vista|corsa|folla|tenda|tenda-in-piedi|pozzo|pozzo-androne|sasso|monete|panni|fuga|bando|cantastorie|duello|parata|spada|schivata|turni|sconfitta|
   furtivo-dietro|furtivo-alto|furtivo-nascondiglio|furtivo-visto|menu|pausa|opzioni|mappa|salvataggio|sottotitoli [-foto <cartella>]
@@ -717,13 +743,18 @@ Fotografie e prove senza finestre (Editor chiuso):
   Il builder rigenera la scena da zero e la salva.
 - Costanti nominate in ScriptableObject di configurazione, niente numeri magici.
 - File sotto le 800 righe, funzioni piccole, poca nidificazione, nomi in italiano.
-- HUD e menu con `UIDocument` (UXML/USS): `PanelRenderer` in Unity 6000.3 non esiste.
+- HUD e menu con `UIDocument` (UXML/USS): `PanelRenderer` in Unity 6000.3 non esiste. Ogni schermata ha il suo
+  `sortingOrder` (costanti in `CostruttoreSchermate`): a pari valore l'ordine di disegno cambia a ogni ricostruzione.
 - Override dei Volume URP aggiunti con `AssetDatabase.AddObjectToAsset`, altrimenti non si salvano.
 - A fine prompt, commit `<tipo>: <descrizione>` (feat, fix, refactor, docs, test, chore, perf, ci)
   e push su `origin main`. Mai `--no-verify`.
 
 ## Comandi
 
+- **La CLI `unity` (`unity test`, `unity run`) dal 21 dicembre 2026 apre a ogni avvio una finestra che chiede la password**
+  (`systemd-creds`). Al suo posto l'Editor diretto: i test con `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath .
+  -runTests -testPlatform EditMode -testResults <file.xml> -logFile <log>` (senza `-quit`), i builder e le foto con `... -batchmode
+  -quit -projectPath . -logFile <log> -executeMethod <Classe.Metodo> ...`. I comandi `unity` di questo file valgono con questa sostituzione.
 - Test EditMode headless (Editor chiuso): `unity test . --mode EditMode -o <file.xml>`;
   l'esito è nel tag `<test-run ... result=...>` del file XML. Non lasciare il report nel repo.
 - Con l'Editor aperto: `unity status`, poi `unity command ...`. Dopo una ricompilazione il

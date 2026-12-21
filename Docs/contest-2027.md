@@ -502,3 +502,29 @@ Lo ZIP cresce di 1,60 MB rispetto ai 54.673.696 dell'8.2 (texture generate, atla
 `Esterni`); il margine sotto il tetto resta 43,7 MB. La voce fuori bilancio è il popolano a capsule (5.776 triangoli contro i
 3.000 della figura vicina): la rifà il 9.4. Il peso delle texture è una stima DXT1 con mipmap (`BilancioTexture`), non la
 misura dello ZIP, che è quella vera.
+
+## Dettagli degli edifici (prompt 9.3, 21 dicembre 2026)
+
+| voce | prima (9.2) | dopo | tetto |
+|---|---|---|---|
+| ZIP Web | 56.267.725 byte | **66.702.907 byte** (66,7 MB) | 100 MB |
+| `Generati/MeshUnite` nella build, prima di Brotli | 240,8 MB | 301,7 MB | |
+| `Generati/MeshUnite` su disco | 491 MB | 631 MB | |
+| Scena comune / quattro quartieri | 20,4 / 55,6 MB | 21,2 / 60,1 MB | |
+| Memoria delle mesh in Editor | 483 MB | 606 MB | |
+
+Nel browser (Brave Origin senza finestra, 1280x720, localhost, un profilo nuovo per missione, `?misura=1`). Il minimo esclude i primi
+5 s, quelli del caricamento (un fotogramma da circa 2,2 s, come nell'8.2):
+
+| | fps medio | fotogramma peggiore | heap wasm | memoria Unity | draw call max | triangoli max |
+|---|---|---|---|---|---|---|
+| 1, Il bando | 60 | **21,3 fps** | 412,3 MB | 201,1 MB | 1286 | 712 K |
+| 2, La notte della fuga | 60 | 29,4 fps | 412,3 MB | 201,0 MB | 1335 | 706 K |
+| 3, L'ingresso del papa | 60 | 27,0 fps | 412,3 MB | 201,5 MB | 907 | 8677 K |
+| 4, Il lume dell'Asinelli (neve) | 60 | 27,8 fps | 412,3 MB | 201,4 MB | 1369 | 689 K |
+
+Il peggiore della missione 1 è un solo fotogramma da 47 ms tra 5 e 10 s (70 ms nella corsa precedente), subito dopo il caricamento;
+poi resta sopra 55. Rispetto all'8.2 i triangoli calano nelle missioni 1, 2 e 4 (finestre e porte sono pannelli dell'atlante da due
+triangoli e i dettagli spariscono oltre 70 m), le draw call salgono. L'heap non cambia: le mesh visive non sono leggibili e stanno
+sulla GPU. Le missioni 5-7 e l'epilogo non sono state rimisurate. Console: zero eccezioni, zero `Mismatch`, zero errori NavMesh; un
+avviso nuovo e innocuo su `layerCullSpherical`, che URP ignora (la distanza vale lo stesso).

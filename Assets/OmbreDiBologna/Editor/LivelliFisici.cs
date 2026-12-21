@@ -9,6 +9,9 @@ namespace OmbreDiBologna.Editor
         public const string Giocatore = LivelliGioco.Giocatore;
         public const string Guardie = LivelliGioco.Guardie;
         public const string Folla = LivelliGioco.Folla;
+        public const string Dettagli = LivelliGioco.Dettagli;
+        /// <summary>Indice del livello Dettagli nel TagManager.</summary>
+        public const int IndiceDettagli = 11;
         const int PrimoLivelloUtente = 8;
         const string PercorsoTagManager = "ProjectSettings/TagManager.asset";
 

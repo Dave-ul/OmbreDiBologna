@@ -26,11 +26,14 @@ namespace OmbreDiBologna.Editor
         /// salvano senza la copia dei vertici per la CPU, che in Play mode sarebbe memoria sprecata; le mesh dei
         /// MeshCollider e il suolo, visibile e collider insieme, vogliono <c>leggibile = true</c>.
         /// </summary>
-        public Mesh Salva(UnioneMesh unione, string nome, bool leggibile)
+        public Mesh Salva(UnioneMesh unione, string nome, bool leggibile) => Salva(unione, nome, leggibile, false);
+
+        /// <summary>Come <see cref="Salva(UnioneMesh,string,bool)"/> ma con UV a 32 bit, per il suolo e le mesh piatte lontane dal centro.</summary>
+        public Mesh Salva(UnioneMesh unione, string nome, bool leggibile, bool uvFloat32)
         {
             var percorso = $"{Cartella}/{nome}.asset";
             if (!scritte.Add(percorso)) throw new InvalidOperationException($"Mesh unita {nome} già scritta in questa costruzione.");
-            return AssetGenerati.Salva(Converti(unione, nome, leggibile), percorso);
+            return AssetGenerati.Salva(Converti(unione, nome, leggibile, uvFloat32), percorso);
         }
 
         /// <summary>
@@ -68,17 +71,27 @@ namespace OmbreDiBologna.Editor
         /// il doppio dei suoi byte, e così ogni vertice ne occupa 20 invece di 44. Se la mesh non serve alla CPU si
         /// carica sulla scheda e si butta la copia (m_IsReadable 0 nell'asset).
         /// </summary>
-        static Mesh Converti(UnioneMesh unione, string nome, bool leggibile)
+        static Mesh Converti(UnioneMesh unione, string nome, bool leggibile, bool uvFloat32 = false)
         {
             var mesh = new Mesh
             {
                 name = nome,
                 indexFormat = unione.ServonoIndiciA32Bit ? IndexFormat.UInt32 : IndexFormat.UInt16,
             };
-            var vertici = new VerticeCompatto[unione.Vertici.Count];
-            for (var i = 0; i < vertici.Length; i++) vertici[i] = new VerticeCompatto(unione.Vertici[i], unione.Normali[i], unione.Uv[i]);
-            mesh.SetVertexBufferParams(vertici.Length, VerticeCompatto.Attributi);
-            mesh.SetVertexBufferData(vertici, 0, 0, vertici.Length);
+            if (uvFloat32)
+            {
+                var vertici = new VerticeUv32[unione.Vertici.Count];
+                for (var i = 0; i < vertici.Length; i++) vertici[i] = new VerticeUv32(unione.Vertici[i], unione.Normali[i], unione.Uv[i]);
+                mesh.SetVertexBufferParams(vertici.Length, VerticeUv32.Attributi);
+                mesh.SetVertexBufferData(vertici, 0, 0, vertici.Length);
+            }
+            else
+            {
+                var vertici = new VerticeCompatto[unione.Vertici.Count];
+                for (var i = 0; i < vertici.Length; i++) vertici[i] = new VerticeCompatto(unione.Vertici[i], unione.Normali[i], unione.Uv[i]);
+                mesh.SetVertexBufferParams(vertici.Length, VerticeCompatto.Attributi);
+                mesh.SetVertexBufferData(vertici, 0, 0, vertici.Length);
+            }
             mesh.subMeshCount = unione.SottoMesh;
             for (var i = 0; i < unione.SottoMesh; i++) mesh.SetTriangles(unione.Triangoli(i).ToList(), i);
             mesh.RecalculateBounds();

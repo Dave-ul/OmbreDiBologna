@@ -84,6 +84,24 @@ namespace OmbreDiBologna
         public float SuperficieVasca = -0.4f;
         [Min(2f)] public float AltezzaCasotto = 4.5f;
 
+        [Header("Gradini, lavatoi e ponticelli sui canali aperti")]
+        [Tooltip("Massimo di dettagli in tutta la città.")]
+        [Min(0)] public int MassimoDettagliCanali = 12;
+        [Tooltip("Distanza minima fra due dettagli.")]
+        [Min(1f)] public float PassoMinimoDettagli = 55f;
+        [Tooltip("Distanza minima da volte, mulini, tintorie, capi, tuffi e punti di missione.")]
+        [Min(1f)] public float DistanzaDettagliLibera = 22f;
+        [Tooltip("Quanto il ponticello va oltre le sponde per capo.")]
+        [Min(0f)] public float SbalzoPonticello = 0.3f;
+        [Min(1f)] public float LarghezzaPonticello = 1.6f;
+        [Min(0.2f)] public float AltezzaParapetto = 0.75f;
+        [Min(0.3f)] public float LarghezzaGradini = 0.9f;
+        [Min(2)] public int Gradini = 4;
+        [Min(0.05f)] public float PassoGradini = 0.13f;
+        [Min(1f)] public float LarghezzaLavatoio = 2f;
+        [Range(0f, 30f)] public float InclinazioneLavatoio = 12f;
+        [Min(1f)] public float AltezzaLavatoio = 2.2f;
+
         [Header("Colori")]
         public Color Acqua = new(0.16f, 0.34f, 0.36f, 0.6f);
         public Color Sponda = new(0.55f, 0.5f, 0.44f);

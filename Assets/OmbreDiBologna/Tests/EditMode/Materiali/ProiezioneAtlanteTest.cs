@@ -21,11 +21,11 @@ namespace OmbreDiBologna.Tests
             var uv = ProiezioneAtlante.Riquadri(cubo.Vertici, cubo.Normali, cubo.Triangoli, Atlante(),
                 AtlanteEdifici.FinestraArcoAcuto);
             Assert.AreEqual(cubo.Vertici.Length, uv.Length);
-            // Le quattro facce davanti e dietro finiscono nella finestra, le altre nel riquadro neutro di macigno.
+            // Le quattro facce verticali, in qualunque direzione, finiscono nella finestra; sopra e sotto nel neutro.
             for (var faccia = 0; faccia < 6; faccia++)
             {
                 var normale = cubo.Normali[faccia * MeshDiProva.VerticiPerFaccia];
-                var dentroFinestra = Mathf.Abs(normale.z) >= 0.5f;
+                var dentroFinestra = Mathf.Abs(normale.y) < 0.5f;
                 var area = dentroFinestra ? new Rect(0f, 0f, 0.5f, 0.5f) : new Rect(0.5f, 0f, 0.5f, 0.5f);
                 for (var v = 0; v < MeshDiProva.VerticiPerFaccia; v++)
                 {

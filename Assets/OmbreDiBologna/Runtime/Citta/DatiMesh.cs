@@ -36,6 +36,22 @@ namespace OmbreDiBologna
             triangoli.Add(primo + 2);
         }
 
+        /// <summary>
+        /// Triangolo con le normali del modello, senza riordino: serve alle mesh esterne, già orientate verso
+        /// l'esterno, di cui vanno conservate le normali.
+        /// </summary>
+        public void TriangoloConNormali(Vector3 a, Vector3 b, Vector3 c, Vector3 normaleA, Vector3 normaleB, Vector3 normaleC,
+            Vector2 uvA, Vector2 uvB, Vector2 uvC)
+        {
+            var primo = vertici.Count;
+            Aggiungi(a, normaleA, uvA);
+            Aggiungi(b, normaleB, uvB);
+            Aggiungi(c, normaleC, uvC);
+            triangoli.Add(primo);
+            triangoli.Add(primo + 1);
+            triangoli.Add(primo + 2);
+        }
+
         /// <summary>Quadrilatero piano a, b, c, d (in ordine lungo il perimetro), diviso in due triangoli.</summary>
         public void Quadrilatero(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normale,
             Vector2 uvA, Vector2 uvB, Vector2 uvC, Vector2 uvD)

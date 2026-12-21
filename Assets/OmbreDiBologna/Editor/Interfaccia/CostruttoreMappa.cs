@@ -109,6 +109,7 @@ namespace OmbreDiBologna.Editor
             var documento = go.AddComponent<UIDocument>();
             documento.panelSettings = CostruttoreHud.Pannello();
             documento.visualTreeAsset = uxml;
+            documento.sortingOrder = CostruttoreSchermate.OrdinamentoMappa;
             var mappaLucio = go.AddComponent<MappaLucio>();
             mappaLucio.Imposta(dati, config, mappa, lucio);
         }

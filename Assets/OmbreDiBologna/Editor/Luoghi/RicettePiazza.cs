@@ -21,6 +21,9 @@ namespace OmbreDiBologna.Editor
         const float SottoLaCima = 6f;
         const float LarghezzaPortone = 3.2f;
         const float AltezzaPortone = 5f;
+        const float SpessoreCoperturaPiatta = 0.03f;
+        /// <summary>Alzata di 3 cm sul filo del tetto: a quota zero la faccia sotto sarebbe complanare e sfarfallerebbe.</summary>
+        const float AlzataCoperturaPiatta = 0.03f;
 
         /// <summary>
         /// Solo le campate finite: navata centrale in mattone grezzo con il tetto provvisorio a capanna, navatelle e cappelle
@@ -47,9 +50,16 @@ namespace OmbreDiBologna.Editor
                 var navatella = p.Corpo(lato < 0f ? "Navatella sinistra" : "Navatella destra", edificio, Vector3.right * (lato * x), laterale, pr,
                     muri * c.AltezzaNavatelle, p.Mat.MattoneGrezzo, false);
                 p.Facciata(navatella, Vector3.forward * fronte, Vector3.forward, laterale, c.AltezzaBasamento, muri * c.AltezzaNavatelle);
+                // Il tetto basso della navatella è di coppi, a filo del corpo: così prende anche la neve.
+                p.Blocco($"Copertura della {(lato < 0f ? "navatella sinistra" : "navatella destra")}", edificio,
+                    new Vector3(lato * x, muri * c.AltezzaNavatelle + AlzataCoperturaPiatta - SpessoreCoperturaPiatta * 0.5f, 0f),
+                    new Vector3(laterale, SpessoreCoperturaPiatta, pr), p.Mat.Coppi, false);
                 var cappelle = p.Corpo(lato < 0f ? "Cappelle a sinistra" : "Cappelle a destra", edificio, Vector3.right * (lato * (x + laterale * 1.5f)),
                     laterale * 2f, pr, muri * c.AltezzaCappelle, p.Mat.MattoneGrezzo, false);
                 p.Facciata(cappelle, Vector3.forward * fronte, Vector3.forward, laterale * 2f, c.AltezzaBasamento, muri * c.AltezzaCappelle);
+                p.Blocco($"Copertura delle {(lato < 0f ? "cappelle a sinistra" : "cappelle a destra")}", edificio,
+                    new Vector3(lato * (x + laterale * 1.5f), muri * c.AltezzaCappelle + AlzataCoperturaPiatta - SpessoreCoperturaPiatta * 0.5f, 0f),
+                    new Vector3(laterale * 2f, SpessoreCoperturaPiatta, pr), p.Mat.Coppi, false);
             }
             var basamento = p.Blocco("Basamento", edificio, new Vector3(0f, 0f, fronte + SpessoreBasamento * 0.5f),
                 new Vector3(w, c.AltezzaBasamento, SpessoreBasamento), p.Mat.Marmo);
@@ -58,14 +68,30 @@ namespace OmbreDiBologna.Editor
             Statua(Gruppo(RicetteLuoghi.Statua, luogo), fronte, p);
             SantAmbrogio(Gruppo(RicetteLuoghi.SantAmbrogio, luogo), fronte + SpessoreBasamento, p);
             basamento.name = "Basamento in marmo";
+            p.AggiungiDettagli(edificio, DettagliSanPetronio.Crea(im, new ParametriSanPetronio
+            {
+                Larghezza = w, Profondita = pr, Muri = muri, AltezzaBasamento = c.AltezzaBasamento,
+                LarghezzaPortaMagna = c.LarghezzaPortaMagna, AltezzaPortaMagna = c.AltezzaPortaMagna,
+                SpessoreBasamento = SpessoreBasamento, QuotaNavata = c.QuotaNavata, AltezzaNavatelle = c.AltezzaNavatelle,
+                AltezzaCappelle = c.AltezzaCappelle, CampataReale = c.CampataReale, CampateFinite = (int)c.CampateCostruite,
+            }, p.Dettagli));
         }
 
         /// <summary>Il portale: vano buio, stipiti e architrave in marmo che sporgono, lunetta senza figura.</summary>
         static void PortaMagna(Transform edificio, float filo, PezziLuoghi p)
         {
             var c = p.Config;
-            var vano = new Vector3(c.LarghezzaPortaMagna, c.AltezzaPortaMagna, SporgenzaCornicePorta);
-            p.Blocco("Vano della Porta Magna", edificio, new Vector3(0f, 0f, filo + RientroPorta), vano, p.Mat.Buio, false);
+            p.AggiungiDettagli(edificio, new[]
+            {
+                Pannello("Porta Magna", AtlanteEdifici.Portone, c.LarghezzaPortaMagna, c.AltezzaPortaMagna,
+                    filo + RientroPorta + 0.1f),
+            });
+            // Due battenti di legno: il riquadro Portone dell'atlante e la costa verticale che li divide.
+            p.Blocco("Costa dei battenti", edificio, new Vector3(0f, 0f, filo + RientroPorta + 0.13f),
+                new Vector3(0.05f, c.AltezzaPortaMagna, 0.04f), p.Mat.Bronzo, false);
+            foreach (var lato in new[] { -1f, 1f })
+                p.Blocco("Maniglia", edificio, new Vector3(lato * 0.45f, 1.3f, filo + RientroPorta + 0.13f),
+                    new Vector3(0.12f, 0.3f, 0.06f), p.Mat.Bronzo, false);
             var x = (c.LarghezzaPortaMagna + LatoCornicePorta) * 0.5f;
             foreach (var lato in new[] { -1f, 1f })
                 p.Blocco("Stipite", edificio, new Vector3(lato * x, 0f, filo + SporgenzaCornicePorta * 0.5f),
@@ -81,8 +107,13 @@ namespace OmbreDiBologna.Editor
         {
             var c = p.Config;
             var h = c.AltezzaStatua;
-            p.Blocco("Nicchia", statua, new Vector3(0f, c.QuotaStatua, fronte + RientroPorta), new Vector3(LarghezzaNicchia, h * 1.3f, ProfonditaNicchia),
-                p.Mat.Buio, false);
+            var nicchia = new DettaglioMesh
+            {
+                Nome = "Nicchia", Ruolo = RuoloMateriale.Atlante, Riquadro = AtlanteEdifici.Scuri, Dettaglio = false,
+            };
+            GeometriaDettagli.PannelloAtlante(nicchia.Dati, -LarghezzaNicchia * 0.5f, LarghezzaNicchia * 0.5f,
+                c.QuotaStatua, c.QuotaStatua + h * 1.3f, fronte + RientroPorta + ProfonditaNicchia * 0.5f);
+            p.AggiungiDettagli(statua, new[] { nicchia });
             var avanti = fronte + ProfonditaNicchia;
             p.Blocco("Seggio", statua, new Vector3(0f, c.QuotaStatua, avanti), new Vector3(h * 0.55f, h * 0.35f, h * 0.45f), p.Mat.Bronzo);
             p.Blocco("Corpo", statua, new Vector3(0f, c.QuotaStatua + h * 0.35f, avanti), new Vector3(h * 0.42f, h * 0.45f, h * 0.32f), p.Mat.Bronzo);
@@ -102,18 +133,24 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>Palazzo d'Accursio merlato, con la facciata sulla piazza scalabile e il portone.</summary>
         public static void PalazzoComunale(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) =>
-            PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone);
+            PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone, true);
 
-        public static void ReEnzo(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) => PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone);
+        public static void ReEnzo(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p) =>
+            PalazzoMerlato(luogo, im, d, p, p.Mat.Mattone, false);
 
-        static void PalazzoMerlato(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p, Material materiale)
+        static void PalazzoMerlato(Transform luogo, ImprontaLuogo im, LuogoDati d, PezziLuoghi p, Material materiale, bool comunale)
         {
             var edificio = Gruppo(Edificio, luogo);
             var corpo = p.Corpo("Palazzo", edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, materiale, false);
             p.Facciata(corpo, new Vector3(0f, 0f, im.Profondita * 0.5f), Vector3.forward, im.Larghezza, 0f, d.Altezza);
             p.Merlatura(edificio, Vector3.up * d.Altezza, im.Larghezza, im.Profondita);
-            p.Blocco("Portone", edificio, new Vector3(0f, 0f, im.Profondita * 0.5f + RientroPorta), new Vector3(LarghezzaPortone, AltezzaPortone, 0.2f),
-                p.Mat.Buio, false);
+            Copertura(edificio, im.Larghezza, im.Profondita, d.Altezza, p);
+            p.AggiungiDettagli(edificio, new[]
+            {
+                Pannello("Portone", AtlanteEdifici.Portone, LarghezzaPortone, AltezzaPortone,
+                    im.Profondita * 0.5f + RientroPorta + 0.1f),
+            });
+            p.AggiungiDettagli(edificio, DettagliPiazza.PalazzoMerlato(im, d.Altezza, p.Dettagli, comunale));
         }
 
         /// <summary>Torre di Accursio con il quadrante dell'orologio sulla piazza e i merli in cima.</summary>
@@ -124,6 +161,7 @@ namespace OmbreDiBologna.Editor
             p.Blocco("Quadrante", edificio, new Vector3(0f, d.Altezza - SottoLaCima, im.Profondita * 0.5f + 0.1f), new Vector3(LatoQuadrante, LatoQuadrante, 0.2f),
                 p.Mat.Marmo, false);
             p.Merlatura(edificio, Vector3.up * d.Altezza, im.Larghezza, im.Profondita);
+            p.AggiungiDettagli(edificio, DettagliPiazza.TorreOrologio(im, d.Altezza, LatoQuadrante, SottoLaCima, p.Dettagli));
         }
 
         /// <summary>
@@ -141,6 +179,21 @@ namespace OmbreDiBologna.Editor
             var sopra = p.Corpo("Piani alti", edificio, Vector3.up * c.AltezzaPortico, w, pr, d.Altezza - c.AltezzaPortico, p.Mat.Intonaco, false);
             p.Facciata(sopra, new Vector3(0f, 0f, pr * 0.5f), Vector3.forward, w, 0f, d.Altezza - c.AltezzaPortico);
             Pilastri(edificio, w, pr * 0.5f - c.LatoPilastro * 0.5f, c.AltezzaPortico, p);
+            Copertura(edificio, w, pr, d.Altezza, p);
+            p.AggiungiDettagli(edificio, DettagliPiazza.Podesta(im, d.Altezza, c.AltezzaPortico, c.PassoArchi, c.LatoPilastro, p.Dettagli));
+            var stemma = DettagliOpere.Stemma(GeneratoreTexture.StemmaOrdine, p.Dettagli.LarghezzaStemma, p.Dettagli.AltezzaStemma,
+                p.Dettagli, "Stemma dell'Ordine sopra il portone");
+            p.AggiungiDettagli(edificio, new[]
+            {
+                GeometriaDettagli.SuFaccia(stemma, new Vector3(0f, c.AltezzaPortico + 0.8f, pr * 0.5f), Vector3.forward),
+            });
+        }
+
+        /// <summary>Piano visivo di coppi a filo del tetto piatto, senza collider né cambio di quota.</summary>
+        static void Copertura(Transform edificio, float larghezza, float profondita, float altezza, PezziLuoghi p)
+        {
+            p.Blocco("Copertura di coppi", edificio, new Vector3(0f, altezza + AlzataCoperturaPiatta - SpessoreCoperturaPiatta, 0f),
+                new Vector3(larghezza, SpessoreCoperturaPiatta, profondita), p.Mat.Coppi, false);
         }
 
         static void Pilastri(Transform genitore, float lunghezza, float z, float altezza, PezziLuoghi p)
@@ -167,6 +220,7 @@ namespace OmbreDiBologna.Editor
                 p.Blocco("Pilastro del voltone", edificio, new Vector3(x * (im.Larghezza - lato) * 0.5f, 0f, z * (im.Profondita - lato) * 0.5f),
                     new Vector3(lato, c.AltezzaVoltone, lato), p.Mat.Mattone);
             p.Torre("Torre", edificio, Vector3.zero, im.Larghezza, im.Profondita, d.Altezza, p.Mat.Mattone, c.AltezzaVoltone);
+            p.AggiungiDettagli(edificio, DettagliPiazza.Arengo(im, d.Altezza, c.AltezzaVoltone, p.Dettagli));
         }
     }
 }

@@ -8,6 +8,7 @@ namespace OmbreDiBologna
         public const string Giocatore = "Giocatore";
         public const string Guardie = "Guardie";
         public const string Folla = "Folla";
+        public const string Dettagli = "Dettagli";
 
         /// <summary>Guardie e popolani: si urtano, ma non sono muri da scavalcare né bordi da prendere.</summary>
         public static int Persone => LayerMask.GetMask(Guardie, Folla);

@@ -25,8 +25,8 @@ namespace OmbreDiBologna.Editor
             if (strade.Count == 0) throw new InvalidOperationException($"Nella pianta non c'è {c.ViaMercato}, la via del Mercato di Mezzo.");
             var prefab = new[]
             {
-                costruttore.Prefab("Banco del mercato", "Bologna_Banco_0", t => Banco(t, pezzi, pezzi.Mat.Tela), pezzi, archivio),
-                costruttore.Prefab("Banco del mercato con tenda rossa", "Bologna_Banco_1", t => Banco(t, pezzi, pezzi.Mat.TelaRossa), pezzi, archivio),
+                costruttore.Prefab("Banco del mercato", "Bologna_Banco_0", t => Banco(t, pezzi, pezzi.Mat.Tela, GeneratoreTexture.StemmaFabbri), pezzi, archivio),
+                costruttore.Prefab("Banco del mercato con tenda rossa", "Bologna_Banco_1", t => Banco(t, pezzi, pezzi.Mat.TelaRossa, GeneratoreTexture.StemmaBottai), pezzi, archivio),
             };
             var posati = 0;
             foreach (var strada in strade)
@@ -40,7 +40,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Il banco con il retro contro la casa (Z verso la via): piano, due pali davanti e la tenda che cala verso la via.</summary>
-        static void Banco(Transform radice, PezziLuoghi p, Material tela)
+        static void Banco(Transform radice, PezziLuoghi p, Material tela, int stemma)
         {
             var c = p.Config;
             var banco = PezziLuoghi.Gruppo(RicettePiazza.Edificio, radice);
@@ -55,6 +55,9 @@ namespace OmbreDiBologna.Editor
             falda.SetLocalPositionAndRotation(new Vector3(0f, c.AltezzaTenda + CaloTenda * 0.5f, -d * 0.5f + profondita * 0.5f), Quaternion.Euler(pendenza, 0f, 0f));
             p.Blocco("Telo", falda, Vector3.down * (SpessoreTenda * 0.5f), new Vector3(c.LarghezzaBanco, SpessoreTenda, profondita / Mathf.Cos(pendenza * Mathf.Deg2Rad)), tela);
             p.Presa("Bordo della tenda", banco, new Vector3(0f, 0f, -d * 0.5f + profondita), Vector3.forward, c.AltezzaTenda, c.LarghezzaBanco, true);
+            var marchio = DettagliOpere.Stemma(stemma, p.Dettagli.LarghezzaStemmaMestiere, p.Dettagli.AltezzaStemmaMestiere, p.Dettagli,
+                "Stemma di mestiere del banco");
+            p.AggiungiDettagli(banco, new[] { GeometriaDettagli.SuFaccia(marchio, new Vector3(0f, c.AltezzaBanco + 0.35f, d * 0.5f), Vector3.forward) });
         }
     }
 }

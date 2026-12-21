@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -33,11 +34,36 @@ namespace OmbreDiBologna.Editor
         public static ConfigMateriali Configura()
         {
             var esistente = AssetDatabase.LoadAssetAtPath<ConfigMateriali>(Config);
-            if (esistente != null) return esistente;
+            if (esistente != null)
+            {
+                AggiungiVociMancanti(esistente);
+                return esistente;
+            }
             AssetGenerati.AssicuraCartella(AssetGenerati.CartellaConfig);
             var nuova = ConfigMateriali.PredefinitaCc0();
             AssetDatabase.CreateAsset(nuova, Config);
             return nuova;
+        }
+
+        /// <summary>Le superficie nuove entrano anche nella configurazione già salvata, senza toccare le regolazioni a mano.</summary>
+        static void AggiungiVociMancanti(ConfigMateriali config)
+        {
+            var predefinita = ConfigMateriali.Predefinita();
+            var voci = new List<VoceSuperficie>(config.Superfici ?? new VoceSuperficie[0]);
+            var aggiunte = false;
+            foreach (var voce in predefinita.Superfici)
+            {
+                if (voci.Exists(v => v.Tipo == voce.Tipo)) continue;
+                voci.Add(voce);
+                aggiunte = true;
+            }
+            if (aggiunte)
+            {
+                config.Superfici = voci.ToArray();
+                EditorUtility.SetDirty(config);
+                AssetDatabase.SaveAssets();
+            }
+            Object.DestroyImmediate(predefinita);
         }
 
         /// <summary>Prepara le texture che la fonte richiesta userà davvero, e importa i candidati CC0.</summary>
@@ -51,6 +77,7 @@ namespace OmbreDiBologna.Editor
             Scrivi(NomeTrimSheet, GeneratoreTexture.GeneraTrimSheet(LatoPannelli, LatoPannelli, SemeTrimSheet, config.Palette, config.Fasce), LatoPannelli);
             Scrivi(NomeAtlante, GeneratoreTexture.GeneraAtlante(LatoPannelli, SemeAtlante, config.Palette), LatoPannelli);
             Scrivi(NomeIntonacoTinta, GeneratoreTexture.Genera(TipoSuperficie.Intonaco, 256, SemeIntonacoTinta, PaletteChiarra(config.Palette)), 256);
+            Scrivi(GeneratoreTexture.NomeStemmi, GeneratoreTexture.GeneraStemmi(GeneratoreTexture.LatoStemmi, config.Palette), GeneratoreTexture.LatoStemmi);
             if (fonte != FonteMateriali.Generate) ImportaCc0.Prepara(config);
         }
 

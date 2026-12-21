@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static OmbreDiBologna.Editor.PezziOrientati;
 
 namespace OmbreDiBologna.Editor
@@ -39,6 +40,8 @@ namespace OmbreDiBologna.Editor
         readonly ConfigCitta citta;
         readonly Materiali materiali;
         readonly float superficieFossato;
+        readonly ConfigDettagli dettagli;
+        readonly List<Mesh> provvisorie = new();
 
         public int Merli { get; private set; }
         public int Scale { get; private set; }
@@ -50,6 +53,32 @@ namespace OmbreDiBologna.Editor
             this.citta = citta;
             this.materiali = materiali;
             this.superficieFossato = superficieFossato;
+            dettagli = AssetGenerati.Configurazione<ConfigDettagli>("ConfigDettagli");
+        }
+
+        /// <summary>Pezzi di solo disegno: nessun collider, uniti poi con il gruppo.</summary>
+        void Aggiungi(Transform gruppo, IEnumerable<DettaglioMesh> pezzi)
+        {
+            foreach (var pezzo in pezzi)
+                PezziDettaglio.Crea(gruppo, pezzo, MaterialeDi(pezzo), provvisorie);
+        }
+
+        Material MaterialeDi(DettaglioMesh pezzo)
+        {
+            var nome = pezzo.Nome ?? string.Empty;
+            if (nome.Contains("Grata") || nome.Contains("grata")) return materiali.Ferro;
+            if (nome.Contains("portone")) return materiali.Legno;
+            if (nome.Contains("feritoie") || nome.Contains("feritoia")) return materiali.Ferro;
+            if (nome.Contains("cordolo") || nome.Contains("ghiera")) return materiali.Mattone;
+            if (pezzo.Ruolo == RuoloMateriale.Stemmi) return MaterialiStile.Lit("Mura_Stemmi", TextureMateriali.TexturePannello(GeneratoreTexture.NomeStemmi), Color.white);
+            return materiali.Mattone;
+        }
+
+        /// <summary>Le mesh provvisorie servono solo fino all'unione dei gruppi.</summary>
+        public void TogliProvvisorie()
+        {
+            foreach (var mesh in provvisorie) Object.DestroyImmediate(mesh);
+            provvisorie.Clear();
         }
 
         /// <summary>Le cortine tra le porte sulle mura, ognuna nel suo gruppo; i tuffi in un gruppo a parte, che non si unisce.</summary>
@@ -106,6 +135,10 @@ namespace OmbreDiBologna.Editor
                 Merli++;
             }
             Presa($"Camminamento {indice}", gruppo, medio, -fuori, cammino, lunghezza - citta.SpazioTraCornici, true, citta);
+            var dettagliCortina = new List<DettaglioMesh>();
+            foreach (var pezzo in DettagliOpere.MuraCortina(lunghezza, cammino, dettagli, $"Cortina {indice}"))
+                dettagliCortina.Add(GeometriaDettagli.SuFaccia(pezzo, In3D(medio + fuori * cinta, 0f), new Vector3(fuori.x, 0f, fuori.y)));
+            Aggiungi(gruppo, dettagliCortina);
         }
 
         /// <summary>Scala a pioli sulla faccia interna fino al camminamento.</summary>
@@ -152,6 +185,18 @@ namespace OmbreDiBologna.Editor
             }
             else Scatola("Cassero murato", gruppo, centro, fuori, profondita, porta.Larghezza, 0f, altezza, materiali.Mattone, true);
             CimaCassero(gruppo, centro, fuori, lungoMura, profondita, porta.Larghezza, altezza);
+            var dettagliPorta = new GameObject("Dettagli della porta") { isStatic = true }.transform;
+            dettagliPorta.SetParent(gruppo, false);
+            dettagliPorta.SetPositionAndRotation(In3D(centro, 0f), Quaternion.LookRotation(In3D(fuori, 0f), Vector3.up));
+            Aggiungi(dettagliPorta, DettagliOpere.Cassero(porta.Larghezza, profondita, altezza, config.AltezzaVarco, varco, aperta, dettagli,
+                porta.Nome));
+            if (aperta)
+            {
+                var stemma = DettagliOpere.Stemma(GeneratoreTexture.StemmaOrdine, dettagli.LarghezzaStemma, dettagli.AltezzaStemma, dettagli,
+                    "Stemma dell'Ordine");
+                var quota = Mathf.Min(config.AltezzaVarco + 0.5f, altezza - dettagli.AltezzaStemma - 0.3f);
+                Aggiungi(dettagliPorta, new[] { GeometriaDettagli.SuFaccia(stemma, new Vector3(0f, quota, profondita * 0.5f), Vector3.forward) });
+            }
             var facciaCitta = porta.Centro - fuori * dentro + lungoMura * ((varco + pilastro) * 0.5f);
             Pioli("Scala del cassero", gruppo, facciaCitta, -fuori, config.PrimoPiolo, config.PassoPioli, altezza, LarghezzaPioli, citta,
                 materiali.Legno);
@@ -239,6 +284,11 @@ namespace OmbreDiBologna.Editor
             Scatola("Volta del varco", gruppo, torresotto.Centro, lungo, torresotto.Profondita, varco, config.AltezzaVarcoTorresotto, altezza,
                 materiali.Mattone, true);
             CimaCassero(gruppo, torresotto.Centro, lungo, traverso, torresotto.Profondita, torresotto.Larghezza, altezza);
+            var dettagliTorresotto = new GameObject("Dettagli del torresotto") { isStatic = true }.transform;
+            dettagliTorresotto.SetParent(gruppo, false);
+            dettagliTorresotto.SetPositionAndRotation(In3D(torresotto.Centro, 0f), Quaternion.LookRotation(In3D(lungo, 0f), Vector3.up));
+            Aggiungi(dettagliTorresotto, DettagliOpere.Cassero(torresotto.Larghezza, torresotto.Profondita, altezza,
+                config.AltezzaVarcoTorresotto, varco, true, dettagli, torresotto.Nome));
             var faccia = torresotto.Centro - lungo * (torresotto.Profondita * 0.5f) + traverso * ((varco + pilastro) * 0.5f);
             Pioli("Scala", gruppo, faccia, -lungo, config.PrimoPiolo, config.PassoPioli, altezza, LarghezzaPioli, citta, materiali.Legno);
             return gruppo;

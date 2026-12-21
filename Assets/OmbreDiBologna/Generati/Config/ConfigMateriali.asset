@@ -119,6 +119,27 @@ MonoBehaviour:
     Lato: 256
     Seme: 1514
     ConAlfa: 0
+  - Tipo: 9
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 4
+    Lato: 256
+    Seme: 1515
+    ConAlfa: 0
+  - Tipo: 10
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 1.2
+    Lato: 256
+    Seme: 1516
+    ConAlfa: 0
+  - Tipo: 11
+    Fonte: 0
+    FileCc0: 
+    MetriPerRipetizione: 6
+    Lato: 256
+    Seme: 1517
+    ConAlfa: 0
   Fasce:
   - Nome: Cotto
     VMin: 0

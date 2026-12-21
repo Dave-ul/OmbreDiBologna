@@ -147,6 +147,9 @@ namespace OmbreDiBologna
             Generata(TipoSuperficie.Selciato, 1.5f, 512, 1512),
             Generata(TipoSuperficie.TerraBattuta, 6f, 256, 1513),
             Generata(TipoSuperficie.Acqua, 8f, 256, 1514),
+            Generata(TipoSuperficie.IntonacoScrostato, 4f, 256, 1515),
+            Generata(TipoSuperficie.CoppiNeve, 1.2f, 256, 1516),
+            Generata(TipoSuperficie.Orto, 6f, 256, 1517),
         };
 
         static VoceSuperficie DaCc0(TipoSuperficie tipo, float metri, int lato, int seme) =>

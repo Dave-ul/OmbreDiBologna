@@ -55,8 +55,8 @@ namespace OmbreDiBologna
         [Tooltip("Dal pavimento del piano al davanzale.")]
         [Min(0f)] public float AltezzaDavanzale = 1f;
         [Min(0.1f)] public float AltezzaFinestra = 1.4f;
-        [Min(0.1f)] public float LarghezzaPorta = 1.4f;
-        [Min(0.1f)] public float AltezzaPorta = 2.6f;
+        [Min(0.1f)] public float LarghezzaPorta = 1.2f;
+        [Min(0.1f)] public float AltezzaPorta = 2.2f;
         [Tooltip("Quanto sporgono dal muro cornici, davanzali e capitelli.")]
         [Min(0.01f)] public float SporgenzaCornice = 0.15f;
         [Min(0.01f)] public float SpessoreCornice = 0.12f;
@@ -93,15 +93,7 @@ namespace OmbreDiBologna
 
         [Header("Colori")]
         [Tooltip("Tinte delle facciate: mattone rosso e ocra. Due case vicine hanno tinte diverse.")]
-        public Color[] Tinte =
-        {
-            new(0.62f, 0.27f, 0.19f),
-            new(0.52f, 0.2f, 0.15f),
-            new(0.78f, 0.42f, 0.24f),
-            new(0.82f, 0.6f, 0.3f),
-            new(0.86f, 0.68f, 0.4f),
-            new(0.72f, 0.42f, 0.35f),
-        };
+        public Color[] Tinte = PaletteStile.TinteFacciata;
         [Tooltip("Arenaria di cornici, davanzali e capitelli.")]
         public Color Pietra = new(0.8f, 0.74f, 0.62f);
         public Color Coppi = new(0.68f, 0.34f, 0.2f);
@@ -111,5 +103,13 @@ namespace OmbreDiBologna
         public Color Selciato = new(0.45f, 0.42f, 0.38f);
         [Tooltip("Pavimento della piazza.")]
         public Color Lastricato = new(0.64f, 0.57f, 0.49f);
+
+        /// <summary>Una configurazione nuova con i valori predefiniti, per i test e chi non ne ha una.</summary>
+        public static ConfigCitta Predefinita()
+        {
+            var config = CreateInstance<ConfigCitta>();
+            config.name = "ConfigCitta";
+            return config;
+        }
     }
 }

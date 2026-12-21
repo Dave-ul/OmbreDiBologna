@@ -77,6 +77,11 @@ namespace OmbreDiBologna.Editor
             var creditiTitoli = CostruttoreTitoli.Prepara();
             var stile = TextureMateriali.Configura();
             TextureMateriali.Prepara(stile, Fonte);
+            var dettagliAsset = AssetGenerati.Configurazione<ConfigDettagli>("ConfigDettagli");
+            var dettagli = ScriptableObject.CreateInstance<ConfigDettagli>();
+            EditorUtility.CopySerialized(dettagliAsset, dettagli);
+            dettagli.hideFlags = HideFlags.HideAndDontSave;
+            LivelliFisici.Assicura(LivelliFisici.Dettagli);
             var configPianta = StrumentiPianta.Config();
             // Le altezze si leggono e si controllano prima di tutto: un errore nel file ferma il builder.
             var altezze = AltezzeBologna.Carica();
@@ -110,13 +115,13 @@ namespace OmbreDiBologna.Editor
             var comune = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var sole = AmbienteScena.CreaCieloESole();
             var materiali = new MaterialiCitta(citta, TextureMateriali.Configura(), Fonte);
-            var orto = MaterialiPalestra.TintaUnita("Citta_Orto", isolati.Orto);
+            var orto = MaterialiStile.Superficie("Citta_Orto", TextureMateriali.Configura(), TipoSuperficie.Orto, Fonte, Color.white);
             var muro = MaterialiPalestra.TintaUnita("Citta_Muro", isolati.Muro);
             var archivio = new ArchivioMeshUnite();
             var radiceComune = Gruppo("Bologna 1506", null);
-            CreaSuolo(radiceComune, pianta, disposta, materiali, orto, archivio, TextureMateriali.Configura());
+            CreaSuolo(radiceComune, pianta, disposta, materiali, orto, archivio, TextureMateriali.Configura(), opere, configCanali, citta, dettagli);
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio, TextureMateriali.Configura(), Fonte);
-            var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio, TextureMateriali.Configura(), Fonte);
+            var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio, TextureMateriali.Configura(), Fonte, dettagli);
             CreaCaricatore();
             var lucio = CreaLucio(pianoMissione.PartenzaLucio, configAttrezzi);
             CostruttoreTaccuino.Monta(lucio,
@@ -147,12 +152,15 @@ namespace OmbreDiBologna.Editor
             var radici = Quartieri.Tutti.ToDictionary(q => q, q => Gruppo(Quartieri.Nome(q), null));
             var conteggio = new Conteggio();
             var catalogo = new CatalogoMesh(citta);
-            var costruttore = new CostruttoreCasa(citta, materiali, catalogo);
-            var corpi = new CostruttoreCorpi(citta, isolati, materiali, muro);
+            var costruttore = new CostruttoreCasa(citta, materiali, catalogo, dettagli);
+            var osservate = new HashSet<string>(File.ReadAllLines(Path.Combine(CartellaDati, "osservazione-1506.tsv"))
+                .Where(r => r.Length > 0 && !r.StartsWith("#") && !r.StartsWith("nome\t")).Select(r => r.Split('\t')[0]));
+            var corpi = new CostruttoreCorpi(citta, isolati, materiali, muro, dettagli, campanili, osservate);
             foreach (var isolato in disposta.Isolati)
             {
                 var quartiere = Quartieri.Di(new Vector3(isolato.Centro.x, 0f, isolato.Centro.y), Vector3.zero, confini);
-                CreaIsolato(isolato, Gruppo($"Isolato {isolato.Indice}", radici[quartiere]), costruttore, corpi, archivio, conteggio, TextureMateriali.Configura());
+                CreaIsolato(isolato, Gruppo($"Isolato {isolato.Indice}", radici[quartiere]), costruttore, corpi, archivio, conteggio,
+                    TextureMateriali.Configura(), dettagli);
             }
             var livelloGiocatore = LivelliFisici.Assicura(LivelliFisici.Giocatore);
             var ostacoliGuardie = (LayerMask)(Physics.DefaultRaycastLayers & ~(1 << livelloGiocatore) & ~LivelliGioco.Persone);
@@ -375,6 +383,8 @@ namespace OmbreDiBologna.Editor
                 Allestimento(CostruttoreMissioni.PercorsoEpilogo, radiceComune.Find("Missione: L'epilogo"),
                     postiEpilogo.PartenzaLucio, imbardataEpilogo),
             };
+            var resocontoArredo = ArredoBologna.Costruisci(radiceComune, pianta, disposta, opere, luoghi, citta, materiali,
+                TextureMateriali.Configura(), Fonte, archivio, AssetGenerati.Configurazione<ConfigArredo>("ConfigArredo"), dettagli);
             CreaAvvioMissione(radiceComune, lucio, allestimenti, configMissioni, pianoMissione.PartenzaLucio);
             var tolte = catalogo.RimuoviNonUsate() + archivio.RimuoviNonUsate();
 
@@ -391,7 +401,7 @@ namespace OmbreDiBologna.Editor
                    resocontoMappa + ". Missione: " + resocontoMissione + ". Fuga: " + resocontoFuga + ". Ingresso: " + resocontoIngresso +
                    ". Asinelli: " + resocontoAsinelli + ". Guasto: " + resocontoGuasto + ". Torrani: " + resocontoTorrani +
                    ". Ritorno A: " + resocontoRocca + ". Ritorno B: " + resocontoStatua + ". Epilogo: " + resocontoEpilogo +
-                   ". UV dei pezzi sciolti: " + resocontoUv + ".";
+                   ". UV dei pezzi sciolti: " + resocontoUv + ". Arredo: " + resocontoArredo + ".";
         }
 
         /// <summary>
@@ -459,16 +469,18 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>Case, corpi, muri e torri dell'isolato; poi mesh unita, collider sui pezzi e un gruppo di appigli.</summary>
         static void CreaIsolato(IsolatoCostruito isolato, Transform radice, CostruttoreCasa costruttore, CostruttoreCorpi corpi,
-            ArchivioMeshUnite archivio, Conteggio conteggio, ConfigMateriali stile)
+            ArchivioMeshUnite archivio, Conteggio conteggio, ConfigMateriali stile, ConfigDettagli dettagli)
         {
             radice.gameObject.isStatic = true;
             foreach (var casa in isolato.Case) costruttore.Crea(casa, radice);
             var terrazza = isolato.Tipo == TipoIsolato.Massa;
-            for (var i = 0; i < isolato.Angoli.Count; i++) corpi.Corpo(isolato.Angoli[i], radice, terrazza, $"{(terrazza ? "Blocco" : "Angolo")} {i}");
-            for (var i = 0; i < isolato.Muri.Count; i++) corpi.Muro(isolato.Muri[i], radice, $"Muro {i}");
+            for (var i = 0; i < isolato.Angoli.Count; i++)
+                corpi.Corpo(isolato.Angoli[i], radice, terrazza, $"{(terrazza ? "Blocco" : "Angolo")} {i}", isolato.Indice, i);
+            for (var i = 0; i < isolato.Muri.Count; i++) corpi.Muro(isolato.Muri[i], radice, $"Muro {i}", isolato.Indice, i);
             foreach (var torre in isolato.Torri) corpi.Torre(torre, radice);
             var nome = $"{PrefissoMesh}{isolato.Indice}";
-            var unita = UnioneIsolato.Unisci(radice, nome, archivio, stile);
+            var unita = UnioneIsolato.Unisci(radice, nome, archivio, stile, dettagli);
+            costruttore.TogliProvvisorie();
             corpi.TogliProvvisorie();
             archivio.SalvaCollisioni(corpi.Collisioni, nome + "_Collisioni");
             corpi.Collisioni.Clear();
@@ -485,12 +497,41 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>Piazze e orti come mesh piatte appena sopra il suolo, che fanno le opere.</summary>
         static void CreaSuolo(Transform radice, PiantaStorica pianta, CittaStorica disposta, MaterialiCitta materiali, Material orto,
-            ArchivioMeshUnite archivio, ConfigMateriali stile)
+            ArchivioMeshUnite archivio, ConfigMateriali stile, OpereBologna opere, ConfigCanali configCanali, ConfigCitta citta,
+            ConfigDettagli dettagli)
         {
+            var scavo = SuoloBologna.Scava(opere.Anello, opere.Rete, opere.Fossato, opere.Opifici, configCanali);
             var piazze = pianta.FaccePiazza.Concat(pianta.Isolati.SelectMany(i => i.Buchi));
-            Piano("Piazze", radice, piazze, QuotaPiazze, materiali.Lastricato, archivio, stile);
+            PianoRitagliato("Piazze", radice, piazze, QuotaPiazze, materiali.Lastricato, archivio, stile, scavo);
             var orti = disposta.Isolati.Where(i => i.Tipo is TipoIsolato.Orto or TipoIsolato.Convento).Select(i => i.Cortile);
-            Piano("Orti", radice, orti, QuotaOrti, orto, archivio, stile);
+            PianoRitagliato("Orti", radice, orti, QuotaOrti, orto, archivio, stile, scavo);
+            DettagliBologna.CreaTerra(radice, disposta, opere.Anello, citta, materiali, archivio, stile, scavo, dettagli);
+            DettagliBologna.AggiungiNeve(radice, materiali, orto);
+        }
+
+        /// <summary>Piano di orti o piazze fatto dei rettangoli del raster, così non copre canali, fossato e vasche.</summary>
+        static void PianoRitagliato(string nome, Transform radice, IEnumerable<List<Vector2>> poligoni, float quota, Material materiale,
+            ArchivioMeshUnite archivio, ConfigMateriali stile, RasterSuolo scavo)
+        {
+            var maschera = SuoloBologna.Maschera(scavo, poligoni, RasterSuolo.Citta);
+            var unione = new UnioneMesh();
+            var metri = stile != null ? stile.MetriDi(SceltaUv.Superficie(materiale.name)) : 1f;
+            foreach (var r in maschera.Rettangoli(RasterSuolo.Citta))
+            {
+                var vertici = new[]
+                {
+                    new Vector3(r.Minimo.x, quota, r.Minimo.y), new Vector3(r.Minimo.x, quota, r.Massimo.y),
+                    new Vector3(r.Massimo.x, quota, r.Massimo.y), new Vector3(r.Massimo.x, quota, r.Minimo.y),
+                };
+                var normali = Enumerable.Repeat(Vector3.up, vertici.Length).ToArray();
+                var uv = UvSuolo.UvQuadrato(r.Minimo, r.Massimo, metri);
+                unione.Aggiungi(0, vertici, normali, uv, new[] { 0, 1, 2, 0, 2, 3 }, Matrix4x4.identity);
+            }
+            if (unione.Vertici.Count == 0) return;
+            var go = new GameObject(nome) { isStatic = true };
+            go.transform.SetParent(radice, false);
+            go.AddComponent<MeshFilter>().sharedMesh = archivio.Salva(unione, PrefissoMesh + nome, false, true);
+            go.AddComponent<MeshRenderer>().sharedMaterial = materiale;
         }
 
         static void Piano(string nome, Transform radice, IEnumerable<List<Vector2>> poligoni, float quota, Material materiale,
@@ -501,12 +542,15 @@ namespace OmbreDiBologna.Editor
             foreach (var poligono in poligoni.Where(p => p.Count >= 3))
             {
                 var piano = MeshCorpo.Terrazza(poligono, quota);
-                unione.Aggiungi(0, piano.Vertici, piano.Normali, DividiUv(piano.Uv, metri), piano.Triangoli, Matrix4x4.identity);
+                if (piano.Vertici.Count == 0) continue;
+                var punti = piano.Vertici.Select(v => new Vector2(v.x, v.z)).ToList();
+                var uv = UvSuolo.UvCentrate(punti, metri, out _);
+                unione.Aggiungi(0, piano.Vertici, piano.Normali, uv, piano.Triangoli, Matrix4x4.identity);
             }
             if (unione.Vertici.Count == 0) return;
             var go = new GameObject(nome) { isStatic = true };
             go.transform.SetParent(radice, false);
-            go.AddComponent<MeshFilter>().sharedMesh = archivio.Salva(unione, PrefissoMesh + nome);
+            go.AddComponent<MeshFilter>().sharedMesh = archivio.Salva(unione, PrefissoMesh + nome, false, true);
             go.AddComponent<MeshRenderer>().sharedMaterial = materiale;
         }
 

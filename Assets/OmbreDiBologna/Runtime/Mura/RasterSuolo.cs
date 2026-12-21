@@ -67,6 +67,33 @@ namespace OmbreDiBologna
             }
         }
 
+        /// <summary>Come <see cref="Riempi"/>, ma salta le celle che nell'altro raster sono di scavo: il piano non copre l'acqua.</summary>
+        public void RiempiTogliendo(IReadOnlyList<Vector2> poligono, byte codice, RasterSuolo scavo)
+        {
+            if (scavo == null) throw new ArgumentNullException(nameof(scavo));
+            if (scavo.Colonne != Colonne || scavo.Righe != Righe) throw new ArgumentException("raster di misura diversa", nameof(scavo));
+            for (var r = 0; r < Righe; r++)
+            {
+                var y = Centro(0, r).y;
+                var incroci = new List<float>();
+                for (int i = 0, j = poligono.Count - 1; i < poligono.Count; j = i++)
+                {
+                    var a = poligono[j];
+                    var b = poligono[i];
+                    if ((a.y > y) == (b.y > y)) continue;
+                    incroci.Add(a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x));
+                }
+                incroci.Sort();
+                for (var k = 0; k + 1 < incroci.Count; k += 2)
+                {
+                    var prima = Mathf.Max(0, Mathf.CeilToInt((incroci[k] - Minimo.x) / Cella - 0.5f));
+                    var ultima = Mathf.Min(Colonne - 1, Mathf.FloorToInt((incroci[k + 1] - Minimo.x) / Cella - 0.5f));
+                    for (var c = prima; c <= ultima; c++)
+                        if (scavo[c, r] != Scavo) celle[r * Colonne + c] = codice;
+                }
+            }
+        }
+
         /// <summary>Le celle della riga con il centro tra x0 e x1.</summary>
         void RiempiRiga(int riga, float x0, float x1, byte codice)
         {

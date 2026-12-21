@@ -95,6 +95,7 @@ namespace OmbreDiBologna.Editor
             var grate = Gruppo("Grate", gruppo);
             foreach (var varco in Rete.Varchi) costruttore.Grata(grate, varco, Porte, canali.Fondo);
             if (grate.childCount > 0) Unisci(grate, archivio);
+            costruttore.TogliProvvisorie();
             var sulleMura = Porte.Count(p => p.Tipo is TipoPorta.Porta or TipoPorta.Murata);
             return $"{sulleMura} porte, {torresotti.Count} torresotti, {costruttore.Merli} merli, {costruttore.Scale} scale, " +
                    $"{Rete.Varchi.Count} grate";
@@ -106,11 +107,13 @@ namespace OmbreDiBologna.Editor
             // L'acqua resta trasparente: la tinta dà solo l'alfa, il colore e le onde vengono dalla texture generata.
             var texture = stile != null ? MaterialiCitta.Texture(stile, TipoSuperficie.Acqua, fonte) : null;
             var coloreAcqua = texture != null ? new Color(1f, 1f, 1f, canali.Acqua.a) : canali.Acqua;
+            var stemmi = MaterialiStile.Lit("Canali_Stemmi", TextureMateriali.TexturePannello(GeneratoreTexture.NomeStemmi), Color.white);
             var mat = new CostruttoreCanali.Materiali(
                 MaterialiPalestra.Trasparente("Canali_Acqua", coloreAcqua, texture), MaterialiPalestra.TintaUnita("Canali_Sponda", canali.Sponda),
                 materiali.Legno, materiali.Pietra, mattone,
                 MaterialiPalestra.Trasparente("Canali_Robbia", canali.Robbia, texture),
-                MaterialiPalestra.Trasparente("Canali_Guado", canali.Guado, texture));
+                MaterialiPalestra.Trasparente("Canali_Guado", canali.Guado, texture),
+                materiali.Atlante, materiali.Cornice, materiali.Coppi, stemmi);
             var costruttore = new CostruttoreCanali(canali, citta, mat);
             var gruppo = Gruppo("Canali e fossato", radice);
             var acqua = Gruppo("Acqua", gruppo);
@@ -125,8 +128,17 @@ namespace OmbreDiBologna.Editor
             Unisci(argini, archivio);
             for (var i = 0; i < Opifici.Mulini.Count; i++) Unisci(costruttore.Mulino(gruppo, Opifici.Mulini[i], i, tuffi), archivio);
             for (var i = 0; i < Opifici.Tintorie.Count; i++) Unisci(costruttore.Tintoria(gruppo, Opifici.Tintorie[i], i, tuffi), archivio);
+            var puntiTuffi = new List<Vector2>();
+            foreach (Transform tuffo in tuffi) puntiTuffi.Add(new Vector2(tuffo.position.x, tuffo.position.z));
+            var dettagli = DisposizioneDettagliCanali.Disponi(Rete, Opifici, canali, puntiTuffi);
+            var gruppoDettagli = Gruppo("Dettagli dei canali", gruppo);
+            var segnalibri = Gruppo("Nomi dei dettagli canali", gruppo);
+            var contati = DettagliCanali.Costruisci(gruppoDettagli, dettagli, canali, mat, segnalibri);
+            if (gruppoDettagli.childCount > 0) Unisci(gruppoDettagli, archivio);
+            costruttore.TogliProvvisorie();
             return $"{Rete.Tratti.Count} tratti di canale ({Rete.Pezzi.Count(p => p.Fuori)} pezzi fuori dalle mura), {Fossato.Count} di fossato, " +
-                   $"{sponde} sponde, {Rete.Capi.Count} testate, {Rete.Volte.Count} volte, {Opifici.Mulini.Count} mulini, {Opifici.Tintorie.Count} tintorie";
+                   $"{sponde} sponde, {Rete.Capi.Count} testate, {Rete.Volte.Count} volte, {Opifici.Mulini.Count} mulini, {Opifici.Tintorie.Count} tintorie, " +
+                   $"{contati} dettagli dei canali";
         }
 
         /// <summary>Mesh unita del gruppo, poi appigli in un gruppo solo e box collider sui pezzi.</summary>

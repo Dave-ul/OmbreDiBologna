@@ -75,27 +75,88 @@ per tutte, 512 per selciato, trim sheet e atlante. I candidati CC0 restano in `E
 - Confronto da rifare: `unity run . --no-tail --log-file <log> -- -executeMethod
   OmbreDiBologna.Editor.CostruttoreBologna.DaRigaDiComando -fonte-materiali generate` (o `cc0`), poi le foto.
 
+## I dettagli del 1506 (prompt 9.3)
+
+Una riga per tipo di dettaglio. La fonte è una sigla di `Docs/storia-1506.md` e vale per l'esistenza del dettaglio: misure,
+posizioni e quantità sono sempre stimate. "Tipico, stimato" vuol dire che non c'è una fonte per Bologna nel 1506.
+
+| dettaglio | dove | fonte |
+|---|---|---|
+| finestre ad arco acuto, ad arco ribassato, bifore, inferriate, scuri | case e corpi d'angolo | tipico, stimato |
+| cornici, marcapiani, davanzali e archi in cotto | case, palazzi | tipico, stimato |
+| porte di bottega col banco, insegne | case sulle strade maggiori | tipico, stimato |
+| buche pontaie | case, torri, San Petronio | tipico, stimato |
+| intonaco scrostato e mattone a vista | circa una casa su otto, muri di cinta | tipico, stimato |
+| sporti su mensole di legno | case senza portico | UNIBO-Portico |
+| portici: sostegni di legno su plinto, pilastri di mattoni, colonne di macigno | secondo la via e la zona | UNIBO-Portico |
+| portici: solaio piano di travi, volte | legno con le travi, muratura con le volte | UNIBO-Portico |
+| pavimento dei portici di legno in terra battuta | portici di legno | UNIBO-Portico |
+| coppi in file irregolari, comignoli di tre forme, altane, abbaini, travetti e dentelli di gronda | tetti | tipico, stimato |
+| beccatelli con archetti sotto i merli | Palazzo comunale, Re Enzo, casseri, rocca | tipico, stimato (la data dei merli non è verificata) |
+| finestre crociate | metà della facciata del Palazzo comunale | tipico, stimato |
+| archi del portico, finestre ad arco senza trafori né cornicione | Palazzo del Podestà | SB-Podesta |
+| quadrante con lancette, cella campanaria | torri dell'Orologio e dell'Arengo | WP-Accursio (orologio dal 1451) e WP-Podesta (campanone del 1453); aspetto tipico, stimato |
+| facciata incompiuta, basamento di pietra | San Petronio | WP-Petronio |
+| cantiere con ponteggi, argano, pietre in attesa | fianchi di San Petronio | WP-Petronio per il cantiere; attrezzi tipici, stimati |
+| facciata rovinata, zone scorticate, puntelli | Palazzo Bentivoglio dopo il terremoto del 1505 | INGV; puntelli tipici, stimati |
+| travi spezzate, mattoni, moncone di muro | Guasto, dal 6 maggio 1507 | OB-Guasto; forme stimate |
+| rosone, portale, monofore, lesene, archetti pensili | chiese | tipico, stimato |
+| bugnato alla base, monofore strette | torri gentilizie, Asinelli, Garisenda | tipico, stimato |
+| feritoie, cordolo, ghiere e grate dei varchi | mura, porte, torresotti | tipico, stimato |
+| ruota con cerchione, raggi e pale | mulini | tipico, stimato |
+| gradini sull'acqua, ponticelli di legno | canali scoperti | tipico, stimato |
+| lavatoi | canali scoperti | SB-CanaliCartigli (la fonte dice solo "in passato": nel 1506 sono una stima) |
+| filari, vialetti e siepi | orti | tipico, stimato |
+| stemmi dipinti dell'Ordine, della Compagnia del Portico e di due mestieri | Podestà, casseri, tintorie, botteghe | inventati per il gioco |
+| neve sui tetti e sugli orti | 1-20 gennaio 1507; 20 dicembre 1511 - 15 gennaio 1512 (`Dati/neve-1506.tsv`) | scelta del gioco; WP-Mirandola parla dell'inverno 1510-1511 alla Mirandola |
+| botti, casse, secchi, panche, sacchi, cataste di legna | contro le facciate, mai davanti a porte e banchi | tipico, stimato |
+| carri a due ruote | strade larghe, radi | tipico, stimato |
+| pozzi | cortili dei conventi e piazzette | tipico, stimato |
+| panni stesi tra le case | vie strette, sopra la testa | tipico, stimato |
+| stenditoi con le tele | accanto alle tintorie delle Moline | tipico, stimato |
+| edicole votive | dietro i lumi votivi, dove il muro è libero (23 su 220) | GB-Madonne (immagini sacre di strada dal Trecento); forma tipica, stimata |
+
+Come sono fatti: la scelta è di `SceltaStileCasa` (semi per isolato, fronte e lotto, uguale a ogni build) e la geometria di classi
+pure in `Runtime/Dettagli`; `UnioneIsolato` tiene nella mesh "Aspetto" quello che fa la sagoma e mette i pezzi piccoli in mesh a
+celle ("Dettagli x-z", livello "Dettagli", senza ombre né collider), che la telecamera smette di disegnare a 70 m (`CullingDettagli`).
+Le finestre sono pannelli dell'atlante da due triangoli: per questo nelle missioni i triangoli disegnati calano.
+
 ## Il bilancio
 
-Misurato con `MisuraBilancio` sulla scena vera: 8079 case, 227 isolati, 17 luoghi, 18 texture. TSV in
-`/tmp/claude-1000/bilancio-9-1.tsv`.
+Misurato con `MisuraBilancio` sulla scena vera dopo il 9.3 (21 dicembre 2026): 8079 case, 227 isolati, 17 luoghi.
 
 | categoria | misurato oggi | tetto | nota |
 |---|---|---|---|
-| triangoli per casa | 246 | 490 | meno del doppio, per i dettagli del 9.3 nel LOD vicino |
-| triangoli per luogo | 5.736 (Rocca di Galliera) | 8.700 | il più grande più metà |
+| triangoli per casa | 300 (9.1: 246) | 490 | dettagli compresi; oltre 70 m se ne disegna solo la sagoma |
+| triangoli per luogo | 7.438 (Rocca di Galliera; 9.1: 5.736) | 8.700 | il più grande del 9.1 più metà |
 | figura vicina | 5.776 (popolano a capsule) | 3.000 | fuori: le figure nuove del 9.4 |
 | figura a media distanza | non c'è ancora | 800 | LOD del 9.4 |
 | sagoma lontana | non c'è ancora | 150 | istanze del 10.2 |
-| texture degli edifici | 1,25 MB stimati | 8 MB | come il bilancio dell'8.1 |
-| ZIP Web | 56.276.376 byte | 100 MB | dopo il 9.1: prima 54.673.696, più 1,60 MB |
+| texture | 5 MB stimati (circa 1,2 le generate, il resto gli asset del 9.2) | 8 MB | come il bilancio dell'8.1 |
+| ZIP Web | 66.702.907 byte | 100 MB | dopo il 9.3: prima 56.267.725 |
 
 Misura (Editor chiuso): `unity run . --no-tail --log-file <log> -- -executeMethod
 OmbreDiBologna.Editor.MisuraBilancio.DaRigaDiComando -uscita <file.tsv>`. Somma i triangoli con `GetIndexCount/3` anche
 sulle mesh non leggibili, divide gli isolati per il numero di case e confronta ogni voce col tetto con `BilancioGrafico`
 (le voci fuori stanno in fondo al TSV). Le figure si misurano nei costruttori veri: un popolano, una guardia e Lucio.
 
-Foto ridotte a 800 px di larghezza (JPG, qualità 80), dalle prove foto del 9.1.
+Foto ridotte a 800 px di larghezza (JPG, qualità 80), dalle prove foto del 9.1 e del 9.3.
+
+![Mercato prima del 9.3](stile-grafico/dettagli-mercato-prima.jpg)
+
+Missione 6, il Mercato di Mezzo prima del 9.3: facciate a tinta piatta con una porta e un solo tipo di finestra.
+
+![Mercato dopo il 9.3](stile-grafico/dettagli-mercato-dopo.jpg)
+
+La stessa inquadratura dopo: inferriate, intonaco scrostato, mattone a vista, cornici, insegne e banchi di bottega.
+
+![Neve](stile-grafico/dettagli-neve.jpg)
+
+Missione 4, il 7 gennaio 1507: la neve sui tetti (`Dati/neve-1506.tsv`).
+
+![Botti e carro](stile-grafico/dettagli-arredo.jpg)
+
+L'arredo contro le facciate, lontano da porte e banchi.
 
 ![Missione 1 prima](stile-grafico/missione1-tetto-prima.jpg)
 

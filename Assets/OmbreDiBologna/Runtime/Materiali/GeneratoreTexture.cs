@@ -15,6 +15,9 @@ namespace OmbreDiBologna
         Selciato,
         TerraBattuta,
         Acqua,
+        IntonacoScrostato,
+        CoppiNeve,
+        Orto,
     }
 
     /// <summary>
@@ -154,6 +157,9 @@ namespace OmbreDiBologna
                 TipoSuperficie.Selciato => Selciato(x, y, lato, seme, palette, u, v),
                 TipoSuperficie.TerraBattuta => Terra(x, y, lato, u, v, seme, palette),
                 TipoSuperficie.Acqua => Acqua(u, v, seme, palette),
+                TipoSuperficie.IntonacoScrostato => IntonacoScrostato(x, y, lato, seme, palette),
+                TipoSuperficie.CoppiNeve => CoppiNeve(x, y, lato, seme, palette, u, v),
+                TipoSuperficie.Orto => Orto(x, y, lato, seme, palette, u, v),
                 _ => throw new ArgumentOutOfRangeException(nameof(tipo), tipo, "Superficie senza generatore."),
             };
         }
@@ -212,19 +218,52 @@ namespace OmbreDiBologna
         static Color32 Tinto(Color32 colore, float fattore) => new(
             Canale(colore.r * (1f + fattore)), Canale(colore.g * (1f + fattore)), Canale(colore.b * (1f + fattore)), 255);
 
-        static Color32 Coppi(int x, int y, int lato, int seme, PaletteStile palette, float u, float v)
+        /// <summary>File verticali e corsi dei coppi: il numero intero rende esatta la ripetizione.</summary>
+        public const int ColonneCoppi = 8;
+        public const int FileCoppi = 8;
+        /// <summary>Quanto si sfalsano i corsi, in parti di coppo (qualche pixel a 256).</summary>
+        public const float SfalsamentoCoppi = 0.18f;
+        /// <summary>Freccia del bordo curvo di ogni coppo, in parti di coppo.</summary>
+        public const float CurvaturaCoppo = 0.16f;
+        /// <summary>Fascia di sovrapposizione in testa al corso e quanto scurisce (meno del vecchio 28%).</summary>
+        public const float BordoCoppo = 0.13f;
+        public const float OscuramentoBordo = 0.04f;
+
+        /// <summary>
+        /// Profilo del coppo nel punto (x, y): colpo della fila, corso, posizione dentro il coppo e fascia di
+        /// sovrapposizione. I bordi sono curvi e i corsi sfalsati, ma tutto resta periodico sul lato della texture.
+        /// </summary>
+        static void ProfiloCoppo(int x, int y, int lato, int seme, out float luce, out float dentro, out int riga,
+            out int colonna, out float fy, out float bordo)
         {
-            var passo = Mathf.Max(4, lato / 8);
-            var dentro = Mod(x - passo / 2, passo) / (float)passo;
-            var luce = Mathf.Sin(Mathf.PI * dentro);
-            var riga = Mod(y - passo / 2, passo) / (float)passo;
-            var colore = Variato(palette.Coppi, LuceCoppo(luce, u, v, seme), RumoreChiaro * 2.6f);
-            return riga < 0.25f ? Scurito(colore, 0.28f) : colore;
+            var passo = Mathf.Max(4, lato / ColonneCoppi);
+            var passoY = Mathf.Max(4, lato / FileCoppi);
+            var yy = Mod(y, lato);
+            riga = yy / passoY;
+            fy = (yy - riga * passoY) / (float)passoY;
+            var scarto = (riga % 2 == 0 ? 0f : SfalsamentoCoppi) + (riga % 3) * 0.05f;
+            var segno = Caso(riga, 17, seme) < 0.5f ? -1f : 1f;
+            var curva = Mathf.Sin(Mathf.PI * fy) * CurvaturaCoppo * segno * (0.6f + 0.4f * Caso(riga, 23, seme));
+            var fx = x / (float)passo + scarto + curva;
+            var intero = Mathf.FloorToInt(fx);
+            dentro = fx - intero;
+            colonna = Mod(intero, ColonneCoppi);
+            luce = Mathf.Sin(Mathf.PI * dentro);
+            bordo = fy < BordoCoppo ? (BordoCoppo - fy) / BordoCoppo : 0f;
         }
 
-        /// <summary>La luce del coppo va da 0 ai lati ad 1 sulla schiena, con la sporcizia del tempo sopra.</summary>
-        static float LuceCoppo(float luce, float u, float v, int seme) =>
-            (luce - 0.5f) * 1.2f + (RumoreFrequenza(u, v, 8, seme) - 0.5f) * 0.4f;
+        static Color32 Coppi(int x, int y, int lato, int seme, PaletteStile palette, float u, float v)
+        {
+            ProfiloCoppo(x, y, lato, seme, out var luce, out var dentro, out var riga, out var colonna, out var fy, out var bordo);
+            var tinta = Caso(colonna, riga, seme + 71);
+            var altra = Caso(colonna, riga, seme + 89);
+            var differenza = (luce - 0.5f) * 1.25f + (tinta - 0.5f) * 0.55f + (altra - 0.5f) * 0.18f +
+                             (RumoreFrequenza(u, v, 8, seme) - 0.5f) * 0.18f;
+            var colore = Variato(palette.Coppi, differenza, RumoreChiaro * 4f);
+            // La linea di sovrapposizione e' un'ombra leggera, non una riga nera.
+            if (bordo > 0.01f) colore = Scurito(colore, OscuramentoBordo * bordo);
+            return colore;
+        }
 
         static Color32 Legno(int x, int y, int lato, int seme, PaletteStile palette, float u, float v)
         {
@@ -354,6 +393,101 @@ namespace OmbreDiBologna
             return x == px && y == py;
         }
 
+        /// <summary>
+        /// Intonaco scrostato: quattro ottave di rumore periodico danno chiazze irregolari e sfrangiate, al massimo un
+        /// quarto della superficie; dove il campo supera la soglia c'è un velo di malta grigia chiara e poi il mattone
+        /// spento coi suoi corsi. Tutto il rumore è periodico.
+        /// </summary>
+        const float SogliaScrostato = 0.63f;
+        const float BordoScrostato = 0.012f;
+
+        static Color32 IntonacoScrostato(int x, int y, int lato, int seme, PaletteStile palette)
+        {
+            var u = (x + 0.5f) / lato;
+            var v = (y + 0.5f) / lato;
+            var grande = RumoreFrequenza(u, v, 3, seme + 21);
+            var medio = RumoreFrequenza(u, v, 7, seme + 22);
+            var piccolo = RumoreFrequenza(u, v, 17, seme + 23);
+            var fine = RumoreFrequenza(u, v, 31, seme + 24);
+            var campo = grande * 0.50f + medio * 0.28f + piccolo * 0.15f + fine * 0.07f;
+            if (campo <= SogliaScrostato) return Intonaco(u, v, seme, palette);
+            if (campo <= SogliaScrostato + BordoScrostato)
+            {
+                var malta = Scurito(Mescola(palette.Malta, palette.Ocra, 0.25f), 0.08f);
+                return Variato(malta, RumoreFrequenza(u, v, 24, seme + 26), RumoreScuro * 0.3f);
+            }
+            var spento = Mescola(palette.Mattone, palette.Malta, 0.22f);
+            return Corsi(x, y, lato, seme + 25, spento, RigheMattone, MattoniMattone, RipetizioneMattone, MaltaMattone);
+        }
+
+        /// <summary>Mescola due colori a 8 bit: 0 tiene il primo, 1 il secondo.</summary>
+        static Color32 Mescola(Color32 a, Color32 b, float quanto) => new(
+            Canale(Mathf.Lerp(a.r, b.r, quanto)), Canale(Mathf.Lerp(a.g, b.g, quanto)),
+            Canale(Mathf.Lerp(a.b, b.b, quanto)), 255);
+
+        /// <summary>
+        /// Coppi con la neve: il manto è quasi continuo (bianco sporco, azzurro nelle ombre delle file) e il rosso
+        /// spunta solo in sottili tratti sul bordo delle file, spezzati da rumore fine senza disegno riconoscibile.
+        /// </summary>
+        /// <summary>Altezza della fascia di testa della fila in cui il rosso può affiorare (0,18 del corso).</summary>
+        const float FasciaRossaNeve = 0.18f;
+        /// <summary>Tratti rossi per coppo: quattro, ognuno lungo il 16-19% del coppo.</summary>
+        const int TrattiRossiNeve = 4;
+        static readonly Color32 Neve = new(228, 232, 238, 255);
+        static readonly Color32 NeveAzzurra = new(202, 214, 232, 255);
+
+        static Color32 CoppiNeve(int x, int y, int lato, int seme, PaletteStile palette, float u, float v)
+        {
+            var coppo = Coppi(x, y, lato, seme, palette, u, v);
+            ProfiloCoppo(x, y, lato, seme, out var luce, out var dentro, out _, out var colonna, out var fy, out var bordo);
+            // Il rosso resta solo sulla fascia di testa delle file, in tratti brevi di lunghezza variabile: nessun
+            // tratto supera un coppo e resta staccato dal vicino, con lo scarto di fase dato dal seme.
+            if (fy < FasciaRossaNeve)
+            {
+                var k = Mathf.FloorToInt(dentro * TrattiRossiNeve);
+                var offset = 0.02f * Caso(colonna, 3, seme + 45);
+                var larghezza = 0.16f + 0.03f * Caso(colonna * 4 + k, 7, seme + 44);
+                var inizio = offset + k * (1f / TrattiRossiNeve);
+                if (dentro >= inizio && dentro < inizio + larghezza) return coppo;
+            }
+            // Il manto segue il profilo dei coppi come ondulazione chiara, con poco contrasto; nelle valli è azzurro.
+            var ombra = Mathf.Clamp01((1f - luce) * 0.16f + bordo * 0.18f);
+            var colore = Mescola(Neve, NeveAzzurra, ombra);
+            var onda = (luce - 0.5f) * 14f + (RumoreFrequenza(u, v, 16, seme + 33) - 0.5f) * 5f;
+            var canale = (byte)Mathf.Clamp(Mathf.RoundToInt(colore.r + onda), 0, 255);
+            var verde = (byte)Mathf.Clamp(Mathf.RoundToInt(colore.g + onda), 0, 255);
+            var blu = (byte)Mathf.Clamp(Mathf.RoundToInt(colore.b + onda * 0.7f), 0, 255);
+            return new Color32(canale, verde, blu, 255);
+        }
+
+        /// <summary>File dei solchi degli orti in una ripetizione: a 6 m fanno 0,75 m per filare.</summary>
+        public const int FilariOrto = 8;
+        /// <summary>Larghezza del vialetto in terra battuta, in parti della ripetizione.</summary>
+        const float LarghezzaVialettoOrto = 0.07f;
+        /// <summary>Il verde degli orti, mescolato alla terra della palette.</summary>
+        static readonly Color32 VerdeOrto = new(108, 112, 64, 255);
+        /// <summary>Il solco dei filari: verde oliva scuro, appena diverso dal fondo e mai crema.</summary>
+        static readonly Color32 SolcoOrto = new(78, 82, 46, 255);
+
+        /// <summary>
+        /// Orto: erba bassa con filari (solchi scuri e dossi chiari) e un vialetto in terra battuta che attraversa
+        /// la ripetizione. Bordo del vialetto e filari si muovono col rumore periodico, così la tessera si ripete.
+        /// </summary>
+        static Color32 Orto(int x, int y, int lato, int seme, PaletteStile palette, float u, float v)
+        {
+            var erba = Mescola(palette.Terra, VerdeOrto, 0.50f);
+            var colore = Variato(erba, (RumoreFrequenza(u, v, 8, seme) - 0.5f) * 0.35f, RumoreChiaro);
+            var fila = v * FilariOrto + (RumoreFrequenza(u, v, 4, seme + 2) - 0.5f) * 0.40f;
+            var dentro = fila - Mathf.Floor(fila);
+            // Contrasto basso: il solco è solo un poco più scuro e terra, il dosso appena più chiaro.
+            if (dentro < 0.32f) colore = Mescola(colore, SolcoOrto, 0.55f);
+            else if (dentro < 0.46f) colore = Tinto(colore, 0.05f);
+            var centro = 0.5f + (RumoreFrequenza(u, v, 3, seme + 3) - 0.5f) * 0.04f;
+            var bordo = LarghezzaVialettoOrto + (RumoreFrequenza(u, v, 12, seme + 4) - 0.5f) * 0.03f;
+            if (Mathf.Abs(u - centro) < bordo) colore = Terra(x, y, lato, u, v, seme + 7, palette);
+            return colore;
+        }
+
         static Color32 Acqua(float u, float v, int seme, PaletteStile palette)
         {
             var onda = Mathf.Sin(2f * Mathf.PI * 4f * v + (RumoreFrequenza(u, v, 4, seme) - 0.5f) * 1.5f);
@@ -456,6 +590,90 @@ namespace OmbreDiBologna
 
         static bool PotenzaDiDue(int lato) =>
             lato >= LatoMinimo && lato <= LatoMassimo && (lato & (lato - 1)) == 0;
+
+        /// <summary>
+        /// La texture degli stemmi dipinti (prompt 9.3-C): 256 px, quattro riquadri in due righe e due colonne.
+        /// 0 Ordine del Torrione (torre mozza su campo grigio), 1 Compagnia del Portico (nodo di spago su una colonna),
+        /// 2 fabbri (martello), 3 bottai (botte). Disegni inventati, a tinte piatte della palette, senza simboli della città.
+        /// </summary>
+        public const string NomeStemmi = "Stemmi";
+        public const int LatoStemmi = 256;
+        public const int StemmaOrdine = 0;
+        public const int StemmaCompagnia = 1;
+        public const int StemmaFabbri = 2;
+        public const int StemmaBottai = 3;
+
+        public static Color32[] GeneraStemmi(int lato, PaletteStile palette)
+        {
+            if (!PotenzaDiDue(lato)) throw new ArgumentException($"Lato {lato}: serve una potenza di 2.", nameof(lato));
+            var cella = lato / 2;
+            var pixel = new Color32[lato * lato];
+            for (var y = 0; y < lato; y++)
+            for (var x = 0; x < lato; x++)
+            {
+                var indice = (y / cella) * 2 + x / cella;
+                var u = (x % cella + 0.5f) / cella;
+                var v = (y % cella + 0.5f) / cella;
+                pixel[y * lato + x] = ColoreStemma(indice, u, v, palette);
+            }
+            return pixel;
+        }
+
+        static Color32 ColoreStemma(int indice, float u, float v, PaletteStile palette)
+        {
+            var scuro = palette.Apertura;
+            var bordo = u < 0.05f || u > 0.95f || v < 0.05f || v > 0.95f ? palette.Legno : (Color32?)null;
+            if (bordo is { } cornice) return cornice;
+            return indice switch
+            {
+                StemmaOrdine => StemmaTorre(u, v, palette),
+                StemmaCompagnia => StemmaNodo(u, v, palette),
+                StemmaFabbri => StemmaMartello(u, v, palette, scuro),
+                _ => StemmaBotte(u, v, palette),
+            };
+        }
+
+        /// <summary>Campo grigio-azzurro con la torre mozza di pietra e un anello d'oro.</summary>
+        static Color32 StemmaTorre(float u, float v, PaletteStile palette)
+        {
+            var campo = new Color32(74, 84, 96, 255);
+            if (Piena(u, v, 0.4f, 0.6f, 0.18f, 0.78f)) return palette.Macigno;
+            if (u > 0.44f && u < 0.56f && v > 0.55f && v < 0.68f) return (Color32)palette.Guaderella;
+            if (Piena(u, v, 0.36f, 0.64f, 0.14f, 0.2f)) return Scurito(palette.Macigno, 0.25f);
+            return campo;
+        }
+
+        /// <summary>Campo rosso-mattone con la colonna chiara e il nodo di spago attorno.</summary>
+        static Color32 StemmaNodo(float u, float v, PaletteStile palette)
+        {
+            var campo = new Color32(150, 52, 42, 255);
+            if (Piena(u, v, 0.45f, 0.55f, 0.16f, 0.84f)) return palette.Ocra;
+            var dx = u - 0.5f;
+            var dy = v - 0.48f;
+            var r = Mathf.Sqrt(dx * dx + dy * dy);
+            if (r > 0.17f && r < 0.25f) return (Color32)new Color32(232, 216, 178, 255);
+            return campo;
+        }
+
+        /// <summary>Campo giallo ocra con il martello del fabbro scuro.</summary>
+        static Color32 StemmaMartello(float u, float v, PaletteStile palette, Color32 scuro)
+        {
+            var campo = palette.Guaderella;
+            var manico = Piena(u, v, 0.46f, 0.54f, 0.18f, 0.74f);
+            var testa = Piena(u, v, 0.28f, 0.72f, 0.66f, 0.82f);
+            return manico || testa ? scuro : campo;
+        }
+
+        /// <summary>Campo verde acqua con la botte di legno e i due cerchi scuri.</summary>
+        static Color32 StemmaBotte(float u, float v, PaletteStile palette)
+        {
+            var campo = palette.Acqua;
+            if (!Piena(u, v, 0.32f, 0.68f, 0.18f, 0.78f)) return campo;
+            var bordo = u < 0.36f || u > 0.64f;
+            if (bordo) return Scurito(palette.Legno, 0.3f);
+            if (Mathf.Abs(v - 0.32f) < 0.035f || Mathf.Abs(v - 0.64f) < 0.035f) return Scurito(palette.Legno, 0.2f);
+            return palette.Legno;
+        }
 
         static int Mod(int valore, int modulo) => ((valore % modulo) + modulo) % modulo;
 

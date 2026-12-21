@@ -162,6 +162,21 @@ Le scene inventate (dialoghi, incontri con Nerina e Lucio) non contraddicono i f
   piazza della Mercanzia, case Azzoguidi e Ramponesi tra via San Nicolò e via del Carro (XIV secolo), via Santa
   Caterina e Saragozza, Strada San Donato (via Zamboni), piazza Santo Stefano, il portico dell'Arcivescovado in via
   Altabella (1293). (SDB-1288) Portico in legno dell'ex orfanotrofio di San Leonardo in via Begatto. (UNIBO-Portico)
+- **Dettagli di portici e case** (tutto da UNIBO-Portico, salvo dove è scritto): i portici di legno avevano sostegni a base
+  quadrangolare e sopra un solaio piano di travi, correnti e tavolato; nelle case più umili i sostegni poggiavano su rialzi di
+  mattoni o plinti. Una disposizione del 1363 vuole portici alti e larghi almeno 10 piedi e i sostegni di legno rifatti in
+  muratura; nei primi decenni del Quattrocento li sostituiscono pilastri e colonne di mattoni sagomati, quasi sempre
+  ottagonali, con basi e capitelli di pietra, volte a crociera e tiranti di ferro. Le colonne di arenaria (macigno) si
+  diffondono negli anni di Giovanni II Bentivoglio. Molti sostegni stanno su un murello continuo verso la strada. Le strade
+  erano spesso selciate, il pavimento dei portici spesso di terra battuta e un poco più alto. Gli sporti, prima di legno e
+  poi in muratura su modiglioni, si usano fino alla prima metà del Cinquecento. Le colonne di mattoni potevano avere una
+  leggera scialbatura rossa, la sagramatura.
+- **Lavatoi**: lungo il canale di Reno c'erano lavatoi privati "a ponte levatoio", tavolati di legno sospesi sull'acqua, e
+  botti e vasche in cui si calavano le lavandaie; la fonte dice solo "in passato", quindi nel 1506 sono una stima
+  (SB-CanaliCartigli). Il ponte della Carità in via San Felice è di mattoni dal 1289, dopo che l'acqua aveva distrutto quello
+  di legno (SB-CanaliCartigli).
+- **Neve**: l'inverno 1510-1511 fu "particolarmente freddo", con neve e canali gelati alla Mirandola (WP-Mirandola). Per
+  Bologna nel gennaio 1507 e nel dicembre 1511 non è stata trovata nessuna fonte: la neve in quei giorni è una scelta del gioco.
 - **Torri gentilizie**: delle torri superstiti, costruite soprattutto tra XII e XIII secolo, nel gioco ci sono Azzoguidi
   (61 m), Prendiparte (59,5), Scappi (39), Galluzzi (31), Conoscenti (30), Alberici (27), Toschi (26), Lambertini,
   Ramponi (25), Guidozagni (20), Bertolotti e Catalani (16). Le altezze sono quelle di oggi: nel 1506 alcune potevano
@@ -252,6 +267,9 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **OB-StradaMaggiore**: [Origine di Bologna, Strada Maggiore](https://www.originebologna.com/strade/strada-maggiore/)
 - **OB-Guasto**: [Origine di Bologna, Teatro Nuovo e Guasto del palazzo Bentivoglio](https://www.originebologna.com/strade/strada-san-donato/n-2595-teatro-nuovo-e-guasto-del-palazzo-bentivoglio/)
 - **OB-Indipendenza**, **OB-Numerazione**: [Origine di Bologna, via dell'Indipendenza](https://www.originebologna.com/odonomastica/indipendenza-via-dell/) e [La numerazione](https://www.originebologna.com/odonomastica-storica/la-numerazione/)
+- **SB-CanaliCartigli**: Salaborsa, [I cartigli di Bologna: canali](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/canali),
+  voci Canale di Reno e Ponte della Carità
+- **WP-Mirandola**: [Wikipedia, Assedio della Mirandola di papa Giulio II](https://it.wikipedia.org/wiki/Assedio_della_Mirandola_di_Papa_Giulio_II)
 - **SB-Aposa**, **SB-AposaSanMartino**: Salaborsa, [Copertura del torrente Aposa, 1865](https://www.bibliotecasalaborsa.it/cronologia/bologna/1865/copertura_del_torrente_aposa)
   e [Torrente Aposa - San Martino](https://www.bibliotecasalaborsa.it/bolognaonline/i-cartigli-di-bologna-edifici-storici-giardini-e-canali/place/torrente-aposa-san-martino-0b5c2f)
 - **SB-Nettuno**: [Salaborsa, Fontana del Nettuno](https://bibliotecasalaborsa.it/bolognaonline/objects/fontana_del_nettuno)

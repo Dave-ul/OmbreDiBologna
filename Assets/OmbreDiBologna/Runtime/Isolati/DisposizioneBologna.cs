@@ -147,7 +147,8 @@ namespace OmbreDiBologna
             isolato.Tipo = TipoIsolato.Massa;
             var tratti = isolato.Facciata.Select((p, i) => new TrattoFacciata(p, isolato.Facciata[(i + 1) % isolato.Facciata.Count], nomi[i])).ToList();
             var zona = contesto.ZonaDi(isolato.Centro, StradaMaggiore(tratti, contesto));
-            isolato.Angoli.Add(Corpo(isolato.Facciata, tratti, zona, contesto.PianiIn(zona), contesto.Citta, caso));
+            isolato.Angoli.Add(Corpo(isolato.Facciata, tratti, zona, contesto.PianiIn(zona), contesto.Citta, caso,
+                StradaMaggiore(tratti, contesto) ?? tratti.Select(t => t.Strada).FirstOrDefault() ?? string.Empty));
             isolato.Cortile = new List<Vector2>();
             return isolato;
         }
@@ -177,7 +178,8 @@ namespace OmbreDiBologna
                     ? ZonaAltezza.Centro
                     : contesto.ZonaDi(Geometria2D.Baricentro(angolo.Contorno), StradaMaggiore(angolo.SullaStrada, contesto));
                 var piani = chiostro.HasValue ? new Vector2Int(contesto.Altezze.PianiChiostro, contesto.Altezze.PianiChiostro) : contesto.PianiIn(zona);
-                var corpo = Corpo(angolo.Contorno, angolo.SullaStrada, zona, piani, citta, caso);
+                var corpo = Corpo(angolo.Contorno, angolo.SullaStrada, zona, piani, citta, caso,
+                    StradaMaggiore(angolo.SullaStrada, contesto) ?? angolo.SullaStrada.Select(t => t.Strada).FirstOrDefault() ?? string.Empty);
                 if (chiostro.HasValue) corpo.Tinta = chiostro.Value;
                 isolato.Angoli.Add(corpo);
             }
@@ -216,7 +218,7 @@ namespace OmbreDiBologna
                     Origine = new Vector3(centro.x, 0f, centro.y), Avanti = avanti,
                     Larghezza = larghezza, Profondita = profondita, Piani = piani[i], Zona = zona,
                     AltezzaFacciata = Facciata(piani[i], citta),
-                    Tinta = tinta, Portico = portico,
+                    Tinta = tinta, Portico = portico, Via = fronte.Strada ?? string.Empty,
                 };
                 DisposizioneCitta.DecoraTetto(casa, citta, caso);
                 isolato.Case.Add(casa);
@@ -225,14 +227,16 @@ namespace OmbreDiBologna
         }
 
         public static CorpoAngolo Corpo(List<Vector2> contorno, IEnumerable<TrattoFacciata> sullaStrada, ZonaAltezza zona, Vector2Int piani,
-            ConfigCitta citta, Random caso)
+            ConfigCitta citta, Random caso, string via = "")
         {
             var numero = caso.Next(piani.x, piani.y + 1);
+            var tratti = sullaStrada.ToList();
             return new CorpoAngolo
             {
-                Contorno = contorno, SullaStrada = sullaStrada.ToList(), Piani = numero, Zona = zona,
+                Contorno = contorno, SullaStrada = tratti, Piani = numero, Zona = zona,
                 AltezzaFacciata = Facciata(numero, citta),
                 Tinta = caso.Next(citta.Tinte.Length),
+                Via = via ?? tratti.Select(t => t.Strada).FirstOrDefault() ?? string.Empty,
             };
         }
 

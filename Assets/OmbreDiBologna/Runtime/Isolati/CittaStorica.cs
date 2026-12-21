@@ -41,6 +41,8 @@ namespace OmbreDiBologna
         public int Tinta;
         /// <summary>Zona di altezze-1506.tsv da cui vengono i piani.</summary>
         public ZonaAltezza Zona;
+        /// <summary>Nome della via del primo tratto di facciata.</summary>
+        public string Via = string.Empty;
     }
 
     /// <summary>Muro di cinta con la faccia esterna da A a B: lo spessore sta a sinistra, dentro l'isolato.</summary>

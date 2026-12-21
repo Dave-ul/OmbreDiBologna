@@ -105,6 +105,9 @@ namespace OmbreDiBologna.Editor
             go.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
             go.AddComponent<AudioListener>();
             go.AddComponent<CinemachineBrain>();
+            var dettagli = AssetGenerati.Configurazione<ConfigDettagli>("ConfigDettagli");
+            var livello = LivelliFisici.Assicura(LivelliFisici.Dettagli);
+            go.AddComponent<CullingDettagli>().Imposta(livello, dettagli.DistanzaDettagli);
         }
 
         static void ImpostaOrbita(CinemachineOrbitalFollow orbita, ConfigTelecamera config)

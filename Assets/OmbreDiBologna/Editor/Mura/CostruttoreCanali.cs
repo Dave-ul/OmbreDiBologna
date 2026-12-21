@@ -14,9 +14,10 @@ namespace OmbreDiBologna.Editor
     {
         public readonly struct Materiali
         {
-            public readonly Material Acqua, Sponda, Legno, Pietra, Muro, Robbia, Guado;
+            public readonly Material Acqua, Sponda, Legno, Pietra, Muro, Robbia, Guado, Atlante, Cornice, Coppi, Stemmi;
 
-            public Materiali(Material acqua, Material sponda, Material legno, Material pietra, Material muro, Material robbia, Material guado)
+            public Materiali(Material acqua, Material sponda, Material legno, Material pietra, Material muro, Material robbia, Material guado,
+                Material atlante = null, Material cornice = null, Material coppi = null, Material stemmi = null)
             {
                 Acqua = acqua;
                 Sponda = sponda;
@@ -25,6 +26,10 @@ namespace OmbreDiBologna.Editor
                 Muro = muro;
                 Robbia = robbia;
                 Guado = guado;
+                Atlante = atlante ?? muro;
+                Cornice = cornice ?? pietra;
+                Coppi = coppi ?? muro;
+                Stemmi = stemmi ?? muro;
             }
         }
 
@@ -33,6 +38,7 @@ namespace OmbreDiBologna.Editor
         /// <summary>La cima della volta sta appena sotto il selciato, che le passa sopra.</summary>
         const float SottoIlSelciato = 0.02f;
         const float SpessoreTerrazza = 0.2f;
+        const float SpessoreCoperturaCoppi = 0.04f;
         const float RientroTuffo = 0.4f;
         const float LarghezzaPioli = 0.9f;
         const float PrimoPiolo = 2.4f;
@@ -48,12 +54,40 @@ namespace OmbreDiBologna.Editor
         readonly ConfigCanali config;
         readonly ConfigCitta citta;
         readonly Materiali materiali;
+        readonly ConfigDettagli dettagli;
+        readonly List<Mesh> provvisorie = new();
 
         public CostruttoreCanali(ConfigCanali config, ConfigCitta citta, in Materiali materiali)
         {
             this.config = config;
             this.citta = citta;
             this.materiali = materiali;
+            dettagli = AssetGenerati.Configurazione<ConfigDettagli>("ConfigDettagli");
+        }
+
+        void Aggiungi(Transform gruppo, IEnumerable<DettaglioMesh> pezzi)
+        {
+            foreach (var pezzo in pezzi)
+            {
+                var materiale = pezzo.Ruolo switch
+                {
+                    RuoloMateriale.Stemmi => materiali.Stemmi,
+                    RuoloMateriale.Atlante => materiali.Atlante,
+                    RuoloMateriale.Coppi => materiali.Coppi,
+                    RuoloMateriale.Cornice => materiali.Cornice,
+                    RuoloMateriale.Legno => materiali.Legno,
+                    RuoloMateriale.Mattone => materiali.Muro,
+                    _ => materiali.Pietra,
+                };
+                PezziDettaglio.Crea(gruppo, pezzo, materiale, provvisorie);
+            }
+        }
+
+        /// <summary>Le mesh provvisorie servono solo fino all'unione dei gruppi.</summary>
+        public void TogliProvvisorie()
+        {
+            foreach (var mesh in provvisorie) Object.DestroyImmediate(mesh);
+            provvisorie.Clear();
         }
 
         /// <summary>
@@ -140,11 +174,17 @@ namespace OmbreDiBologna.Editor
             var traverso = Facciate.Sinistra(lungo);
             var altezza = config.AltezzaMulino;
             Scatola("Corpo", gruppo, mulino.Centro, lungo, mulino.Lunghezza, mulino.Larghezza, 0f, altezza, materiali.Muro, true);
-            Scatola("Terrazza", gruppo, mulino.Centro, lungo, mulino.Lunghezza, mulino.Larghezza, altezza, altezza + SpessoreTerrazza,
-                materiali.Pietra, false);
+            Scatola("Copertura di coppi", gruppo, mulino.Centro, lungo, mulino.Lunghezza, mulino.Larghezza, altezza, altezza + SpessoreTerrazza,
+                materiali.Coppi, false);
             Scatola("Sotto il mulino", gruppo, mulino.Centro, lungo, mulino.Lunghezza, mulino.LarghezzaCanale + 2f * config.SpessoreSponda,
                 config.Fondo - SpessoreFondo, -SottoIlSelciato, materiali.Sponda, true);
             Ruota(gruppo, mulino, lungo);
+            var porte = new List<DettaglioMesh>();
+            foreach (var pezzo in DettagliOpere.PortaFinestreOpera(dettagli, $"Mulino {indice}"))
+            {
+                porte.Add(GeometriaDettagli.SuFaccia(pezzo, In3D(mulino.Centro - lungo * (mulino.Lunghezza * 0.5f), 0f), new Vector3(-lungo.x, 0f, -lungo.y)));
+            }
+            Aggiungi(gruppo, porte);
             Gronde(gruppo, mulino.Centro, lungo, mulino.Lunghezza, mulino.Larghezza, altezza);
             var fianco = mulino.Centro + traverso * (mulino.Larghezza * 0.5f);
             Pioli("Scala", gruppo, fianco, traverso, PrimoPiolo, PassoPioli, altezza, LarghezzaPioli, citta, materiali.Legno);
@@ -154,19 +194,16 @@ namespace OmbreDiBologna.Editor
             return gruppo;
         }
 
-        /// <summary>Ruota verticale nell'acqua appena a valle, con l'asse di traverso al canale.</summary>
+        /// <summary>Ruota verticale nell'acqua appena a valle: cerchione, raggi e pale al posto del cilindro pieno.</summary>
         void Ruota(Transform gruppo, Mulino mulino, Vector2 lungo)
         {
             var raggio = config.RaggioRuota;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "Ruota";
-            go.isStatic = true;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.GetComponent<MeshRenderer>().sharedMaterial = materiali.Legno;
-            go.transform.SetParent(gruppo, false);
+            var traverso = Facciate.Sinistra(lungo);
             var centro = mulino.Centro + lungo * (mulino.Lunghezza * 0.5f + raggio + StaccoRuota);
-            go.transform.SetPositionAndRotation(In3D(centro, config.Superficie + raggio * MozzoSopraAcqua), Lungo(lungo) * Quaternion.Euler(0f, 0f, 90f));
-            go.transform.localScale = new Vector3(2f * raggio, config.LarghezzaRuota * 0.5f, 2f * raggio);
+            var rotazione = Quaternion.LookRotation(In3D(traverso, 0f), Vector3.up);
+            var ruota = DettagliOpere.Trasforma(DettagliOpere.RuotaMulino(dettagli, raggio, config.LarghezzaRuota),
+                In3D(centro, config.Superficie + raggio * MozzoSopraAcqua), rotazione);
+            PezziDettaglio.Crea(gruppo, ruota, materiali.Legno, provvisorie);
         }
 
         /// <summary>Una presa con la sommità su ognuno dei quattro bordi in cima a un corpo rettangolare.</summary>
@@ -190,6 +227,17 @@ namespace OmbreDiBologna.Editor
             var casotto = Rettangolo.Di(tintoria.Casotto);
             var altezza = config.AltezzaCasotto;
             Scatola("Casotto", gruppo, casotto.Centro, casotto.Lungo, casotto.Lunghezza, casotto.Larghezza, 0f, altezza, materiali.Muro, true);
+            Scatola("Copertura di coppi", gruppo, casotto.Centro, casotto.Lungo, casotto.Lunghezza, casotto.Larghezza, altezza - SpessoreCoperturaCoppi, altezza,
+                materiali.Coppi, false);
+            var davantiTintoria = In3D(casotto.Centro - tintoria.Lato * (casotto.Larghezza * 0.5f), 0f);
+            var fuoriTintoria = In3D(-tintoria.Lato, 0f);
+            var pezziTintoria = new List<DettaglioMesh>();
+            foreach (var pezzo in DettagliOpere.PortaFinestreOpera(dettagli, $"Tintoria {indice}"))
+                pezziTintoria.Add(GeometriaDettagli.SuFaccia(pezzo, davantiTintoria, fuoriTintoria));
+            var compagnia = DettagliOpere.Stemma(GeneratoreTexture.StemmaCompagnia, dettagli.LarghezzaStemmaCompagnia,
+                dettagli.AltezzaStemmaCompagnia, dettagli, "Stemma della Compagnia");
+            pezziTintoria.Add(GeometriaDettagli.SuFaccia(compagnia, davantiTintoria + Vector3.up * 2.9f, fuoriTintoria));
+            Aggiungi(gruppo, pezziTintoria);
             Gronde(gruppo, casotto.Centro, casotto.Lungo, casotto.Lunghezza, casotto.Larghezza, altezza);
             var dietro = casotto.Centro + tintoria.Lato * (casotto.Larghezza * 0.5f);
             Pioli("Scala", gruppo, dietro, tintoria.Lato, PrimoPiolo, PassoPioli, altezza, LarghezzaPioli, citta, materiali.Legno);

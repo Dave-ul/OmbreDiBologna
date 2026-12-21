@@ -42,6 +42,7 @@ namespace OmbreDiBologna.Editor
             var documento = go.AddComponent<UIDocument>();
             documento.panelSettings = CostruttoreHud.Pannello();
             documento.visualTreeAsset = uxml;
+            documento.sortingOrder = CostruttoreSchermate.OrdinamentoTitoli;
             var titoli = go.AddComponent<TitoliCoda>();
             titoli.Imposta(crediti);
             var config = AssetGenerati.Configurazione<ConfigEpilogo>("ConfigEpilogo");

@@ -155,11 +155,10 @@ namespace OmbreDiBologna.Editor
                          .Where(t => t.name.StartsWith(PrefissoIsolato, StringComparison.Ordinal)))
             {
                 misura.Isolati++;
-                var aspetto = radice.Cast<Transform>().FirstOrDefault(t => t.name == NomeAspetto);
-                if (aspetto != null)
+                foreach (var figlio in radice.Cast<Transform>())
                 {
-                    var renderer = aspetto.GetComponent<MeshRenderer>();
-                    Conta(aspetto, misura, renderer);
+                    if (figlio.name != NomeAspetto && !figlio.name.StartsWith("Dettagli ", StringComparison.Ordinal)) continue;
+                    Conta(figlio, misura, null);
                 }
                 misura.Case += radice.GetComponentsInChildren<Transform>(true)
                     .Count(t => t.name.StartsWith(PrefissoCasa, StringComparison.Ordinal));

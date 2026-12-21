@@ -48,6 +48,18 @@ namespace OmbreDiBologna.Editor
         const float AltezzaOpera = 1.6f;
         /// <summary>Azimut predefinito da cui si guarda un'opera: sud-ovest.</summary>
         const float AzimutPredefinito = 225f;
+        /// <summary>Distanza da cui si fotografa un oggetto dell'arredo, ad altezza d'occhi e dal lato libero.</summary>
+        const float DistanzaArredo = 5f;
+        const float RaggioCameraArredo = 0.25f;
+        const float PassoGradiArredo = 45f;
+        const int DirezioniArredo = 8;
+        /// <summary>Il muro non deve stare più vicino di così, se no la telecamera guarda dentro un muro.</summary>
+        const float MargineVistaArredo = 0.5f;
+        /// <summary>Campo visivo per gli oggetti bassi (botti, casse, secchi) e per quelli alti (pozzo, panni, edicola).</summary>
+        const float CampoArredoPiccolo = 24f;
+        const float CampoArredoGrande = 50f;
+        /// <summary>Da qui in giù si cerca il selciato: più su si troverebbe la gronda della casa.</summary>
+        const float QuotaRicercaSuoloArredo = 5f;
         /// <summary>Da dove si cerca il terreno sotto l'occhio: sopra ogni opera, compresa la cima dell'Asinelli.</summary>
         const float QuotaMassimaSuolo = 300f;
         const float LunghezzaRaggioSuolo = QuotaMassimaSuolo * 2f;
@@ -104,6 +116,11 @@ namespace OmbreDiBologna.Editor
             var fatte = new List<string> { Veduta(camera, cartella) };
             foreach (var soggetto in soggetti)
             {
+                if (PostiArredo.ProvaNome(soggetto, out var tipo, out var indice))
+                {
+                    fatte.Add(Arredo(camera, soggetto, tipo, indice, cartella));
+                    continue;
+                }
                 var opera = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == soggetto);
                 if (opera == null)
                 {
@@ -145,6 +162,7 @@ namespace OmbreDiBologna.Editor
             foreach (var quartiere in Quartieri.Tutti)
                 EditorSceneManager.OpenScene(CostruttoreBologna.PercorsoQuartiere(quartiere), OpenSceneMode.Additive);
             foreach (var luogo in Object.FindObjectsByType<VariantiLuogo>(FindObjectsInactive.Include, FindObjectsSortMode.None)) luogo.Applica(data);
+            foreach (var neve in Object.FindObjectsByType<NeveCitta>(FindObjectsInactive.Include, FindObjectsSortMode.None)) neve.Applica(data);
             var ciclo = Object.FindFirstObjectByType<CicloGiornoNotte>();
             if (ciclo != null) ciclo.PortaAl(data, ora ?? AssetGenerati.Configurazione<ConfigAtmosfera>("ConfigAtmosfera").OraIniziale, true);
             suffisso = ora is { } h ? $"_ore_{h:0.#}".Replace(',', '.') : "";
@@ -220,6 +238,61 @@ namespace OmbreDiBologna.Editor
             camera.transform.position = new Vector3(piede.x, quota + AltezzaOcchi, piede.z);
             camera.transform.LookAt(new Vector3(centro.x, quota + Mathf.Min(AltezzaSguardo, confini.max.y - quota), centro.z));
             return Scatta(camera, Path.Combine(cartella, opera.name.Replace(' ', '_') + "_vicino" + suffisso + ".png"));
+        }
+
+        /// <summary>
+        /// L'oggetto n-esimo di un tipo dell'arredo, letto dal TSV del builder: cinque metri, ad altezza d'occhi, dal
+        /// primo lato dove il muro non copre la vista (non da dentro il muro).
+        /// </summary>
+        static string Arredo(Camera camera, string soggetto, TipoArredo tipo, int indice, string cartella)
+        {
+            var percorso = Percorso(ArredoBologna.FilePosti);
+            if (!File.Exists(percorso)) return $"{soggetto}: non trovato (manca {ArredoBologna.FilePosti})";
+            var posto = PostiArredo.Trova(PostiArredo.Leggi(File.ReadAllText(percorso)), tipo, indice);
+            if (posto == null) return $"{soggetto}: non trovato";
+            camera.fieldOfView = CampoArredo(tipo);
+            var bersaglio = new Vector3(posto.Posizione.x, 0f, posto.Posizione.y);
+            var occhio = new Vector3(posto.Posizione.x, 0f, posto.Posizione.y);
+            // Gli stenditoi si guardano di fianco: da davanti si vedrebbe solo il primo palo.
+            // Gli altri oggetti si guardano di tre quarti (circa 35 gradi di lato), non di fronte.
+            var inizio = tipo == TipoArredo.Stenditoi ? PassoGradiArredo : 35f;
+            var meta = Mathf.Max(posto.Misura.x, posto.Misura.y) * 0.5f;
+            for (var i = 0; i < DirezioniArredo; i++)
+            {
+                var gradi = posto.Imbardata + inizio + i * PassoGradiArredo;
+                var radianti = gradi * Mathf.Deg2Rad;
+                var direzione = new Vector3(Mathf.Sin(radianti), 0f, Mathf.Cos(radianti));
+                var piede = occhio + direzione * DistanzaArredo;
+                // Il selciato si misura dove sta la telecamera: sull'oggetto il raggio trova il gradino del portone.
+                var suolo = SuoloArredo(new Vector2(piede.x, piede.z));
+                piede.y = suolo + AltezzaOcchi;
+                bersaglio = new Vector3(posto.Posizione.x, suolo + posto.Centro, posto.Posizione.y);
+                if (Physics.CheckSphere(piede, RaggioCameraArredo, ~0, QueryTriggerInteraction.Ignore)) continue;
+                if (Physics.Raycast(piede, (bersaglio - piede).normalized, out var urto, DistanzaArredo,
+                        ~0, QueryTriggerInteraction.Ignore) && urto.distance < DistanzaArredo - meta - MargineVistaArredo) continue;
+                camera.transform.position = piede;
+                camera.transform.LookAt(bersaglio);
+                return Scatta(camera, Path.Combine(cartella, $"Arredo_{tipo}_{indice}{suffisso}.png"));
+            }
+            Debug.LogWarning($"{soggetto}: nessun lato libero a {DistanzaArredo} m, la foto salta");
+            return $"{soggetto}: nessun lato libero";
+        }
+
+        static float CampoArredo(TipoArredo tipo) => tipo is TipoArredo.Botte or TipoArredo.Cassa or TipoArredo.Secchio
+            or TipoArredo.Panca or TipoArredo.CatastaLegna or TipoArredo.SaccoCesta or TipoArredo.Carro
+            ? CampoArredoPiccolo
+            : CampoArredoGrande;
+
+        /// <summary>
+        /// Il selciato sotto l'oggetto: il raggio parte basso, se no contro la facciata trova la gronda del tetto e
+        /// la telecamera finisce sui coppi invece che in strada.
+        /// </summary>
+        static float SuoloArredo(Vector2 punto)
+        {
+            var sopra = new Vector3(punto.x, QuotaRicercaSuoloArredo, punto.y);
+            return Physics.Raycast(sopra, Vector3.down, out var urto, QuotaRicercaSuoloArredo * 2f, ~0, QueryTriggerInteraction.Ignore)
+                ? urto.point.y
+                : 0f;
         }
 
         /// <summary>Verso la telecamera: un passo diagonale in pianta (lungo l'azimut) e <see cref="AltezzaOpera"/> in su.</summary>

@@ -37,7 +37,12 @@ namespace OmbreDiBologna.Editor
             var zValle = z + (versoStrada ? lato : -lato) * 0.5f;
             var fondo = QuotaFalda(casa, zValle) - AffondamentoComignolo;
             var cima = QuotaFalda(casa, zValle) + config.AltezzaComignolo;
-            Blocco("Comignolo", radice, new Vector3(x, (fondo + cima) * 0.5f, z), new Vector3(lato, cima - fondo, lato), tinta, true);
+            // Il fusto visibile è un pezzo dei dettagli: qui resta il collider del comignolo.
+            var corpo = new GameObject("Comignolo") { isStatic = true };
+            corpo.transform.SetParent(radice, false);
+            corpo.transform.localPosition = new Vector3(x, (fondo + cima) * 0.5f, z);
+            var scatola = corpo.AddComponent<BoxCollider>();
+            scatola.size = new Vector3(lato, cima - fondo, lato);
             Appiglio("Cima del comignolo", radice, new Vector3(x, cima, zValle), versoStrada ? 0f : ImbardataCortile, lato, true, config);
         }
 

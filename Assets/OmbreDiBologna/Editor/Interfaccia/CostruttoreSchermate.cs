@@ -33,7 +33,7 @@ namespace OmbreDiBologna.Editor
             var salvataggio = conSalvataggio ? CreaSalvataggio(lucio) : null;
             var comandi = CreaPannelloComandi();
             var taccuino = CreaPannelloTaccuino();
-            var documentoPausa = CreaDocumento("Pausa", PercorsoPausa);
+            var documentoPausa = CreaDocumento("Pausa", PercorsoPausa, OrdinamentoPausa);
             var schermate = documentoPausa.gameObject.AddComponent<SchermateGioco>();
             schermate.Imposta(lucio, hud, Object.FindAnyObjectByType<MappaLucio>(), opzioni, comandi, taccuino, salvataggio);
             return schermate;
@@ -42,7 +42,7 @@ namespace OmbreDiBologna.Editor
         /// <summary>La schermata dei comandi, un documento a parte; la usano il menu, la pausa e il gioco.</summary>
         public static PannelloComandi CreaPannelloComandi()
         {
-            // Sopra il menu e la pausa (che hanno lo stesso ordinamento dei documenti di gioco): se no il velo del menu
+            // Sopra il menu e la pausa: se no il velo del menu
             // copre la schermata dei comandi, che sta più in basso nella gerarchia della scena.
             var documento = CreaDocumento("Comandi", PercorsoComandi, OrdinamentoComandi);
             return documento.gameObject.AddComponent<PannelloComandi>();
@@ -71,10 +71,16 @@ namespace OmbreDiBologna.Editor
             return documento.gameObject.AddComponent<SchermataCaricamento>();
         }
 
-        /// <summary>Ordinamento dei documenti sopra il velo del menu e la pausa.</summary>
+        /// <summary>
+        /// Ordinamento dei documenti sopra l'HUD (0): a pari valore chi sta sopra dipende dall'ordine degli oggetti
+        /// nella scena, che cambia a ogni ricostruzione.
+        /// </summary>
+        public const int OrdinamentoMappa = 4;
+        public const int OrdinamentoPausa = 6;
         public const int OrdinamentoOpzioni = 10;
         public const int OrdinamentoTaccuino = 15;
         public const int OrdinamentoComandi = 20;
+        public const int OrdinamentoTitoli = 30;
 
         /// <summary>Un documento UXML con il pannello dell'interfaccia; lo usano anche il menu e la mappa.</summary>
         public static UIDocument CreaDocumento(string nome, string percorsoUxml, int ordinamento = 0)

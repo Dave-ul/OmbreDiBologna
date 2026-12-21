@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 namespace OmbreDiBologna.Editor
@@ -21,12 +22,14 @@ namespace OmbreDiBologna.Editor
             public readonly int Pezzi;
             public readonly int OggettiTolti;
             public readonly int Vertici;
+            public readonly int Dettagli;
 
-            public Esito(int pezzi, int oggettiTolti, int vertici)
+            public Esito(int pezzi, int oggettiTolti, int vertici, int dettagli = 0)
             {
                 Pezzi = pezzi;
                 OggettiTolti = oggettiTolti;
                 Vertici = vertici;
+                Dettagli = dettagli;
             }
         }
 
@@ -40,9 +43,12 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>
         /// Unisce il gruppo. Con la guida di stile ricalcola le coordinate dei cubi (proiezione a scatola, fascia del trim
-        /// sheet o riquadro dell'atlante) e divide le UV già in metri per la ripetizione del loro materiale.
+        /// sheet o riquadro dell'atlante) e divide le UV già in metri per la ripetizione del loro materiale. I pezzi marcati
+        /// <see cref="AspettoPezzo"/> con <c>Dettaglio</c> vanno in una mesh per cella di <see cref="ConfigDettagli.LatoCella"/>
+        /// (figli "Dettagli x-z", livello Dettagli, senza ombre proiettate); gli altri restano in "Aspetto".
         /// </summary>
-        public static Esito Unisci(Transform isolato, string nome, ArchivioMeshUnite archivio, ConfigMateriali stile = null)
+        public static Esito Unisci(Transform isolato, string nome, ArchivioMeshUnite archivio, ConfigMateriali stile = null,
+            ConfigDettagli configDettagli = null)
         {
             var renderer = isolato.GetComponentsInChildren<MeshRenderer>(true);
             var materiali = new List<Material>();
@@ -51,28 +57,78 @@ namespace OmbreDiBologna.Editor
             var spazioIsolato = isolato.worldToLocalMatrix;
             var atlante = ProiezionePezzo.Atlante(stile);
             var seme = SceltaUv.Seme(nome);
+            var celle = new SortedDictionary<(int x, int z), CellaDettagli>();
+            var latoCella = 0f;
+            var pezziDettaglio = 0;
             foreach (var pezzo in renderer)
             {
                 var forma = FormaDi(pezzo, forme);
-                var sottoMesh = IndiceMateriale(pezzo, materiali);
-                // Si proietta nello spazio del corpo (la casa, il muro, la torre), non in quello dell'isolato: le case sono
-                // ruotate verso la loro strada e nello spazio dell'isolato i mattoni si stirerebbero. Per le primitive la
-                // scala è la misura: un cubo da 8 m non si proietta come un cubo da 1 m.
+                var aspetto = pezzo.GetComponent<AspettoPezzo>();
+                var riquadro = aspetto != null ? aspetto.Riquadro : null;
+                var fascia = aspetto != null ? aspetto.Fascia : null;
+                var dettaglio = aspetto != null && aspetto.Dettaglio;
                 var primitiva = Primitiva(pezzo);
                 var spazioPezzo = primitiva
                     ? SpazioProiezione.MatricePrimitiva(isolato, pezzo.transform)
                     : SpazioProiezione.Matrice(isolato, pezzo.transform);
+                UnioneMesh destinazione;
+                List<Material> materialiDestinazione;
+                if (dettaglio)
+                {
+                    if (latoCella <= 0f)
+                    {
+                        var config = configDettagli ?? ConfigDettagli.Predefinita();
+                        latoCella = config.LatoCella;
+                        if (configDettagli == null) Object.DestroyImmediate(config);
+                    }
+                    var centro = pezzo.bounds.center;
+                    var chiave = (Mathf.FloorToInt(centro.x / latoCella), Mathf.FloorToInt(centro.z / latoCella));
+                    if (!celle.TryGetValue(chiave, out var cella))
+                    {
+                        cella = new CellaDettagli();
+                        celle[chiave] = cella;
+                    }
+                    destinazione = cella.Unione;
+                    materialiDestinazione = cella.Materiali;
+                    pezziDettaglio++;
+                }
+                else
+                {
+                    destinazione = unione;
+                    materialiDestinazione = materiali;
+                }
+                var sottoMesh = IndiceMateriale(pezzo, materialiDestinazione);
+                var padre = pezzo.transform.parent;
+                var nomeCasa = (padre != null && padre != isolato ? padre.name : pezzo.name) + "|" + nome;
+                var sfalsamento = SceltaUv.Sfalsamento(SceltaUv.Seme(nomeCasa));
                 var uv = ProiezionePezzo.Uv(forma.Vertici, forma.Normali, forma.Uv, forma.Triangoli,
-                    pezzo.sharedMaterials[0].name, spazioPezzo, stile, atlante, seme, primitiva);
-                unione.Aggiungi(sottoMesh, forma.Vertici, forma.Normali, uv, forma.Triangoli,
+                    pezzo.sharedMaterials[0].name, spazioPezzo, stile, atlante, seme, primitiva, riquadro, sfalsamento, fascia);
+                destinazione.Aggiungi(sottoMesh, forma.Vertici, forma.Normali, uv, forma.Triangoli,
                     spazioIsolato * pezzo.transform.localToWorldMatrix);
                 var filtro = pezzo.GetComponent<MeshFilter>();
                 Object.DestroyImmediate(pezzo);
                 Object.DestroyImmediate(filtro);
+                if (aspetto != null) Object.DestroyImmediate(aspetto);
             }
             var tolti = TogliVuoti(isolato);
-            CreaAspetto(isolato, archivio.Salva(unione, nome), materiali);
-            return new Esito(renderer.Length, tolti, unione.Vertici.Count);
+            CreaAspetto(isolato, archivio.Salva(unione, nome), materiali, NomeAspetto);
+            foreach (var coppia in celle)
+            {
+                var chiave = coppia.Key;
+                var cella = coppia.Value;
+                var mesh = archivio.Salva(cella.Unione, $"{nome}_Dettagli_{chiave.x}_{chiave.z}");
+                var oggetto = CreaAspetto(isolato, mesh, cella.Materiali, $"Dettagli {chiave.x}-{chiave.z}");
+                oggetto.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                var livello = LayerMask.NameToLayer(LivelliGioco.Dettagli);
+                if (livello >= 0) oggetto.gameObject.layer = livello;
+            }
+            return new Esito(renderer.Length, tolti, unione.Vertici.Count, pezziDettaglio);
+        }
+
+        sealed class CellaDettagli
+        {
+            public readonly UnioneMesh Unione = new();
+            public readonly List<Material> Materiali = new();
         }
 
         static Forma FormaDi(MeshRenderer pezzo, Dictionary<Mesh, Forma> forme)
@@ -126,14 +182,15 @@ namespace OmbreDiBologna.Editor
         /// Statico ma fuori dallo static batching: la mesh è già unita, e il batching di Unity rovina le normali a 8 bit
         /// (in Play mode interi isolati diventavano neri).
         /// </summary>
-        static void CreaAspetto(Transform isolato, Mesh mesh, List<Material> materiali)
+        static Transform CreaAspetto(Transform isolato, Mesh mesh, List<Material> materiali, string nome)
         {
-            var aspetto = new GameObject(NomeAspetto) { isStatic = true };
+            var aspetto = new GameObject(nome) { isStatic = true };
             var statico = GameObjectUtility.GetStaticEditorFlags(aspetto);
             GameObjectUtility.SetStaticEditorFlags(aspetto, statico & ~StaticEditorFlags.BatchingStatic);
             aspetto.transform.SetParent(isolato, false);
             aspetto.AddComponent<MeshFilter>().sharedMesh = mesh;
             aspetto.AddComponent<MeshRenderer>().sharedMaterials = materiali.ToArray();
+            return aspetto.transform;
         }
     }
 }

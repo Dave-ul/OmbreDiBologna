@@ -45,6 +45,7 @@ namespace OmbreDiBologna.Editor
         readonly List<VarianteDati> varianti;
         readonly ConfigLuoghi config;
         ConfigMateriali stile;
+        ConfigDettagli dettagli;
         readonly HashSet<string> scritti = new();
         int appigli;
 
@@ -81,11 +82,13 @@ namespace OmbreDiBologna.Editor
         public List<List<Vector2>> Ingombri() => Luoghi.Select(l => l.Impronta.Contorno()).ToList();
 
         public string Costruisci(Transform radice, PiantaStorica pianta, ConfigCitta citta, MaterialiCitta materiali,
-            ArchivioMeshUnite archivio, ConfigMateriali stile = null, FonteMateriali fonte = FonteMateriali.Config)
+            ArchivioMeshUnite archivio, ConfigMateriali stile = null, FonteMateriali fonte = FonteMateriali.Config,
+            ConfigDettagli dettagli = null)
         {
             this.stile = stile;
+            this.dettagli = dettagli ?? ConfigDettagli.Predefinita();
             AssetGenerati.AssicuraCartella(Cartella);
-            var pezzi = new PezziLuoghi(config, citta, new PezziLuoghi.Materiali(config, materiali, stile, fonte));
+            var pezzi = new PezziLuoghi(config, citta, new PezziLuoghi.Materiali(config, materiali, stile, fonte), this.dettagli);
             var tutti = PezziLuoghi.Gruppo("Luoghi principali", radice);
             var gruppi = new Dictionary<string, Transform>();
             var oggi = Missioni.Di(1).Data;
@@ -113,11 +116,12 @@ namespace OmbreDiBologna.Editor
         {
             var radice = new GameObject(nome);
             costruisci(radice.transform);
+            pezzi.InterrompiCornici(radice.transform);
             var figli = radice.transform.Cast<Transform>().ToList();
             for (var j = 0; j < figli.Count; j++)
             {
                 figli[j].gameObject.isStatic = true;
-                UnioneIsolato.Unisci(figli[j], $"{prefissoMesh}_{j}", archivio, stile);
+                UnioneIsolato.Unisci(figli[j], $"{prefissoMesh}_{j}", archivio, stile, dettagli);
                 appigli += CompattaIsolato.Compatta(figli[j]).Appigli;
             }
             pezzi.TogliProvvisorie();

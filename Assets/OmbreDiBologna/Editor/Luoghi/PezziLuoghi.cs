@@ -13,7 +13,7 @@ namespace OmbreDiBologna.Editor
     {
         public readonly struct Materiali
         {
-            public readonly Material Mattone, MattoneGrezzo, Marmo, Bronzo, Intonaco, Macerie, Tela, TelaRossa, Pietra, Coppi, Legno, Buio, Cornice;
+            public readonly Material Mattone, MattoneGrezzo, Marmo, Bronzo, Intonaco, Macerie, Tela, TelaRossa, Pietra, Coppi, Legno, Buio, Cornice, Stemmi;
 
             /// <summary>
             /// Con la guida di stile mattone, mattone grezzo, marmo e intonaco prendono la loro texture (il marmo quella del
@@ -46,6 +46,10 @@ namespace OmbreDiBologna.Editor
                 Legno = citta.Legno;
                 Buio = citta.Atlante;
                 Cornice = citta.Cornice;
+                var textureStemmi = TextureMateriali.TexturePannello(GeneratoreTexture.NomeStemmi);
+                Stemmi = textureStemmi != null
+                    ? MaterialiStile.Lit("Luoghi_Stemmi", textureStemmi, Color.white)
+                    : MaterialiPalestra.TintaUnita("Luoghi_Stemmi", new Color(0.55f, 0.42f, 0.28f));
             }
         }
 
@@ -56,14 +60,16 @@ namespace OmbreDiBologna.Editor
         public readonly ConfigLuoghi Config;
         public readonly ConfigCitta Citta;
         public readonly Materiali Mat;
+        public readonly ConfigDettagli Dettagli;
         public readonly List<Mesh> Collisioni = new();
         readonly List<Mesh> provvisorie = new();
 
-        public PezziLuoghi(ConfigLuoghi config, ConfigCitta citta, Materiali materiali)
+        public PezziLuoghi(ConfigLuoghi config, ConfigCitta citta, Materiali materiali, ConfigDettagli dettagli = null)
         {
             Config = config;
             Citta = citta;
             Mat = materiali;
+            Dettagli = dettagli ?? ConfigDettagli.Predefinita();
         }
 
         public static Transform Gruppo(string nome, Transform genitore)
@@ -194,6 +200,115 @@ namespace OmbreDiBologna.Editor
                 var blocco = Blocco($"Cumulo {i}", genitore, piede + new Vector3(c.Centro.x, 0f, c.Centro.y), c.Dimensioni, Mat.Macerie);
                 blocco.localRotation = Quaternion.Euler(0f, c.Imbardata, 0f);
             }
+        }
+
+        /// <summary>
+        /// Posa i pezzi di <see cref="DettaglioMesh"/> sotto <paramref name="genitore"/> con il metodo comune delle case:
+        /// marca <see cref="AspettoPezzo"/>, mesh provvisoria e, per i dettagli, livello Dettagli e niente ombre.
+        /// </summary>
+        public void AggiungiDettagli(Transform genitore, IEnumerable<DettaglioMesh> pezzi)
+        {
+            foreach (var pezzo in pezzi)
+                PezziDettaglio.Crea(genitore, pezzo, MaterialeDi(pezzo), provvisorie);
+        }
+
+        /// <summary>Materiale di un pezzo dei luoghi secondo il ruolo e il tipo (marmo, mattone grezzo, legno).</summary>
+        Material MaterialeDi(DettaglioMesh pezzo)
+        {
+            var nome = pezzo.Nome ?? string.Empty;
+            if (nome.StartsWith("Lesena") || nome.Contains("Specchiatura") || nome.Contains("Catasta pietre"))
+                return Mat.Marmo;
+            if (nome.Contains("Buca pontaia")) return Mat.Bronzo;
+            if (nome.Contains("Dente") || nome.Contains("Contrafforte") || nome.Contains("Catasta mattoni"))
+                return Mat.MattoneGrezzo;
+            if (nome.Contains("Occhio tondo"))
+                return pezzo.Ruolo == RuoloMateriale.Mattone ? Mat.MattoneGrezzo
+                    : pezzo.Ruolo == RuoloMateriale.Atlante ? Mat.Buio : Mat.Pietra;
+            return pezzo.Ruolo switch
+            {
+                RuoloMateriale.Legno => Mat.Legno,
+                RuoloMateriale.Cornice => Mat.Cornice,
+                RuoloMateriale.Mattone => Mat.Mattone,
+                RuoloMateriale.Atlante => Mat.Buio,
+                RuoloMateriale.Coppi => Mat.Coppi,
+                RuoloMateriale.Stemmi => Mat.Stemmi,
+                _ => Mat.Pietra,
+            };
+        }
+
+        /// <summary>
+        /// Interrompe le cornici viste degli appigli dove passano finestre, portoni e pannelli dell'atlante.
+        /// Gli appigli non cambiano: si sostituiscono solo i blocchi "Cornice" figli, senza collider.
+        /// </summary>
+        public void InterrompiCornici(Transform luogo)
+        {
+            const float margine = 0.08f;
+            var pannelli = new List<MeshFilter>();
+            foreach (var mf in luogo.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var marca = mf.GetComponent<AspettoPezzo>();
+                if (marca == null || string.IsNullOrEmpty(marca.Riquadro) || marca.Riquadro == AtlanteEdifici.Macigno) continue;
+                if (mf.sharedMesh == null || mf.sharedMesh.vertexCount == 0) continue;
+                pannelli.Add(mf);
+            }
+            if (pannelli.Count == 0) return;
+            foreach (var presa in luogo.GetComponentsInChildren<Appiglio>(true))
+            {
+                var cornice = presa.transform.Find("Cornice");
+                if (cornice == null) continue;
+                var renderer = cornice.GetComponent<MeshRenderer>();
+                if (renderer == null) continue;
+                var larghezza = cornice.localScale.x;
+                var spessore = cornice.localScale.y;
+                var sporgenza = cornice.localScale.z;
+                if (larghezza <= 0f || spessore <= 0f) continue;
+                var fori = new List<(float da, float a)>();
+                foreach (var mf in pannelli)
+                {
+                    var mesh = mf.sharedMesh;
+                    var normali = mesh.normals;
+                    if (normali.Length == 0) continue;
+                    var normale = presa.transform.InverseTransformDirection(mf.transform.TransformDirection(normali[0]));
+                    if (normale.z < 0.5f) continue;
+                    float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+                    float minZ = float.MaxValue, maxZ = float.MinValue;
+                    foreach (var v in mesh.vertices)
+                    {
+                        var p = presa.transform.InverseTransformPoint(mf.transform.TransformPoint(v));
+                        minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                        minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y);
+                        minZ = Mathf.Min(minZ, p.z); maxZ = Mathf.Max(maxZ, p.z);
+                    }
+                    if (maxZ < -sporgenza - 0.2f || minZ > 0.6f) continue;
+                    if (maxY < -spessore - margine || minY > margine) continue;
+                    if (maxX < -larghezza * 0.5f - margine || minX > larghezza * 0.5f + margine) continue;
+                    fori.Add((minX, maxX));
+                }
+                if (fori.Count == 0) continue;
+                var segmenti = CorniceAppiglio.Segmenti(0f, larghezza, fori, margine);
+                if (segmenti.Count == 1 && Mathf.Abs(segmenti[0].da + larghezza * 0.5f) < 0.01f &&
+                    Mathf.Abs(segmenti[0].a - larghezza * 0.5f) < 0.01f) continue;
+                var materiale = renderer.sharedMaterial;
+                Object.DestroyImmediate(cornice.gameObject);
+                foreach (var (da, a) in segmenti)
+                {
+                    if (a - da <= 0.01f) continue;
+                    PezziCasa.Blocco("Cornice", presa.transform,
+                        new Vector3((da + a) * 0.5f, -spessore * 0.5f, -sporgenza * 0.5f),
+                        new Vector3(a - da, spessore, sporgenza), materiale, false);
+                }
+            }
+        }
+
+        /// <summary>Pannello grande con riquadro esplicito dell'atlante (portoni, porte), mai scelto dal seme.</summary>
+        public static DettaglioMesh Pannello(string nome, string riquadro, float larghezza, float altezza, float z, float x = 0f)
+        {
+            var pezzo = new DettaglioMesh
+            {
+                Nome = nome, Ruolo = RuoloMateriale.Atlante, Riquadro = riquadro, Dettaglio = false,
+            };
+            GeometriaDettagli.PannelloAtlante(pezzo.Dati, x - larghezza * 0.5f, x + larghezza * 0.5f, 0f, altezza, z);
+            return pezzo;
         }
 
         /// <summary>Le mesh provvisorie servono solo fino all'unione del luogo.</summary>
