@@ -62,6 +62,16 @@ namespace OmbreDiBologna
         public static IReadOnlyList<Guardia> Attive => attive;
         /// <summary>In caccia o in ricerca: è dentro la caccia comune del <see cref="GestoreCaccia"/>.</summary>
         public bool Coinvolta => Stato is StatoGuardia.InCaccia or StatoGuardia.Ricerca;
+        /// <summary>Velocità dell'agente sul piano, zero se non cammina sulla NavMesh.</summary>
+        public Vector3 VelocitaOrizzontale
+        {
+            get
+            {
+                if (agente == null || !agente.isOnNavMesh) return Vector3.zero;
+                var v = agente.velocity;
+                return new Vector3(v.x, 0f, v.z);
+            }
+        }
 
         /// <summary>
         /// Un'altra guardia vede Lucio lì: questa lo caccia (vedi <see cref="MacchinaGuardia.Richiama"/>). Accecata il richiamo

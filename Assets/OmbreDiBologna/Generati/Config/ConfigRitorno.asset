@@ -28,6 +28,7 @@ MonoBehaviour:
   ScostamentoNerina: 1.2
   PassoPonteggi: 4
   DistanzaPonteggiDallaFacciata: 1.2
+  LarghezzaVarcoPonteggi: 2.4
   LarghezzaPonteggi: 8
   LarghezzaTraversa: 1.4
   PassoMassimoAppigli: 2.2

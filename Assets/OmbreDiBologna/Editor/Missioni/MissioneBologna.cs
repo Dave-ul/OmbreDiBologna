@@ -164,7 +164,7 @@ namespace OmbreDiBologna.Editor
             verso.y = 0f;
             go.transform.SetPositionAndRotation(piano.SerAnselmoPartenza,
                 verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity);
-            FigureMissione.Notaio(go.transform, materiali);
+            var figuraAnselmo = FigureMissione.Notaio(go.transform, materiali);
             var tappe = new Transform[piano.TappeSerAnselmo.Length];
             for (var i = 0; i < tappe.Length; i++)
             {
@@ -184,6 +184,7 @@ namespace OmbreDiBologna.Editor
             var personaggio = go.AddComponent<PersonaggioMissione>();
             personaggio.Imposta(MissioniDelGioco.SerAnselmo, config, tappe);
             personaggio.ImpostaOstacoli(ostacoli);
+            FigureMissione.Animato(figuraAnselmo, "anselmo", null, personaggio);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return personaggio;
         }
@@ -194,7 +195,7 @@ namespace OmbreDiBologna.Editor
             var go = new GameObject("Nerina");
             go.transform.SetParent(genitore, false);
             go.transform.position = piano.Nerina;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, Raggio(missione, MissioniDelGioco.Nerina));
             // Con E si parla solo quando l'obiettivo attivo è il Parla con il dialogo di Nerina.
             var parla = go.AddComponent<ParlaCon>();

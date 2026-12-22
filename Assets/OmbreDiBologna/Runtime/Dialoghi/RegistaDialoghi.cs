@@ -29,12 +29,26 @@ namespace OmbreDiBologna
         // Vero solo se è il regista ad aver fermato Lucio: non libera chi è fermo per altro (torre di osservazione).
         bool lucioFermatoQui;
 
+        /// <summary>Il regista della scena, per chi anima le figure senza un riferimento salvato (Lucio).</summary>
+        public static RegistaDialoghi Attivo { get; private set; }
+
         public bool InCorso => inCorso;
         /// <summary>L'id del dialogo che sta andando, vuoto se nessuno.</summary>
         public string IdInCorso => idInCorso;
         public BattutaCorrente? Corrente => inCorso ? conversazione.Corrente : null;
         /// <summary>I dialoghi arrivati alla fine in questo fotogramma; si leggono una volta sola.</summary>
         public IReadOnlyCollection<string> PrendiConclusi() => conclusi.Prendi();
+
+        /// <summary>
+        /// Vero se in questo fotogramma parla il personaggio con quell'id: è chi firma la battuta corrente. Chi ascolta
+        /// resta in Idle (vedi <see cref="SceltaAnimazionePersonaggio"/>).
+        /// </summary>
+        public bool Parla(string id)
+        {
+            if (!inCorso || string.IsNullOrEmpty(id)) return false;
+            var nodo = conversazione.NodoCorrente;
+            return nodo != null && string.Equals(nodo.Chi, id, StringComparison.Ordinal);
+        }
 
         public event Action<string> Concluso;
 
@@ -71,8 +85,11 @@ namespace OmbreDiBologna
                 NodoRaggiunto?.Invoke(idInCorso, nodo.Id);
         }
 
+        void OnEnable() => Attivo = this;
+
         void OnDisable()
         {
+            if (Attivo == this) Attivo = null;
             if (inCorso) Interrompi();
         }
 

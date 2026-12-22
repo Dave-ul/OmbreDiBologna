@@ -26,9 +26,12 @@ namespace OmbreDiBologna
         bool usaAgente;
         GestoreMissione attesa;
         int indiceSegui;
+        Vector3 velocita;
 
         public string Id => id;
         public Vector3 Posizione => transform.position;
+        /// <summary>Velocità del passo fatto nell'ultimo aggiornamento, solo orizzontale.</summary>
+        public Vector3 Velocita => velocita;
         public bool Vivo { get; private set; } = true;
         public bool VedeLucio { get; private set; }
         public bool Arrivato => tappe == null || indice >= tappe.Length;
@@ -70,6 +73,7 @@ namespace OmbreDiBologna
         {
             Vivo = false;
             VedeLucio = false;
+            velocita = Vector3.zero;
             if (agente != null && agente.isOnNavMesh) agente.isStopped = true;
         }
 
@@ -90,6 +94,7 @@ namespace OmbreDiBologna
             if (!Vivo)
             {
                 VedeLucio = false;
+                velocita = Vector3.zero;
                 return;
             }
             Passo(Time.deltaTime);
@@ -99,6 +104,7 @@ namespace OmbreDiBologna
         /// <summary>Un passo del cammino; lo chiama Update, le prove lo chiamano a mano.</summary>
         public void Passo(float dt)
         {
+            velocita = Vector3.zero;
             if (!Vivo || config == null || dt <= 0f) return;
             if (attesa != null && !RegolePercorso.PuoCamminare(attesa.IndiceObiettivo, indiceSegui, attesa.Stato))
             {
@@ -124,21 +130,27 @@ namespace OmbreDiBologna
             if (usaAgente)
             {
                 Orientamento(agente.velocity, dt);
+                velocita = Orizzontale(agente.velocity);
                 if (!agente.pathPending && agente.remainingDistance <= config.DistanzaArrivo) AvanzaTappa();
                 return;
             }
 
             var nuova = CamminoPersonaggio.Verso(transform.position, tappa.position, PassoOra, dt, out var raggiunta);
-            Orientamento(nuova - transform.position, dt);
+            var moto = nuova - transform.position;
+            velocita = dt > 0f ? new Vector3(moto.x, 0f, moto.z) / dt : Vector3.zero;
+            Orientamento(moto, dt);
             transform.position = nuova;
             if (raggiunta) AvanzaTappa();
         }
+
+        static Vector3 Orizzontale(Vector3 v) => new(v.x, 0f, v.z);
 
         float PassoOra => passo > 0f ? passo : config.Passo;
 
         /// <summary>Torna alla prima tappa e ci resta: la missione non è ancora al Segui.</summary>
         void Attendi()
         {
+            velocita = Vector3.zero;
             indice = 0;
             ultimaTappaImpostata = -1;
             usaAgente = false;

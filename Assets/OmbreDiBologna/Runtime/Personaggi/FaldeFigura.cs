@@ -137,24 +137,28 @@ namespace OmbreDiBologna
             var basso = Mathf.Max(0.02f, m.YCaviglia);
             var t = Mathf.Clamp01((y - basso) / Mathf.Max(0.01f, alto - basso));
             var sinistra = Mathf.Clamp01(0.5f + x * m.SegnoSinistra / Mathf.Max(0.05f, m.LarghezzaBacino));
+            // La gonna segue quasi tutta il bacino e solo in parte le cosce; i polpacci appena, in basso:
+            // piegandosi o correndo la stoffa non si stira né si buca.
             float pelvi, coscia, polpaccio;
-            if (t > 0.62f)
+            if (t > 0.65f)
             {
-                pelvi = (t - 0.62f) / 0.38f;
-                coscia = 1f - pelvi;
+                pelvi = 1f;
+                coscia = 0f;
                 polpaccio = 0f;
             }
-            else if (t > 0.32f)
+            else if (t > 0.3f)
             {
-                pelvi = 0f;
-                coscia = 1f;
+                var mezzo = Mathf.InverseLerp(0.3f, 0.65f, t);
+                pelvi = Mathf.Lerp(0.6f, 1f, mezzo);
+                coscia = 1f - pelvi;
                 polpaccio = 0f;
             }
             else
             {
-                pelvi = 0f;
-                coscia = t / 0.32f;
-                polpaccio = 1f - coscia;
+                var basso2 = Mathf.Clamp01(t / 0.3f);
+                pelvi = Mathf.Lerp(0.4f, 0.6f, basso2);
+                coscia = Mathf.Lerp(0.35f, 0.4f, basso2);
+                polpaccio = Mathf.Lerp(0.25f, 0f, basso2);
             }
             var pesi = new List<PesoOsso>(4);
             if (pelvi > 0.001f) pesi.Add(new PesoOsso("pelvis", pelvi));

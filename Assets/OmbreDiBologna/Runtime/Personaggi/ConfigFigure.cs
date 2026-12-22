@@ -28,7 +28,7 @@ namespace OmbreDiBologna
 
         [Header("Costruttore")]
         /// <summary>Versione del costruttore: i prefab con una versione diversa si rifanno. 2 = corpo vestito ricavato dal corpo (giro A3).</summary>
-        public const int VersioneCorrente = 28;
+        public const int VersioneCorrente = 31;
         [Min(1)] public int VersioneCostruttore = VersioneCorrente;
         [Tooltip("Tetto dei triangoli delle parti Quaternius prima della semplificazione al LOD0.")]
         [Min(100)] public int TriangoliSorgente = 6000;

@@ -175,6 +175,24 @@ namespace OmbreDiBologna.Tests
             var personaggio = oggetto.AddComponent<PersonaggioMissione>();
             personaggio.Imposta("fermo", config, new Transform[0]);
             Assert.IsTrue(personaggio.Arrivato);
+            Assert.AreEqual(Vector3.zero, personaggio.Velocita);
+        }
+
+        [Test]
+        public void Personaggio_VelocitaEOrizzontale()
+        {
+            var oggetto = Nuovo("Figura del corteo");
+            var tappa = Nuovo("tappa").transform;
+            tappa.position = new Vector3(0f, 3f, 10f);
+            var personaggio = oggetto.AddComponent<PersonaggioMissione>();
+            personaggio.Imposta("corteo", config, new[] { tappa });
+            personaggio.ImpostaPasso(2f);
+
+            personaggio.Passo(0.5f);
+            Assert.AreEqual(new Vector3(0f, 0f, 2f), personaggio.Velocita);
+
+            personaggio.Abbatti();
+            Assert.AreEqual(Vector3.zero, personaggio.Velocita);
         }
 
         sealed class FintoBersaglio : IBersaglioMissione

@@ -557,3 +557,23 @@ Nella missione 3 i fotogrammi sotto i 25 fps stanno tutti nei primi 16 s, poi il
 `Mismatch`, zero errori NavMesh; tre shader interni di URP non supportati (CoreCopy, StencilDitherMaskSeed, HDRDebugView), non usati
 dal gioco. Visti nella pagina a 960x600, da correggere nell'11.x: il riquadro della missione copre l'inizio della bussola e le stelle
 della notorietà non si disegnano (nell'Editor sì).
+
+## Animazioni ed effetti (prompt 9.5, 22 dicembre 2026)
+
+ZIP Web **52.883.014 byte** (52,9 MB; 9.4: 52,3), tetto 100 MB. Le clip di animazione occupano circa 4,4 MB nell'Editor (nella build Web
+il contatore non c'è). Stesso metodo del 9.4; heap wasm 412,3 MB ovunque, memoria totale 229-240 MB:
+
+| | fps medio minimo | fotogramma peggiore | draw call max | triangoli max |
+|---|---|---|---|---|
+| 1, Il bando (due corse) | 59,6 / 59,7 | **15,4 / 20,4 fps** | 1284 | 716 K |
+| 2, La notte della fuga | 59,7 | 27,8 fps | 1315 | 705 K |
+| 3, L'ingresso del papa | 59,8 | **21,7 fps** | 552 | 614 K |
+| 4, Il lume dell'Asinelli | 60 | 27,8 fps | 1332 | 676 K |
+| 5, Il Guasto | 60 | 27,8 fps | 1372 | 856 K |
+| 6, Il banco di Torrani | 59,8 | **20,4 fps** | 1182 | 682 K |
+| 7A, La rocca | 59,8 | 25,0 fps | 549 | 611 K |
+| 7B, La statua | 59,8 | 25,6 fps | 1291 | 787 K |
+| 8, L'epilogo | 60 | 30,3 fps | 1378 | 674 K |
+
+I fotogrammi sotto i 25 fps sono singoli: nella missione 1 uno di 65 ms subito dopo il caricamento, insieme alla pulizia della memoria,
+poi il minimo è 58,8; nella 6 uno a circa 25 s. Da guardare nella Fase 10. Console: zero eccezioni e zero errori NavMesh.

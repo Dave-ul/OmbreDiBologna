@@ -134,5 +134,20 @@ namespace OmbreDiBologna.Tests
             Assert.AreEqual(0, scorta.Ricarica(TipoAttrezzo.Fumo, 0));
             Assert.AreEqual(config.Fumo.Iniziali, scorta.Quanti(TipoAttrezzo.Fumo));
         }
+
+        [Test]
+        public void Attrezzi_TempoDaUltimoLancio_InfinitaFincheNonSiUsa()
+        {
+            var oggetto = new GameObject("Lucio");
+            try
+            {
+                var attrezzi = oggetto.AddComponent<AttrezziLucio>();
+                Assert.IsTrue(float.IsPositiveInfinity(attrezzi.TempoDaUltimoLancio));
+            }
+            finally
+            {
+                Object.DestroyImmediate(oggetto);
+            }
+        }
     }
 }

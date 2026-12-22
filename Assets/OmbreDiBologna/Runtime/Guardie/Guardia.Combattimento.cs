@@ -158,6 +158,7 @@ namespace OmbreDiBologna
         /// <summary>Fuori combattimento: ferma l'agente, spegne il collider e si disattiva (esce dalle guardie attive).</summary>
         void Abbatti()
         {
+            EffettiScena.Istanza?.PolvereCorpo(transform.position);
             InCombattimento = false;
             if (!corpi.Contains(this)) corpi.Add(this);
             if (agente.isOnNavMesh) agente.isStopped = true;

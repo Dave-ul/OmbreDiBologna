@@ -243,7 +243,7 @@ namespace OmbreDiBologna.Editor
             var gruppo = Gruppo("Ercole Marescotti", genitore);
             var rialzo = Scatola(gruppo, "Rialzo", posti.Marescotti + Vector3.up * (AltezzaRialzoMarescotti * 0.5f),
                 new Vector3(LarghezzaRialzo, AltezzaRialzoMarescotti, ProfonditaRialzo), materialiCitta.Legno, destra, avanti);
-            var figura = FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Marescotti);
+            var figura = FigureMissione.Animato(FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Marescotti), "marescotti", null);
             figura.position = rialzo.position + Vector3.up * (AltezzaRialzoMarescotti * 0.5f);
             figura.rotation = Quaternion.Euler(0f, Imbardata(posti.Marescotti, posti.Folla), 0f);
             var luogo = new GameObject("Luogo di Marescotti");
@@ -292,7 +292,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             var prima = posti.CamminoFerracane.Length > 0 ? posti.CamminoFerracane[0].Posizione : posti.Ferracane;
             go.transform.position = prima;
-            FigureMissione.Gentiluomo(go.transform, materiali, RuoloFigura.Capitano);
+            FigureMissione.Animato(FigureMissione.Gentiluomo(go.transform, materiali, RuoloFigura.Capitano), "ferracane", null);
             Carro(go.transform);
             var tappe = posti.CamminoFerracane.Select(t =>
             {
@@ -362,7 +362,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             go.transform.position = posti.Nerina;
             go.transform.rotation = Quaternion.Euler(0f, Imbardata(posti.Nerina, posti.PuntoFuga), 0f);
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, RaggioParlaNerina);
             var parla = go.AddComponent<ParlaCon>();
             parla.Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoNerinaGuasto, RaggioParlaNerina, gestore, regista);

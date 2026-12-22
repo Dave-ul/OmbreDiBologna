@@ -123,5 +123,20 @@ namespace OmbreDiBologna.Tests
             Assert.IsFalse(Sali());
             Assert.AreEqual(StatoParkour.Volteggio, macchina.Stato);
         }
+
+        [Test]
+        public void Progresso_CresceLungoIlTragittoETornaAZero()
+        {
+            Assert.AreEqual(0f, macchina.Progresso);
+            Assert.IsTrue(Volteggia());
+            Assert.AreEqual(0f, macchina.Progresso, Tolleranza);
+
+            macchina.Aggiorna(config.DurataVolteggio * 0.5f);
+            Assert.AreEqual(0.5f, macchina.Progresso, Tolleranza);
+
+            macchina.Aggiorna(config.DurataVolteggio * 0.5f + Passo);
+            Assert.AreEqual(StatoParkour.Libera, macchina.Stato);
+            Assert.AreEqual(0f, macchina.Progresso, Tolleranza);
+        }
     }
 }

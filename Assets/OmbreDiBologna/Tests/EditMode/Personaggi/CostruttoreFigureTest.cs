@@ -63,7 +63,9 @@ namespace OmbreDiBologna.Tests
                 Assert.IsNotNull(animator.avatar, ruolo + ": Avatar");
                 Assert.IsTrue(animator.avatar.isValid, ruolo + ": Avatar non valido");
                 Assert.IsTrue(animator.avatar.isHuman, ruolo + ": Avatar non umanoide");
-                Assert.IsNull(animator.runtimeAnimatorController, ruolo + ": controller non vuoto");
+                Assert.IsNotNull(animator.runtimeAnimatorController, ruolo + ": controller mancante");
+                Assert.AreEqual("Figura", animator.runtimeAnimatorController.name, ruolo + ": controller");
+                Assert.AreEqual(AnimatorCullingMode.CullUpdateTransforms, animator.cullingMode, ruolo + ": culling");
 
                 var descrizione = SceltaFigura.Di(ruolo, 0, config);
                 var confine = IngombroInRadice(prefab, "LOD0");

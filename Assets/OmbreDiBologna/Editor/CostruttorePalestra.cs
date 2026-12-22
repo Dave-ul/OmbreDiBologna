@@ -91,6 +91,7 @@ namespace OmbreDiBologna.Editor
             AmbienteScena.CreaCieloESole();
             var materiali = new Tavolozza();
             var radice = new GameObject("Palestra").transform;
+            CostruttoreEffetti.Monta(radice);
             CreaPavimento(radice);
             CreaFilaDiBlocchi(radice, materiali);
             CreaScala(radice, materiali.Medio);

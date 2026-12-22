@@ -68,7 +68,7 @@ namespace OmbreDiBologna.Editor
             var go = new GameObject("Spettatore") { layer = livelloFisico };
             go.transform.SetParent(gruppo, false);
             go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
-            go.AddComponent<Popolano>().Imposta(folla, null, null, null, null, null, 0f);
+            go.AddComponent<Popolano>().Imposta(folla);
             var scala = altezza / SceltaFigura.Di(ruolo, seme, config).Altezza;
             var matrice = gruppo.worldToLocalMatrix * Matrix4x4.TRS(piedi, Quaternion.Euler(0f, imbardata, 0f), Vector3.one * scala);
             posti.Add(new Posto(matrice, ruolo, seme, posa));

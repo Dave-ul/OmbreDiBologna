@@ -31,12 +31,29 @@ namespace OmbreDiBologna
         SensoriParkour sensori;
         Vector3 partenza;
         float altezzaApplicata;
+        float tempoDaAtterraggio = float.PositiveInfinity;
+        float velocitaAtterraggio;
+        float altezzaAtterraggio;
 
         public StatoMovimento Stato => motore.Stato;
         public StatoArrampicata StatoArrampicata => arrampicata.Stato;
         public StatoParkour StatoParkour => parkour.Stato;
         public float AltezzaCorpo => motore.AltezzaCorpo;
         public TelecameraLucio Telecamera => telecamera;
+        /// <summary>Velocità del motore a terra o di quello a nuoto quando è in acqua.</summary>
+        public Vector3 Velocita => nuoto != null && nuoto.Attivo ? nuoto.Velocita : motore != null ? motore.Velocita : Vector3.zero;
+        public float VelocitaVerticale => Velocita.y;
+        public float ProgressoArrampicata => arrampicata != null ? arrampicata.Progresso : 0f;
+        public bool VersoSommita => arrampicata != null && arrampicata.VersoSommita;
+        public int DirezioneSpostamento => arrampicata != null ? arrampicata.DirezioneSpostamento : 0;
+        public float ProgressoParkour => parkour != null ? parkour.Progresso : 0f;
+        /// <summary>Secondi dall'ultimo atterraggio; infinito se non è ancora atterrato.</summary>
+        public float TempoDaAtterraggio => tempoDaAtterraggio;
+        /// <summary>Velocità verticale (in valore assoluto) all'ultimo atterraggio.</summary>
+        public float VelocitaAtterraggio => velocitaAtterraggio;
+        /// <summary>Altezza dell'ultima caduta finita a terra (m), zero se non c'è stata.</summary>
+        public float AltezzaAtterraggio => altezzaAtterraggio;
+        public bool Accovacciato => motore != null && motore.Accovacciata;
         /// <summary>Con i piedi a terra: né appeso, né in un movimento di parkour, né in acqua.</summary>
         public bool ATerra => corpo.isGrounded && !arrampicata.Appeso && !parkour.Attiva && !nuoto.Attivo;
         /// <summary>Fermato dal gioco (in cima a una torre di osservazione): i comandi non lo muovono.</summary>
@@ -94,6 +111,8 @@ namespace OmbreDiBologna
 
         void AggiornaMovimento(float dt)
         {
+            if (!float.IsPositiveInfinity(tempoDaAtterraggio)) tempoDaAtterraggio += dt;
+            if (InTuffo) tempoTuffo += dt;
             var salto = comandi.ConsumaSalto();
             var accovacciata = comandi.ConsumaAccovacciata();
             if (InAttaccoFurtivo) return;
@@ -269,7 +288,6 @@ namespace OmbreDiBologna
             altezzaApplicata = altezza;
             corpo.height = altezza;
             corpo.center = Vector3.up * (altezza * 0.5f);
-            if (figura != null) figura.localScale = new Vector3(1f, altezza / config.AltezzaInPiedi, 1f);
         }
 
         void TornaAllaPartenza()

@@ -157,7 +157,7 @@ Kenney Vleugels (www.kenney.nl), CC0. Cartella: `Esterni/Kenney/Particelle/`.
 - `smoke_07.png` ← `PNG/smoke_07.png`, <https://kenney.nl/assets/particle-pack>, CC0.
 - `spark_01.png` ← `PNG/spark_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
 - `light_01.png` ← `PNG/light_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
-- `circle_05.png` ← `PNG/circle_05.png`, <https://kenney.nl/assets/particle-pack>, CC0.
+- `circle_02.png` ← `PNG/circle_02.png`, <https://kenney.nl/assets/particle-pack>, CC0.
 - `dirt_01.png` ← `PNG/dirt_01.png`, <https://kenney.nl/assets/particle-pack>, CC0.
 - `whitePuff00.png` ← `PNG/White puff/whitePuff00.png`, <https://kenney.nl/assets/smoke-particles>, CC0.
 - `blackSmoke00.png` ← `PNG/Black smoke/blackSmoke00.png`, <https://kenney.nl/assets/smoke-particles>, CC0.

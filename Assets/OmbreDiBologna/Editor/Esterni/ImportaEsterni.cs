@@ -59,6 +59,7 @@ namespace OmbreDiBologna.Editor
                     var byteFile = SorgenteEsterni.Leggi(sorgente, riga);
                     if (IsTexture(riga) && riga.Destinazione.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                         byteFile = RidimensionaTexture.Se(byteFile, config.Limite(riga.Tipo, riga.Destinazione), riga.Destinazione);
+                    if (riga.Tipo == LettoreEsterni.TipoParticella) byteFile = TrasparenzaParticelle.Se(byteFile);
                     if (Scrivi(destinazione, byteFile)) copiati++;
                 }
                 if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(destinazione) == null)

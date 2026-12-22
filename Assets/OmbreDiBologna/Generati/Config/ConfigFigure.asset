@@ -24,7 +24,7 @@ MonoBehaviour:
   DettaglioMinimo: 0.35
   DettaglioMassimo: 1.55
   TransizioneLod0: 0.02
-  VersioneCostruttore: 28
+  VersioneCostruttore: 31
   TriangoliSorgente: 6000
   PenalitaColore: 25
   PenalitaBordo: 60

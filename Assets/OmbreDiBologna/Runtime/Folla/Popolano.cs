@@ -5,8 +5,8 @@ using UnityEngine.AI;
 namespace OmbreDiBologna
 {
     /// <summary>
-    /// Popolano della folla: un NavMeshAgent che il suo <see cref="GruppoFolla"/> manda al posto nel crocchio, con l'andatura semplice
-    /// di <see cref="Andatura"/> su braccia, gambe e corpo. Camminando guarda dove va, fermo si gira dove guarda il gruppo. Le monete
+    /// Popolano della folla: un NavMeshAgent che il suo <see cref="GruppoFolla"/> manda al posto nel crocchio; il passo lo fa
+    /// l'animazione (vedi <see cref="AnimaPopolano"/>). Camminando guarda dove va, fermo si gira dove guarda il gruppo. Le monete
     /// gettate lo staccano dal gruppo per un po' (Popolano.Monete.cs).
     /// <para>L'agente è facoltativo: le figure ferme (le folle delle missioni, che restano <see cref="Popolano"/> perché
     /// <see cref="RegoleOccultamento"/> conta quei componenti) non ne hanno, e chi non ce l'ha sta fermo. Non lo richiede
@@ -25,33 +25,15 @@ namespace OmbreDiBologna
         static readonly List<Popolano> attivi = new();
 
         [SerializeField] ConfigFolla config;
-        [SerializeField] Transform figura;
-        [SerializeField] Transform spallaSinistra;
-        [SerializeField] Transform spallaDestra;
-        [SerializeField] Transform ancaSinistra;
-        [SerializeField] Transform ancaDestra;
-        [Tooltip("Fase del passo alla partenza, in giri: i popolani di un gruppo non vanno tutti al passo.")]
-        [SerializeField, Range(0f, 1f)] float faseIniziale;
 
         NavMeshAgent agente;
-        Andatura andatura;
         Vector3 destinazione = Vector3.positiveInfinity;
         float imbardataRiposo;
 
         public static IReadOnlyList<Popolano> Attivi => attivi;
         public Vector3 Velocita => agente != null && agente.isOnNavMesh ? agente.velocity : Vector3.zero;
 
-        public void Imposta(ConfigFolla config, Transform figura, Transform spallaSinistra, Transform spallaDestra, Transform ancaSinistra,
-            Transform ancaDestra, float faseIniziale)
-        {
-            this.config = config;
-            this.figura = figura;
-            this.spallaSinistra = spallaSinistra;
-            this.spallaDestra = spallaDestra;
-            this.ancaSinistra = ancaSinistra;
-            this.ancaDestra = ancaDestra;
-            this.faseIniziale = faseIniziale;
-        }
+        public void Imposta(ConfigFolla config) => this.config = config;
 
         /// <summary>Porta raggio, altezza, passo e accelerazione dell'agente ai valori della configurazione.</summary>
         public static void AdattaAgente(NavMeshAgent agente, ConfigFolla config, float altezza)
@@ -71,7 +53,6 @@ namespace OmbreDiBologna
         {
             agente = GetComponent<NavMeshAgent>();
             AgenteNavMesh.Prepara(agente);
-            andatura = new Andatura(config, faseIniziale);
             imbardataRiposo = transform.eulerAngles.y;
         }
 
@@ -101,7 +82,6 @@ namespace OmbreDiBologna
             var moto = Velocita;
             moto.y = 0f;
             Girati(moto, dt);
-            Anima(moto.magnitude, dt);
         }
 
         void Girati(Vector3 moto, float dt)
@@ -113,20 +93,5 @@ namespace OmbreDiBologna
             transform.rotation = Quaternion.Euler(0f, nuova, 0f);
         }
 
-        void Anima(float velocita, float dt)
-        {
-            var posa = andatura.Aggiorna(velocita, dt);
-            if (figura != null) figura.localPosition = Vector3.up * (posa.Sobbalzo - abbassamento);
-            Ruota(spallaSinistra, posa.Braccia);
-            Ruota(spallaDestra, -posa.Braccia);
-            Ruota(ancaSinistra, posa.Gambe);
-            Ruota(ancaDestra, -posa.Gambe);
-        }
-
-        /// <summary>Braccia e gambe pendono lungo -Y dal perno: ruotare attorno a X di -angolo ne porta la punta in avanti.</summary>
-        static void Ruota(Transform perno, float avanti)
-        {
-            if (perno != null) perno.localRotation = Quaternion.Euler(-avanti, 0f, 0f);
-        }
     }
 }

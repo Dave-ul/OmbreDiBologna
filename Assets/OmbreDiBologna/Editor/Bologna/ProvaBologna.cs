@@ -189,6 +189,7 @@ namespace OmbreDiBologna.Editor
             var premuti = Premuti(programma, t);
             // In batchmode il player loop non gira da solo: ogni aggiornamento dell'Editor ne chiede un giro.
             EditorApplication.QueuePlayerLoopUpdate();
+            FotoDaVicino.Scatta(SessionState.GetString(ChiaveProva, ""), t, lucio);
             vistoAcqua |= lucio.InAcqua;
             vistoGiro |= lucio.TryGetComponent<OsservatoreLucio>(out var giro) && giro.InCorso;
             if (t >= prossimaRiga)

@@ -97,11 +97,10 @@ namespace OmbreDiBologna.Editor
             gruppo.SetPositionAndRotation(base_, Quaternion.LookRotation(avanti, Vector3.up));
             var bronzo = MaterialiPalestra.TintaUnita("Missione_Bronzo", luoghi.Bronzo);
             var h = luoghi.AltezzaStatua;
-            Scatola(gruppo, "Seggio del papa", Vector3.up * (h * 0.18f), new Vector3(h * 0.5f, h * 0.36f, h * 0.45f), bronzo);
-            Scatola(gruppo, "Corpo del papa", Vector3.up * (h * 0.55f), new Vector3(h * 0.42f, h * 0.44f, h * 0.32f), bronzo);
-            Scatola(gruppo, "Testa del papa", Vector3.up * (h * 0.86f), new Vector3(h * 0.18f, h * 0.2f, h * 0.18f), bronzo);
-            Scatola(gruppo, "Braccio benedicente", Vector3.right * (h * 0.24f) + Vector3.up * (h * 0.66f) + Vector3.forward * (h * 0.1f),
-                new Vector3(h * 0.09f, h * 0.32f, h * 0.09f), bronzo);
+            var pezzi = VolumeStatua.Pezzi(h);
+            var nomi = new[] { "Seggio del papa", "Corpo del papa", "Testa del papa", "Braccio benedicente" };
+            for (var i = 0; i < pezzi.Length; i++)
+                Scatola(gruppo, nomi[i], pezzi[i].Centro, pezzi[i].Dimensioni, bronzo);
             Scatola(genitore, "Nicchia della statua", facciata + avanti * 0.05f + Vector3.up * (luoghi.QuotaStatua - h * 0.1f),
                 new Vector3(h * 0.9f, h * 0.35f, 0.3f), materiali.Pietra).rotation = Quaternion.LookRotation(avanti, Vector3.up);
 
@@ -115,7 +114,7 @@ namespace OmbreDiBologna.Editor
 
         static ParticleSystem Polvere(Transform genitore, Vector3 centro, ConfigRitorno ritorno)
         {
-            var materiale = MaterialiPalestra.Particellare("Missione_Polvere", new Color(0.74f, 0.68f, 0.57f, 0.9f));
+            var materiale = CostruttoreEffetti.Prepara().Polvere;
             var go = new GameObject("Polvere della statua");
             go.transform.SetParent(genitore, false);
             go.transform.position = centro;
@@ -162,21 +161,20 @@ namespace OmbreDiBologna.Editor
             var piani = PonteggiSanPetronio.Piani(facciata, avanti, posti.CimaPonteggi.y, ritorno);
             var legno = MaterialiPalestra.TintaUnita("Missione_Legno", MaterialiPalestra.Legno);
             var rotazione = Quaternion.LookRotation(avanti, Vector3.up);
-            foreach (var piano in piani)
+            // Le assi sono due pezzi ai lati del varco davanti alla statua; i montanti stanno ai bordi del varco e agli
+            // angoli. Le traverse le monta CreaAppigli insieme agli appigli, nello stesso punto dei Pezzi.
+            foreach (var pezzo in PonteggiSanPetronio.Pezzi(facciata, avanti, piani, ritorno))
             {
-                if (piano.Quota <= 0f) continue;
-                // Le assi hanno il collider: ci si cammina sopra, e l'appiglio è sul loro bordo esterno.
-                Blocco($"Asse a {piano.Quota:0.#} m", ponteggi, piano.Centro,
-                    new Vector3(ritorno.LarghezzaPonteggi, ritorno.SpessoreAsse, ritorno.DistanzaPonteggiDallaFacciata), legno)
-                    .rotation = rotazione;
-            }
-            // I pali diritti ai due lati, da terra alla cima: solo da vedere.
-            foreach (var lato in new[] { -1f, 1f })
-            {
-                var x = destra * (lato * ritorno.LarghezzaPonteggi * 0.5f);
-                Decoro("Palo dei ponteggi", ponteggi, facciata + x +
-                        avanti * (ritorno.DistanzaPonteggiDallaFacciata * 0.5f) + Vector3.up * (posti.CimaPonteggi.y * 0.5f),
-                    new Vector3(ritorno.LatoPalo, posti.CimaPonteggi.y, ritorno.LatoPalo), legno);
+                var centro = pezzo.CentroMondo(facciata, destra, avanti);
+                if (pezzo.Tipo == TipoPezzoPonteggio.Asse)
+                {
+                    var asse = Blocco($"Asse a {pezzo.CentroLocale.y:0.#} m", ponteggi, centro, pezzo.Dimensioni, legno);
+                    asse.rotation = rotazione;
+                }
+                else if (pezzo.Tipo == TipoPezzoPonteggio.Montante)
+                {
+                    Decoro("Palo dei ponteggi", ponteggi, centro, pezzo.Dimensioni, legno).rotation = rotazione;
+                }
             }
             CreaAppigli(ponteggi, facciata, avanti, piani, ritorno, legno);
             return posti.CimaPonteggi;
@@ -194,8 +192,10 @@ namespace OmbreDiBologna.Editor
                 presa.SetPositionAndRotation(appiglio.Posizione, rotazione);
                 presa.gameObject.AddComponent<Appiglio>().Imposta(appiglio.Larghezza, appiglio.Sommita);
                 // La traversa che si vede: la presa è alla sua sommità.
-                var traversa = Decoro("Traversa", presa, appiglio.Posizione + Vector3.down * 0.06f,
-                    new Vector3(appiglio.Larghezza, 0.12f, 0.1f), legno);
+                var traversa = Decoro("Traversa", presa,
+                    appiglio.Posizione + Vector3.down * PonteggiSanPetronio.TraversaSottoIlBordo,
+                    new Vector3(appiglio.Larghezza, PonteggiSanPetronio.SpessoreTraversa,
+                        PonteggiSanPetronio.ProfonditaTraversa), legno);
                 traversa.rotation = rotazione;
             }
         }
@@ -284,7 +284,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             go.transform.position = posti.Nerina;
             go.transform.rotation = Quaternion.Euler(0f, MissioniRitorno.Imbardata(posti.Nerina, posti.PuntoDiFuga), 0f);
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina,
                 MissioniRitorno.Raggio(missione, MissioniDelGioco.Nerina));
             var parla = go.AddComponent<ParlaCon>();

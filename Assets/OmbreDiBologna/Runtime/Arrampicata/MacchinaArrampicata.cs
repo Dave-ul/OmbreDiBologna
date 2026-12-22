@@ -29,6 +29,8 @@ namespace OmbreDiBologna
     /// <summary>Macchina a stati dell'arrampicata, senza dipendere da Unity a runtime.</summary>
     public sealed class MacchinaArrampicata
     {
+        const float ScartoDirezione = 1e-3f;
+
         readonly ConfigArrampicata config;
         PresaAppiglio presa;
         float scostamento;
@@ -39,6 +41,7 @@ namespace OmbreDiBologna
         float scostamentoInArrivo;
         float pausa;
         bool attendeTerra;
+        int direzioneSpostamento;
 
         public MacchinaArrampicata(ConfigArrampicata config) => this.config = config;
 
@@ -55,6 +58,35 @@ namespace OmbreDiBologna
         /// <summary>Velocità del corpo quando torna alla fisica.</summary>
         public Vector3 VelocitaRilascio { get; private set; }
 
+        /// <summary>Avanzo del tragitto in corso da 0 a 1; zero quando è aggrappato o non sale.</summary>
+        public float Progresso
+        {
+            get
+            {
+                if (Stato != StatoArrampicata.InSalita) return 0f;
+                if (tragitto.Durata <= 0f) return 1f;
+                return Mathf.Clamp01(tempoTragitto / tragitto.Durata);
+            }
+        }
+
+        /// <summary>Vero se il tragitto in corso finisce in piedi sul bordo, cioè durante lo scavalco.</summary>
+        public bool VersoSommita => Stato == StatoArrampicata.InSalita && tragittoVersoSommita;
+
+        /// <summary>Direzione lungo il muro: -1 a sinistra, 0 fermo o in verticale, 1 a destra.</summary>
+        public int DirezioneSpostamento
+        {
+            get
+            {
+                if (Stato == StatoArrampicata.InSalita)
+                {
+                    var destra = (tragittoVersoSommita ? presa : presaInArrivo).Destra;
+                    var scarto = Vector3.Dot(tragitto.A - tragitto.Da, destra);
+                    return Mathf.Abs(scarto) > ScartoDirezione ? (int)Mathf.Sign(scarto) : 0;
+                }
+                return Stato == StatoArrampicata.Aggrappato ? direzioneSpostamento : 0;
+            }
+        }
+
         /// <summary>Dopo aver lasciato la presa ci si può riaggrappare senza toccare terra (es. a nuoto).</summary>
         public void PermettiPresa() => attendeTerra = false;
 
@@ -66,6 +98,7 @@ namespace OmbreDiBologna
             presaInArrivo = default;
             tragittoVersoSommita = false;
             tempoTragitto = 0f;
+            direzioneSpostamento = 0;
             Stato = StatoArrampicata.ATerra;
             AppenaLiberata = false;
         }
@@ -151,7 +184,12 @@ namespace OmbreDiBologna
         void Muovi(in IngressoArrampicata ingresso, float dt)
         {
             var direzione = ingresso.Direzione;
-            if (direzione.magnitude < config.SogliaComando) return;
+            if (direzione.magnitude < config.SogliaComando)
+            {
+                direzioneSpostamento = 0;
+                return;
+            }
+            direzioneSpostamento = Mathf.Abs(direzione.x) > ScartoDirezione ? (int)Mathf.Sign(direzione.x) : 0;
             var laterale = Mathf.Abs(direzione.x) > Mathf.Abs(direzione.y);
             if (laterale && ScivolaDiLato(Mathf.Sign(direzione.x), dt)) return;
             if (CercaProssimo(ingresso, direzione, config.PassoMassimo, out var scelta, out var s))
@@ -218,11 +256,13 @@ namespace OmbreDiBologna
             }
             presa = presaInArrivo;
             scostamento = scostamentoInArrivo;
+            direzioneSpostamento = 0;
             Stato = StatoArrampicata.Aggrappato;
         }
 
         void Libera(Vector3 velocita, float imbardata)
         {
+            direzioneSpostamento = 0;
             Stato = StatoArrampicata.InCaduta;
             AppenaLiberata = true;
             VelocitaRilascio = velocita;

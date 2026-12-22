@@ -1,0 +1,40 @@
+namespace OmbreDiBologna
+{
+    /// <summary>Tutte le animazioni di una figura del gioco (prompt 9.5): uno stato dell'Animator per ognuna.</summary>
+    public enum AnimazioneFigura
+    {
+        Locomozione,
+        Accovacciata,
+        Salto,
+        Volo,
+        Atterraggio,
+        Appeso,
+        SpostamentoAppeso,
+        SalitaBordo,
+        Pioli,
+        Scavalco,
+        Scivolata,
+        Tuffo,
+        Galleggia,
+        Nuoto,
+        AttaccoPugnale,
+        AttaccoSpada,
+        InGuardia,
+        Parata,
+        Schivata,
+        Colpito,
+        Sbilanciata,
+        CadutaIndietro,
+        FurtivoColpo,
+        FurtivoPiombata,
+        FurtivoVittima,
+        Lancio,
+        Corda,
+        Chinarsi,
+        Parla,
+        Racconta,
+        Tosse,
+        Seduto,
+        BracciaConserte,
+    }
+}

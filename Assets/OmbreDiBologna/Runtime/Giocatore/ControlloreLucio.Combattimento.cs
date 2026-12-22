@@ -18,6 +18,16 @@ namespace OmbreDiBologna
         public int Sconfitte { get; private set; }
         public float SaluteMassima => salute.Massima;
         public bool InSchivata => schivataRimasta > 0f;
+        /// <summary>Direzione orizzontale unitaria della schivata in corso; zero se non sta schivando.</summary>
+        public Vector3 DirezioneSchivata
+        {
+            get
+            {
+                if (schivataRimasta <= 0f) return Vector3.zero;
+                var orizzontale = new Vector3(velocitaSchivata.x, 0f, velocitaSchivata.z);
+                return orizzontale.sqrMagnitude > 0f ? orizzontale.normalized : Vector3.zero;
+            }
+        }
         /// <summary>Mentre afferra una vittima: il corpo lo muove <see cref="CombattimentoLucio"/>.</summary>
         public bool InAttaccoFurtivo { get; private set; }
         /// <summary>In aria e in discesa, né appeso, né in parkour, né in acqua: si può piombare su chi sta sotto.</summary>

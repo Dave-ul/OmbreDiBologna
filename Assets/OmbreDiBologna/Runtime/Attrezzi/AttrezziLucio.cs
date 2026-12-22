@@ -19,7 +19,10 @@ namespace OmbreDiBologna
 
         ControlloreLucio lucio;
         NotorietaLucio notorieta;
+        float istanteUltimoLancio = float.NegativeInfinity;
 
+        public float TempoDaUltimoLancio =>
+            float.IsNegativeInfinity(istanteUltimoLancio) ? float.PositiveInfinity : Time.time - istanteUltimoLancio;
         public RuotaAttrezzi Ruota { get; } = new();
         public ScortaAttrezzi Scorta { get; private set; }
         public ConfigAttrezzi Config => config;
@@ -62,6 +65,7 @@ namespace OmbreDiBologna
                 if (tipo == TipoAttrezzo.Coltelli) LanciaColtello();
                 else LasciaFumo();
             }
+            istanteUltimoLancio = Time.time;
             Usi++;
             UltimoUso = tipo.ToString();
         }

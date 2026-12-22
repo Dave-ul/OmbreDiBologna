@@ -20,6 +20,13 @@ namespace OmbreDiBologna.Tests
         readonly List<Object> daDistruggere = new();
         ConfigRitorno config;
 
+        float Pezzo => (config.LarghezzaPonteggi - config.LarghezzaVarcoPonteggi) * 0.5f;
+        float OffsetPiano => config.LarghezzaVarcoPonteggi * 0.5f + Pezzo * 0.5f;
+        float OffsetTraversa => config.LarghezzaVarcoPonteggi * 0.5f + config.LarghezzaTraversa * 0.5f;
+
+        List<PezzoPonteggio> Pezzi() =>
+            PonteggiSanPetronio.Pezzi(BaseFacciata, Avanti, Piani(), config);
+
         [SetUp]
         public void Prepara()
         {
@@ -87,13 +94,16 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
-        public void GliAppigli_SonoUnaFilaSullaFacciata()
+        public void GliAppigli_StannoSulLatoDestroDelVarco()
         {
             foreach (var appiglio in Appigli())
             {
                 Assert.That(appiglio.Posizione.z, Is.EqualTo(BaseFacciata.z + config.DistanzaPonteggiDallaFacciata)
                     .Within(Tolleranza), "le mani stanno sul bordo esterno, fuori dal muro");
-                Assert.That(appiglio.Posizione.x, Is.EqualTo(BaseFacciata.x).Within(Tolleranza));
+                Assert.That(appiglio.Posizione.x, Is.EqualTo(BaseFacciata.x + (appiglio.Larghezza >= Pezzo - Tolleranza
+                    ? OffsetPiano : OffsetTraversa)).Within(Tolleranza));
+                Assert.That(appiglio.Posizione.x - BaseFacciata.x, Is.GreaterThan(config.LarghezzaVarcoPonteggi * 0.5f),
+                    "la salita resta fuori dal varco davanti alla statua");
             }
         }
 
@@ -108,7 +118,7 @@ namespace OmbreDiBologna.Tests
             for (var i = 0; i < appigli.Count; i++)
                 Assert.AreEqual(i == appigli.Count - 1, appigli[i].Sommita, $"sommità solo sull'ultimo appiglio ({i})");
             Assert.That(appigli[^1].Posizione.y, Is.EqualTo(Altezza).Within(Tolleranza), "la cima è alla statua");
-            Assert.AreEqual(config.LarghezzaPonteggi, appigli[^1].Larghezza, Tolleranza);
+            Assert.AreEqual(Pezzo, appigli[^1].Larghezza, Tolleranza);
         }
 
         [Test]
@@ -140,6 +150,60 @@ namespace OmbreDiBologna.Tests
             Assert.Throws<System.ArgumentOutOfRangeException>(() => Piani(-2f));
             Assert.Throws<System.ArgumentNullException>(() =>
                 PonteggiSanPetronio.Appigli(BaseFacciata, Avanti, null, config));
+        }
+
+        [Test]
+        public void IPezzi_LascianoUnVarcoDavantiAllaStatua()
+        {
+            var pezzi = Pezzi();
+            Assert.That(pezzi.FindAll(p => p.Tipo == TipoPezzoPonteggio.Asse).Count, Is.GreaterThanOrEqualTo(6),
+                "due assi per pianerottolo, ai lati del varco");
+            Assert.That(pezzi.FindAll(p => p.Tipo == TipoPezzoPonteggio.Montante).Count, Is.EqualTo(4),
+                "due montanti ai lati esterni e due al bordo del varco");
+            Assert.That(pezzi.FindAll(p => p.Tipo == TipoPezzoPonteggio.Traversa).Count, Is.GreaterThan(0));
+            foreach (var pezzo in pezzi)
+            {
+                var centro = pezzo.CentroLocale;
+                var bordoInterno = Mathf.Abs(centro.x) - pezzo.Dimensioni.x * 0.5f;
+                var atteso = pezzo.Tipo == TipoPezzoPonteggio.Montante
+                    ? config.LarghezzaVarcoPonteggi * 0.5f - config.LatoPalo * 0.5f
+                    : config.LarghezzaVarcoPonteggi * 0.5f;
+                Assert.That(bordoInterno, Is.GreaterThanOrEqualTo(atteso - Tolleranza),
+                    $"il {pezzo.Tipo} entra nel varco");
+            }
+        }
+
+        [Test]
+        public void IlVolumeDellaStatua_NonAttraversaIPonteggi()
+        {
+            var baseIniziale = BaseFacciata + Avanti * config.SporgenzaBaseStatua + Vector3.up * 12f;
+            var terra = BaseFacciata + Avanti * (config.SporgenzaBaseStatua + 3.2f);
+            var rotazione = Quaternion.LookRotation(Avanti, Vector3.up);
+            var pezzi = Pezzi();
+            var punti = new List<Vector3>();
+            const int Passi = 100;
+            for (var passo = 0; passo <= Passi; passo++)
+            {
+                var angolo = VolumeStatua.AngoloATerra * passo / Passi;
+                var posa = VolumeStatua.Posa(baseIniziale, rotazione, terra, angolo);
+                VolumeStatua.Campiona(posa, 3.2f, punti);
+                foreach (var punto in punti)
+                {
+                    var d = punto - BaseFacciata;
+                    var locale = new Vector3(Vector3.Dot(d, Vector3.right), punto.y, Vector3.Dot(d, Avanti));
+                    foreach (var pezzo in pezzi)
+                        Assert.IsFalse(pezzo.Contiene(locale),
+                            $"la statua attraversa il {pezzo.Tipo} a {angolo:0.#} gradi (punto {locale})");
+                }
+            }
+        }
+
+        [Test]
+        public void UnVarcoFuoriDalleAssi_Levanta()
+        {
+            config.LarghezzaVarcoPonteggi = config.LarghezzaPonteggi;
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => Appigli());
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => Pezzi());
         }
 
         [Test]

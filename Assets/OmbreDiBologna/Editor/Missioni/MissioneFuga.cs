@@ -162,7 +162,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Cortile - posti.Ermes;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Gentiluomo(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Gentiluomo(go.transform, materiali), "ermes", null);
             var tappa = new GameObject("Tappa di Ermes");
             tappa.transform.SetParent(genitore, false);
             tappa.transform.position = posti.Ermes;
@@ -190,7 +190,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Vasche - posti.Nerina;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, RaggioParlaNerina);
             var parla = go.AddComponent<ParlaCon>();
             parla.Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoTuffo, RaggioParlaNerina, gestore, regista);

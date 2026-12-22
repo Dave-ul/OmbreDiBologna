@@ -383,6 +383,7 @@ namespace OmbreDiBologna.Editor
         /// <summary>Le foto della prova, quando arriva il loro secondo: dalla telecamera di gioco e dall'alto alle spalle di Lucio.</summary>
         static void ScattaSeEOra(Prova prova, float t, ControlloreLucio lucio)
         {
+            FotoDaVicino.Scatta(SessionState.GetString(ChiaveProva, ""), t, lucio);
             if (prossimaFoto >= prova.Foto.Length || t < prova.Foto[prossimaFoto]) return;
             if (prova.Hud)
             {

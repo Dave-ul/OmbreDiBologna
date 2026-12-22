@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
@@ -144,8 +145,12 @@ namespace OmbreDiBologna.Editor
             var radice = new GameObject($"{descrizione.Ruolo}_{seme}");
             var animator = radice.AddComponent<Animator>();
             animator.avatar = avatar;
-            animator.runtimeAnimatorController = null;
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(
+                CostruttoreAnimazioni.PercorsoController);
             animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            // Il ponte con le macchine pure: la configurazione e la scala vera le dà FigureInScena a ogni figura.
+            radice.AddComponent<AnimatoreFigura>();
 
             var radiceOsso = ossa.TryGetValue("root", out var root) ? root : ossa.Values.FirstOrDefault();
             var renderer = new SkinnedMeshRenderer[3];

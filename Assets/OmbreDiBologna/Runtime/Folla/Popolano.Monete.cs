@@ -21,6 +21,10 @@ namespace OmbreDiBologna
         /// <summary>Corre alle monete o le sta raccogliendo: il gruppo non lo guida.</summary>
         public bool Attratto => raccolta != null;
         public FaseRaccolta FaseMonete => raccolta?.Fase ?? FaseRaccolta.Finita;
+        /// <summary>Quanto è chinato a raccogliere, da 0 in piedi a 1 abbassato del tutto.</summary>
+        public float ProgressoChinarsi => configMonete != null && configMonete.AbbassamentoRaccolta > 0f
+            ? Mathf.Clamp01(abbassamento / configMonete.AbbassamentoRaccolta)
+            : 0f;
 
         /// <summary>Lo manda a <paramref name="posto"/>, attorno alle <paramref name="monete"/>. Chi le sta già raccogliendo non cambia.</summary>
         public bool Richiama(Vector3 posto, Vector3 monete, ConfigDistrazioni config)

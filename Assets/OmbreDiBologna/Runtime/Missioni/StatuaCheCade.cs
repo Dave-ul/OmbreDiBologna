@@ -23,7 +23,6 @@ namespace OmbreDiBologna
         float altezza;
         Quaternion baseRotazione;
         Vector3 baseIniziale;
-        Vector3 piede;
         AudioSource voce;
 
         public bool CadutaAvviata => caduta != null;
@@ -53,8 +52,6 @@ namespace OmbreDiBologna
             if (statua == null) statua = transform;
             baseRotazione = statua.rotation;
             baseIniziale = statua.position;
-            // Il perno scende lungo il muro mentre la statua si rovescia: alla fine giace davanti alla facciata.
-            piede = new Vector3(baseIniziale.x, 0f, baseIniziale.z);
         }
 
         void OnEnable()
@@ -105,14 +102,8 @@ namespace OmbreDiBologna
 
         void AggiornaPosa(float angolo)
         {
-            var verso = puntoATerra - baseIniziale;
-            verso.y = 0f;
-            if (verso.sqrMagnitude < 1e-4f) verso = Vector3.forward;
-            verso.Normalize();
-            var asse = Vector3.Cross(Vector3.up, verso);
-            var discesa = Mathf.Clamp01(angolo / 90f);
-            statua.position = Vector3.Lerp(baseIniziale, piede, discesa);
-            statua.rotation = Quaternion.AngleAxis(angolo, asse) * baseRotazione;
+            var posa = VolumeStatua.Posa(baseIniziale, baseRotazione, puntoATerra, angolo);
+            statua.SetPositionAndRotation(posa.Posizione, posa.Rotazione);
         }
 
         void Impatto()

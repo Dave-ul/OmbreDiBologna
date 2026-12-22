@@ -49,6 +49,8 @@ namespace OmbreDiBologna
         [Min(0.5f)] public float PassoPonteggi = 4f;
         [Tooltip("Quanto i ponteggi stanno davanti alla facciata (m).")]
         [Min(0.1f)] public float DistanzaPonteggiDallaFacciata = 1.2f;
+        [Tooltip("Larghezza del varco fra le assi davanti alla statua: la statua cade attraverso, senza toccarle (m).")]
+        [Min(0.5f)] public float LarghezzaVarcoPonteggi = 2.4f;
         [Tooltip("Larghezza delle assi e degli appigli dei pianerottoli (m).")]
         [Min(1f)] public float LarghezzaPonteggi = 8f;
         [Tooltip("Larghezza delle traverse a metà fra un pianerottolo e l'altro (m).")]

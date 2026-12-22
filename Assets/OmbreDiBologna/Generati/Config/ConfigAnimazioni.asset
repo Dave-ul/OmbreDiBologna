@@ -1,0 +1,391 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27724c15b6f8cd09bac16a65def1dfe2, type: 3}
+  m_Name: ConfigAnimazioni
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigAnimazioni
+  Voci:
+  - NomeStato: Locomozione
+    Clip: {fileID: 0}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.2
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Accovacciata
+    Clip: {fileID: 0}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.2
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Salto
+    Clip: {fileID: 7400000, guid: 32d158cc2b1a24ecc872d1c5e041467d, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Volo
+    Clip: {fileID: 7400000, guid: 83e8df83d2d504c1793eff95ebb7437e, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Atterraggio
+    Clip: {fileID: 7400000, guid: 5305a04730086f41b9df4f58a4b3d15f, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Appeso
+    Clip: {fileID: 7400000, guid: dffd354b01a639c14b51275e28a8683c, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.2
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: SpostamentoAppeso
+    Clip: {fileID: 7400000, guid: d59654ede3cc75ac49136ed9bd1c9db4, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: SalitaBordo
+    Clip: {fileID: 7400000, guid: ab81fff0cefd70b50b1b41de39f5346d, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Pioli
+    Clip: {fileID: 7400000, guid: d710e1fd026ebefea91ef6d0745708a0, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Scavalco
+    Clip: {fileID: 7400000, guid: dd4ec19fdf617940cbda401fe22bed88, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Scivolata
+    Clip: {fileID: 7400000, guid: 1b512c3765c8d6d0ab016d74d40cc37b, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Tuffo
+    Clip: {fileID: 7400000, guid: 99633255512087c7fb5d9e55a84af501, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Galleggia
+    Clip: {fileID: 7400000, guid: bf8021ecbf81c8c04bb3674957162e8b, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Nuoto
+    Clip: {fileID: 7400000, guid: 48a3758152598bbc68448538fa47431f, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: AttaccoPugnale
+    Clip: {fileID: 7400000, guid: b73f34c9f23490f01afe7638f9d9943a, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: AttaccoSpada
+    Clip: {fileID: 7400000, guid: 0e7631fd534707455badf541b118f72b, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.26041666
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: InGuardia
+    Clip: {fileID: 7400000, guid: c1bc0afab04b51adf8b3b5b3c208aee1, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Parata
+    Clip: {fileID: 7400000, guid: 765055d1e3709707d8f2b6601be3fc06, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Schivata
+    Clip: {fileID: 7400000, guid: 944f0b0084928466a86de9b7ca2bc457, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Colpito
+    Clip: {fileID: 7400000, guid: d0f5f202ab6e44ccaba4bde6fd035041, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Sbilanciata
+    Clip: {fileID: 7400000, guid: f050a7c5458ee31ba9097be803b4958b, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: CadutaIndietro
+    Clip: {fileID: 7400000, guid: 0c70eba7ddbae4a9ea9e14de1e9e9b67, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: FurtivoColpo
+    Clip: {fileID: 7400000, guid: 9b7b63daff6b08f8d9cf1a0bb818b4e0, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.4
+    FrazioneColpo: 0.40909088
+    VelocitaNaturale: 0
+  - NomeStato: FurtivoPiombata
+    Clip: {fileID: 7400000, guid: a56f19c05759940148a89ea0326ebf8f, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: FurtivoVittima
+    Clip: {fileID: 7400000, guid: 5f60aafd03ae13ab7bfabc83f56cc43e, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.1
+    GuidataDalProgresso: 1
+    Inizio: 1.5333334
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Lancio
+    Clip: {fileID: 7400000, guid: 2b5a8c75d8fb1d4faa3695a9b4e74787, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.08
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.28125
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Corda
+    Clip: {fileID: 7400000, guid: 0372af930fbb68339b6b113b4feb12c7, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Chinarsi
+    Clip: {fileID: 7400000, guid: 2a2592483bba566fd927e8aa90f1c1b2, type: 2}
+    InCiclo: 0
+    DissolvenzaIngresso: 0.15
+    GuidataDalProgresso: 1
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Parla
+    Clip: {fileID: 7400000, guid: 8fab382dceef0d8db99b3cc6d2d68d3e, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Racconta
+    Clip: {fileID: 7400000, guid: 2f1e0ae93c85d231daf40aff703ac2f8, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Tosse
+    Clip: {fileID: 7400000, guid: fcd43b1f07b1ba0c692ca079fde591be, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.2
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: Seduto
+    Clip: {fileID: 7400000, guid: a368baf78abeb552392e560053d7dbb2, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  - NomeStato: BracciaConserte
+    Clip: {fileID: 7400000, guid: cf28f3b75aeebcf3fb5328e8639e10b2, type: 2}
+    InCiclo: 1
+    DissolvenzaIngresso: 0.25
+    GuidataDalProgresso: 0
+    Inizio: 0
+    Fine: 0
+    MomentoColpo: 0.5
+    FrazioneColpo: 0
+    VelocitaNaturale: 0
+  Locomozione:
+  - NomeStato: Fermo
+    Clip: {fileID: 7400000, guid: 92702f1d48d92116e8e7e091406b8a06, type: 2}
+    VelocitaNaturale: 0
+  - NomeStato: Camminata
+    Clip: {fileID: 7400000, guid: 56ce0c7080e53a27bbd9f8509bbdc0e0, type: 2}
+    VelocitaNaturale: 0.9621792
+  - NomeStato: CorsaLeggera
+    Clip: {fileID: 7400000, guid: 6a9323e2c0f3e6a46995cf740ef2313f, type: 2}
+    VelocitaNaturale: 5.093027
+  - NomeStato: Corsa
+    Clip: {fileID: 7400000, guid: 4a41b77f59cbca48198dd15a0d3fdefa, type: 2}
+    VelocitaNaturale: 7.942286
+  Accovacciata:
+  - NomeStato: Fermo
+    Clip: {fileID: 7400000, guid: b882ddfcdf2db6a7b8f2aaae2ecbffb6, type: 2}
+    VelocitaNaturale: 0
+  - NomeStato: Cammino
+    Clip: {fileID: 7400000, guid: d147c9f19b87fe4a59aaf49a3ee37d7c, type: 2}
+    VelocitaNaturale: 0.68383884
+  SogliaFermo: 0.1
+  RitmoMinimo: 0.5
+  RitmoMassimo: 1.8
+  SogliaMovimento: 0.1
+  ParametroVelocita: Velocita
+  ParametroRitmo: Ritmo
+  StatoLocomozione: Locomozione
+  StatoAccovacciata: Accovacciata
+  FotogrammiVetrina: 8
+  LatoVetrina: 320
+  FpsGif: 15
+  PenetrazioneMassima: 0.06
+  AltezzaPiediMinima: 0.12
+  ScivolamentoMassimo: 18
+  ScivolamentoMassimoAccovacciata: 30
+  CampioniMisura: 24
+  TenutaArrampicata: 0.15
+  AltezzaMinimaAtterraggio: 1
+  DurataAtterraggio: 0.35
+  DurataLancio: 0.45
+  VelocitaMassimaLancio: 2.2
+  ScostamentoGalleggiamento: 1.35
+  ScostamentoNuoto: 1.35
+  ScostamentoImmerso: 1.2
+  VelocitaQuota: 5.4
+  SogliaAccecamentoFermo: 0.1

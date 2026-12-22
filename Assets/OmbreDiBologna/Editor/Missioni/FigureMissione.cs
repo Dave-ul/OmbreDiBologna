@@ -43,12 +43,32 @@ namespace OmbreDiBologna.Editor
             registro.localPosition = punto + new Vector3(0f, 0.02f, 0.12f);
             var inchiostro = Cubo("Inchiostro", figura, materiali.Inchiostro, DimensioniInchiostro, 0f);
             inchiostro.localPosition = registro.localPosition + new Vector3(-0.06f, DimensioniRegistro.y * 0.5f, 0f);
+            if (mano != null)
+            {
+                // In mano davvero: col braccio che cammina o gesticola il registro va con lui.
+                registro.SetParent(mano, true);
+                inchiostro.SetParent(mano, true);
+            }
             return figura;
         }
 
         /// <summary>Nerina (o la serva): gonna e velo delle tintore, la figura che aspetta sui tetti.</summary>
         public static Transform Nerina(Transform genitore, Materiali materiali, RuoloFigura ruolo = RuoloFigura.Nerina, int seme = 0,
-            float altezza = 0f) => FigureInScena.Metti(genitore, ruolo, seme, altezza).Figura;
+            float altezza = 0f) => FigureInScena.Metti(genitore, ruolo, seme, altezza);
+
+        /// <summary>
+        /// Dà alla figura il suo <see cref="AnimaPersonaggio"/> con l'id con cui la chiamano i dialoghi ("nerina", "bice",
+        /// "michelangelo"...): chi parla fa Parla, chi ascolta sta in Idle.
+        /// </summary>
+        public static Transform Animato(Transform figura, string id, RegistaDialoghi regista,
+            PersonaggioMissione personaggio = null, Cantastorie cantastorie = null)
+        {
+            var animatore = FigureInScena.Animatore(figura);
+            if (animatore == null) return figura;
+            if (!figura.TryGetComponent<AnimaPersonaggio>(out var anima)) anima = figura.gameObject.AddComponent<AnimaPersonaggio>();
+            anima.Imposta(animatore, regista, id, personaggio, cantastorie);
+            return figura;
+        }
 
         public static Transform Capsula(string nome, Transform genitore, Material materiale, float diametro, float altezza, float quota)
         {
@@ -63,7 +83,7 @@ namespace OmbreDiBologna.Editor
             Primitiva(PrimitiveType.Cube, nome, genitore, materiale, dimensioni, Vector3.up * quota);
 
         public static Transform Gentiluomo(Transform genitore, Materiali materiali, RuoloFigura ruolo = RuoloFigura.Gentiluomo, int seme = 0,
-            float altezza = 0f) => FigureInScena.Metti(genitore, ruolo, seme, altezza).Figura;
+            float altezza = 0f) => FigureInScena.Metti(genitore, ruolo, seme, altezza);
 
         static Transform Trova(Transform radice, string nome)
         {

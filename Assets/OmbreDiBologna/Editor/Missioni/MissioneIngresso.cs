@@ -151,6 +151,8 @@ namespace OmbreDiBologna.Editor
             var tappeTroncate = Troncato(DaPunto(posti.PercorsoSassoferri, posti.Accoglienza), FrazioneSassoferri);
             var tappe = Tappe(genitore, tappeTroncate, posti.Accoglienza);
             var personaggio = CreaPersonaggio(go, MissioniDelGioco.Sassoferri, null, config, ostacoli, tappe);
+            // Nei dialoghi lo chiamano col nome breve, non con l'id del bersaglio.
+            FigureMissione.Animato(go.transform.Find("Figura"), "sassoferri", null, personaggio);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return personaggio;
         }
@@ -191,6 +193,9 @@ namespace OmbreDiBologna.Editor
             var personaggio = go.AddComponent<PersonaggioMissione>();
             personaggio.Imposta(id, config, tappe);
             personaggio.ImpostaOstacoli(ostacoli);
+            var figura = go.transform.Find("Figura");
+            if (figura != null && figura.GetComponentInChildren<AnimatoreFigura>(true) != null)
+                FigureMissione.Animato(figura, id, null, personaggio);
             return personaggio;
         }
 
@@ -347,7 +352,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Vicolo - posti.Nerina;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, Raggio(missione, MissioniDelGioco.Nerina));
             var parla = go.AddComponent<ParlaCon>();
             parla.Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoNerinaPapa, RaggioParlaNerina, gestore, regista);

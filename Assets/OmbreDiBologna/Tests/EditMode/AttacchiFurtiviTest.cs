@@ -342,32 +342,6 @@ namespace OmbreDiBologna.Tests
             Assert.Throws<ArgumentException>(() => new SequenzaFurtiva(TipoAttaccoFurtivo.Nessuno, config));
         }
 
-        // --- Pose ---
-
-        [Test]
-        public void Pose_LaVittimaFinisceProna()
-        {
-            Assert.IsFalse(PoseCombattimento.DellaVittimaFurtiva(0f, 0.4f).Prono);
-            Assert.AreEqual(0f, PoseCombattimento.DellaVittimaFurtiva(0f, 0.4f).Inclinazione, Tolleranza, "dritta prima del colpo");
-            Assert.That(PoseCombattimento.DellaVittimaFurtiva(0.7f, 0.4f).Inclinazione, Is.LessThan(0f), "si piega in avanti");
-            Assert.IsTrue(PoseCombattimento.DellaVittimaFurtiva(1f, 0.4f).Prono);
-            Assert.AreEqual(PoseCombattimento.PiegataFurtiva, PoseCombattimento.DellaVittimaFurtiva(1f, 0.4f).Inclinazione, Tolleranza);
-        }
-
-        [Test]
-        public void Pose_LucioCaricaIlBraccioPrimaDelColpo()
-        {
-            const float colpo = 0.4f;
-            var quasi = PoseCombattimento.DiLucioFurtivo(colpo * 0.95f, colpo);
-            Assert.That(Vector3.Distance(quasi.Braccio, PoseCombattimento.Caricato),
-                Is.LessThan(Vector3.Distance(quasi.Braccio, PoseCombattimento.InGuardia)), "il braccio è su");
-            Assert.AreEqual(PoseCombattimento.ChinoFurtivo, quasi.Inclinazione, Tolleranza);
-
-            var calato = PoseCombattimento.DiLucioFurtivo(colpo + 0.15f, colpo);
-            Assert.That(Vector3.Distance(calato.Braccio, PoseCombattimento.Calato), Is.LessThan(0.5f), "cala di colpo");
-            Vicino(PoseCombattimento.InGuardia, PoseCombattimento.DiLucioFurtivo(1f, colpo).Braccio, "e torna piano in guardia");
-        }
-
         // --- Abbattuta sul colpo ---
 
         [Test]

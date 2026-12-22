@@ -17,12 +17,17 @@ namespace OmbreDiBologna
         MotoreNuoto nuoto;
         MisuraCaduta caduta;
         Salute salute;
+        float durataTuffo;
+        float tempoTuffo;
+        float prossimoCerchioNuoto;
 
         public bool InAcqua => nuoto.Attivo;
         public bool Immersa => nuoto.Immersa;
         public float Respiro => nuoto.Respiro;
         /// <summary>Dal lancio da un PuntoTuffo fino all'acqua o al terreno.</summary>
         public bool InTuffo { get; private set; }
+        /// <summary>Avanzo del tuffo da 0 a 1 fino all'arrivo previsto; zero fuori dal tuffo.</summary>
+        public float ProgressoTuffo => InTuffo && durataTuffo > 0f ? Mathf.Clamp01(tempoTuffo / durataTuffo) : 0f;
         public float SaluteAttuale => salute.Valore;
 
         public void ImpostaAcquaESalute(ConfigAcqua configAcqua, ConfigSalute configSalute)
@@ -46,10 +51,12 @@ namespace OmbreDiBologna
             var automatico = comandi.CorsaLibera && sensori.BordoDavanti(piedi, avanti);
             if (!salto && !automatico) return false;
             if (!Tuffo.Scegli(piedi, avanti, PuntoTuffo.Tutti(), configAcqua, out var punto)) return false;
-            if (!Tuffo.Lancio(piedi, punto.Bersaglio, configAcqua.AltezzaTuffo, config.Gravita, out var lancio, out _))
+            if (!Tuffo.Lancio(piedi, punto.Bersaglio, configAcqua.AltezzaTuffo, config.Gravita, out var lancio, out var durata))
                 return false;
             motore.Lancia(lancio, Mathf.Atan2(punto.Avanti.x, punto.Avanti.z) * Mathf.Rad2Deg);
             InTuffo = true;
+            durataTuffo = durata;
+            tempoTuffo = 0f;
             return true;
         }
 
@@ -61,8 +68,12 @@ namespace OmbreDiBologna
             if (RegoleAcqua.Attutisce(specchio, configAcqua)) caduta.Interrompi();
             if (!RegoleAcqua.Galleggia(specchio.Superficie - piedi.y, configAcqua)) return false;
             InTuffo = false;
+            tempoTuffo = 0f;
             ApplicaAltezza(config.AltezzaInPiedi);
+            var velocitaIngresso = motore.Velocita.magnitude;
             nuoto.Entra(motore.Velocita, motore.Imbardata);
+            EffettiScena.Istanza?.Schizzo(new Vector3(piedi.x, specchio.Superficie, piedi.z), velocitaIngresso);
+            prossimoCerchioNuoto = 0f;
             arrampicata.PermettiPresa();
             return true;
         }
@@ -71,9 +82,21 @@ namespace OmbreDiBologna
         bool RegistraCaduta()
         {
             var aTerra = corpo.isGrounded;
-            if (aTerra) InTuffo = false;
+            if (aTerra)
+            {
+                InTuffo = false;
+                tempoTuffo = 0f;
+            }
+            var eraInVolo = caduta.InVolo;
             var altezza = caduta.Aggiorna(aTerra, transform.position.y);
+            if (eraInVolo && aTerra)
+            {
+                tempoDaAtterraggio = 0f;
+                velocitaAtterraggio = Mathf.Abs(VelocitaVerticale);
+                altezzaAtterraggio = altezza;
+            }
             if (altezza <= 0f) return false;
+            EffettiScena.Istanza?.PolvereAtterraggio(transform.position, altezza);
             salute.Subisci(DanniCaduta.Calcola(altezza, configSalute));
             if (!salute.Esaurita) return false;
             Sconfiggi();
@@ -98,7 +121,17 @@ namespace OmbreDiBologna
             corpo.Move(velocita * dt);
             transform.rotation = Quaternion.Euler(0f, nuoto.Imbardata, 0f);
             var siMuove = ingresso.Direzione.magnitude >= config.SogliaMovimento;
-            if (siMuove && !nuoto.Immersa) ProvaAPrendereLaSponda(dt);
+            if (siMuove && !nuoto.Immersa)
+            {
+                var cfg = EffettiScena.ConfigCorrente;
+                if (Time.time >= prossimoCerchioNuoto)
+                {
+                    prossimoCerchioNuoto = Time.time + cfg.IntervalloCerchiNuoto;
+                    EffettiScena.Istanza?.CerchioNuoto(new Vector3(transform.position.x, specchio.Superficie,
+                        transform.position.z));
+                }
+                ProvaAPrendereLaSponda(dt);
+            }
         }
 
         void EsciDallAcqua()

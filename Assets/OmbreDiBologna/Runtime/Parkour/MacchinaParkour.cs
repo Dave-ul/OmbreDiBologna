@@ -25,6 +25,16 @@ namespace OmbreDiBologna
         /// <summary>Vero nel solo fotogramma in cui il corpo torna alla fisica.</summary>
         public bool AppenaFinita { get; private set; }
         public Vector3 VelocitaUscita { get; private set; }
+        /// <summary>Avanzo del tragitto in corso da 0 a 1; zero quando la macchina è libera.</summary>
+        public float Progresso
+        {
+            get
+            {
+                if (!Attiva) return 0f;
+                if (tragitto.Durata <= 0f) return 1f;
+                return Mathf.Clamp01(tempo / tragitto.Durata);
+            }
+        }
 
         /// <summary>Parte verso <paramref name="arrivo"/> passando sopra <paramref name="quotaCima"/>; falso se è già in moto o non c'è ostacolo.</summary>
         public bool Inizia(TipoOstacolo tipo, Vector3 piedi, Vector3 arrivo, float quotaCima, Vector3 avanti, float velocita)

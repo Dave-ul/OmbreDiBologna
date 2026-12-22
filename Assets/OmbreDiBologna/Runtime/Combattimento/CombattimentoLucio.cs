@@ -220,6 +220,7 @@ namespace OmbreDiBologna
             if (esito == EsitoColpo.Bloccato)
             {
                 ColpiBloccati++;
+                ScintilleParata(guardia.transform.position);
                 return;
             }
             if (esito == EsitoColpo.Abbattuta)
@@ -249,6 +250,14 @@ namespace OmbreDiBologna
 
         void GiratiVerso(Vector3 punto) => lucio.Gira(Colpo.ImbardataVerso(transform.position, punto));
 
+        /// <summary>Le scintille della parata al punto fra le due lame, se la scena ha il gestore degli effetti.</summary>
+        void ScintilleParata(Vector3 avversario)
+        {
+            if (EffettiScena.Istanza == null) return;
+            EffettiScena.Istanza.Scintille(PuntoParata.Tra(transform.position, avversario,
+                EffettiScena.ConfigCorrente.AltezzaLame));
+        }
+
         /// <summary>Un colpo di guardia su Lucio: parato, schivato o subito.</summary>
         public EsitoDifesa Subisci(Guardia attaccante, float danno)
         {
@@ -258,6 +267,7 @@ namespace OmbreDiBologna
                 case EsitoDifesa.Parato:
                     Parate++;
                     Bersaglio = attaccante;
+                    if (attaccante != null) ScintilleParata(attaccante.transform.position);
                     break;
                 case EsitoDifesa.Schivato:
                     Schivate++;

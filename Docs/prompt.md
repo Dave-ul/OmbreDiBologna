@@ -1071,6 +1071,21 @@ l'aspetto. Rifai tutte le prove Play (stessi tempi e stessi esiti) e fai una GIF
 memoria delle animazioni e gli fps con la folla.
 ```
 
+Fatto il 22 dicembre 2026. Trentatré animazioni con un solo controller di soli stati: le clip di Quaternius dove c'erano, quindici fatte da
+codice dove mancavano (appeso, pioli, salita del bordo, scavalco, tuffo, corda, parata, pugnale, tosse, parlare, raccontare, chinarsi).
+Quattro componenti sottili (`AnimaLucio`, `AnimaGuardia`, `AnimaPopolano`, `AnimaPersonaggio`) leggono le macchine pure e mostrano lo
+stato; attacchi, parate e attacchi silenziosi seguono il progresso vero, i passi la velocità. Tolti perni, andatura a codice,
+braccio e corpo ruotati a mano e la scala Y dell'accovacciata; armi sull'osso della mano. Effetti: fumo che si gonfia e svanisce,
+corda che oscilla, schizzi e cerchi, scintille, polvere, fuoco e fumo del Guasto; la statua cade in un varco dei ponteggi. 2196 test
+EditMode verdi; le 39 prove Play con gli stessi esiti di prima (le differenze nelle righe sono di un fotogramma, 1/60 di secondo,
+nella partenza della registrazione). Una GIF per animazione con `VetrinaAnimazioni` e `Strumenti/gif-animazioni.sh` (non in git).
+ZIP Web da 52,30 a 52,88 MB; tutte le clip occupano circa 4,4 MB nell'Editor; nel browser 60 fps medi in tutte le missioni, folla del
+papa compresa, e heap invariato (`Docs/contest-2027.md`).
+Difetti trovati solo nelle foto: Lucio nuotava un metro sotto il pelo dell'acqua, polvere e fumo tagliati a riga dal pavimento, una
+spina alla caviglia col piede flesso, chi moriva restava a mezz'aria. Limiti noti: accovacciato il piede scivola di 21-29 cm per passo
+(la clip striscia; in piedi 11-17 cm); la guardia accecata tossisce solo da ferma; i cavalli non hanno animazioni e le gonne lunghe
+seguono molto le gambe; nuotando e nei dialoghi il pugnale resta in mano.
+
 ---
 
 ## Fase 10: ottimizzazioni del rendering

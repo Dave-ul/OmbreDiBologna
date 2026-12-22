@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -169,76 +170,28 @@ namespace OmbreDiBologna.Tests
             Vicino(Vector3.right, percorso.Direzione);
         }
 
-        PosaAndatura Cammina(Andatura andatura, float velocita, float secondi)
-        {
-            var posa = default(PosaAndatura);
-            for (var t = 0f; t < secondi; t += Passo) posa = andatura.Aggiorna(velocita, Passo);
-            return posa;
-        }
-
         [Test]
-        public void Andatura_DaFermoBracciaEGambeGiu()
+        public void Popolano_ProgressoChinarsi_SegueLAbbassamento()
         {
-            var andatura = new Andatura(config);
-            Cammina(andatura, config.VelocitaPiena, 2f);
-            var posa = Cammina(andatura, 0f, 3f);
-            Assert.AreEqual(0f, posa.Braccia, Tolleranza);
-            Assert.AreEqual(0f, posa.Gambe, Tolleranza);
-            Assert.AreEqual(0f, posa.Sobbalzo, Tolleranza);
-        }
-
-        [Test]
-        public void Andatura_CamminandoOscillaFinoAllAmpiezza()
-        {
-            var andatura = new Andatura(config);
-            Cammina(andatura, config.VelocitaPiena, 2f);
-            float bracciaMax = 0f, bracciaMin = 0f, gambeMax = 0f, sobbalzoMax = 0f, sobbalzoMin = float.MaxValue;
-            for (var t = 0f; t < 4f; t += Passo)
+            var oggetto = new GameObject("popolano");
+            var distrazioni = ScriptableObject.CreateInstance<ConfigDistrazioni>();
+            try
             {
-                var posa = andatura.Aggiorna(config.VelocitaPiena, Passo);
-                bracciaMax = Mathf.Max(bracciaMax, posa.Braccia);
-                bracciaMin = Mathf.Min(bracciaMin, posa.Braccia);
-                gambeMax = Mathf.Max(gambeMax, posa.Gambe);
-                sobbalzoMax = Mathf.Max(sobbalzoMax, posa.Sobbalzo);
-                sobbalzoMin = Mathf.Min(sobbalzoMin, posa.Sobbalzo);
-                Assert.LessOrEqual(posa.Braccia * posa.Gambe, Tolleranza, "il braccio va avanti quando la gamba dello stesso lato va indietro");
-            }
-            Assert.AreEqual(config.AmpiezzaBraccia, bracciaMax, 1f);
-            Assert.AreEqual(-config.AmpiezzaBraccia, bracciaMin, 1f);
-            Assert.AreEqual(config.AmpiezzaGambe, gambeMax, 1f);
-            Assert.AreEqual(config.Sobbalzo, sobbalzoMax, config.Sobbalzo * 0.05f);
-            Assert.AreEqual(0f, sobbalzoMin, config.Sobbalzo * 0.05f);
-        }
+                var popolano = oggetto.AddComponent<Popolano>();
+                Assert.AreEqual(0f, popolano.ProgressoChinarsi, Tolleranza);
 
-        [Test]
-        public void Andatura_UnPassoOgniLunghezzaDiPasso()
-        {
-            var andatura = new Andatura(config);
-            var velocita = config.VelocitaPiena;
-            Cammina(andatura, velocita, 2f);
-            const int passi = 10;
-            var durata = passi * config.LunghezzaPasso / velocita;
-            var prima = andatura.Aggiorna(velocita, Passo).Gambe;
-            var incroci = 0;
-            for (var t = Passo; t < durata; t += Passo)
+                const BindingFlags bandiera = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(Popolano).GetField("configMonete", bandiera).SetValue(popolano, distrazioni);
+                typeof(Popolano).GetField("abbassamento", bandiera).SetValue(popolano, distrazioni.AbbassamentoRaccolta * 0.5f);
+                Assert.AreEqual(0.5f, popolano.ProgressoChinarsi, Tolleranza);
+                typeof(Popolano).GetField("abbassamento", bandiera).SetValue(popolano, distrazioni.AbbassamentoRaccolta * 2f);
+                Assert.AreEqual(1f, popolano.ProgressoChinarsi, Tolleranza, "resta tra 0 e 1");
+            }
+            finally
             {
-                var gambe = andatura.Aggiorna(velocita, Passo).Gambe;
-                if (Mathf.Sign(gambe) != Mathf.Sign(prima)) incroci++;
-                prima = gambe;
+                Object.DestroyImmediate(oggetto);
+                Object.DestroyImmediate(distrazioni);
             }
-            Assert.AreEqual(passi, incroci, 1, "le gambe si incrociano una volta per passo");
-        }
-
-        [Test]
-        public void Andatura_PianoOscillaMeno()
-        {
-            var piano = Cammina(new Andatura(config), config.VelocitaPiena * 0.25f, 3f);
-            var andatura = new Andatura(config);
-            var massimo = 0f;
-            Cammina(andatura, config.VelocitaPiena * 0.25f, 2f);
-            for (var t = 0f; t < 6f; t += Passo) massimo = Mathf.Max(massimo, andatura.Aggiorna(config.VelocitaPiena * 0.25f, Passo).Gambe);
-            Assert.AreEqual(config.AmpiezzaGambe * 0.25f, massimo, 0.5f, "a un quarto della velocità piena, un quarto dell'ampiezza");
-            Assert.LessOrEqual(Mathf.Abs(piano.Gambe), config.AmpiezzaGambe * 0.25f + Tolleranza);
         }
     }
 }

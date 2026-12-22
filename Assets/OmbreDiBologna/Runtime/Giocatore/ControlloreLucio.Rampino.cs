@@ -21,8 +21,15 @@ namespace OmbreDiBologna
 
         readonly List<PresaAppiglio> candidatiRampino = new();
         LineRenderer corda;
+        Vector3[] puntiCorda;
         Vector3 puntoPresaCorda;
+        float tempoCorda;
         bool cordaTesa;
+
+        /// <summary>Vero mentre la corda del rampino è tesa.</summary>
+        public bool CordaTesa => cordaTesa;
+        /// <summary>Avanzo della salita con il rampino da 0 a 1; zero a corda non tesa.</summary>
+        public float ProgressoCorda => cordaTesa && arrampicata != null ? arrampicata.Progresso : 0f;
 
         public void ImpostaRampino(ConfigAttrezzi config, LayerMask ostacoli, Material materiale)
         {
@@ -74,6 +81,7 @@ namespace OmbreDiBologna
             if (corda == null) PreparaCorda();
             corda.enabled = true;
             cordaTesa = true;
+            tempoCorda = 0f;
             AggiornaCorda();
         }
 
@@ -82,7 +90,8 @@ namespace OmbreDiBologna
             var go = new GameObject("Corda del rampino");
             go.transform.SetParent(transform, false);
             corda = go.AddComponent<LineRenderer>();
-            corda.positionCount = 2;
+            puntiCorda = new Vector3[Mathf.Max(2, EffettiScena.ConfigCorrente.PuntiCorda)];
+            corda.positionCount = puntiCorda.Length;
             corda.useWorldSpace = true;
             corda.widthMultiplier = LarghezzaCorda;
             corda.numCapVertices = 2;
@@ -102,14 +111,25 @@ namespace OmbreDiBologna
                 cordaTesa = false;
                 return;
             }
+            tempoCorda += Time.deltaTime;
             AggiornaCorda();
         }
 
         void AggiornaCorda()
         {
+            var cfg = EffettiScena.ConfigCorrente;
+            var punti = Mathf.Max(2, cfg.PuntiCorda);
+            if (puntiCorda == null || puntiCorda.Length != punti)
+            {
+                puntiCorda = new Vector3[punti];
+                corda.positionCount = punti;
+            }
             var mani = transform.position + Vector3.up * configArrampicata.AltezzaMani;
-            corda.SetPosition(0, mani);
-            corda.SetPosition(1, puntoPresaCorda);
+            var portata = configRampino != null ? configRampino.Corda.Portata : 0f;
+            var tensione = CordaOscillante.Tensione(Vector3.Distance(mani, puntoPresaCorda), portata);
+            CordaOscillante.Riempi(puntiCorda, mani, puntoPresaCorda, tempoCorda, tensione, cfg.PanciaCorda,
+                cfg.AmpiezzaOndaCorda, cfg.FrequenzaOndaCorda, cfg.SmorzamentoCorda);
+            corda.SetPositions(puntiCorda);
         }
     }
 }

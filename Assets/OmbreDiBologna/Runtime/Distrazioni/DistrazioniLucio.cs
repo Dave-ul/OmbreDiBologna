@@ -23,8 +23,11 @@ namespace OmbreDiBologna
         ControlloreLucio lucio;
         ScortaDistrazioni scorta;
         NotorietaLucio notorieta;
+        float istanteUltimoLancio = float.NegativeInfinity;
 
         public ScortaDistrazioni Scorta => scorta;
+        public float TempoDaUltimoLancio =>
+            float.IsNegativeInfinity(istanteUltimoLancio) ? float.PositiveInfinity : Time.time - istanteUltimoLancio;
 
         public void Imposta(ConfigDistrazioni config, ComandiGiocatore comandi, LayerMask ostacoli, Material sasso, Material monete)
         {
@@ -53,13 +56,15 @@ namespace OmbreDiBologna
 
         bool Lancia(TipoLancio tipo)
         {
-            if (!scorta.Usa(tipo, Time.time)) return false;
+            var ora = Time.time;
+            if (!scorta.Usa(tipo, ora)) return false;
             var telecamera = lucio.Telecamera;
             var parametri = tipo == TipoLancio.Sasso ? config.Sasso : config.Monete;
             var velocita = VoloLancio.VelocitaIniziale(telecamera.Imbardata, telecamera.Beccheggio, parametri, config);
             var avanti = new Vector3(velocita.x, 0f, velocita.z).normalized;
             var partenza = transform.position + Vector3.up * config.AltezzaLancio + avanti * config.AvantiLancio;
             CreaLanciato(tipo, partenza).Parti(config, tipo, velocita, ostacoli);
+            istanteUltimoLancio = ora;
             return true;
         }
 

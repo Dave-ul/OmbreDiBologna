@@ -123,8 +123,12 @@ namespace OmbreDiBologna.Editor
             corpo.radius = RaggioCantastorie;
             corpo.height = AltezzaCantastorie;
             corpo.center = Vector3.up * (AltezzaCantastorie * 0.5f);
-            var perni = CostruttorePopolano.CreaFigura(cantastorie.transform, RuoloFigura.Cantastorie, 0, AltezzaCantastorie);
-            cantastorie.AddComponent<Cantastorie>().Imposta(config, perni.SpallaDestra);
+            var figura = CostruttorePopolano.CreaFigura(cantastorie.transform, RuoloFigura.Cantastorie, 0, AltezzaCantastorie);
+            var componente = cantastorie.AddComponent<Cantastorie>();
+            componente.Imposta(config);
+            var animatore = FigureInScena.Animatore(figura);
+            if (animatore != null)
+                figura.gameObject.AddComponent<AnimaPersonaggio>().Imposta(animatore, null, "cantastorie", null, componente);
             LivelliFisici.ImpostaRicorsivo(cantastorie, livelloFolla);
         }
     }

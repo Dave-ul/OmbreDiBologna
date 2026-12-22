@@ -317,5 +317,70 @@ namespace OmbreDiBologna.Tests
             AggrappaA(Presa(1, 0f, QuotaPrimo));
             Assert.IsTrue(macchina.Appeso);
         }
+
+        [Test]
+        public void Progresso_AggrappatoEZeroESaleLungoIlTragitto()
+        {
+            AggrappaConPresaSopra(out var presa2);
+            Assert.AreEqual(0f, macchina.Progresso);
+
+            var arrivo = presa2.Punto(0f) + presa2.Normale * config.DistanzaDalMuro - Vector3.up * config.AltezzaMani;
+            var durata = Mathf.Max(Vector3.Distance(macchina.PosizioneCorpo, arrivo) / config.VelocitaArrampicata, config.DurataMinimaPasso);
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
+            Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
+            Assert.AreEqual(0f, macchina.Progresso, Tolleranza);
+
+            macchina.Aggiorna(Appeso(), durata * 0.5f);
+            Assert.AreEqual(0.5f, macchina.Progresso, Tolleranza);
+
+            macchina.Aggiorna(Appeso(), durata * 0.5f + Passo);
+            Assert.AreEqual(StatoArrampicata.Aggrappato, macchina.Stato);
+            Assert.AreEqual(0f, macchina.Progresso, Tolleranza, "da aggrappato il tragitto è finito");
+        }
+
+        void AggrappaConPresaSopra(out PresaAppiglio presa2)
+        {
+            AggrappaA(Presa(1, 0f, QuotaPrimo));
+            presa2 = Presa(2, 0f, QuotaPrimo + 1.2f);
+            appigli.Add(presa2);
+        }
+
+        [Test]
+        public void VersoSommita_SoloDuranteLoScavalco()
+        {
+            AggrappaA(Presa(1, 0f, QuotaPrimo, larghezza: 4f, sommita: true));
+            Assert.IsFalse(macchina.VersoSommita);
+
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
+            Assert.AreEqual(StatoArrampicata.InSalita, macchina.Stato);
+            Assert.IsTrue(macchina.VersoSommita);
+
+            macchina.Aggiorna(Appeso(), config.DurataScavalco * 0.5f);
+            Assert.IsTrue(macchina.VersoSommita);
+            Assert.AreEqual(0.5f, macchina.Progresso, Tolleranza);
+
+            macchina.Aggiorna(Appeso(), config.DurataScavalco * 0.5f + Passo);
+            Assert.AreEqual(StatoArrampicata.ATerra, macchina.Stato);
+            Assert.IsFalse(macchina.VersoSommita, "finito lo scavalco non c'è più un'ascesa in corso");
+            Assert.AreEqual(0f, macchina.Progresso, Tolleranza);
+        }
+
+        [Test]
+        public void DirezioneSpostamento_SegueIlLatoLungoIlMuroETornaAZero()
+        {
+            AggrappaA(Presa(1, 0f, QuotaPrimo, larghezza: 4f));
+            Assert.AreEqual(0, macchina.DirezioneSpostamento);
+
+            macchina.Aggiorna(Appeso(Vector2.right), Passo);
+            Assert.AreEqual(1, macchina.DirezioneSpostamento);
+            macchina.Aggiorna(Appeso(Vector2.left), Passo);
+            Assert.AreEqual(-1, macchina.DirezioneSpostamento);
+            macchina.Aggiorna(Appeso(), Passo);
+            Assert.AreEqual(0, macchina.DirezioneSpostamento);
+
+            appigli.Add(Presa(2, 0f, QuotaPrimo + 1.2f));
+            macchina.Aggiorna(Appeso(Vector2.up), Passo);
+            Assert.AreEqual(0, macchina.DirezioneSpostamento, "salendo in verticale non ci si sposta di lato");
+        }
     }
 }

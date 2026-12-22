@@ -22,6 +22,9 @@ namespace OmbreDiBologna
         bool inVolo;
         float apice;
 
+        /// <summary>Vero mentre Lucio è in volo, dall'ultimo punto toccato a terra.</summary>
+        public bool InVolo => inVolo;
+
         /// <summary>Altezza della caduta nel fotogramma in cui Lucio tocca terra, zero negli altri.</summary>
         public float Aggiorna(bool aTerra, float quota)
         {

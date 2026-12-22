@@ -49,13 +49,15 @@ namespace OmbreDiBologna.Editor
             guardia.ImpostaAttrezzi(attrezzi);
             var figura = CreaFigura(go.transform, config, seme, ruolo);
             ArmiCombattimento.ArmaGuardia(guardia, figura, config, materiali.Ferro, materiali.Elsa);
+            var animatore = FigureInScena.Animatore(figura);
+            if (animatore != null) figura.gameObject.AddComponent<AnimaGuardia>().Imposta(guardia, animatore);
             CreaBarra(go.transform, guardia, config, materiali);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return guardia;
         }
 
         static Transform CreaFigura(Transform guardia, ConfigGuardie config, int seme, RuoloFigura ruolo) =>
-            FigureInScena.Metti(guardia, ruolo, seme, config.Altezza).Figura;
+            FigureInScena.Metti(guardia, ruolo, seme, config.Altezza);
 
         static void CreaBarra(Transform guardia, Guardia logica, ConfigGuardie config, Materiali materiali)
         {

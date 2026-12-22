@@ -736,8 +736,31 @@ riscrivere una mesh nella stessa sessione lascia i vertici vecchi sulla GPU (`Sa
 ricrea l'asset); un `LODGroup` con soglie uguali non è accettato; i prefab si istanziano con `PrefabUtility.InstantiatePrefab`,
 se no la scena contiene tutto lo scheletro; le clip di Quaternius sono pose da combattimento, quindi le pose sono scritte
 nel codice; una divisione per zero nei drappi del livello medio dava posizioni NaN. Limiti: le gonne seguono molto le
-gambe (pesi su cosce e polpacci in `FaldeFigura.PesiGonna`), i cavalli sono fermi e l'accovacciata è solo una scala Y di
-Lucio (da fare nel 9.5).
+gambe (pesi su cosce e polpacci in `FaldeFigura.PesiGonna`), i cavalli sono fermi.
+
+Animazioni ed effetti (prompt 9.5): logica pura in `Runtime/Animazioni`. `SceltaAnimazioneLucio|Guardia|Popolano|Personaggio.Di` danno
+dallo stato (struct di sola lettura) un `ComandoAnimazione` (stato, velocità, progresso, `SegmentoAnimazione`); `PassoLocomozione` lega
+il ritmo dei piedi alla velocità; `TenutaArrampicata` e `RegoleAnimazioneFigura` tengono l'ultimo movimento fra due appigli, decidono
+atterraggio, lancio e quota in acqua. Nessuna logica nell'Animator: il controller ha soli stati, due blend tree 1D (passo e
+accovacciata) e un parametro di Motion Time per ogni stato guidato dal progresso della macchina pura, così un attacco dura quanto dice
+`ConfigCombattimento`. In scena `AnimatoreFigura` (sul prefab, `Mostra` senza allocazioni) e un ponte sottile sul figlio "Figura":
+`AnimaLucio`, `AnimaGuardia`, `AnimaPopolano`, `AnimaPersonaggio` (chi parla in un dialogo fa Parla: l'id è quello di `chi` nel JSON, lo
+dà `FigureMissione.Animato`). Costanti e una `VoceAnimazione` per stato in `Generati/Config/ConfigAnimazioni`. Le clip le fa
+`Editor/Personaggi/CostruttoreAnimazioni` (`-executeMethod OmbreDiBologna.Editor.CostruttoreAnimazioni.DaRigaDiComando`): quelle di
+Quaternius estratte con la radice nella posa, le quindici che mancano da codice (`PoseFigura`: pose chiave in metri e gradi, IK a due
+ossa, `HumanPoseHandler`, curve dei muscoli). Le armi stanno sull'osso della mano (`ManoFigura.Attacca`). Non ci sono più perni,
+`OssaDaPerni`, `Andatura`, `PoseCombattimento` né la scala Y dell'accovacciata: la descrizione del 9.4 vale per il resto. Effetti:
+logica in `Runtime/Effetti` (`CrescitaNube`, `CordaOscillante`, `Schizzi`, `PolvereCaduta`, `PuntoParata`), piscina di particelle
+`EffettiScena` con un tetto (`ConfigEffetti.MassimoParticelleVive`); la nube che acceca resta la sfera di `NubeFumo`.
+Vetrina: `... -batchmode -projectPath . -logFile <log> -executeMethod OmbreDiBologna.Editor.VetrinaAnimazioni.DaRigaDiComando -foto
+<cartella> -uscita <tsv> [-solo Tosse,Parla]` (strisce di fotogrammi, scivolamento dei piedi, memoria, `ESITO`), poi
+`Strumenti/gif-animazioni.sh <cartella>` fa una GIF per animazione. Trappole: `HumanPoseHandler` vuole come radice il padre di
+"Armature", se no dà sempre la posa neutra; la clip di una caduta va estratta con la quota nella posa (`CurveAnimazione.RadiceNellaPosa`),
+se no il corpo resta a mezz'aria; la velocità naturale si misura sulla punta del piede, non sulla caviglia; la vittima di un attacco
+silenzioso risulta `Abbattuta` già a metà sequenza, quindi `VittimaFurtiva` va prima; dopo un cambio al prefab delle figure si alza
+`ConfigFigure.VersioneCorrente`. Unity in batchmode a volte si blocca all'avvio con la CPU a zero: le prove in fila vogliono una scadenza
+e un secondo tentativo. Foto di fianco a Lucio in gioco: `ProvaGuardie`/`ProvaBologna` con `-foto <cartella> -momenti 1.2,2.5`. Le clip
+del nuoto hanno lo zero al pelo dell'acqua, non ai piedi: `ScostamentoGalleggiamento` vale `ConfigAcqua.ProfonditaGalleggiamento`.
 
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>

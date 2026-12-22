@@ -12,7 +12,6 @@ namespace OmbreDiBologna
         const float QuotaNube = 0.6f;
 
         ConfigAttrezzi config;
-        Material materialeFumo;
         LayerMask ostacoli;
         VoloLancio volo;
         bool scoppiata;
@@ -21,7 +20,6 @@ namespace OmbreDiBologna
         {
             this.config = config;
             this.ostacoli = ostacoli;
-            this.materialeFumo = materialeFumo;
             volo = new VoloLancio(transform.position, velocita, config.Nube.Gravita);
         }
 
@@ -52,19 +50,9 @@ namespace OmbreDiBologna
                 Durata = config.Nube.Durata,
             });
             CanaleRumori.Emetti(new Rumore { Posizione = punto, Raggio = config.Nube.RaggioRumore, Distrazione = false });
-            CreaNube(punto);
+            EffettiScena.Istanza?.NubeFumo(punto + Vector3.up * (config.Nube.Raggio * QuotaNube), config.Nube.Raggio,
+                config.Nube.Durata, punto.y);
             Destroy(gameObject, config.Nube.Durata);
-        }
-
-        void CreaNube(Vector3 punto)
-        {
-            var sfera = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sfera.name = "Nube di fumo";
-            Destroy(sfera.GetComponent<Collider>());
-            sfera.transform.SetParent(transform, true);
-            sfera.transform.position = punto + Vector3.up * (config.Nube.Raggio * QuotaNube);
-            sfera.transform.localScale = Vector3.one * (config.Nube.Raggio * 2f);
-            if (materialeFumo != null) sfera.GetComponent<Renderer>().sharedMaterial = materialeFumo;
         }
     }
 }

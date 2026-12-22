@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64b507080511092c5b712e62eff1687b, type: 3}
+  m_Name: ConfigEffetti
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigEffetti
+  CrescitaNube: 0.5
+  DissolvenzaNube: 0.5
+  ParticelleNube: 60
+  DimensioneSbuffoNube: 1
+  VelocitaSbuffoNube: 0.08
+  DispersioneNube: 0.65
+  GravitaFumoNube: 0
+  PuntiCorda: 12
+  PanciaCorda: 0.35
+  AmpiezzaOndaCorda: 0.22
+  FrequenzaOndaCorda: 1.6
+  SmorzamentoCorda: 1.4
+  ParticelleSchizzoMinimo: 8
+  ParticelleSchizzoMassimo: 40
+  VelocitaSchizzoPiena: 12
+  VitaSchizzo: 0.7
+  DimensioneSchizzo: 0.32
+  VelocitaSchizzo: 4
+  GravitaSchizzo: 1.3
+  RaggioCerchioIngresso: 1.6
+  RaggioCerchioNuoto: 0.7
+  VitaCerchio: 0.9
+  ParticelleCerchio: 2
+  IntervalloCerchiNuoto: 0.45
+  ParticelleScintille: 20
+  VitaScintille: 0.35
+  VelocitaScintille: 4.5
+  DimensioneScintille: 0.2
+  GravitaScintille: 1.4
+  AltezzaLame: 1.2
+  AltezzaMinimaPolvere: 2
+  AltezzaPolverePiena: 8
+  ParticellePolvereCaduta: 24
+  ParticellePolvereCorpo: 10
+  DimensionePolvere: 0.7
+  VitaPolvere: 1
+  VelocitaPolvere: 1.1
+  RaggioPolvereCaduta: 1.2
+  RaggioPolvereCorpo: 0.5
+  GravitaPolvere: 0.35
+  MassimoParticelleVive: 400
+  SistemiPerCategoria: 3
+  MassimoParticelleSistema: 80

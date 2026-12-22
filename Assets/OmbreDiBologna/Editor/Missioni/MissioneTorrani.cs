@@ -110,7 +110,7 @@ namespace OmbreDiBologna.Editor
             verso.y = 0f;
             go.transform.SetPositionAndRotation(posti.Bice,
                 verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity);
-            CostruttorePopolano.CreaFigura(go.transform, RuoloFigura.Popolana, 0, 1.62f);
+            FigureMissione.Animato(CostruttorePopolano.CreaFigura(go.transform, RuoloFigura.Popolana, 0, 1.62f), "bice", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Bice, Raggio(missione, MissioniDelGioco.Bice));
             go.AddComponent<ParlaCon>().Imposta(MissioniDelGioco.Bice, MissioniDelGioco.DialogoBiceLettere,
                 torrani.RaggioParla, gestore, regista);
@@ -397,7 +397,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Canto - posti.Nerina;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, Raggio(missione, MissioniDelGioco.Nerina));
             go.AddComponent<ParlaCon>().Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoNerinaTorrani,
                 torrani.RaggioParla, gestore, regista);

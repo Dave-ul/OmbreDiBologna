@@ -128,7 +128,7 @@ namespace OmbreDiBologna.Editor
             var rialzo = Appoggiato("Rialzo del capopopolo", gruppo, posti.Capopopolo,
                 new Vector3(LatoRialzoCapopopolo, AltezzaRialzoCapopopolo, LatoRialzoCapopopolo),
                 MaterialiPalestra.TintaUnita("Citta_Pietra", MaterialiPalestra.BloccoChiaro));
-            var figura = FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Demolitore);
+            var figura = FigureMissione.Animato(FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Demolitore), "capopopolo", null);
             figura.position = rialzo.position + Vector3.up * (AltezzaRialzoCapopopolo * 0.5f);
             figura.rotation = Quaternion.Euler(0f, MissioniRitorno.Imbardata(figura.position, posti.CentroRuderi), 0f);
             MissioniRitorno.Luogo(gruppo, "Capopopolo alla rocca", figura.position, MissioniDelGioco.CapopopoloRocca,
@@ -213,7 +213,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             go.transform.position = posti.Nerina;
             go.transform.rotation = Quaternion.Euler(0f, MissioniRitorno.Imbardata(posti.Nerina, posti.PuntoDiFuga), 0f);
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina,
                 MissioniRitorno.Raggio(missione, MissioniDelGioco.Nerina));
             var parla = go.AddComponent<ParlaCon>();

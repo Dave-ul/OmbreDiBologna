@@ -45,36 +45,23 @@ namespace OmbreDiBologna.Editor
             // Spento nella scena: si accende nello Start, dopo la NavMeshSurface (vedi AgenteNavMesh).
             agente.enabled = false;
             var popolano = go.AddComponent<Popolano>();
-            var perni = CreaFigura(go.transform, aspetto);
-            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra, aspetto.Fase);
+            popolano.Imposta(config);
+            var figura = CreaFigura(go.transform, aspetto);
+            var animatore = FigureInScena.Animatore(figura);
+            if (animatore != null) figura.gameObject.AddComponent<AnimaPopolano>().Imposta(popolano, animatore);
             LivelliFisici.ImpostaRicorsivo(go, livello);
             return popolano;
         }
 
-        /// <summary>La figura con i perni di spalle e anche, per chi la anima.</summary>
-        public readonly struct Perni
-        {
-            public readonly Transform Figura, SpallaSinistra, SpallaDestra, AncaSinistra, AncaDestra;
-
-            public Perni(Transform figura, Transform spallaSinistra, Transform spallaDestra, Transform ancaSinistra, Transform ancaDestra)
-            {
-                Figura = figura;
-                SpallaSinistra = spallaSinistra;
-                SpallaDestra = spallaDestra;
-                AncaSinistra = ancaSinistra;
-                AncaDestra = ancaDestra;
-            }
-        }
-
         /// <summary>Figura del 9.4 ricavata dall'aspetto: ruolo e seme vengono dai campi, in modo deterministico.</summary>
-        public static Perni CreaFigura(Transform genitore, in Aspetto aspetto)
+        public static Transform CreaFigura(Transform genitore, in Aspetto aspetto)
         {
             var ruolo = RuoloDaAspetto(aspetto, out var seme);
             return CreaFigura(genitore, ruolo, seme, aspetto.Altezza);
         }
 
         /// <summary>Figura del 9.4 di un ruolo preciso, con il seme dato e, se chi lo chiede, l'altezza voluta.</summary>
-        public static Perni CreaFigura(Transform genitore, RuoloFigura ruolo, int seme, float altezza = 0f) =>
+        public static Transform CreaFigura(Transform genitore, RuoloFigura ruolo, int seme, float altezza = 0f) =>
             FigureInScena.Metti(genitore, ruolo, seme, altezza);
 
         /// <summary>Ruolo e seme (sotto SemiFigura) ricavati in modo deterministico dai campi dell'aspetto.</summary>

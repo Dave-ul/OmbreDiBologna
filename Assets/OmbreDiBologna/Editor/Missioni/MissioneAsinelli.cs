@@ -96,7 +96,7 @@ namespace OmbreDiBologna.Editor
             go.transform.rotation = verso.sqrMagnitude > 1e-4f
                 ? Quaternion.LookRotation(verso.normalized, Vector3.up)
                 : Quaternion.identity;
-            FigureMissione.Gentiluomo(go.transform, figure, RuoloFigura.Michelangelo);
+            FigureMissione.Animato(FigureMissione.Gentiluomo(go.transform, figure, RuoloFigura.Michelangelo), "michelangelo", null);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Michelangelo, Raggio(MissioniDelGioco.Michelangelo));
             Luogo(cortile, "Cortile di San Petronio", posti.PartenzaLucio, MissioniDelGioco.CortileSanPetronio,
                 Raggio(MissioniDelGioco.CortileSanPetronio));
@@ -123,7 +123,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.BaseAsinelli - posti.Nerina;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, Raggio(MissioniDelGioco.Nerina));
             var lezione = go.AddComponent<ParlaCon>();
             lezione.Imposta(MissioniDelGioco.Nerina, MissioniDelGioco.DialogoAttrezzi, RaggioParlaNerina, gestore, regista);

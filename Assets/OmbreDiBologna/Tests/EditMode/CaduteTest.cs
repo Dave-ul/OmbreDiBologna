@@ -96,6 +96,20 @@ namespace OmbreDiBologna.Tests
         }
 
         [Test]
+        public void Misura_DiceQuandoEInVolo()
+        {
+            var misura = new MisuraCaduta();
+            Assert.IsFalse(misura.InVolo);
+            misura.Aggiorna(false, 5f);
+            Assert.IsTrue(misura.InVolo);
+            misura.Aggiorna(true, 0f);
+            Assert.IsFalse(misura.InVolo);
+            misura.Aggiorna(false, 4f);
+            misura.Interrompi();
+            Assert.IsFalse(misura.InVolo);
+        }
+
+        [Test]
         public void Salute_IniziaPiena()
         {
             var salute = new Salute(config.SaluteMassima);
@@ -137,6 +151,55 @@ namespace OmbreDiBologna.Tests
             salute.Ripristina();
             Assert.AreEqual(100f, salute.Valore);
             Assert.IsFalse(salute.Esaurita);
+        }
+
+        // --- Stato di Lucio per l'animatore ---
+
+        [Test]
+        public void Lucio_DaFermo_StatoNeutro()
+        {
+            var oggetto = new GameObject("Lucio");
+            try
+            {
+                var lucio = oggetto.AddComponent<ControlloreLucio>();
+                Assert.AreEqual(Vector3.zero, lucio.Velocita);
+                Assert.AreEqual(0f, lucio.VelocitaVerticale, Tolleranza);
+                Assert.AreEqual(0f, lucio.ProgressoArrampicata, Tolleranza);
+                Assert.IsFalse(lucio.VersoSommita);
+                Assert.AreEqual(0, lucio.DirezioneSpostamento);
+                Assert.AreEqual(0f, lucio.ProgressoParkour, Tolleranza);
+                Assert.AreEqual(0f, lucio.ProgressoTuffo, Tolleranza);
+                Assert.IsFalse(lucio.CordaTesa);
+                Assert.AreEqual(0f, lucio.ProgressoCorda, Tolleranza);
+                Assert.IsTrue(float.IsPositiveInfinity(lucio.TempoDaAtterraggio));
+                Assert.AreEqual(0f, lucio.VelocitaAtterraggio, Tolleranza);
+                Assert.IsFalse(lucio.Accovacciato);
+                Assert.AreEqual(Vector3.zero, lucio.DirezioneSchivata);
+            }
+            finally
+            {
+                Object.DestroyImmediate(oggetto);
+            }
+        }
+
+        [Test]
+        public void Lucio_DirezioneSchivata_NormaleMentreSchiva()
+        {
+            var oggetto = new GameObject("Lucio");
+            try
+            {
+                var lucio = oggetto.AddComponent<ControlloreLucio>();
+                lucio.Schiva(new Vector3(3f, 0f, 4f), 0.3f);
+                Assert.IsTrue(lucio.InSchivata);
+                Assert.AreEqual(new Vector3(0.6f, 0f, 0.8f), lucio.DirezioneSchivata);
+
+                lucio.Schiva(Vector3.zero, 0.2f);
+                Assert.AreEqual(Vector3.zero, lucio.DirezioneSchivata);
+            }
+            finally
+            {
+                Object.DestroyImmediate(oggetto);
+            }
         }
     }
 }

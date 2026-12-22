@@ -91,7 +91,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Vasche - posti.Nerina;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Nerina(go.transform, materiali);
+            FigureMissione.Animato(FigureMissione.Nerina(go.transform, materiali), "nerina", regista);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Nerina, RaggioNerina);
             // Il dialogo è quello dell'obiettivo attivo: l'epilogo lo sceglie dal giudizio del conto.
             go.AddComponent<ParlaCon>().Imposta(MissioniDelGioco.Nerina, RegoleEpilogo.DialogoAlto, RaggioParla, gestore, regista,

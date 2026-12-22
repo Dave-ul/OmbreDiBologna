@@ -312,5 +312,20 @@ namespace OmbreDiBologna.Tests
             var asse = Quaternion.Euler(0f, mucchio.Imbardata, 0f) * Vector3.right;
             Assert.AreEqual(1f, Mathf.Abs(asse.x), Tolleranza, "la X del mucchio va lungo la corda");
         }
+
+        [Test]
+        public void Distrazioni_TempoDaUltimoLancio_InfinitaFincheNonSiLancia()
+        {
+            var oggetto = new GameObject("Lucio");
+            try
+            {
+                var distrazioni = oggetto.AddComponent<DistrazioniLucio>();
+                Assert.IsTrue(float.IsPositiveInfinity(distrazioni.TempoDaUltimoLancio));
+            }
+            finally
+            {
+                Object.DestroyImmediate(oggetto);
+            }
+        }
     }
 }

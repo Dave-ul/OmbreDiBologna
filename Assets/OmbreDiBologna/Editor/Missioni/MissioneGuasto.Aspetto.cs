@@ -79,7 +79,8 @@ namespace OmbreDiBologna.Editor
             float altezzaPalazzo, ConfigAtmosfera atmosfera, MaterialiCitta materiali, Vector3 destra, Vector3 avanti)
         {
             var gruppo = Gruppo("Fuoco e lanterne", genitore);
-            var fiamma = MaterialiPalestra.Particellare("Missione_Fiamma", atmosfera.ColoreFiamma, true);
+            var effetti = CostruttoreEffetti.Prepara();
+            var fiamma = effetti.Fiamma;
             var fiammaLanterna = MaterialiPalestra.Emissivo("Atmosfera_Fiamma", atmosfera.ColoreFiamma,
                 atmosfera.EmissioneFiamma);
             var guasto = AssetGenerati.Configurazione<ConfigGuasto>("ConfigGuasto");
@@ -87,13 +88,15 @@ namespace OmbreDiBologna.Editor
             {
                 var lato = i % 2 == 0 ? -1f : 1f;
                 var punto = posti.Cortile + destra * (lato * 7f) + avanti * ((i - 1) * 5f);
-                Braciere(gruppo, $"Braciere {i}", punto, fiamma, atmosfera, materiali, guasto, destra, avanti);
+                Braciere(gruppo, $"Braciere {i}", punto, i % 2 == 0 ? fiamma : effetti.FiammaDue, atmosfera, materiali,
+                    guasto, destra, avanti);
             }
             // Due focolai sulla strada, ai lati della folla: si vedono dalla facciata e dalle finestre.
             for (var i = 0; i < 2; i++)
             {
                 var punto = posti.Folla + destra * ((i - 0.5f) * 12f) + avanti * 1.5f;
-                Braciere(gruppo, $"Focolaio di strada {i}", punto, fiamma, atmosfera, materiali, guasto, destra, avanti);
+                Braciere(gruppo, $"Focolaio di strada {i}", punto, i % 2 == 0 ? fiamma : effetti.FiammaDue, atmosfera,
+                    materiali, guasto, destra, avanti);
             }
             var legno = materiali.Legno;
             CostruttoreAtmosfera.Lanterna("Lanterna del cortile", gruppo, posti.Cortile + destra * 9f + Vector3.up * 2.6f,
@@ -133,7 +136,7 @@ namespace OmbreDiBologna.Editor
         static void CreaColonneDiFumo(Transform genitore, PostiMissioneGuasto posti, ImprontaLuogo palazzo,
             float altezzaPalazzo, ConfigGuasto guasto, Vector3 avanti)
         {
-            var fumo = MaterialiPalestra.Particellare("Missione_Fumo", new Color(0.34f, 0.32f, 0.3f, 0.55f));
+            var effetti = CostruttoreEffetti.Prepara();
             var facciata = posti.Folla - avanti * PianoMissioneGuasto.DistanzaFollaDallaFacciata;
             var centro = palazzo.Centro;
             var quota = altezzaPalazzo + 1f;
@@ -144,7 +147,7 @@ namespace OmbreDiBologna.Editor
                 new Vector3(centro.x, quota, centro.y) - avanti * 30f,
             };
             for (var i = 0; i < punti.Length; i++)
-                Fumo(genitore, $"Colonna di fumo {i}", punti[i], fumo, guasto);
+                Fumo(genitore, $"Colonna di fumo {i}", punti[i], i == 0 ? effetti.FumoNero : effetti.FumoGrigio, guasto);
         }
 
         static ParticleSystem Fumo(Transform genitore, string nome, Vector3 posizione, Material materiale, ConfigGuasto guasto)
@@ -191,7 +194,7 @@ namespace OmbreDiBologna.Editor
 
         static ParticleSystem Polvere(Transform genitore, Vector3 centro, MaterialiCitta materiali, ConfigGuasto guasto)
         {
-            var materiale = MaterialiPalestra.Particellare("Missione_Polvere", new Color(0.74f, 0.68f, 0.57f, 0.9f));
+            var materiale = CostruttoreEffetti.Prepara().Polvere;
             return Particelle(genitore, "Polvere", centro, 2.5f, materiale, guasto.ParticellePolvere, guasto.DurataPolvere,
                 false, 0.6f, 1.4f, 0.4f);
         }
@@ -221,13 +224,20 @@ namespace OmbreDiBologna.Editor
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = raggio;
-            // Polvere e fiamme sfumano: le particelle URP moltiplicano il colore del vertex.
+            // Polvere e fiamme sfumano e crescono: le particelle URP moltiplicano il colore del vertex.
             var colore = sistema.colorOverLifetime;
             colore.enabled = true;
             var gradiente = new Gradient();
-            gradiente.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            var tintaFine = fiamma ? new Color(1f, 0.62f, 0.38f, 1f) : new Color(0.86f, 0.82f, 0.76f, 1f);
+            gradiente.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(tintaFine, 1f) },
                 new[] { new GradientAlphaKey(0.85f, 0f), new GradientAlphaKey(0.45f, 0.6f), new GradientAlphaKey(0f, 1f) });
             colore.color = gradiente;
+            var curvaDimensione = sistema.sizeOverLifetime;
+            curvaDimensione.enabled = true;
+            curvaDimensione.size = new ParticleSystem.MinMaxCurve(1f,
+                fiamma
+                    ? new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.35f, 1.2f), new Keyframe(1f, 0.35f))
+                    : new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(1f, 1.35f)));
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = materiale;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;

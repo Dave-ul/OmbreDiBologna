@@ -119,6 +119,7 @@ namespace OmbreDiBologna.Editor
             var muro = MaterialiPalestra.TintaUnita("Citta_Muro", isolati.Muro);
             var archivio = new ArchivioMeshUnite();
             var radiceComune = Gruppo("Bologna 1506", null);
+            CostruttoreEffetti.Monta(radiceComune);
             CreaSuolo(radiceComune, pianta, disposta, materiali, orto, archivio, TextureMateriali.Configura(), opere, configCanali, citta, dettagli);
             var resocontoOpere = opere.Costruisci(radiceComune, citta, materiali, archivio, TextureMateriali.Configura(), Fonte);
             var resocontoLuoghi = luoghi.Costruisci(radiceComune, pianta, citta, materiali, archivio, TextureMateriali.Configura(), Fonte, dettagli);

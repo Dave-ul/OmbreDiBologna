@@ -32,6 +32,9 @@ namespace OmbreDiBologna.Editor
             var guida = orbita.gameObject.AddComponent<TelecameraLucio>();
             guida.Imposta(telecamera, comandi, orbita, controllore, mira);
             controllore.Imposta(movimento, arrampicata, parkour, comandi, guida, figura);
+            var animatore = FigureInScena.Animatore(figura);
+            if (animatore != null)
+                figura.gameObject.AddComponent<AnimaLucio>().Imposta(controllore, animatore, null, figura);
             controllore.ImpostaAcquaESalute(acqua, salute);
             controllore.ImpostaOccultamento(occultamento);
             figura.gameObject.AddComponent<AspettoOccultamento>().Imposta(controllore, occultamento,
@@ -47,7 +50,7 @@ namespace OmbreDiBologna.Editor
         }
 
         static Transform CreaFigura(Transform lucio, ConfigMovimento config) =>
-            FigureInScena.Metti(lucio, RuoloFigura.Lucio, 0, config.AltezzaInPiedi).Figura;
+            FigureInScena.Metti(lucio, RuoloFigura.Lucio, 0, config.AltezzaInPiedi);
 
         static CinemachineOrbitalFollow CreaTelecamera(Transform mira, ConfigTelecamera config, int livelloGiocatore, Vector3 partenza)
         {

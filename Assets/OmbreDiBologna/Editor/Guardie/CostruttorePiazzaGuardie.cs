@@ -74,6 +74,7 @@ namespace OmbreDiBologna.Editor
             var scena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AmbienteScena.CreaCieloESole();
             var radice = new GameObject("Piazza delle guardie").transform;
+            CostruttoreEffetti.Monta(radice);
             var materiali = new CostruttoreGuardia.Materiali(guardie);
             // Lucio prima della piazza, perché bandi e caccia lo conoscano: non è figlio della piazza e non entra nella NavMesh.
             var lucio = CreaLucio(guardie, distrazioni, notorieta, combattimento, attrezzi, materiali, ostacoli);
