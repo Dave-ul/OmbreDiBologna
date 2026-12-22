@@ -20,7 +20,6 @@ namespace OmbreDiBologna.Editor
         const string CartellaDialoghi = "Assets/OmbreDiBologna/Dati/Dialoghi";
         const float RaggioParla = 3f;
         const float RaggioNerina = 3f;
-        const float AltezzaCavallo = 1.4f;
         const float LatoPalo = 0.12f;
         const float AltezzaPalo = 3.2f;
         const float LarghezzaStendardo = 0.9f;
@@ -30,7 +29,7 @@ namespace OmbreDiBologna.Editor
         public static string Costruisci(Transform radice, PostiMissioneEpilogo posti, Missione missione, ControlloreLucio lucio,
             HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config, ConfigAttrezzi attrezzi, ConfigConto configConto,
             ConfigEpilogo configEpilogo, ConfigFolla configFolla, ConfigAtmosfera atmosfera, MaterialiCitta materiali,
-            int livelloFolla, ArchivioMeshUnite archivio, out Transform radiceMissione)
+            int livelloFolla, out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -39,7 +38,6 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("Epilogo: " + string.Join(" ", errori));
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var gestore = radiceMissione.gameObject.AddComponent<GestoreMissione>();
@@ -50,7 +48,7 @@ namespace OmbreDiBologna.Editor
             gestore.ImpostaRegista(regista);
 
             CreaNerina(radiceMissione, posti, missione, materialiFigure, livelloFolla, gestore, regista);
-            var compagnia = CreaCompagnia(radiceMissione, posti, configFolla, materialiPopolani, livelloFolla, archivio);
+            var compagnia = CreaCompagnia(radiceMissione, posti, configFolla, livelloFolla);
             var cavalli = CreaFratelli(radiceMissione, posti, materialiFigure, livelloFolla);
             CreaStendardi(radiceMissione, posti, materialiFigure, materiali, livelloFolla);
             if (missione.OraDelGiorno >= configEpilogo.OraSera)
@@ -105,17 +103,19 @@ namespace OmbreDiBologna.Editor
         /// La Compagnia del Portico in una mesh sola: figure ferme, che restano Popolano per la regola della folla ma senza
         /// NavMeshAgent, perché l'epilogo non ha NavMesh.
         /// </summary>
-        static Transform CreaCompagnia(Transform genitore, PostiMissioneEpilogo posti, ConfigFolla configFolla,
-            CostruttorePopolano.Materiali materiali, int livello, ArchivioMeshUnite archivio)
+        static Transform CreaCompagnia(Transform genitore, PostiMissioneEpilogo posti, ConfigFolla configFolla, int livello)
         {
             if (posti.Compagnia.Length == 0) return null;
             var gruppo = Gruppo("Compagnia del Portico", genitore);
             var caso = new System.Random(SemeCompagnia);
-            foreach (var piedi in posti.Compagnia)
-                MissioniRitorno.Spettatore(gruppo, piedi, MissioniRitorno.Imbardata(posti.Vasche - piedi),
-                    MissioniRitorno.Aspetto(caso), configFolla, materiali, livello);
-            UnioneIsolato.Unisci(gruppo, "EpilogoCompagnia", archivio);
-            LivelliFisici.ImpostaRicorsivo(gruppo.gameObject, livello);
+            var ferma = new FollaFerma(gruppo, configFolla, livello);
+            for (var i = 0; i < posti.Compagnia.Length; i++)
+            {
+                var piedi = posti.Compagnia[i];
+                ferma.Aggiungi(piedi, MissioniRitorno.Imbardata(posti.Vasche - piedi), MissioniRitorno.Aspetto(caso).Altezza, RuoloFigura.Compagnia,
+                    i % CostruttorePopolano.SemiFigura, i % 3 == 0 ? PosaFigura.BracciaConserte : PosaFigura.InPiedi);
+            }
+            ferma.Unisci("EpilogoCompagnia");
             // Spenta: la accende CompagniaEpilogo se il conto è alto.
             gruppo.gameObject.SetActive(false);
             return gruppo;
@@ -141,27 +141,19 @@ namespace OmbreDiBologna.Editor
             var cavalli = new GameObject[posti.Cavalli.Length];
             for (var i = 0; i < cavalli.Length; i++)
             {
-                cavalli[i] = Cavallo(gruppo, $"Cavallo {i}", posti.Cavalli[i], direzione, materiali);
+                cavalli[i] = Cavallo(gruppo, $"Cavallo {i}", posti.Cavalli[i], direzione);
                 cavalli[i].SetActive(false);
                 LivelliFisici.ImpostaRicorsivo(cavalli[i], livello);
             }
             return cavalli;
         }
 
-        static GameObject Cavallo(Transform genitore, string nome, Vector3 piedi, Vector3 avanti, FigureMissione.Materiali materiali)
+        static GameObject Cavallo(Transform genitore, string nome, Vector3 piedi, Vector3 avanti)
         {
             var cavallo = new GameObject(nome);
             cavallo.transform.SetParent(genitore, false);
             cavallo.transform.SetPositionAndRotation(piedi, Quaternion.LookRotation(avanti, Vector3.up));
-            Pezzo(PrimitiveType.Cube, "Corpo", cavallo.transform, materiali.Legno, new Vector3(0.55f, 0.65f, 1.5f),
-                Vector3.up * (AltezzaCavallo * 0.8f));
-            Pezzo(PrimitiveType.Cube, "Collo", cavallo.transform, materiali.Legno, new Vector3(0.3f, 0.6f, 0.35f),
-                new Vector3(0f, AltezzaCavallo * 1.3f, 0.62f));
-            Pezzo(PrimitiveType.Cube, "Testa", cavallo.transform, materiali.Legno, new Vector3(0.28f, 0.32f, 0.55f),
-                new Vector3(0f, AltezzaCavallo * 1.55f, 0.9f));
-            for (var i = 0; i < 4; i++)
-                Pezzo(PrimitiveType.Cube, $"Gamba {i}", cavallo.transform, materiali.Legno, new Vector3(0.13f, 0.9f, 0.13f),
-                    new Vector3(i % 2 == 0 ? -0.2f : 0.2f, 0.45f, i < 2 ? 0.5f : -0.5f));
+            CostruttoreCavalli.Metti(cavallo.transform, TipoCavallo.Cavallo);
             return cavallo;
         }
 

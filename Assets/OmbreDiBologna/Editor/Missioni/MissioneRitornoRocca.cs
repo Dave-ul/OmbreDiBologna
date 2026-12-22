@@ -25,7 +25,7 @@ namespace OmbreDiBologna.Editor
             ControlloreLucio lucio, HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config, ConfigNotorieta configNotorieta,
             ConfigAttrezzi attrezzi, ConfigGuardie guardie, ConfigCombattimento combattimento, ConfigFolla folla,
             ConfigRitorno ritorno, MaterialiCitta materiali, int livelloGuardie, int livelloFolla, LayerMask ostacoli,
-            ArchivioMeshUnite archivio, out Transform radiceMissione)
+            out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -35,7 +35,6 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("Missione 7A: " + string.Join(" ", errori));
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var caccia = new GameObject("Caccia comune");
@@ -61,11 +60,11 @@ namespace OmbreDiBologna.Editor
             var versoRuderi = MissioniRitorno.Piatto(posti.CentroRuderi - posti.Folla);
 
             var follaFerma = MissioniRitorno.FollaFerma(radiceMissione, "Folla alla rocca", posti.Folla, avanti, destra,
-                versoRuderi, ritorno.FigureRocca, ritorno, folla, materialiPopolani, livelloFolla, archivio, "RitornoRoccaFolla",
+                versoRuderi, ritorno.FigureRocca, ritorno, folla, livelloFolla, "RitornoRoccaFolla",
                 posti.Ferracane, ritorno.RaggioLiberoRuderi);
             var gruppi = MissioniRitorno.Gruppi(radiceMissione, "Gruppi davanti ai ruderi", posti.Folla, avanti, destra,
-                ritorno, folla, materialiPopolani, livelloFolla, new System.Random(ritorno.SemeFolla + 1));
-            CreaDemolitori(radiceMissione, posti, materialiPopolani, livelloFolla, destra, avanti);
+                ritorno, folla, livelloFolla, new System.Random(ritorno.SemeFolla + 1));
+            CreaDemolitori(radiceMissione, posti, livelloFolla, destra, avanti);
             CreaCapopopolo(radiceMissione, posti, missione, materialiFigure, livelloFolla, destra, avanti);
             var ferracane = CreaFerracane(radiceMissione, posti, missione, ritorno, guardie, combattimento, attrezzi, lucio,
                 ostacoli, livelloGuardie, materiali);
@@ -87,7 +86,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Chi picchia sui ruderi: figure con il piccone, senza agente, perché la rocca cade da sola.</summary>
-        static void CreaDemolitori(Transform genitore, PostiMissioneRocca posti, CostruttorePopolano.Materiali materiali,
+        static void CreaDemolitori(Transform genitore, PostiMissioneRocca posti,
             int livello, Vector3 destra, Vector3 avanti)
         {
             var gruppo = Gruppo("Demolitori della rocca", genitore);
@@ -102,7 +101,8 @@ namespace OmbreDiBologna.Editor
                 var go = new GameObject($"Demolitore {i}");
                 go.transform.SetParent(gruppo, false);
                 go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, MissioniRitorno.Imbardata(piedi, posti.CentroRuderi), 0f));
-                CostruttorePopolano.CreaFigura(go.transform, MissioniRitorno.Aspetto(caso), materiali);
+                var aspetto = MissioniRitorno.Aspetto(caso);
+                CostruttorePopolano.CreaFigura(go.transform, RuoloFigura.Demolitore, caso.Next(24), aspetto.Altezza);
                 Piccone(go.transform, lato);
                 LivelliFisici.ImpostaRicorsivo(go, livello);
             }
@@ -128,13 +128,10 @@ namespace OmbreDiBologna.Editor
             var rialzo = Appoggiato("Rialzo del capopopolo", gruppo, posti.Capopopolo,
                 new Vector3(LatoRialzoCapopopolo, AltezzaRialzoCapopopolo, LatoRialzoCapopopolo),
                 MaterialiPalestra.TintaUnita("Citta_Pietra", MaterialiPalestra.BloccoChiaro));
-            var figura = new GameObject("Figura");
-            figura.transform.SetParent(gruppo, false);
-            figura.transform.position = rialzo.position + Vector3.up * (AltezzaRialzoCapopopolo * 0.5f);
-            figura.transform.rotation = Quaternion.Euler(0f,
-                MissioniRitorno.Imbardata(figura.transform.position, posti.CentroRuderi), 0f);
-            FigureMissione.Gentiluomo(figura.transform, materiali);
-            MissioniRitorno.Luogo(gruppo, "Capopopolo alla rocca", figura.transform.position, MissioniDelGioco.CapopopoloRocca,
+            var figura = FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Demolitore);
+            figura.position = rialzo.position + Vector3.up * (AltezzaRialzoCapopopolo * 0.5f);
+            figura.rotation = Quaternion.Euler(0f, MissioniRitorno.Imbardata(figura.position, posti.CentroRuderi), 0f);
+            MissioniRitorno.Luogo(gruppo, "Capopopolo alla rocca", figura.position, MissioniDelGioco.CapopopoloRocca,
                 MissioniRitorno.Raggio(missione, MissioniDelGioco.CapopopoloRocca));
             LivelliFisici.ImpostaRicorsivo(gruppo.gameObject, livello);
         }
@@ -157,7 +154,7 @@ namespace OmbreDiBologna.Editor
                 },
             };
             var guardia = CostruttoreGuardia.Crea("Giovanni Ferracane", genitore, tappe, guardie, combattimento, materialiGuardia,
-                lucio, ostacoli, livello, ritorno.SemeGuardie, attrezzi);
+                lucio, ostacoli, livello, ritorno.SemeGuardie, attrezzi, RuoloFigura.Capitano);
             // La fascia rossa del capitano, per riconoscerlo tra le guardie.
             Decoro("Fascia del capitano", guardia.transform, guardia.transform.position + Vector3.up * 1.0f + Vector3.right * 0.06f,
                 new Vector3(0.5f, 0.12f, 0.28f), MaterialiPalestra.TintaUnita("Missione_Robbia", MaterialiPalestra.Robbia));

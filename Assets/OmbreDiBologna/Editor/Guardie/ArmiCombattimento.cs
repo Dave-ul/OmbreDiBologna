@@ -4,8 +4,9 @@ using UnityEngine;
 namespace OmbreDiBologna.Editor
 {
     /// <summary>
-    /// Braccio e armi visibili delle figure: un braccio vuoto alla spalla destra e, appeso, un'elsa e una lama di ferro.
-    /// Lucio ha pugnale e spada (una accesa alla volta); le guardie una spada sola, più lunga.
+    /// Braccio e armi visibili delle figure: il perno della spalla destra che, con <see cref="OssaDaPerni"/>, guida il
+    /// braccio vero, più l'elsa e la lama di ferro impugnate nella mano. Lucio ha pugnale e spada (una accesa alla volta);
+    /// le guardie una spada sola, più lunga.
     /// </summary>
     public static class ArmiCombattimento
     {
@@ -15,11 +16,14 @@ namespace OmbreDiBologna.Editor
         const string NomeSpada = "Spada";
         const string NomeElsa = "Elsa";
         const string NomeLama = "Lama";
-        /// <summary>La spalla sta a questa quota dell'altezza della figura.</summary>
+        const string NomeMano = "Mano";
+        /// <summary>La spalla sta a questa quota dell'altezza della figura, se manca il perno.</summary>
         const float QuotaSpalla = 0.78f;
-        /// <summary>Tanto verso destra, in frazioni del raggio.</summary>
+        /// <summary>Tanto verso destra, in frazioni del raggio, se manca il perno.</summary>
         const float SpallaVersoDestra = 0.85f;
         const float SpallaAvanti = 0.05f;
+        /// <summary>Lunghezza del braccio in frazioni dell'altezza, se manca lo scheletro.</summary>
+        const float LunghezzaBraccioRelativa = 0.34f;
         const float LamaPugnale = 0.28f;
         const float LamaSpada = 0.62f;
         const float LamaGuardia = 0.75f;
@@ -28,20 +32,52 @@ namespace OmbreDiBologna.Editor
         const float SpessoreGuardia = 0.05f;
         static readonly Vector3 DimensioniElsa = new(0.14f, 0.03f, 0.03f);
 
-        /// <summary>Figlio vuoto "Braccio" alla spalla destra della figura.</summary>
+        /// <summary>Figlio vuoto "Braccio" (il perno della spalla destra) con la "Mano" in fondo.</summary>
         public static Transform CreaBraccio(Transform figura, float raggio, float altezza)
         {
-            var braccio = new GameObject(NomeBraccio).transform;
-            braccio.SetParent(figura, false);
-            braccio.localPosition = new Vector3(raggio * SpallaVersoDestra, altezza * QuotaSpalla, SpallaAvanti);
+            var spalla = figura.Find("Spalla destra");
+            Transform braccio;
+            if (spalla != null)
+            {
+                braccio = spalla;
+                braccio.name = NomeBraccio;
+            }
+            else
+            {
+                braccio = new GameObject(NomeBraccio).transform;
+                braccio.SetParent(figura, false);
+                braccio.localPosition = new Vector3(raggio * SpallaVersoDestra, altezza * QuotaSpalla, SpallaAvanti);
+            }
+            var upperarm = Cerca(figura, "upperarm_r");
+            var lowerarm = Cerca(figura, "lowerarm_r");
+            var polso = Cerca(figura, "hand_r");
+            var lunghezza = upperarm != null && polso != null
+                ? Vector3.Distance(figura.InverseTransformPoint(upperarm.position), figura.InverseTransformPoint(polso.position))
+                : altezza * LunghezzaBraccioRelativa;
+            if (lunghezza < 0.05f) lunghezza = altezza * LunghezzaBraccioRelativa;
+            if (spalla != null && lowerarm != null && figura.TryGetComponent<OssaDaPerni>(out var guida))
+            {
+                // L'avambraccio dritto: un perno figlio di Braccio, così il gomito non resta piegato di 12 gradi.
+                var avambraccio = new GameObject("Avambraccio").transform;
+                avambraccio.SetParent(braccio, false);
+                avambraccio.localPosition = braccio.InverseTransformPoint(lowerarm.position);
+                avambraccio.localRotation = Quaternion.identity;
+                avambraccio.localScale = Vector3.one;
+                guida.Aggiungi(avambraccio, lowerarm);
+            }
+            var mano = new GameObject(NomeMano).transform;
+            mano.SetParent(braccio, false);
+            mano.localPosition = Vector3.down * lunghezza;
+            mano.localRotation = Quaternion.Euler(90f, 0f, 0f);
             return braccio;
         }
 
-        /// <summary>Arma appesa al braccio: un figlio vuoto con l'elsa all'origine e la lama lungo +Z.</summary>
+        /// <summary>Arma impugnata: un figlio vuoto con l'elsa sulla mano e la lama lungo +Z.</summary>
         public static GameObject CreaArma(string nome, Transform braccio, float lunghezza, float spessore, Material ferro, Material elsa)
         {
+            var supporto = braccio.Find(NomeMano) ?? braccio;
             var arma = new GameObject(nome).transform;
-            arma.SetParent(braccio, false);
+            arma.SetParent(supporto, false);
             Cubo(NomeElsa, arma, Vector3.zero, DimensioniElsa, elsa);
             Cubo(NomeLama, arma, Vector3.forward * (lunghezza * 0.5f), new Vector3(spessore, spessore, lunghezza), ferro);
             return arma.gameObject;
@@ -68,6 +104,13 @@ namespace OmbreDiBologna.Editor
             var braccio = CreaBraccio(figura, config.Raggio, config.Altezza);
             CreaArma(NomeSpada, braccio, LamaGuardia, SpessoreGuardia, ferro, elsa);
             figura.gameObject.AddComponent<AspettoCombattimento>().ImpostaGuardia(guardia, braccio, config.Raggio);
+        }
+
+        static Transform Cerca(Transform radice, string nome)
+        {
+            foreach (var t in radice.GetComponentsInChildren<Transform>(true))
+                if (t.name == nome) return t;
+            return null;
         }
 
         static void Cubo(string nome, Transform genitore, Vector3 posizione, Vector3 dimensioni, Material materiale)

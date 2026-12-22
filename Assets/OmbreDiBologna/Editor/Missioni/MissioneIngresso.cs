@@ -66,7 +66,7 @@ namespace OmbreDiBologna.Editor
         public static string Costruisci(Transform radice, PostiMissioneIngresso posti, Missione missione, ControlloreLucio lucio,
             HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config, ConfigNotorieta configNotorieta, ConfigAttrezzi attrezzi,
             ConfigGuardie guardie, ConfigCombattimento combattimento, ConfigFolla folla, int livelloGuardie, int livelloFolla,
-            LayerMask ostacoli, ArchivioMeshUnite archivio, out Transform radiceMissione)
+            LayerMask ostacoli, out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -76,7 +76,6 @@ namespace OmbreDiBologna.Editor
             if (posti.PercorsoCorteo.Length < 3) throw new InvalidOperationException("Missione 3: il corteo non ha un percorso.");
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var caccia = new GameObject("Caccia comune");
@@ -101,8 +100,8 @@ namespace OmbreDiBologna.Editor
             var papa = CreaPapa(radiceMissione, posti, config, materialiFigure, ostacoli);
             gestore.ImpostaPapa(papa.transform);
             var sassoferri = CreaSassoferri(radiceMissione, posti, config, materialiFigure, livelloFolla, ostacoli);
-            CreaCorteo(radiceMissione, posti, missione, config, materialiPopolani, livelloFolla, ostacoli, gestore);
-            var popolani = CreaFolla(radiceMissione, posti, folla, materialiPopolani, livelloFolla, archivio);
+            CreaCorteo(radiceMissione, posti, missione, config, livelloFolla, ostacoli, gestore);
+            var popolani = CreaFolla(radiceMissione, posti, folla, livelloFolla);
             CreaNascondigli(radiceMissione, posti);
             CreaNerina(radiceMissione, posti, missione, materialiFigure, livelloFolla, gestore, regista);
             var ordine = CreaGuardie(radiceMissione, posti, materialiFigure, guardie, combattimento, attrezzi, lucio, ostacoli,
@@ -132,7 +131,7 @@ namespace OmbreDiBologna.Editor
             var go = new GameObject("Papa Giulio II");
             go.transform.SetParent(genitore, false);
             go.transform.position = posti.PercorsoCorteo[0];
-            CavalloEPapa(go.transform, materiali);
+            CostruttoreCavalli.MettiMulaDelPapa(go.transform);
             var personaggio = CreaPersonaggio(go, MissioniDelGioco.Papa, posti.PercorsoCorteo, config, ostacoli);
             personaggio.ImpostaPasso(PassoPapa);
             return personaggio;
@@ -157,8 +156,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Quattro figure avanti al papa e quattro dietro, che aspettano la fine dell'accoglienza come lui.</summary>
-        static void CreaCorteo(Transform genitore, PostiMissioneIngresso posti, Missione missione, ConfigMissioni config,
-            CostruttorePopolano.Materiali materiali, int livello, LayerMask ostacoli, GestoreMissione gestore)
+        static void CreaCorteo(Transform genitore, PostiMissioneIngresso posti, Missione missione, ConfigMissioni config, int livello, LayerMask ostacoli, GestoreMissione gestore)
         {
             var gruppo = Gruppo("Corteo del papa", genitore);
             var caso = new System.Random(SemeGuardie);
@@ -171,7 +169,7 @@ namespace OmbreDiBologna.Editor
                 var go = new GameObject($"Figura del corteo {i}");
                 go.transform.SetParent(gruppo, false);
                 go.transform.position = percorso[0];
-                CostruttorePopolano.CreaFigura(go.transform, Aspetto(caso), materiali);
+                CostruttorePopolano.CreaFigura(go.transform, Aspetto(caso));
                 var personaggio = CreaPersonaggio(go, $"corteo-{i}", percorso, config, ostacoli);
                 personaggio.ImpostaPasso(davanti ? PassoDavanti : PassoDietro);
                 if (indiceSegui >= 0) personaggio.AspettaIlSegui(gestore, indiceSegui);
@@ -231,17 +229,16 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>
         /// La folla di Strada Maggiore. Le file ferme guardano la strada per tutto il percorso, fuori dalla carreggiata
-        /// del corteo, e sono fitte alla porta: la loro grafica è una mesh sola, senza collider né NavMeshAgent, ma restano
+        /// del corteo, e sono fitte alla porta: la loro grafica è fusa a blocchi (<see cref="FollaFerma"/>), senza collider né NavMeshAgent, ma restano
         /// <see cref="Popolano"/> perché è contando quei componenti che il gioco fa nascondere Lucio nella folla.
         /// Attorno restano i gruppi che vanno e vengono.
         /// </summary>
-        static FollaMissione CreaFolla(Transform genitore, PostiMissioneIngresso posti, ConfigFolla config,
-            CostruttorePopolano.Materiali materiali, int livello, ArchivioMeshUnite archivio)
+        static FollaMissione CreaFolla(Transform genitore, PostiMissioneIngresso posti, ConfigFolla config, int livello)
         {
             var folla = Gruppo("Folla di Strada Maggiore", genitore);
             var caso = new System.Random(SemeGuardie + 1);
             var lunghezza = Lunghezza(posti.PercorsoCorteo);
-            var fermi = Gruppo("Folla ferma", folla);
+            var fermi = new FollaFerma(Gruppo("Folla ferma", folla), config, livello);
             var figure = 0;
             for (var lato = -1; lato <= 1; lato += 2)
                 for (var distanza = PassoStazioneFolla * 0.5f; distanza < lunghezza; distanza += PassoStazioneFolla)
@@ -255,21 +252,17 @@ namespace OmbreDiBologna.Editor
                                           (float)(caso.NextDouble() - 0.5) * 0.4f;
                         var piedi = punto + destra * (lato * scostamento) + verso * ((membro - 1) * 0.9f);
                         var imbardata = Imbardata(piedi, punto) + (float)(caso.NextDouble() - 0.5) * 30f;
-                        Spettatore(fermi, piedi, imbardata, Aspetto(caso), config, materiali, livello);
+                        fermi.Aggiungi(piedi, imbardata, Aspetto(caso));
                         figure++;
                     }
-            figure += FollaAllaPorta(fermi, posti, config, materiali, livello, caso);
-            var unita = UnioneIsolato.Unisci(fermi, "Missione3Folla", archivio);
-            // L'"Aspetto" nasce su Default: le guardie devono ignorarlo come le persone.
-            LivelliFisici.ImpostaRicorsivo(fermi.gameObject, livello);
-            var aspetto = fermi.Find(UnioneIsolato.NomeAspetto).GetComponent<MeshRenderer>();
-            var mobili = GruppiCheVannoEVengono(folla, posti, config, materiali, livello, caso);
-            return new FollaMissione(mobili, figure, aspetto.sharedMaterials.Length, unita.Vertici);
+            figure += FollaAllaPorta(fermi, posti, caso);
+            var (blocchi, vertici) = fermi.Unisci("Missione3Folla");
+            var mobili = GruppiCheVannoEVengono(folla, posti, config, livello, caso);
+            return new FollaMissione(mobili, figure, blocchi, vertici);
         }
 
         /// <summary>Chi si accalca davanti alla porta, fuori dalla carreggiata: il primo posto della missione.</summary>
-        static int FollaAllaPorta(Transform genitore, PostiMissioneIngresso posti, ConfigFolla config,
-            CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+        static int FollaAllaPorta(FollaFerma fermi, PostiMissioneIngresso posti, System.Random caso)
         {
             var punto = PuntoA(posti.PercorsoCorteo, PianoMissioneIngresso.DistanzaFolla, out var avanti);
             var destra = new Vector3(avanti.z, 0f, -avanti.x);
@@ -282,30 +275,14 @@ namespace OmbreDiBologna.Editor
                 for (var membro = 0; membro < FigurePerStazione; membro++)
                 {
                     var piedi = centro + destra * ((membro - 1) * 0.85f) + verso * ((float)(caso.NextDouble() - 0.5) * 0.5f);
-                    Spettatore(genitore, piedi, Imbardata(piedi, punto) + (float)(caso.NextDouble() - 0.5) * 25f, Aspetto(caso),
-                        config, materiali, livello);
+                    fermi.Aggiungi(piedi, Imbardata(piedi, punto) + (float)(caso.NextDouble() - 0.5) * 25f, Aspetto(caso));
                 }
             }
             return PopolaniAllaPorta;
         }
 
-        /// <summary>Una figura ferma che guarda la strada: niente collider (Lucio le passa in mezzo) e niente agente.</summary>
-        static void Spettatore(Transform genitore, Vector3 piedi, float imbardata, in CostruttorePopolano.Aspetto aspetto,
-            ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
-        {
-            var go = new GameObject("Spettatore");
-            go.transform.SetParent(genitore, false);
-            go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
-            var perni = CostruttorePopolano.CreaFigura(go.transform, aspetto, materiali);
-            var popolano = go.AddComponent<Popolano>();
-            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra,
-                aspetto.Fase);
-            LivelliFisici.ImpostaRicorsivo(go, livello);
-        }
-
         /// <summary>I sei gruppi che percorrono il portico avanti e indietro: la città non sta mai ferma del tutto.</summary>
-        static int GruppiCheVannoEVengono(Transform folla, PostiMissioneIngresso posti, ConfigFolla config,
-            CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+        static int GruppiCheVannoEVengono(Transform folla, PostiMissioneIngresso posti, ConfigFolla config, int livello, System.Random caso)
         {
             var lunghezza = Lunghezza(posti.PercorsoCorteo);
             var gruppi = new (string Nome, float Frazione, float Lato, int Membri)[]
@@ -331,8 +308,7 @@ namespace OmbreDiBologna.Editor
                 for (var i = 0; i < membri; i++)
                 {
                     var posto = FormazioneGruppo.InMondo(prima, imbardata, FormazioneGruppo.Posto(i, membri, config));
-                    persone[i] = CostruttorePopolano.Crea($"Popolano {i + 1}", gruppo, posto, imbardata, Aspetto(caso), config,
-                        materiali, livello);
+                    persone[i] = CostruttorePopolano.Crea($"Popolano {i + 1}", gruppo, posto, imbardata, Aspetto(caso), config, livello);
                 }
                 var tappe = new[]
                 {
@@ -491,36 +467,6 @@ namespace OmbreDiBologna.Editor
             1.6f + 0.1f * (float)(caso.NextDouble() * 2.0 - 1.0), caso.NextDouble() < 0.5,
             caso.Next(MaterialiPalestra.VestiPopolani.Length), caso.Next(MaterialiPalestra.BerrettePopolani.Length),
             (float)caso.NextDouble());
-
-        /// <summary>Il cavaliere sulla mula: pochi pezzi, ma si distingue da lontano in mezzo al corteo.</summary>
-        static void CavalloEPapa(Transform genitore, FigureMissione.Materiali materiali)
-        {
-            var mula = new GameObject("Mula bianca");
-            mula.transform.SetParent(genitore, false);
-            Pezzo(PrimitiveType.Cube, "Corpo della mula", mula.transform, materiali.Carta, new Vector3(0.6f, 0.7f, 1.7f), Vector3.up * 1.1f);
-            Pezzo(PrimitiveType.Cube, "Testa della mula", mula.transform, materiali.Carta, new Vector3(0.35f, 0.5f, 0.5f),
-                new Vector3(0f, 1.5f, 0.95f));
-            for (var i = 0; i < 4; i++)
-                Pezzo(PrimitiveType.Cube, $"Gamba della mula {i}", mula.transform, materiali.Carta, new Vector3(0.14f, 0.9f, 0.14f),
-                    new Vector3(i % 2 == 0 ? -0.22f : 0.22f, 0.45f, i < 2 ? 0.55f : -0.55f));
-            var cavaliere = new GameObject("Cavaliere").transform;
-            cavaliere.SetParent(mula.transform, false);
-            cavaliere.localPosition = Vector3.up * 1.45f;
-            FigureMissione.Capsula("Veste del papa", cavaliere, materiali.Carta, 0.55f, 1.1f, 0.55f);
-            FigureMissione.Sfera("Testa del papa", cavaliere, materiali.Pelle, 0.24f, 1.25f);
-            FigureMissione.Cubo("Berretta del papa", cavaliere, materiali.Robbia, new Vector3(0.3f, 0.12f, 0.3f), 1.38f);
-        }
-
-        static void Pezzo(PrimitiveType tipo, string nome, Transform genitore, Material materiale, Vector3 dimensioni, Vector3 posizione)
-        {
-            var go = GameObject.CreatePrimitive(tipo);
-            go.name = nome;
-            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.GetComponent<MeshRenderer>().sharedMaterial = materiale;
-            go.transform.SetParent(genitore, false);
-            go.transform.localScale = dimensioni;
-            go.transform.localPosition = posizione;
-        }
 
         static TappaRonda TappaRondaDi(Vector3 posizione, float imbardata) => new()
         {

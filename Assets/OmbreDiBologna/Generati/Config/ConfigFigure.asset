@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7af1c6eebd4f11d2997b006cbd0b17a, type: 3}
+  m_Name: ConfigFigure
+  m_EditorClassIdentifier: OmbreDiBologna::OmbreDiBologna.ConfigFigure
+  TriangoliLod0: 3000
+  TriangoliLod1: 800
+  TriangoliLod2: 150
+  SogliaLod0: 0.3
+  SogliaLod1: 0.1
+  SogliaLod2: 0.02
+  LatoAtlante: 1024
+  LatoAtlanteWeb: 512
+  TintaFigura: {r: 0.86, g: 0.86, b: 0.86, a: 1}
+  DettaglioMinimo: 0.35
+  DettaglioMassimo: 1.55
+  TransizioneLod0: 0.02
+  VersioneCostruttore: 28
+  TriangoliSorgente: 6000
+  PenalitaColore: 25
+  PenalitaBordo: 60
+  SnellimentoBusto: 0.88
+  SnellimentoBraccia: 0.82
+  SnellimentoGambe: 0.9
+  SpessoreVeste: 0.018
+  SpessoreCalze: 0.006
+  SpessoreScarpe: 0.014
+  FasciaScarpa: 0.18
+  FasciaColletto: 0.3
+  FasciaPolsino: 0.12
+  LatiOrlo: 12
+  AltezzaOrlo: 0.016
+  SpessoreOrlo: 0.01
+  RaggioPolsino: 0.052
+  RaggioScarpa: 0.062
+  LuceVetrinaAltezza: 38
+  LuceVetrinaLato: 35
+  LuceVetrinaIntensita: 0.85
+  AltezzaUomo: 1.74
+  AltezzaDonna: 1.62
+  AltezzaLucio: 1.75
+  AltezzaNerina: 1.63
+  AltezzaCapitano: 1.84
+  AltezzaPapa: 1.7
+  AltezzaMichelangelo: 1.72
+  AltezzaAnziano: 1.69
+  AltezzaAnziana: 1.58
+  CorporaturaForte: 1.08
+  CorporaturaSnella: 0.96
+  Pelli:
+  - serializedVersion: 2
+    rgba: 4286752468
+  - serializedVersion: 2
+    rgba: 4285437124
+  - serializedVersion: 2
+    rgba: 4284120750
+  - serializedVersion: 2
+    rgba: 4282803342
+  - serializedVersion: 2
+    rgba: 4287804124
+  Capelli:
+  - serializedVersion: 2
+    rgba: 4280035898
+  - serializedVersion: 2
+    rgba: 4280433238
+  - serializedVersion: 2
+    rgba: 4280164906
+  - serializedVersion: 2
+    rgba: 4280962682
+  - serializedVersion: 2
+    rgba: 4282281622
+  CapelliGrigi:
+    serializedVersion: 2
+    rgba: 4289376948
+  BarbaScura:
+    serializedVersion: 2
+    rgba: 4280034352
+  Vesti:
+  - serializedVersion: 2
+    rgba: 4280429216
+  - serializedVersion: 2
+    rgba: 4286205754
+  - serializedVersion: 2
+    rgba: 4282034633
+  - serializedVersion: 2
+    rgba: 4284262617
+  - serializedVersion: 2
+    rgba: 4282933882
+  - serializedVersion: 2
+    rgba: 4281485987
+  - serializedVersion: 2
+    rgba: 4280895339
+  - serializedVersion: 2
+    rgba: 4289249225
+  - serializedVersion: 2
+    rgba: 4287075481
+  - serializedVersion: 2
+    rgba: 4282805350
+  - serializedVersion: 2
+    rgba: 4283977286
+  - serializedVersion: 2
+    rgba: 4280823902
+  Guado:
+    serializedVersion: 2
+    rgba: 4286205754
+  Robbia:
+    serializedVersion: 2
+    rgba: 4280429216
+  Guaderella:
+    serializedVersion: 2
+    rgba: 4282034633
+  BiancoSporco:
+    serializedVersion: 2
+    rgba: 4290432726
+  CalzeScure:
+    serializedVersion: 2
+    rgba: 4281482826
+  ScarpeMarrone:
+    serializedVersion: 2
+    rgba: 4280168520
+  Cuoio:
+    serializedVersion: 2
+    rgba: 4280895339
+  Oro:
+    serializedVersion: 2
+    rgba: 4283214542
+  VesteNerina:
+    serializedVersion: 2
+    rgba: 4285025854
+  CorpettoNerina:
+    serializedVersion: 2
+    rgba: 4280823902
+  DivisaPrima:
+    serializedVersion: 2
+    rgba: 4280166522
+  DivisaSeconda:
+    serializedVersion: 2
+    rgba: 4284263124
+  StemmaOrdine:
+    serializedVersion: 2
+    rgba: 4280820258
+  BiancoPapa:
+    serializedVersion: 2
+    rgba: 4292799214
+  RossoPapa:
+    serializedVersion: 2
+    rgba: 4280427692
+  LatoBloccoFolla: 10
+  DistanzaFollaSemplice: 18
+  AltezzaCavallo: 2.3
+  AltezzaMula: 2
+  CavalloBaio:
+    serializedVersion: 2
+    rgba: 4281357963
+  CavalloMulaChiara:
+    serializedVersion: 2
+    rgba: 4287799464
+  CavalloMulaBruna:
+    serializedVersion: 2
+    rgba: 4281881200
+  CrinieraScura:
+    serializedVersion: 2
+    rgba: 4280034352

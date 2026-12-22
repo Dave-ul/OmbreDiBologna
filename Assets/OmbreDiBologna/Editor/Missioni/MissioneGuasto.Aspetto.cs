@@ -18,11 +18,10 @@ namespace OmbreDiBologna.Editor
         const float RaggioLiberoMarescotti = 2.2f;
 
         /// <summary>La folla davanti al palazzo: figure ferme in una mesh sola, ma sempre <see cref="Popolano"/>.</summary>
-        static void CreaFolla(Transform genitore, PostiMissioneGuasto posti, ConfigFolla config,
-            CostruttorePopolano.Materiali materiali, int livello, ArchivioMeshUnite archivio, Vector3 destra, Vector3 avanti)
+        static void CreaFolla(Transform genitore, PostiMissioneGuasto posti, ConfigFolla config, int livello, Vector3 destra, Vector3 avanti)
         {
             var folla = Gruppo("Folla di Strada San Donato", genitore);
-            var fermi = Gruppo("Folla ferma", folla);
+            var fermi = new FollaFerma(Gruppo("Folla ferma", folla), config, livello);
             var caso = new System.Random(SemeFolla);
             var centro = (ColonneFolla - 1) * 0.5f;
             for (var fila = 0; fila < FileDiFolla; fila++)
@@ -39,24 +38,9 @@ namespace OmbreDiBologna.Editor
                     scarto.y = 0f;
                     if (scarto.magnitude < RaggioLiberoMarescotti) continue;
                     var imbardata = Imbardata(piedi, posti.Marescotti) + (float)(caso.NextDouble() - 0.5) * 30f;
-                    Spettatore(fermi, piedi, imbardata, Aspetto(caso), config, materiali, livello);
+                    fermi.Aggiungi(piedi, imbardata, Aspetto(caso));
                 }
-            var unita = UnioneIsolato.Unisci(fermi, "Missione5Folla", archivio);
-            LivelliFisici.ImpostaRicorsivo(fermi.gameObject, livello);
-            if (unita.Pezzi <= 0) throw new System.InvalidOperationException("Missione 5: la folla non si è unita.");
-        }
-
-        static void Spettatore(Transform genitore, Vector3 piedi, float imbardata, in CostruttorePopolano.Aspetto aspetto,
-            ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
-        {
-            var go = new GameObject("Spettatore");
-            go.transform.SetParent(genitore, false);
-            go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
-            var perni = CostruttorePopolano.CreaFigura(go.transform, aspetto, materiali);
-            var popolano = go.AddComponent<Popolano>();
-            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra,
-                perni.AncaDestra, aspetto.Fase);
-            LivelliFisici.ImpostaRicorsivo(go, livello);
+            fermi.Unisci("Missione5Folla");
         }
 
         /// <summary>La tovaglia chiara dell'altare, perché il legno scuro non si mangi la cappella.</summary>

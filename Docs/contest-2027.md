@@ -500,7 +500,7 @@ quattro quartieri in modo additivo e misura con `GetIndexCount/3` (funziona anch
 
 Lo ZIP cresce di 1,60 MB rispetto ai 54.673.696 dell'8.2 (texture generate, atlante, trim sheet e le righe CC0 in
 `Esterni`); il margine sotto il tetto resta 43,7 MB. La voce fuori bilancio è il popolano a capsule (5.776 triangoli contro i
-3.000 della figura vicina): la rifà il 9.4. Il peso delle texture è una stima DXT1 con mipmap (`BilancioTexture`), non la
+3.000 della figura vicina), rifatto nel 9.4 (oggi al massimo 2.996). Il peso delle texture è una stima DXT1 con mipmap (`BilancioTexture`), non la
 misura dello ZIP, che è quella vera.
 
 ## Dettagli degli edifici (prompt 9.3, 21 dicembre 2026)
@@ -528,3 +528,32 @@ poi resta sopra 55. Rispetto all'8.2 i triangoli calano nelle missioni 1, 2 e 4 
 triangoli e i dettagli spariscono oltre 70 m), le draw call salgono. L'heap non cambia: le mesh visive non sono leggibili e stanno
 sulla GPU. Le missioni 5-7 e l'epilogo non sono state rimisurate. Console: zero eccezioni, zero `Mismatch`, zero errori NavMesh; un
 avviso nuovo e innocuo su `layerCullSpherical`, che URP ignora (la distanza vale lo stesso).
+
+## Personaggi (prompt 9.4, 22 dicembre 2026)
+
+| voce | prima (9.3) | dopo | tetto |
+|---|---|---|---|
+| ZIP Web | 66.702.907 byte | **52.303.682 byte** (52,3 MB) | 100 MB |
+| `Generati/MeshUnite` nella build, prima di Brotli | 301,7 MB | 162,0 MB | |
+| `Generati/Personaggi` nella build, prima di Brotli | non c'era | 38,4 MB | |
+| figura vicina / media / sagoma | 5.776 (capsule) / — / — | 2.996 / 784 / 126 | 3.000 / 800 / 150 |
+
+I vertici della città sono gli stessi del 9.3 (2.766.507): lo spazio risparmiato è quello delle folle ferme a capsule. Nel browser,
+come nel 9.3 (Brave Origin senza finestra, un profilo nuovo per missione, `?misura=1`, primi 5 s esclusi); heap wasm 412,3 MB ovunque:
+
+| | fps medio minimo | fotogramma peggiore | draw call max | triangoli max |
+|---|---|---|---|---|
+| 1, Il bando | 60 | 52,6 fps | 1284 | 716 K |
+| 2, La notte della fuga | 59,6 | **21,7 fps** | 1315 | 705 K |
+| 3, L'ingresso del papa | 59,7 | **21,7 fps** | 552 (9.3: 907) | 610 K (9.3: 8677 K) |
+| 4, Il lume dell'Asinelli | 59,9 | 26,3 fps | 1332 | 676 K |
+| 5, Il Guasto | 59,8 | 27,0 fps | 1418 | 856 K |
+| 6, Il banco di Torrani | 59,8 | 25,0 fps | 1182 | 682 K |
+| 7A, La rocca | 59,8 | 25,0 fps | 560 | 622 K |
+| 7B, La statua | 59,8 | 27,8 fps | 1293 | 784 K |
+| 8, L'epilogo | 60 | 50,0 fps | 1380 | 674 K |
+
+Nella missione 3 i fotogrammi sotto i 25 fps stanno tutti nei primi 16 s, poi il minimo è 58,8. Console: zero eccezioni, zero
+`Mismatch`, zero errori NavMesh; tre shader interni di URP non supportati (CoreCopy, StencilDitherMaskSeed, HDRDebugView), non usati
+dal gioco. Visti nella pagina a 960x600, da correggere nell'11.x: il riquadro della missione copre l'inizio della bussola e le stelle
+della notorietà non si disegnano (nell'Editor sì).

@@ -45,7 +45,12 @@ namespace OmbreDiBologna
             var combattenteGuardia = guardia != null ? guardia.Combattente : null;
             if (combattenteLucio == null && combattenteGuardia == null) return;
             var posa = combattenteLucio != null ? PosaDiLucio(combattenteLucio) : PosaDellaGuardia(combattenteGuardia);
-            if (braccio != null) braccio.localRotation = Quaternion.Euler(posa.Braccio);
+            if (combattenteGuardia != null && guardia.InCombattimento && posa.Riposo)
+            {
+                posa.Riposo = false;
+                posa.Braccio = PoseCombattimento.InGuardia;
+            }
+            if (braccio != null) braccio.localRotation = PoseCombattimento.RotazionePerno(posa);
             ApplicaCorpo(posa);
             if (combattenteLucio != null) MostraArma(combattenteLucio.Arma);
         }

@@ -122,7 +122,7 @@ Autore: Quaternius, <https://quaternius.com>. Licenza: Quaternius Asset License 
   - `Quaternius/Personaggi/Parts/`: `Female_Peasant_Arms.fbx`, `Female_Peasant_Body.fbx`, `Female_Peasant_Feet.fbx`, `Female_Peasant_Legs.fbx`, `Female_Ranger_Acc_Pauldrons.fbx`, `Female_Ranger_Arms_Bracer.fbx`, `Female_Ranger_Arms.fbx`, `Female_Ranger_Body_Belts.fbx`, `Female_Ranger_Body.fbx`, `Female_Ranger_Feet.fbx`, `Female_Ranger_Feet_Kneepads.fbx`, `Female_Ranger_Head_Hood.fbx`, `Female_Ranger_Legs.fbx`, `Male_Peasant_Arms.fbx`, `Male_Peasant_Body.fbx`, `Male_Peasant_Feet.fbx`, `Male_Peasant_Legs.fbx`, `Male_Ranger_Acc_Pauldron.fbx`, `Male_Ranger_Arms_Bracer.fbx`, `Male_Ranger_Arms.fbx`, `Male_Ranger_Body_Belts.fbx`, `Male_Ranger_Body.fbx`, `Male_Ranger_Feet_Boots.fbx`, `Male_Ranger_Feet_KneePads.fbx`, `Male_Ranger_Head_Hood.fbx`, `Male_Ranger_Legs.fbx`.
 
 - **Universal Base Characters[Standard]**:
-  - `Quaternius/Personaggi/Base/`: `Superhero_Male_FullBody.fbx`, `Superhero_Female_FullBody.fbx`.
+  - `Quaternius/Personaggi/Base/`: `Superhero_Male_FullBody.fbx`, `Superhero_Female_FullBody.fbx` (corpo base delle figure del 9.4: viso, collo e mani; la veste del 1506 si ricava da questo corpo).
   - `Quaternius/Personaggi/Acconciature/`: `Hair_SimpleParted.fbx`, `Hair_Long.fbx`, `Hair_Beard.fbx`, `Hair_Buzzed.fbx`, `Hair_Buns.fbx`, `Eyebrows_Female.fbx`, `Eyebrows_Regular.fbx`.
 
 - **Universal Animation Library[Standard]**:
@@ -165,7 +165,7 @@ Kenney Vleugels (www.kenney.nl), CC0. Cartella: `Esterni/Kenney/Particelle/`.
 ### Quaternius Farm Animals da OpenGameArt (CC0)
 
 Autore: Quaternius (2018), fonte: OpenGameArt, <https://opengameart.org/content/farm-animals>, CC0. Cartella: `Esterni/OpenGameArt/`.
-- `Horse.fbx` ← `Farm Animals by @Quaternius/FBX/Horse.fbx` nello ZIP `Quaternius-FarmAnimals.zip`.
+- `Horse.fbx` ← `Farm Animals by @Quaternius/FBX/Horse.fbx` nello ZIP `Quaternius-FarmAnimals.zip` (cavalli e mula, `CostruttoreCavalli`).
 
 ## Fonti storiche
 

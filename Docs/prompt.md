@@ -1046,6 +1046,18 @@ LOD: figura piena vicino, semplice a media distanza, sagoma lontana pronta per l
 costruttore (stesso seme, stessa figura; bilancio di triangoli e materiali rispettato) e foto di tutti i tipi.
 ```
 
+Fatto il 22 dicembre 2026. Un solo costruttore (`Editor/Personaggi/CostruttoreFigure`) per tutti: dal ruolo e da un seme sceglie corpo,
+viso, capi e colori; vesti cucite da codice sul corpo base di Quaternius, un solo materiale, scheletro umanoide, tre livelli (2.996,
+784 e 126 triangoli al massimo). Lucio, Nerina, guardie dell'Ordine, Ferracane, uomini pagati, Giulio II senza barba, Michelangelo,
+Marescotti, i Bentivoglio, mestieri, popolani, cavalli e mula del papa; vesti e fonti in `Docs/stile-grafico.md`. Le folle ferme sono
+figure in posa fuse a blocchi (`FollaFerma`). 2160 test EditMode verdi; prove di tutte le missioni `ESITO ok`; foto prima e dopo
+guardate; ZIP Web da 66,70 a 52,30 MB, 60 fps medi in tutte le missioni, la 3 da 8,7 milioni a 610 mila triangoli
+(`Docs/contest-2027.md`). Difetti trovati solo nelle foto: le folle sparite, perché il builder svuotava la cartella delle loro mesh; il
+gradino del canto di Bice al centro della piazza invece che sotto di lei (vecchio, corretto). Limiti noti: le gonne seguono molto le
+gambe, cavalli fermi e accovacciata ancora in scala Y (9.5); un fotogramma a 21,7 fps nei primi secondi delle missioni 2 e 3;
+`Generati/Personaggi` è fuori da git per la licenza, quindi dopo un clone si importano gli asset e si ricostruiscono le scene; nella
+pagina Web a 960x600 il riquadro della missione copre la bussola e mancano le stelle della notorietà (11.x).
+
 ### 9.5 Animazioni ed effetti
 ```
 Animazioni vere per le figure del 9.4, dalle librerie integrate al 9.2: camminata, corsa, accovacciata, arrampicata

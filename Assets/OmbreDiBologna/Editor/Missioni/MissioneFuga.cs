@@ -162,7 +162,7 @@ namespace OmbreDiBologna.Editor
             var verso = posti.Cortile - posti.Ermes;
             verso.y = 0f;
             go.transform.rotation = verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity;
-            FigureMissione.Notaio(go.transform, materiali);
+            FigureMissione.Gentiluomo(go.transform, materiali);
             var tappa = new GameObject("Tappa di Ermes");
             tappa.transform.SetParent(genitore, false);
             tappa.transform.position = posti.Ermes;
@@ -252,7 +252,7 @@ namespace OmbreDiBologna.Editor
             var ordine = Gruppo("Uomini dell'Ordine", genitore);
             for (var i = 0; i < posti.PercorsoOrdine.Length; i++)
                 CostruttoreGuardia.Crea($"Uomo dell'Ordine {i}", ordine, posti.PercorsoOrdine[i], guardie, combattimento,
-                    materialiGuardia, lucio, ostacoli, livello, SemeGuardie + 10 + i, attrezzi);
+                    materialiGuardia, lucio, ostacoli, livello, SemeGuardie + 10 + i, attrezzi, RuoloFigura.UomoPagato);
             ordine.gameObject.SetActive(false);
             var comparsa = genitore.gameObject.AddComponent<ComparsaAllObiettivo>();
             comparsa.Imposta(gestore, ordine.gameObject, IndiceRuba);

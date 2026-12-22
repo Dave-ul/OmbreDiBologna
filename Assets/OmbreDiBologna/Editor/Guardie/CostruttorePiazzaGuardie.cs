@@ -92,7 +92,7 @@ namespace OmbreDiBologna.Editor
             for (var i = 0; i < Ronde.Length; i++)
                 CostruttoreGuardia.Crea(Ronde[i].Nome, gruppo, Tappe(Ronde[i].Tappe), guardie, combattimento, materiali, lucio, ostacoli,
                     livelloGuardie, i + 1, attrezzi);
-            var popolani = FollaPiazza.Crea(null, folla, new CostruttorePopolano.Materiali(), livelloFolla);
+            var popolani = FollaPiazza.Crea(null, folla, livelloFolla);
             CostruttoreTaccuino.Monta(lucio, null, out _);
             CostruttoreHud.Costruisci(lucio.gameObject);
             CostruttoreSchermate.Costruisci(lucio, false);

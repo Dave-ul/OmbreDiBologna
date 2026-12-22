@@ -37,8 +37,7 @@ namespace OmbreDiBologna.Editor
             corpo.radius = RaggioMercante;
             corpo.height = AltezzaMercante;
             corpo.center = Vector3.up * (AltezzaMercante * 0.5f);
-            CostruttorePopolano.CreaFigura(mercante.transform, new CostruttorePopolano.Aspetto(AltezzaMercante, false, 2, 1, 0f),
-                new CostruttorePopolano.Materiali());
+            CostruttorePopolano.CreaFigura(mercante.transform, RuoloFigura.Mercante, 0, AltezzaMercante);
             var componente = mercante.AddComponent<Mercante>();
             componente.Imposta(config);
             LivelliFisici.ImpostaRicorsivo(mercante, livelloFolla);

@@ -25,7 +25,7 @@ namespace OmbreDiBologna.Editor
             ControlloreLucio lucio, HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config, ConfigNotorieta configNotorieta,
             ConfigAttrezzi attrezzi, ConfigGuardie guardie, ConfigCombattimento combattimento, ConfigFolla folla,
             ConfigRitorno ritorno, ConfigLuoghi luoghi, MaterialiCitta materiali, int livelloGuardie, int livelloFolla,
-            LayerMask ostacoli, ArchivioMeshUnite archivio, out Transform radiceMissione)
+            LayerMask ostacoli, out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -36,7 +36,6 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("Missione 7B: " + string.Join(" ", errori));
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var caccia = new GameObject("Caccia comune");
@@ -60,10 +59,10 @@ namespace OmbreDiBologna.Editor
             var destra = MissioniRitorno.Piatto(MissioniRitorno.Verso(sanPetronio.Destra));
             var facciata = MissioniRitorno.Verso(sanPetronio.Facciata);
             var follaFerma = MissioniRitorno.FollaFerma(radiceMissione, "Piazza piena", posti.PiazzaPiena, avanti, destra,
-                facciata, ritorno.FigurePiazza, ritorno, folla, materialiPopolani, livelloFolla, archivio, "RitornoStatuaFolla",
+                facciata, ritorno.FigurePiazza, ritorno, folla, livelloFolla, "RitornoStatuaFolla",
                 posti.PuntoCadutaStatua, ritorno.RaggioLiberoStatua);
             var gruppi = MissioniRitorno.Gruppi(radiceMissione, "Gruppi in piazza", posti.PiazzaPiena, avanti, destra, ritorno,
-                folla, materialiPopolani, livelloFolla, new System.Random(ritorno.SemeFolla + 2));
+                folla, livelloFolla, new System.Random(ritorno.SemeFolla + 2));
 
             var statua = CreaStatua(radiceMissione, posti, sanPetronio, facciata, avanti, luoghi, ritorno, materiali, regista);
             var cima = CreaPonteggi(radiceMissione, posti, facciata, avanti, destra, ritorno, materiali);

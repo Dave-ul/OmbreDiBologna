@@ -214,12 +214,20 @@ namespace OmbreDiBologna.Editor
             return misure;
         }
 
-        /// <summary>La media dei triangoli delle figure dello stesso tipo, sul figlio chiamato "Figura".</summary>
+        /// <summary>Il livello vicino della figura, sul figlio chiamato "Figura".</summary>
         static ConteggioGrafico MisuraFigura(Transform radice)
         {
             var misura = new ConteggioGrafico();
             var figura = radice.Cast<Transform>().FirstOrDefault(t => t.name == "Figura");
-            Conta(figura != null ? figura : radice, misura, null);
+            var gruppo = (figura != null ? figura : radice).GetComponentInChildren<LODGroup>(true);
+            if (gruppo == null) return misura;
+            foreach (var renderer in gruppo.GetLODs()[0].renderers)
+            {
+                if (renderer is not SkinnedMeshRenderer { sharedMesh: { } mesh }) continue;
+                misura.Triangoli += (int)(mesh.GetIndexCount(0) / 3);
+                misura.Vertici += mesh.vertexCount;
+                misura.SottoMesh += mesh.subMeshCount;
+            }
             return misura;
         }
 

@@ -121,26 +121,79 @@ pure in `Runtime/Dettagli`; `UnioneIsolato` tiene nella mesh "Aspetto" quello ch
 celle ("Dettagli x-z", livello "Dettagli", senza ombre né collider), che la telecamera smette di disegnare a 70 m (`CullingDettagli`).
 Le finestre sono pannelli dell'atlante da due triangoli: per questo nelle missioni i triangoli disegnati calano.
 
+## Le figure del 1506-1512 (prompt 9.4)
+
+Tutti i personaggi escono da `Editor/Personaggi/CostruttoreFigure`: dal ruolo e da un seme `SceltaFigura` sceglie corpo, viso, capelli,
+capi e colori; la veste è cucita da codice (`SartoriaFigura`, `ArtiFigura`, `CopricapiFigura`) sull'involucro convesso del corpo base di
+Quaternius, che è come cade un panno. Gli abiti già pronti della libreria sono da avventura fantastica e non si usano. Una figura è una
+mesh con lo scheletro umanoide e un solo materiale per tutte ("Figura": colore di vertice per un atlante di dettaglio). Le sigle sono
+quelle di `Docs/storia-1506.md`; "tipico, stimato" vuol dire che il capo è dell'epoca ma manca una fonte per quella persona.
+
+| Figura | Veste | Fonte |
+| --- | --- | --- |
+| Lucio | farsetto e calze da popolano, mantello corto azzurro guado su una spalla, berretta a tagliere rossa | capi TR-Moda; personaggio e colori inventati |
+| Nerina | gamurra, camicia allo scollo, cuffia, grembiule e mani con le macchie di guado, robbia e guaderella | capi TR-Moda; personaggio inventato, grembiule tipico, stimato |
+| Guardie dell'Ordine | tabarro partito rosso mattone e ocra, berretta scura, scudo con la torre mozza | divisa e stemma inventati |
+| Ferracane | la stessa divisa, più alto, berretta rossa con pennacchio e fascia azzurra a tracolla | inventato |
+| Uomini pagati | panni diversi uno dall'altro, senza divisa né stemma | inventati, capi tipici, stimati |
+| Giulio II | veste bianca, mozzetta e camauro rossi, senza barba (novembre 1506) | NG-GiulioII |
+| Mula del papa | mula chiara con gualdrappa rossa | inventata: le fonti lette non dicono come entrò, una cronaca parla di una sedia |
+| Bentivoglio, gentiluomini | veste lunga aperta davanti, maniche sfilate dal gomito e pendenti, capelli alle spalle, berretta | COSTA-Pala, COSTA-Thyssen |
+| Ercole Marescotti | la veste lunga dei gentiluomini, in rosso | tipico, stimato |
+| Michelangelo | farsetto color terra, grembiule da lavoro chiaro, barba scura | tipico, stimato: nessun ritratto del 1507 fra le fonti lette |
+| Notaio, mercante | veste lunga, colori più spenti | tipico, stimato |
+| Popolani e popolane | farsetto e calze, anche di due colori; gamurra con o senza grembiule; berretta, cuffia, velo, cappello di paglia | TR-Moda |
+| Mestieri del mercato e dei canali, demolitori | grembiule corto, cappello di paglia, mani tinte per chi lavora alle vasche | tipico, stimato |
+| Cavalli | baio con sella di cuoio e gualdrappa azzurra | tipico, stimato |
+
+Tre livelli per figura: piena (fino a 3.000 triangoli), media (fino a 800, con testa e mani da codice: ridurre il viso vero a duecento
+triangoli lo deformava) e sagoma (fino a 150, pronta per le istanze del 10.2). I cavalli ne hanno due. Le folle ferme
+(`FollaFerma`) sono figure in posa fuse a blocchi di 10 m, media da vicino e sagoma oltre 18 m.
+
 ## Il bilancio
 
-Misurato con `MisuraBilancio` sulla scena vera dopo il 9.3 (21 dicembre 2026): 8079 case, 227 isolati, 17 luoghi.
+Misurato con `MisuraBilancio` sulla scena vera dopo il 9.4 (22 dicembre 2026): 8079 case, 227 isolati, 17 luoghi.
 
 | categoria | misurato oggi | tetto | nota |
 |---|---|---|---|
 | triangoli per casa | 300 (9.1: 246) | 490 | dettagli compresi; oltre 70 m se ne disegna solo la sagoma |
 | triangoli per luogo | 7.438 (Rocca di Galliera; 9.1: 5.736) | 8.700 | il più grande del 9.1 più metà |
-| figura vicina | 5.776 (popolano a capsule) | 3.000 | fuori: le figure nuove del 9.4 |
-| figura a media distanza | non c'è ancora | 800 | LOD del 9.4 |
-| sagoma lontana | non c'è ancora | 150 | istanze del 10.2 |
+| figura vicina | 2.996 (guardia e Lucio 2.995, popolano 2.923) | 3.000 | dentro dal 9.4 |
+| figura a media distanza | 784 | 800 | dal 9.4; è anche il livello vicino delle folle ferme |
+| sagoma lontana | 126 | 150 | pronta per le istanze del 10.2 |
 | texture | 5 MB stimati (circa 1,2 le generate, il resto gli asset del 9.2) | 8 MB | come il bilancio dell'8.1 |
-| ZIP Web | 66.702.907 byte | 100 MB | dopo il 9.3: prima 56.267.725 |
+| ZIP Web | 52.303.682 byte | 100 MB | dopo il 9.4: prima 66.702.907 (le folle a capsule pesavano quanto metà città) |
 
 Misura (Editor chiuso): `unity run . --no-tail --log-file <log> -- -executeMethod
 OmbreDiBologna.Editor.MisuraBilancio.DaRigaDiComando -uscita <file.tsv>`. Somma i triangoli con `GetIndexCount/3` anche
 sulle mesh non leggibili, divide gli isolati per il numero di case e confronta ogni voce col tetto con `BilancioGrafico`
 (le voci fuori stanno in fondo al TSV). Le figure si misurano nei costruttori veri: un popolano, una guardia e Lucio.
 
-Foto ridotte a 800 px di larghezza (JPG, qualità 80), dalle prove foto del 9.1 e del 9.3.
+Foto ridotte a 800 px di larghezza (JPG, qualità 80), dalle prove foto del 9.1, del 9.3 e del 9.4.
+
+![I ruoli](stile-grafico/figure-ruoli.jpg)
+
+Davanti e dietro: Lucio, Nerina, guardia dell'Ordine, Ferracane, uomo pagato, Giulio II, Michelangelo (`VetrinaFigure`).
+
+![Popolani e altri](stile-grafico/figure-popolani.jpg)
+
+Marescotti, notaio, mercante, cantastorie, popolani, anziani, mestieri, demolitore, Compagnia, serva e gentiluomo.
+
+![La folla prima del 9.4](stile-grafico/figure-folla-prima.jpg)
+
+Missione 7, la folla alla rocca prima del 9.4: capsule da 5.776 triangoli.
+
+![La folla dopo il 9.4](stile-grafico/figure-folla-dopo.jpg)
+
+La stessa inquadratura dopo: figure in posa fuse a blocchi, 784 triangoli al massimo da vicino.
+
+![Il Guasto](stile-grafico/figure-guasto.jpg)
+
+Missione 5, la folla che ascolta Marescotti.
+
+![Il canto di Bice](stile-grafico/figure-canto.jpg)
+
+Missione 6: Bice sul gradino, con il cerchio di chi ascolta girato verso di lei.
 
 ![Mercato prima del 9.3](stile-grafico/dettagli-mercato-prima.jpg)
 

@@ -54,14 +54,14 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>
         /// La folla ferma davanti a un luogo, in file che si allontanano lungo <paramref name="avanti"/> e guardano indietro
-        /// (<paramref name="verso"/>): figure senza collider né agente, unite in una mesh sola.
+        /// (<paramref name="verso"/>): figure senza collider né agente, fuse a blocchi.
         /// </summary>
         public static Folla FollaFerma(Transform genitore, string nome, Vector3 centro, Vector3 avanti, Vector3 destra,
-            Vector3 verso, int figure, ConfigRitorno config, ConfigFolla configPopolani, CostruttorePopolano.Materiali materiali,
-            int livello, ArchivioMeshUnite archivio, string nomeMesh, Vector3? vietato = null, float raggioVietato = 0f)
+            Vector3 verso, int figure, ConfigRitorno config, ConfigFolla configPopolani,
+            int livello, string nomeMesh, Vector3? vietato = null, float raggioVietato = 0f)
         {
             var folla = Gruppo(nome, genitore);
-            var fermi = Gruppo("Folla ferma", folla);
+            var fermi = new Editor.FollaFerma(Gruppo("Folla ferma", folla), configPopolani, livello);
             var caso = new System.Random(config.SemeFolla);
             var file = Mathf.Max(1, config.FileFigure);
             var colonne = Mathf.Max(1, Mathf.CeilToInt(figure / (float)file));
@@ -75,19 +75,15 @@ namespace OmbreDiBologna.Editor
                                (float)(caso.NextDouble() - 0.5) * 0.3f;
                     var piedi = centro + avanti * fondo + destra * scostamento;
                     if (vietato.HasValue && InPianta(piedi, vietato.Value) < raggioVietato) continue;
-                    Spettatore(fermi, piedi, Imbardata(piedi, verso), Aspetto(caso), configPopolani, materiali, livello);
+                    fermi.Aggiungi(piedi, Imbardata(piedi, verso), Aspetto(caso));
                     messe++;
                 }
-            var unita = UnioneIsolato.Unisci(fermi, nomeMesh, archivio);
-            // L'"Aspetto" nasce su Default: le guardie devono ignorarlo come le persone.
-            LivelliFisici.ImpostaRicorsivo(fermi.gameObject, livello);
-            var aspetto = fermi.Find(UnioneIsolato.NomeAspetto).GetComponent<MeshRenderer>();
-            return new Folla(messe, Mathf.Max(1, aspetto != null ? aspetto.sharedMaterials.Length : 0));
+            return new Folla(messe, fermi.Unisci(nomeMesh).Blocchi);
         }
 
         /// <summary>I gruppi che vanno e vengono davanti al luogo, con le tappe parallele al fronte.</summary>
         public static int Gruppi(Transform genitore, string nome, Vector3 centro, Vector3 avanti, Vector3 destra,
-            ConfigRitorno ritorno, ConfigFolla folla, CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+            ConfigRitorno ritorno, ConfigFolla folla, int livello, System.Random caso)
         {
             var gruppoRadice = Gruppo(nome, genitore);
             var popolani = 0;
@@ -105,8 +101,7 @@ namespace OmbreDiBologna.Editor
                 for (var m = 0; m < membri; m++)
                 {
                     var posto = FormazioneGruppo.InMondo(prima, imbardata, FormazioneGruppo.Posto(m, membri, folla));
-                    persone[m] = CostruttorePopolano.Crea($"Popolano {m + 1}", gruppo, posto, imbardata, Aspetto(caso), folla,
-                        materiali, livello);
+                    persone[m] = CostruttorePopolano.Crea($"Popolano {m + 1}", gruppo, posto, imbardata, Aspetto(caso), folla, livello);
                 }
                 var tappe = new[]
                 {
@@ -117,23 +112,6 @@ namespace OmbreDiBologna.Editor
                 popolani += membri;
             }
             return popolani;
-        }
-
-        /// <summary>
-        /// Una figura ferma che non si muove: niente collider (Lucio le passa in mezzo) e niente NavMeshAgent, che senza
-        /// NavMesh non nascerebbe (vedi <c>Popolano</c>).
-        /// </summary>
-        public static void Spettatore(Transform genitore, Vector3 piedi, float imbardata, in CostruttorePopolano.Aspetto aspetto,
-            ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
-        {
-            var go = new GameObject("Spettatore");
-            go.transform.SetParent(genitore, false);
-            go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
-            var perni = CostruttorePopolano.CreaFigura(go.transform, aspetto, materiali);
-            var popolano = go.AddComponent<Popolano>();
-            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra,
-                aspetto.Fase);
-            LivelliFisici.ImpostaRicorsivo(go, livello);
         }
 
         /// <summary>

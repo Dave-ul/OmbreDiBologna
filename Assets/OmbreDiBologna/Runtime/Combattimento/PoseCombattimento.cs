@@ -14,6 +14,8 @@ namespace OmbreDiBologna
         public bool Sdraiato;
         /// <summary>A terra a faccia in giù.</summary>
         public bool Prono;
+        /// <summary>A riposo fuori dal combattimento: il braccio pende lungo il fianco e l'arma non sporge davanti.</summary>
+        public bool Riposo;
     }
 
     /// <summary>
@@ -44,6 +46,16 @@ namespace OmbreDiBologna
 
         /// <summary>La parte del recupero in cui il braccio ricade dopo il colpo: il resto torna piano in guardia.</summary>
         const float FrazioneCalo = 0.25f;
+        /// <summary>Di quanto il perno del braccio si abbassa perché, a riposo, l'osso penda lungo il fianco.</summary>
+        const float PernoAvanti = -90f;
+
+        /// <summary>
+        /// Rotazione locale del perno del braccio: a riposo è ferma (l'osso pende), in combattimento porta l'osso
+        /// che pendeva a puntare lungo il braccio voluto, con Braccio a zero dritto in avanti (+Z del perno).
+        /// </summary>
+        public static Quaternion RotazionePerno(in PosaCorpo posa) => posa.Riposo
+            ? Quaternion.identity
+            : Quaternion.Euler(posa.Braccio.x + PernoAvanti, posa.Braccio.y, posa.Braccio.z);
 
         /// <summary>La posa di Lucio per la fase in corso, con il progresso della fase da 0 a 1.</summary>
         public static PosaCorpo DiLucio(FaseLucio fase, float progresso)
@@ -62,7 +74,7 @@ namespace OmbreDiBologna
                 case FaseLucio.Barcollo:
                     return new PosaCorpo { Braccio = InGuardia, Inclinazione = InclinazioneBarcollo * (1f - quanto) };
                 default:
-                    return new PosaCorpo { Braccio = InGuardia };
+                    return new PosaCorpo { Braccio = InGuardia, Riposo = true };
             }
         }
 
@@ -83,7 +95,7 @@ namespace OmbreDiBologna
                 case FaseCombattimento.Abbattuta:
                     return new PosaCorpo { Braccio = InGuardia, Sdraiato = true };
                 default:
-                    return new PosaCorpo { Braccio = InGuardia };
+                    return new PosaCorpo { Braccio = InGuardia, Riposo = true };
             }
         }
 

@@ -38,7 +38,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>Crea i gruppi con i loro popolani (livello Folla); restituisce quanti popolani ci sono.</summary>
-        public static int Crea(Transform genitore, ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
+        public static int Crea(Transform genitore, ConfigFolla config, int livello)
         {
             var folla = Gruppo("Folla", genitore);
             var caso = new Random(Seme);
@@ -53,7 +53,7 @@ namespace OmbreDiBologna.Editor
                 for (var i = 0; i < membri; i++)
                 {
                     var posto = FormazioneGruppo.InMondo(tappe[0].Posizione, imbardata, FormazioneGruppo.Posto(i, membri, config));
-                    persone[i] = CostruttorePopolano.Crea($"Popolano {i + 1}", gruppo, posto, imbardata, Aspetto(caso, config), config, materiali,
+                    persone[i] = CostruttorePopolano.Crea($"Popolano {i + 1}", gruppo, posto, imbardata, Aspetto(caso, config), config,
                         livello);
                 }
                 gruppo.gameObject.AddComponent<GruppoFolla>().Imposta(config, tappe, persone, Variato(caso, config.VelocitaGruppi,

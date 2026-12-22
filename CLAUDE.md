@@ -704,6 +704,41 @@ vanno letti con la matrice del nodo, se no gli oggetti sono coricati; quelli leg
 un piano visivo posato a filo su una lastra sfarfalla, va alzato di qualche centimetro; le texture con chiazze (intonaco,
 neve) si giudicano solo in foto su un tetto intero, perché la ripetizione si vede da lontano.
 
+Personaggi (prompt 9.4): logica pura in `Runtime/Personaggi`. `RuoloFigura` (ruoli, capi, zone di colore, pose, cavalli),
+`SceltaFigura.Di` sceglie dal ruolo e da un seme fisso corpo, pelle, capelli, capi, colori (solo dalla palette di
+`ConfigFigure`) e altezza; `SartoriaFigura`/`ArtiFigura`/`CopricapiFigura`/`FaldeFigura`/`TestaMedia` cuciono la veste e i
+capi sul corpo, `SagomaLontana` fa l'ultimo LOD, `SemplificaMesh.Riduci` (QEM a collasso di spigoli) riduce il corpo,
+`AtlanteFigura` dà i riquadri dell'atlante (UV originali nel loro riquadro, riquadro bianco per i capi da codice).
+`ConfigFigure` tiene tetti dei LOD (presi da `ConfigMateriali`: 3000/800/150), soglie del `LODGroup`, atlante (1024, 512
+nel Web), misure e palette; `VersioneCorrente` si alza a ogni cambio del costruttore (i prefab con versione diversa si
+rifanno). Costruisce `CostruttoreFigure.Crea` (riusa il prefab se la versione combacia, se no lo rifà; `Istanzia` lo mette
+in scena); in `Editor/Personaggi` stanno `FigureInScena.Metti`, `FiguraPosa` (riposo e pose ferme), `CostruttoreCavalli`
+(cavallo e mula da `Horse.fbx`, due LOD, sella e gualdrappa, il papa in sella è una mesh in posa), `FollaFerma` e
+`VetrinaFigure`. Una figura è una mesh skinnata per livello, un solo materiale `Figura` (shader `Ombre/Figura`: colore di
+vertice per zona più atlante di dettaglio) e tre LOD: piena (3000), media (800, con testa di `TestaMedia` e mani di
+`ArtiFigura`) e sagoma (150, senza ombre). Dal corpo base di Quaternius vengono viso, collo, mani, occhi e capelli/barba;
+gli abiti Quaternius non si usano, veste e copricapi li fa codice sull'involucro del corpo. Contratti con il resto del
+gioco: figlio "Figura" (lo cerca chi la scala, la inclina o la sdraia); perni "Spalla sinistra/destra" e "Anca
+sinistra/destra" (più "Braccio" e "Avambraccio" delle armi); `OssaDaPerni` copia a fine fotogramma la rotazione dei
+perni sulle ossa (`PernoOsso.Scarto`/`Ruota`); l'arma sta sotto il perno "Braccio", nel figlio "Mano"
+(`ArmiCombattimento`). Le folle ferme di `FollaFerma` sono figure in posa fuse a blocchi di `LatoBloccoFolla` (10 m), due
+livelli (media da vicino, sagoma oltre `DistanzaFollaSemplice`, 18 m); per ogni figura resta un `Popolano` vuoto perché è
+contando quei componenti che `RegoleOccultamento` confonde Lucio nella folla. Vetrina in batchmode (Editor diretto, mai la
+CLI `unity`): `~/Unity/Hub/Editor/6000.3.29f1/Editor/Unity -batchmode -projectPath . -logFile <log> -executeMethod
+OmbreDiBologna.Editor.VetrinaFigure.DaRigaDiComando -foto <cartella> [-uscita <file.tsv>] [-ruoli "Lucio,Nerina"]`; scrive
+le foto di ogni ruolo fronte e dietro, i busti, la fila di 24 popolani, i tre LOD affiancati e alla loro distanza, Lucio a
+40 m, un TSV con triangoli per LOD, vertici, ossa, MB e "fuori", e controlla coi numeri che ogni figura stia in piedi,
+intera nell'inquadratura e rivolta alla telecamera (riga "ESITO ok/no"). `Generati/Personaggi` è fuori da git per la
+licenza QAL di Quaternius: dopo un clone si rimettono gli ZIP in "Asset scaricati", si importa e si ricostruiscono le
+scene. Trappole: le mesh delle folle stanno in `Generati/Personaggi/Folle` e non in `Generati/MeshUnite`, che il builder della
+città svuota di tutto quello che non ha salvato lui (le folle sparivano, con test e prove verdi: si è visto solo nelle foto);
+riscrivere una mesh nella stessa sessione lascia i vertici vecchi sulla GPU (`SalvaMesh` cancella e
+ricrea l'asset); un `LODGroup` con soglie uguali non è accettato; i prefab si istanziano con `PrefabUtility.InstantiatePrefab`,
+se no la scena contiene tutto lo scheletro; le clip di Quaternius sono pose da combattimento, quindi le pose sono scritte
+nel codice; una divisione per zero nei drappi del livello medio dava posizioni NaN. Limiti: le gonne seguono molto le
+gambe (pesi su cosce e polpacci in `FaldeFigura.PesiGonna`), i cavalli sono fermi e l'accovacciata è solo una scala Y di
+Lucio (da fare nel 9.5).
+
 Fotografie e prove senza finestre (Editor chiuso):
 - `unity run . --no-tail --log-file <log> -- -executeMethod OmbreDiBologna.Editor.FotografieBologna.DaRigaDiComando -uscita <cartella>
   [-soggetti "Porta Maggiore|Mulino 0"] [-dallalto] [-data AAAA-MM-GG] [-da <azimut>] [-ora <ore>] [-vicino]` scrive un PNG per

@@ -53,10 +53,7 @@ namespace OmbreDiBologna.Editor
             new(0.27f, 0.34f, 0.5f), new(0.55f, 0.22f, 0.16f), new(0.72f, 0.6f, 0.32f),
             new(0.38f, 0.44f, 0.3f), new(0.38f, 0.27f, 0.18f), new(0.62f, 0.58f, 0.5f),
         };
-        public static readonly Color CalzePopolani = new(0.22f, 0.19f, 0.17f);
-        public static readonly Color PellePopolani = new(0.82f, 0.64f, 0.5f);
         public static readonly Color[] BerrettePopolani = { new(0.12f, 0.11f, 0.1f), new(0.5f, 0.14f, 0.12f) };
-        public static readonly Color VeloPopolane = new(0.9f, 0.88f, 0.82f);
         /// <summary>Bandi: carta di stracci e inchiostro di galla.</summary>
         public static readonly Color Carta = new(0.88f, 0.84f, 0.72f);
         public static readonly Color Inchiostro = new(0.13f, 0.11f, 0.1f);

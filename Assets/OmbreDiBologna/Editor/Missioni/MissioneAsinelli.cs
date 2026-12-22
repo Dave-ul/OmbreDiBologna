@@ -96,7 +96,7 @@ namespace OmbreDiBologna.Editor
             go.transform.rotation = verso.sqrMagnitude > 1e-4f
                 ? Quaternion.LookRotation(verso.normalized, Vector3.up)
                 : Quaternion.identity;
-            FigureMissione.Gentiluomo(go.transform, figure);
+            FigureMissione.Gentiluomo(go.transform, figure, RuoloFigura.Michelangelo);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Michelangelo, Raggio(MissioniDelGioco.Michelangelo));
             Luogo(cortile, "Cortile di San Petronio", posti.PartenzaLucio, MissioniDelGioco.CortileSanPetronio,
                 Raggio(MissioniDelGioco.CortileSanPetronio));

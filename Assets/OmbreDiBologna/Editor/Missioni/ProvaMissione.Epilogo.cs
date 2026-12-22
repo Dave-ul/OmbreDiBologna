@@ -247,7 +247,7 @@ namespace OmbreDiBologna.Editor
             var attivi = 0;
             if (gruppo != null)
                 foreach (var pezzo in gruppo.GetComponentsInChildren<Transform>(true))
-                    if (pezzo.name.StartsWith("Cavallo", StringComparison.Ordinal) && pezzo.gameObject.activeInHierarchy)
+                    if (pezzo.name.StartsWith("Cavallo ", StringComparison.Ordinal) && pezzo.gameObject.activeInHierarchy)
                         attivi++;
             cavalliAttiviEpilogo = attivi;
             cavalliOkEpilogo = attivi == (parti ? 2 : 1);

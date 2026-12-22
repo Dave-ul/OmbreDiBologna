@@ -37,7 +37,7 @@ namespace OmbreDiBologna.Editor
             HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config, ConfigNotorieta configNotorieta, ConfigAttrezzi attrezzi,
             ConfigGuardie guardie, ConfigCombattimento combattimento, ConfigFolla folla, ConfigDistrazioni distrazioni,
             ConfigTorrani torrani, ConfigLuoghi luoghi, MaterialiCitta materiali, int livelloGuardie, int livelloFolla,
-            LayerMask ostacoli, ArchivioMeshUnite archivio, out Transform radiceMissione)
+            LayerMask ostacoli, out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -47,7 +47,6 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("Missione 6: " + string.Join(" ", errori));
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var caccia = new GameObject("Caccia comune");
@@ -67,13 +66,13 @@ namespace OmbreDiBologna.Editor
             CreaDistrazioni(lucio, distrazioni, ostacoli);
 
             CreaLuoghi(radiceMissione, posti, missione);
-            CreaBice(radiceMissione, posti, missione, gestore, regista, materialiPopolani, torrani, livelloFolla);
+            CreaBice(radiceMissione, posti, missione, gestore, regista, torrani, livelloFolla);
             CreaPiazzaDelCanto(radiceMissione, posti, missione);
             var pivotBanco = CreaBanco(radiceMissione, posti, gestore, torrani, luoghi, materiali, materialiFigure);
             CreaTorrani(radiceMissione, pivotBanco, posti.VersoLaVia, materialiFigure, livelloFolla);
             var guarnaschi = CreaGuarnaschi(radiceMissione, posti, missione, materialiFigure, guardie, combattimento, attrezzi,
                 lucio, ostacoli, livelloGuardie);
-            var popolani = CreaFolla(radiceMissione, posti, folla, torrani, materialiPopolani, livelloFolla, archivio);
+            var popolani = CreaFolla(radiceMissione, posti, folla, torrani, livelloFolla);
             CreaGuardie(radiceMissione, posti, pivotBanco, guardie, combattimento, attrezzi, lucio, ostacoli, livelloGuardie, torrani);
             // Senza i turni del combattimento le guardie in caccia restano a DistanzaAttesa e non attaccano mai.
             Gruppo("Combattimento", radiceMissione).gameObject.AddComponent<GestoreCombattimento>().Imposta(combattimento);
@@ -103,7 +102,7 @@ namespace OmbreDiBologna.Editor
 
         /// <summary>Bice aspetta in piazza, davanti alla facciata: il primo obiettivo si chiude parlandole.</summary>
         static void CreaBice(Transform genitore, PostiMissioneTorrani posti, Missione missione, GestoreMissione gestore,
-            RegistaDialoghi regista, CostruttorePopolano.Materiali materiali, ConfigTorrani torrani, int livello)
+            RegistaDialoghi regista, ConfigTorrani torrani, int livello)
         {
             var go = new GameObject("Bice");
             go.transform.SetParent(genitore, false);
@@ -111,7 +110,7 @@ namespace OmbreDiBologna.Editor
             verso.y = 0f;
             go.transform.SetPositionAndRotation(posti.Bice,
                 verso.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(verso.normalized, Vector3.up) : Quaternion.identity);
-            CostruttorePopolano.CreaFigura(go.transform, new CostruttorePopolano.Aspetto(1.62f, true, 4, 0, 0.35f), materiali);
+            CostruttorePopolano.CreaFigura(go.transform, RuoloFigura.Popolana, 0, 1.62f);
             go.AddComponent<LuogoMissione>().Imposta(MissioniDelGioco.Bice, Raggio(missione, MissioniDelGioco.Bice));
             go.AddComponent<ParlaCon>().Imposta(MissioniDelGioco.Bice, MissioniDelGioco.DialogoBiceLettere,
                 torrani.RaggioParla, gestore, regista);
@@ -124,7 +123,7 @@ namespace OmbreDiBologna.Editor
             var canto = Gruppo("Piazza del canto", genitore);
             canto.position = posti.Canto;
             var materia = MaterialiPalestra.TintaUnita("Citta_Pietra", MaterialiPalestra.BloccoChiaro);
-            Appoggiato("Gradino del canto", canto, Vector3.zero, new Vector3(1.6f, 0.2f, 1.6f), materia);
+            Appoggiato("Gradino del canto", canto, posti.Canto, new Vector3(1.6f, 0.2f, 1.6f), materia);
             Luogo(genitore, "Bice in canto", posti.Canto + Vector3.up * 0.2f, MissioniDelGioco.CantoDiBice,
                 Raggio(missione, MissioniDelGioco.CantoDiBice));
         }
@@ -211,7 +210,7 @@ namespace OmbreDiBologna.Editor
             var go = new GameObject("Messer Ludovico Torrani");
             go.transform.SetParent(genitore, false);
             go.transform.SetPositionAndRotation(pivot - verso * 0.35f, Quaternion.LookRotation(verso, Vector3.up));
-            FigureMissione.Gentiluomo(go.transform, materiali);
+            FigureMissione.Gentiluomo(go.transform, materiali, RuoloFigura.Mercante);
             LivelliFisici.ImpostaRicorsivo(go, livello);
         }
 
@@ -263,24 +262,19 @@ namespace OmbreDiBologna.Editor
             }
         }
 
-        static FollaMissione CreaFolla(Transform genitore, PostiMissioneTorrani posti, ConfigFolla folla, ConfigTorrani torrani,
-            CostruttorePopolano.Materiali materiali, int livello, ArchivioMeshUnite archivio)
+        static FollaMissione CreaFolla(Transform genitore, PostiMissioneTorrani posti, ConfigFolla folla, ConfigTorrani torrani, int livello)
         {
             var follaRadice = Gruppo("Folla del mercato", genitore);
             var caso = new System.Random(torrani.SemeFolla);
-            var fermi = Gruppo("Folla ferma", follaRadice);
-            var figure = FigureFerme(fermi, posti, torrani, folla, materiali, livello, caso);
-            figure += FigureDelCanto(fermi, posti, torrani, folla, materiali, livello, caso);
-            var unita = UnioneIsolato.Unisci(fermi, "TorraniFolla", archivio);
-            // L'"Aspetto" nasce su Default: le guardie devono ignorarlo come le persone.
-            LivelliFisici.ImpostaRicorsivo(fermi.gameObject, livello);
-            var aspetto = fermi.Find(UnioneIsolato.NomeAspetto).GetComponent<MeshRenderer>();
-            var mobili = GruppiCheVannoEVengono(follaRadice, posti, folla, torrani, materiali, livello, caso);
-            return new FollaMissione(mobili, figure, aspetto.sharedMaterials.Length);
+            var fermi = new FollaFerma(Gruppo("Folla ferma", follaRadice), folla, livello);
+            var figure = FigureFerme(fermi, posti, torrani, caso);
+            figure += FigureDelCanto(fermi, posti, torrani, caso);
+            var (blocchi, _) = fermi.Unisci("TorraniFolla");
+            var mobili = GruppiCheVannoEVengono(follaRadice, posti, folla, torrani, livello, caso);
+            return new FollaMissione(mobili, figure, blocchi);
         }
 
-        static int FigureFerme(Transform genitore, PostiMissioneTorrani posti, ConfigTorrani torrani, ConfigFolla folla,
-            CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+        static int FigureFerme(FollaFerma fermi, PostiMissioneTorrani posti, ConfigTorrani torrani, System.Random caso)
         {
             var lunghezza = Lunghezza(posti.Via);
             var bordo = Mathf.Max(0f, posti.LarghezzaVia * 0.5f - torrani.ScostamentoFigure);
@@ -295,15 +289,14 @@ namespace OmbreDiBologna.Editor
                     var piedi = punto + destra * (lato * (bordo - (float)caso.NextDouble() * 0.4f)) +
                                 new Vector3(avanti.x, 0f, avanti.z) * ((float)(caso.NextDouble() - 0.5) * torrani.VariazioneFigure);
                     var imbardata = Imbardata(punto - piedi) + (float)(caso.NextDouble() - 0.5) * 30f;
-                    Spettatore(genitore, piedi, imbardata, Aspetto(caso), folla, materiali, livello);
+                    fermi.Aggiungi(piedi, imbardata, Aspetto(caso));
                     figure++;
                 }
             return figure;
         }
 
         /// <summary>Un cerchio di figure ferme attorno al gradino: Bice canta davanti a qualcuno, non al vuoto.</summary>
-        static int FigureDelCanto(Transform genitore, PostiMissioneTorrani posti, ConfigTorrani torrani, ConfigFolla folla,
-            CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+        static int FigureDelCanto(FollaFerma fermi, PostiMissioneTorrani posti, ConfigTorrani torrani, System.Random caso)
         {
             if (torrani.FigureDelCanto <= 0) return 0;
             // Girate verso il gradino e a distanza piena dal muro della chiesa.
@@ -312,14 +305,13 @@ namespace OmbreDiBologna.Editor
                 var angolo = Mathf.PI * 2f * i / torrani.FigureDelCanto + (float)caso.NextDouble() * 0.25f;
                 var raggio = torrani.RaggioFigureCanto * (0.85f + 0.3f * (float)caso.NextDouble());
                 var piedi = posti.Canto + new Vector3(Mathf.Cos(angolo) * raggio, 0f, Mathf.Sin(angolo) * raggio);
-                Spettatore(genitore, piedi, Imbardata(piedi - posti.Canto), Aspetto(caso), folla, materiali, livello);
+                fermi.Aggiungi(piedi, Imbardata(posti.Canto - piedi), Aspetto(caso));
             }
             return torrani.FigureDelCanto;
         }
 
         /// <summary>I gruppi che percorrono la via del mercato avanti e indietro, le tappe sulla via.</summary>
-        static int GruppiCheVannoEVengono(Transform folla, PostiMissioneTorrani posti, ConfigFolla config, ConfigTorrani torrani,
-            CostruttorePopolano.Materiali materiali, int livello, System.Random caso)
+        static int GruppiCheVannoEVengono(Transform folla, PostiMissioneTorrani posti, ConfigFolla config, ConfigTorrani torrani, int livello, System.Random caso)
         {
             var lunghezza = Lunghezza(posti.Via);
             var popolani = 0;
@@ -341,8 +333,7 @@ namespace OmbreDiBologna.Editor
                 for (var m = 0; m < membri; m++)
                 {
                     var posto = FormazioneGruppo.InMondo(prima, imbardata, FormazioneGruppo.Posto(m, membri, config));
-                    persone[m] = CostruttorePopolano.Crea($"Popolano {m + 1}", gruppo, posto, imbardata, Aspetto(caso), config,
-                        materiali, livello);
+                    persone[m] = CostruttorePopolano.Crea($"Popolano {m + 1}", gruppo, posto, imbardata, Aspetto(caso), config, livello);
                 }
                 var tappe = new[]
                 {
@@ -473,20 +464,6 @@ namespace OmbreDiBologna.Editor
             area.position = new Vector3(centro.x, -SpessoreAreaNavMesh * 0.5f, centro.z);
             area.rotation = Quaternion.LookRotation(new Vector3(avanti.x, 0f, avanti.z), Vector3.up);
             area.gameObject.AddComponent<BoxCollider>().size = new Vector3(larghezza, SpessoreAreaNavMesh, lunghezza);
-        }
-
-        /// <summary>Una figura ferma che guarda la strada: niente collider (Lucio le passa in mezzo) e niente agente.</summary>
-        static void Spettatore(Transform genitore, Vector3 piedi, float imbardata, in CostruttorePopolano.Aspetto aspetto,
-            ConfigFolla config, CostruttorePopolano.Materiali materiali, int livello)
-        {
-            var go = new GameObject("Spettatore");
-            go.transform.SetParent(genitore, false);
-            go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, imbardata, 0f));
-            var perni = CostruttorePopolano.CreaFigura(go.transform, aspetto, materiali);
-            var popolano = go.AddComponent<Popolano>();
-            popolano.Imposta(config, perni.Figura, perni.SpallaSinistra, perni.SpallaDestra, perni.AncaSinistra, perni.AncaDestra,
-                aspetto.Fase);
-            LivelliFisici.ImpostaRicorsivo(go, livello);
         }
 
         static RegistaDialoghi CreaRegista(Transform genitore, ControlloreLucio lucio, HudLucio hud)

@@ -51,6 +51,7 @@ namespace OmbreDiBologna.Editor
         }
 
         static readonly string[] PrefissiTesta = { "Head", "neck_01" };
+        static readonly string[] PrefissiTronco = { "pelvis", "spine_", "clavicle_" };
         static readonly string[] PrefissiBraccia = { "upperarm_", "lowerarm_", "hand_", "thumb_", "index_", "middle_", "ring_", "pinky_" };
         static readonly string[] PrefissiMani = { "hand_", "thumb_", "index_", "middle_", "ring_", "pinky_" };
         static readonly string[] PrefissiGambe = { "thigh_", "calf_", "foot_", "ball_", "toe_" };
@@ -85,7 +86,7 @@ namespace OmbreDiBologna.Editor
                 // base l'intero arto scoperto (avambraccio e mano compresi, non solo le ossa della mano).
                 var copreMani = coperte.Any(n => OssoConPrefisso(n, PrefissiMani));
                 var coprePiedi = coperte.Any(n => OssoConPrefisso(n, PrefissiPiedi));
-                corpo.sharedMesh = EstraiParti(corpo, copreMani, coprePiedi);
+                corpo.sharedMesh = EstraiParti(corpo, copreMani, coprePiedi, coperte);
             }
             foreach (var parte in parti)
                 AggiungiParte(radice, parte);
@@ -133,7 +134,7 @@ namespace OmbreDiBologna.Editor
         /// oppure in un braccio se l'abito non copre le mani (o in una gamba se non copre i piedi). Gli stessi vertici
         /// e gli stessi LOD della mesh di partenza restano, così i pezzi del personaggio si tagliano allo stesso LOD.
         /// </summary>
-        static Mesh EstraiParti(SkinnedMeshRenderer smr, bool copreMani, bool coprePiedi)
+        static Mesh EstraiParti(SkinnedMeshRenderer smr, bool copreMani, bool coprePiedi, HashSet<string> coperte)
         {
             var originale = smr.sharedMesh;
             if (!originale.isReadable)
@@ -154,9 +155,12 @@ namespace OmbreDiBologna.Editor
                 if (bw.weight3 > massimo) { indice = bw.boneIndex3; }
                 if (indice < 0 || indice >= ossa.Length || ossa[indice] == null) continue;
                 var nome = ossa[indice].name;
+                // Il tronco (pelvis, spine, clavicole) resta dal corpo base se nessuna parte lo copre: con i soli
+                // capelli e la barba il corpo base è intero, finché non arriva un abito che copre il busto.
                 tenuto[i] = OssoConPrefisso(nome, PrefissiTesta) ||
                             (!copreMani && OssoConPrefisso(nome, PrefissiBraccia)) ||
-                            (!coprePiedi && OssoConPrefisso(nome, PrefissiGambe));
+                            (!coprePiedi && OssoConPrefisso(nome, PrefissiGambe)) ||
+                            (OssoConPrefisso(nome, PrefissiTronco) && !coperte.Contains(nome));
             }
             var livelli = Mathf.Max(1, originale.lodCount);
             var indici = new List<int>();

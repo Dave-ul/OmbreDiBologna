@@ -20,6 +20,7 @@ namespace OmbreDiBologna.Editor
         public ConfigPianta Pianta;
         public Dictionary<string, AnimationClip> Clip;
         public Light Sole;
+        public float IntensitaSoleBase;
         public Light Riempi;
         public Camera Telecamera;
     }
@@ -192,6 +193,7 @@ namespace OmbreDiBologna.Editor
             var stato = CalcoloAtmosfera.Calcola(sole, ora, CalendarioSolare.StagioneDi(data), config);
             contesto.Sole.transform.rotation = Quaternion.LookRotation(-sole.Direzione);
             contesto.Sole.intensity = stato.IntensitaSole;
+            contesto.IntensitaSoleBase = stato.IntensitaSole;
             contesto.Sole.color = stato.ColoreSole;
             contesto.Sole.enabled = stato.IntensitaSole > 0f;
             var luce = contesto.Config.ColoreLuceRiempi;

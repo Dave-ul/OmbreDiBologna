@@ -58,7 +58,7 @@ namespace OmbreDiBologna.Editor
             Missione missione, ControlloreLucio lucio, HudLucio hud, NotorietaLucio notorieta, ConfigMissioni config,
             ConfigNotorieta configNotorieta, ConfigAttrezzi attrezzi, ConfigGuardie guardie, ConfigCombattimento combattimento,
             ConfigAtmosfera atmosfera, ConfigFolla folla, ConfigGuasto guasto, MaterialiCitta materiali, int livelloGuardie,
-            int livelloFolla, LayerMask ostacoli, ArchivioMeshUnite archivio, out Transform radiceMissione)
+            int livelloFolla, LayerMask ostacoli, out Transform radiceMissione)
         {
             if (posti == null) throw new ArgumentNullException(nameof(posti));
             if (missione == null) throw new ArgumentNullException(nameof(missione));
@@ -68,7 +68,6 @@ namespace OmbreDiBologna.Editor
             if (errori.Count > 0) throw new InvalidOperationException("Missione 5: " + string.Join(" ", errori));
 
             var materialiFigure = new FigureMissione.Materiali();
-            var materialiPopolani = new CostruttorePopolano.Materiali();
             radiceMissione = Gruppo(NomeRadice, radice);
 
             var caccia = new GameObject("Caccia comune");
@@ -98,9 +97,9 @@ namespace OmbreDiBologna.Editor
             CreaReliquiario(cappella, posti, gestore, missione, materiali);
             CreaForziere(studio, posti, gestore, missione, materiali);
             CreaServa(radiceMissione, posti, missione, gestore, materialiFigure, livelloFolla, materiali, destra, avanti);
-            CreaFolla(radiceMissione, posti, folla, materialiPopolani, livelloFolla, archivio, destra, avanti);
+            CreaFolla(radiceMissione, posti, folla, livelloFolla, destra, avanti);
             CreaMarescotti(radiceMissione, posti, missione, materialiFigure, livelloFolla, materiali, destra, avanti);
-            CreaDemolitori(radiceMissione, posti, materialiPopolani, livelloFolla, destra, avanti);
+            CreaDemolitori(radiceMissione, posti, livelloFolla, destra, avanti);
             var ferracane = CreaFerracane(radiceMissione, posti, config, materialiFigure, livelloFolla, ostacoli, gestore);
             var cammino = CreaCammino(radiceMissione, posti, materiali, destra, avanti);
             CreaNerina(radiceMissione, posti, missione, materialiFigure, livelloFolla, gestore, regista);
@@ -220,7 +219,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             go.transform.position = posti.Serva;
             go.transform.rotation = Quaternion.Euler(0f, Imbardata(posti.Serva, posti.Cortile), 0f);
-            FigureMissione.Nerina(go.transform, materialiFigure);
+            FigureMissione.Nerina(go.transform, materialiFigure, RuoloFigura.Serva);
             var agente = go.AddComponent<NavMeshAgent>();
             agente.radius = RaggioAgente;
             agente.height = AltezzaAgente;
@@ -244,11 +243,9 @@ namespace OmbreDiBologna.Editor
             var gruppo = Gruppo("Ercole Marescotti", genitore);
             var rialzo = Scatola(gruppo, "Rialzo", posti.Marescotti + Vector3.up * (AltezzaRialzoMarescotti * 0.5f),
                 new Vector3(LarghezzaRialzo, AltezzaRialzoMarescotti, ProfonditaRialzo), materialiCitta.Legno, destra, avanti);
-            var figura = new GameObject("Figura");
-            figura.transform.SetParent(gruppo, false);
-            figura.transform.position = rialzo.position + Vector3.up * (AltezzaRialzoMarescotti * 0.5f);
-            figura.transform.rotation = Quaternion.Euler(0f, Imbardata(posti.Marescotti, posti.Folla), 0f);
-            FigureMissione.Gentiluomo(figura.transform, materiali);
+            var figura = FigureMissione.Gentiluomo(gruppo, materiali, RuoloFigura.Marescotti);
+            figura.position = rialzo.position + Vector3.up * (AltezzaRialzoMarescotti * 0.5f);
+            figura.rotation = Quaternion.Euler(0f, Imbardata(posti.Marescotti, posti.Folla), 0f);
             var luogo = new GameObject("Luogo di Marescotti");
             luogo.transform.SetParent(gruppo, false);
             luogo.transform.position = rialzo.position + Vector3.up * AltezzaRialzoMarescotti;
@@ -258,7 +255,7 @@ namespace OmbreDiBologna.Editor
         }
 
         /// <summary>I demolitori con i picconi sulle macerie del cortile: figure ferme, senza agente.</summary>
-        static void CreaDemolitori(Transform genitore, PostiMissioneGuasto posti, CostruttorePopolano.Materiali materiali,
+        static void CreaDemolitori(Transform genitore, PostiMissioneGuasto posti,
             int livello, Vector3 destra, Vector3 avanti)
         {
             var gruppo = Gruppo("Demolitori", genitore);
@@ -270,7 +267,8 @@ namespace OmbreDiBologna.Editor
                 var go = new GameObject($"Demolitore {i}");
                 go.transform.SetParent(gruppo, false);
                 go.transform.SetPositionAndRotation(piedi, Quaternion.Euler(0f, Imbardata(piedi, posti.Cortile), 0f));
-                CostruttorePopolano.CreaFigura(go.transform, Aspetto(caso), materiali);
+                var aspetto = Aspetto(caso);
+                CostruttorePopolano.CreaFigura(go.transform, RuoloFigura.Demolitore, caso.Next(24), aspetto.Altezza);
                 Piccone(go.transform, lato);
                 LivelliFisici.ImpostaRicorsivo(go, livello);
             }
@@ -294,7 +292,7 @@ namespace OmbreDiBologna.Editor
             go.transform.SetParent(genitore, false);
             var prima = posti.CamminoFerracane.Length > 0 ? posti.CamminoFerracane[0].Posizione : posti.Ferracane;
             go.transform.position = prima;
-            FigureMissione.Gentiluomo(go.transform, materiali);
+            FigureMissione.Gentiluomo(go.transform, materiali, RuoloFigura.Capitano);
             Carro(go.transform);
             var tappe = posti.CamminoFerracane.Select(t =>
             {
@@ -513,7 +511,7 @@ namespace OmbreDiBologna.Editor
                     tappe = new[] { Tappa(a, Imbardata(a, b)), Tappa(b, Imbardata(b, a)) };
                 }
                 CostruttoreGuardia.Crea($"Uomo di Ferracane {i}", gruppo, tappe, guardie, combattimento, materialiGuardia,
-                    lucio, ostacoli, livello, SemeFolla + 20 + i, attrezzi);
+                    lucio, ostacoli, livello, SemeFolla + 20 + i, attrezzi, RuoloFigura.UomoPagato);
             }
             return NumeroUominiFerracane;
         }

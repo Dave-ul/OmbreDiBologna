@@ -123,8 +123,7 @@ namespace OmbreDiBologna.Editor
             corpo.radius = RaggioCantastorie;
             corpo.height = AltezzaCantastorie;
             corpo.center = Vector3.up * (AltezzaCantastorie * 0.5f);
-            var aspetto = new CostruttorePopolano.Aspetto(AltezzaCantastorie, false, 1, 1, 0f);
-            var perni = CostruttorePopolano.CreaFigura(cantastorie.transform, aspetto, new CostruttorePopolano.Materiali());
+            var perni = CostruttorePopolano.CreaFigura(cantastorie.transform, RuoloFigura.Cantastorie, 0, AltezzaCantastorie);
             cantastorie.AddComponent<Cantastorie>().Imposta(config, perni.SpallaDestra);
             LivelliFisici.ImpostaRicorsivo(cantastorie, livelloFolla);
         }

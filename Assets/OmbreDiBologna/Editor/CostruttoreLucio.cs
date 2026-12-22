@@ -13,10 +13,6 @@ namespace OmbreDiBologna.Editor
     {
         const string TagGiocatore = "Player";
         const string TagTelecamera = "MainCamera";
-        const float DiametroCapsulaUnity = 1f;
-        const float AltezzaCapsulaUnity = 2f;
-        static readonly Vector3 DimensioniFascia = new(0.34f, 0.12f, 0.12f);
-        const float QuotaFasciaSullAltezza = 0.85f;
         const int TentativiControOstacoli = 4;
 
         public static ControlloreLucio Crea(Vector3 partenza, ConfigMovimento movimento, ConfigArrampicata arrampicata,
@@ -38,7 +34,8 @@ namespace OmbreDiBologna.Editor
             controllore.Imposta(movimento, arrampicata, parkour, comandi, guida, figura);
             controllore.ImpostaAcquaESalute(acqua, salute);
             controllore.ImpostaOccultamento(occultamento);
-            figura.gameObject.AddComponent<AspettoOccultamento>().Imposta(controllore, occultamento, figura.GetComponentsInChildren<Renderer>());
+            figura.gameObject.AddComponent<AspettoOccultamento>().Imposta(controllore, occultamento,
+                figura.GetComponentsInChildren<Renderer>(true));
             ControlloreLucio.AdattaCorpo(lucio.GetComponent<CharacterController>(), movimento);
             LivelliFisici.ImpostaRicorsivo(lucio, livello);
             // I suggerimenti dei tasti valgono in tutte le scene di gioco: si leggono il mondo da soli.
@@ -49,29 +46,8 @@ namespace OmbreDiBologna.Editor
             return controllore;
         }
 
-        static Transform CreaFigura(Transform lucio, ConfigMovimento config)
-        {
-            var figura = new GameObject("Figura").transform;
-            figura.SetParent(lucio, false);
-            var diametro = config.Raggio * 2f / DiametroCapsulaUnity;
-            var corpo = Primitiva(PrimitiveType.Capsule, "Corpo", figura, MaterialiPalestra.TintaUnita("Lucio_Veste", MaterialiPalestra.Robbia));
-            corpo.localScale = new Vector3(diametro, config.AltezzaInPiedi / AltezzaCapsulaUnity, diametro);
-            corpo.localPosition = Vector3.up * (config.AltezzaInPiedi * 0.5f);
-            var fascia = Primitiva(PrimitiveType.Cube, "Fascia", figura, MaterialiPalestra.TintaUnita("Lucio_Fascia", MaterialiPalestra.Ocra));
-            fascia.localScale = DimensioniFascia;
-            fascia.localPosition = new Vector3(0f, config.AltezzaInPiedi * QuotaFasciaSullAltezza, config.Raggio);
-            return figura;
-        }
-
-        static Transform Primitiva(PrimitiveType tipo, string nome, Transform genitore, Material materiale)
-        {
-            var go = GameObject.CreatePrimitive(tipo);
-            go.name = nome;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.GetComponent<MeshRenderer>().sharedMaterial = materiale;
-            go.transform.SetParent(genitore, false);
-            return go.transform;
-        }
+        static Transform CreaFigura(Transform lucio, ConfigMovimento config) =>
+            FigureInScena.Metti(lucio, RuoloFigura.Lucio, 0, config.AltezzaInPiedi).Figura;
 
         static CinemachineOrbitalFollow CreaTelecamera(Transform mira, ConfigTelecamera config, int livelloGiocatore, Vector3 partenza)
         {

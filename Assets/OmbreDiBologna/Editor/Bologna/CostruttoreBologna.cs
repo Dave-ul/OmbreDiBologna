@@ -210,7 +210,7 @@ namespace OmbreDiBologna.Editor
                                    ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoLIngressoDelPapa}.");
             var resocontoIngresso = MissioneIngresso.Costruisci(radiceComune, postiIngresso, missioneIngresso, lucio, hud,
                 lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
-                configFolla, livelloGuardie, livelloFolla, ostacoliGuardie, archivio, out var radiceIngresso);
+                configFolla, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceIngresso);
             radiceIngresso.gameObject.SetActive(false);
             var imbardataIngresso = ImbardataVerso(postiIngresso.PartenzaLucio, postiIngresso.PercorsoCorteo[0]);
 
@@ -260,7 +260,7 @@ namespace OmbreDiBologna.Editor
             var resocontoGuasto = MissioneGuasto.Costruisci(radiceComune, postiGuasto, palazzo.Impronta, palazzo.Dati.Altezza,
                 missioneGuasto, lucio, hud, lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi,
                 guardie, configCombattimento, configAtmosfera, configFolla, configGuasto, materiali, livelloGuardie, livelloFolla,
-                ostacoliGuardie, archivio, out var radiceGuasto);
+                ostacoliGuardie, out var radiceGuasto);
             radiceGuasto.gameObject.SetActive(false);
             var imbardataGuasto = ImbardataVerso(postiGuasto.PartenzaLucio, postiGuasto.Folla);
 
@@ -281,7 +281,7 @@ namespace OmbreDiBologna.Editor
             var resocontoTorrani = MissioneTorrani.Costruisci(radiceComune, postiTorrani, missioneTorrani, lucio, hud,
                 lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
                 configFolla, configDistrazioni, configTorrani, configLuoghiTorrani, materiali, livelloGuardie, livelloFolla,
-                ostacoliGuardie, archivio, out var radiceTorrani);
+                ostacoliGuardie, out var radiceTorrani);
             radiceTorrani.gameObject.SetActive(false);
             var imbardataTorrani = ImbardataVerso(postiTorrani.PartenzaLucio, postiTorrani.Banco);
 
@@ -304,7 +304,7 @@ namespace OmbreDiBologna.Editor
                                     $"Manca l'asset {CostruttoreMissioni.PercorsoIlRitornoRocca}.");
             var resocontoRocca = MissioneRitornoRocca.Costruisci(radiceComune, postiRocca, rocca.Impronta, missioneRocca, lucio, hud,
                 lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie, configCombattimento,
-                configFolla, configRitorno, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, archivio, out var radiceRocca);
+                configFolla, configRitorno, materiali, livelloGuardie, livelloFolla, ostacoliGuardie, out var radiceRocca);
             radiceRocca.gameObject.SetActive(false);
             var imbardataRocca = ImbardataVerso(postiRocca.PartenzaLucio, postiRocca.Folla);
 
@@ -327,7 +327,7 @@ namespace OmbreDiBologna.Editor
             var resocontoStatua = MissioneRitornoStatua.Costruisci(radiceComune, postiStatua, sanPetronio.Impronta, missioneStatua,
                 lucio, hud, lucio.GetComponent<NotorietaLucio>(), configMissioni, configNotorieta, configAttrezzi, guardie,
                 configCombattimento, configFolla, configRitorno, configLuoghi, materiali, livelloGuardie, livelloFolla,
-                ostacoliGuardie, archivio, out var radiceStatua);
+                ostacoliGuardie, out var radiceStatua);
             radiceStatua.gameObject.SetActive(false);
             var imbardataStatua = ImbardataVerso(postiStatua.PartenzaLucio, postiStatua.PiazzaPiena);
 
@@ -345,7 +345,7 @@ namespace OmbreDiBologna.Editor
                                   ?? throw new InvalidOperationException($"Manca l'asset {CostruttoreMissioni.PercorsoEpilogo}.");
             var resocontoEpilogo = MissioneEpilogo.Costruisci(radiceComune, postiEpilogo, missioneEpilogo, lucio, hud,
                 lucio.GetComponent<NotorietaLucio>(), configMissioni, configAttrezzi, configConto, configEpilogo, configFolla,
-                configAtmosfera, materiali, livelloFolla, archivio, out var radiceEpilogo);
+                configAtmosfera, materiali, livelloFolla, out var radiceEpilogo);
             radiceEpilogo.gameObject.SetActive(false);
             var imbardataEpilogo = ImbardataVerso(postiEpilogo.PartenzaLucio, postiEpilogo.Nerina);
 

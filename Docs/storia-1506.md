@@ -313,6 +313,7 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **TR-Giulio**: [Treccani DBI, Giulio II](https://www.treccani.it/enciclopedia/papa-giulio-ii_(Dizionario-Biografico)/)
 - **TR-Machiavelli**: [Treccani, Giulio II (Enciclopedia machiavelliana)](https://www.treccani.it/enciclopedia/giulio-ii_(Enciclopedia-machiavelliana)/)
 - **TR-Marescotti**: [Treccani DBI, Marescotti de' Calvi Agamennone](https://www.treccani.it/enciclopedia/marescotti-de-calvi-agamennone_(Dizionario-Biografico)/)
+- **TR-Moda**: Treccani, *Moda e arredo nell'Italia del Cinquecento* e voce *Abbigliamento*: camicia, farsetto e calze, gamurra, berrette e cappelli di paglia
 - **TR-Michelangelo**: [Treccani, Michelangelo Buonarroti](https://www.treccani.it/enciclopedia/michelangelo-buonarroti/)
 - **WP-Alidosi**: [Wikipedia, Francesco Alidosi](https://en.wikipedia.org/wiki/Francesco_Alidosi)
 - **WP-Accursio**: [Wikipedia, Palazzo d'Accursio](https://it.wikipedia.org/wiki/Palazzo_d%27Accursio)
@@ -336,6 +337,12 @@ ma la data di apertura non è stata trovata; restano nella pianta finché una fo
 - **WP-ReEnzo**: [Wikipedia, Palazzo Re Enzo](https://it.wikipedia.org/wiki/Palazzo_Re_Enzo)
 - **WP-SantoStefano**: [Wikipedia, Basilica di Santo Stefano](https://it.wikipedia.org/wiki/Basilica_di_Santo_Stefano_(Bologna))
 - **WP-Petronio**: [Wikipedia, San Petronio](https://it.wikipedia.org/wiki/San_Petronio_(Bologna))
+- **NG-GiulioII**: [National Gallery, Raffaello, Ritratto di papa Giulio II](https://www.nationalgallery.org.uk/paintings/raphael-portrait-of-pope-julius-ii):
+  camauro e mozzetta rossi sulla veste bianca; la barba cresce dal 1510 ed è rasata nel marzo 1512, quindi nel novembre 1506 non c'è.
+  Wikipedia sposta l'inizio al 27 giugno 1511: per il gioco non cambia niente
+- **COSTA-Pala**: [Lorenzo Costa, Madonna in trono con la famiglia di Giovanni II Bentivoglio, 1488](https://artemoda.unibg.it/2025/09/26/madonna-in-trono-con-la-famiglia-di-giovanni-ii-bentivoglio/),
+  San Giacomo Maggiore: i figli con vesti lunghe fino ai piedi, maniche sfilate dal gomito e pendenti, capelli alle spalle, berrette
+- **COSTA-Thyssen**: [Lorenzo Costa, La famiglia di Giovanni II Bentivoglio, 1493](https://www.museothyssen.org/en/collection/artists/costa-lorenzo/bentivoglio-family), Ermes vestito di rosso
 - **UNIBO-Mura**: [C. Galli, M. Grilli, F. Lugli, *Contributo per una conoscenza analitica delle mura bolognesi: il rilievo critico*, Università di Bologna](http://amsacta.unibo.it/id/eprint/3533/1/CONTRIBUTO_PER_UNA_CONOSCENZA_ANALITICA_DELLE_MURA_BOLOGNESI._IL_RILIEVO_CRITICO_Claudio_Galli_Matteo_Grilli_Fabio_Lugli.pdf)
 - **UNIBO-Portico**: [Università di Bologna, Il portico bolognese](https://cris.unibo.it/retrieve/e1dcb338-ebab-7715-e053-1705fe0a6cc9/IlPorticoBolognese_completo.pdf)
 - **WP-CorpusDomini**: [Wikipedia, Chiesa del Corpus Domini](https://it.wikipedia.org/wiki/Chiesa_del_Corpus_Domini_(Bologna))
