@@ -7,7 +7,8 @@ dalla caduta dei Bentivoglio nell'autunno del 1506 al giugno del 1512.
 
 > **In sviluppo.** Le sette missioni e l'epilogo si giocano dall'inizio alla fine; restano l'ottimizzazione e la
 > rifinitura. Il gioco è pensato per il browser e per il contest UNICAM "Informatica x Gioco = Fantasia + Regole"
-> 2026/27. Non c'è ancora una versione pubblica da giocare.
+> 2026/27. La prima versione di prova si scarica dalla pagina
+> [Ombre di Bologna 0.1.0](https://github.com/Dave-ul/OmbreDiBologna/releases/tag/v0.1.0), con le istruzioni per avviarla.
 
 ## La storia
 
